@@ -6,16 +6,15 @@
 <title>PAPUA CHAIN</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
-body{background:linear-gradient(180deg,#e0f2fe,#bae6fd);color:#0c4a6e;min-height:100vh;padding-bottom:105px}
-.top{position:relative;overflow:hidden;background:linear-gradient(155deg,#38bdf8,#0284c7 55%,#0369a1);color:#fff;padding:20px 18px 66px;border-radius:0 0 28px 28px;box-shadow:0 10px 25px rgba(2,132,199,.3)}
-.isle{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.38}
+body{position:relative;background:linear-gradient(180deg,rgba(224,242,254,.92),rgba(186,230,253,.95)),url('image_fa256936.png') center/cover fixed;color:#0c4a6e;min-height:100vh;padding-bottom:105px}
+.top{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(56,189,248,.82),rgba(2,132,199,.88) 55%,rgba(3,105,161,.92)),url('image_fa256936.png') center/cover no-repeat;color:#fff;padding:20px 18px 66px;border-radius:0 0 28px 28px;box-shadow:0 10px 25px rgba(2,132,199,.35)}
 .hdr,.prof{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hdr{margin-bottom:20px}
-.coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fef08a;box-shadow:0 5px 14px rgba(0,0,0,.4);background:#f59e0b}
-.bdg{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:12px;text-align:right;font-size:10px}
+.coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fef08a;box-shadow:0 5px 14px rgba(0,0,0,.45);background:#f59e0b}
+.bdg{background:rgba(255,255,255,.22);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:12px;text-align:right;font-size:10px}
 .bal{position:relative;z-index:2;text-align:center}
-.bnum{font-size:36px;font-weight:800;margin:4px 0;text-shadow:0 3px 10px rgba(3,105,161,.5)}
-.card{position:relative;z-index:3;background:linear-gradient(180deg,#fff,#f0f9ff);margin:-44px 16px 16px;border-radius:24px;padding:22px 12px;box-shadow:0 14px 30px rgba(2,132,199,.16)}
+.bnum{font-size:36px;font-weight:800;margin:4px 0;text-shadow:0 3px 10px rgba(3,105,161,.6)}
+.card{position:relative;z-index:3;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,249,255,.96));backdrop-filter:blur(6px);margin:-44px 16px 16px;border-radius:24px;padding:22px 12px;box-shadow:0 14px 30px rgba(2,132,199,.18)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 8px;text-align:center}
 .it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
 .tag{position:absolute;top:-13px;background:#0c4a6e;color:#bae6fd;font-size:9px;font-weight:800;padding:3px 8px;border-radius:9px;z-index:2}
@@ -23,7 +22,7 @@ body{background:linear-gradient(180deg,#e0f2fe,#bae6fd);color:#0c4a6e;min-height
 .ico.act{background:linear-gradient(145deg,#0369a1,#0c4a6e);color:#fff;border-color:#38bdf8}
 .ico.glw{background:linear-gradient(145deg,#38bdf8,#0284c7 60%,#0369a1);color:#fff;border-color:#7dd3fc;box-shadow:5px 8px 18px rgba(2,132,199,.45)}
 .lbl{font-size:11px;font-weight:700;color:#0c4a6e}
-.pnl{display:none;background:#fff;margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.12)}
+.pnl{display:none;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.14)}
 .pnl.show{display:block}
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
 .dbox{background:#f8fafc;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
@@ -41,7 +40,6 @@ input{width:100%;padding:10px;border-radius:10px;border:1px solid #bae6fd;margin
 </head>
 <body>
 <div class="top">
-  <svg class="isle" viewBox="0 0 400 220" preserveAspectRatio="none"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0369a1" stop-opacity="0"/></linearGradient></defs><path d="M0 155 Q40 110 85 145 T170 130 T260 150 T350 120 L400 140 L400 220 L0 220 Z" fill="url(#ig)"/><path d="M20 175 Q70 135 125 168 T230 155 T335 170 L400 155 L400 220 L0 220 Z" fill="#075985" opacity=".5"/></svg>
   <div class="hdr">
     <div class="prof" onclick="editName()" style="cursor:pointer"><img src="image_fa256936.png" onerror="this.src='koin.png'" class="coin"><div><div style="font-size:10px;color:#e0f2fe">Welcome back</div><div style="font-size:14px;font-weight:800" id="uName">PAPUA Miner</div></div></div>
     <div class="bdg"><div style="font-weight:700;color:#fef08a">● Mainnet</div><div>BSC BEP-20</div></div>
@@ -93,5 +91,4 @@ function wd(){let w=document.getElementById("wl").value.trim();if(!w.startsWith(
 setInterval(()=>{upd();rChk()},1e3);upd();rChk();
 </script>
 </body>
-                                         </html>
-                                         
+</html>
