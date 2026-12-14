@@ -3,99 +3,81 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PAPUA CHAIN Miner</title>
+<title>PAPUA CHAIN</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
-body{background:#090d16;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px}
-h1{font-size:22px;color:#fbbf24;letter-spacing:1px}
-.sub{font-size:12px;color:#94a3b8;margin-bottom:16px}
-.box{background:#131c31;border:1px solid #334155;border-radius:14px;padding:15px;width:100%;max-width:350px;margin-bottom:14px;text-align:center}
-.bal{font-size:34px;font-weight:800;color:#fff;margin:4px 0}
-.rate{font-size:12px;color:#34d399}
-.core{width:170px;height:170px;border-radius:50%;border:5px solid #475569;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0 auto 16px;background:#0f172a}
-.core.on{border-color:#10b981;box-shadow:0 0 25px rgba(16,185,129,.5)}
-.tmr{font-size:24px;font-weight:800;margin:4px 0}
-.btn{width:100%;max-width:350px;padding:13px;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;background:#f59e0b;color:#0f172a;margin-bottom:14px}
-.btn:disabled{background:#1e293b;color:#34d399;border:1px solid #10b981}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}
-.day{background:#0f172a;border:1px solid #334155;border-radius:6px;padding:5px 2px;font-size:10px}
-.day.ok{background:#064e3b;border-color:#10b981;color:#34d399}
-.act{width:100%;padding:11px;border:none;border-radius:8px;font-weight:700;background:#2563eb;color:#fff;cursor:pointer}
-.act:disabled{background:#334155;color:#94a3b8}
-input{width:100%;padding:10px;border-radius:8px;border:1px solid #475569;background:#090d16;color:#fff;margin:8px 0;font-size:13px}
-.lnk{display:flex;justify-content:space-between;margin-top:10px;font-size:12px}
-.lnk a{color:#38bdf8;text-decoration:none}
-.mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);justify-content:center;align-items:center;padding:20px;z-index:9}
-.mcard{background:#1e293b;border:1px solid #fbbf24;border-radius:14px;padding:20px;width:100%;max-width:320px;text-align:center}
+body{background:#f1f5f9;color:#0f172a;min-height:100vh;padding-bottom:90px}
+.top{background:linear-gradient(135deg,#9a3412,#c2410c 50%,#431407);color:#fff;padding:20px 18px 60px;border-radius:0 0 26px 26px}
+.hdr,.prof{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hdr{margin-bottom:20px}
+.avt{width:38px;height:38px;border-radius:50%;background:#fbbf24;color:#431407;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.bdg{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:5px 10px;border-radius:10px;text-align:right;font-size:10px}
+.bal{text-align:center}
+.bnum{font-size:36px;font-weight:800;margin:4px 0}
+.card{background:#fff;margin:-42px 16px 16px;border-radius:22px;padding:20px 12px;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;text-align:center}
+.it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
+.tag{position:absolute;top:-12px;background:#0f172a;color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:7px}
+.ico{width:50px;height:50px;border-radius:15px;background:#fff7ed;color:#ea580c;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:5px;border:1px solid #ffedd5}
+.ico.act{background:#1e293b;color:#fff;border-color:#0f172a}
+.ico.glw{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;box-shadow:0 4px 10px rgba(234,88,12,.4)}
+.lbl{font-size:11px;font-weight:600;color:#334155}
+.pnl{display:none;background:#fff;margin:0 16px 16px;border-radius:18px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.05)}
+.pnl.show{display:block}
+.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
+.dbox{background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:5px 1px;font-size:10px}
+.dbox.ok{background:#ffedd5;border-color:#f97316;color:#c2410c;font-weight:700}
+.btn{width:100%;padding:12px;border:none;border-radius:11px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(90deg,#ea580c,#c2410c);color:#fff}
+.btn:disabled{background:#cbd5e1;color:#64748b}
+input{width:100%;padding:10px;border-radius:9px;border:1px solid #cbd5e1;margin:8px 0;font-size:13px}
+.nav{position:fixed;bottom:14px;left:16px;right:16px;background:#0f172a;border-radius:20px;padding:9px;display:flex;justify-content:space-around;box-shadow:0 8px 20px rgba(0,0,0,.3);z-index:8}
+.nit{color:#94a3b8;font-size:10px;text-align:center;cursor:pointer;padding:5px 12px;border-radius:12px}
+.nit.on{background:rgba(249,115,22,.2);color:#fb923c;font-weight:700}
+.mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);justify-content:center;align-items:center;padding:18px;z-index:9}
+.mcard{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:300px;text-align:center}
 </style>
 </head>
 <body>
-<h1>PAPUA CHAIN</h1>
-<p class="sub">Cloud Mining (12 Jam) & Absen Harian $PAPUA</p>
-<div class="box">
-  <div style="font-size:12px;color:#fcd34d">Total Saldo $PAPUA</div>
-  <div class="bal" id="bal">0.0000</div>
-  <div class="rate" id="rt">⚡ 0.00 $PAPUA / jam</div>
-</div>
-<div class="core" id="cr">
-  <div style="font-size:11px;color:#94a3b8" id="st">MESIN MATI</div>
-  <div class="tmr" id="tm">00:00:00</div>
-  <div style="font-size:11px;color:#cbd5e1" id="sb">Siap dijalankan</div>
-</div>
-<button class="btn" id="mBtn" onclick="openAd()">⛏️ MULAI MINING (12 JAM)</button>
-<div class="box" style="text-align:left">
-  <b style="font-size:14px;color:#fbbf24">📅 Absen Harian (7 Hari)</b>
-  <div class="grid" id="gd"></div>
-  <button class="act" id="cBtn" onclick="claimC()">Absen Hari Ini</button>
-</div>
-<div class="box" style="text-align:left">
-  <b style="font-size:14px;color:#fbbf24">💸 Tarik ke Wallet BSC (Min 1.000)</b>
-  <input id="wl" placeholder="Alamat wallet BSC (0x...)">
-  <button class="act" style="background:#10b981" onclick="wd()">Tarik $PAPUA</button>
-  <div class="lnk">
-    <a href="https://flap.sh/bnb/0xb8c666b0bb9c9f360b562b05c909d158aa147777?lang=en" target="_blank">Beli $PAPUA</a>
-    <a href="https://t.me" target="_blank">Telegram Resmi</a>
+<div class="top">
+  <div class="hdr">
+    <div class="prof"><div class="avt">PC</div><div><div style="font-size:10px;color:#fed7aa">Welcome back</div><div style="font-size:13px;font-weight:700">PAPUA Miner</div></div></div>
+    <div class="bdg"><div style="font-weight:700;color:#fde047">● Mainnet</div><div>BSC BEP-20</div></div>
+  </div>
+  <div class="bal">
+    <div style="font-size:11px;color:#fed7aa">Total Balance <span style="background:rgba(251,191,36,.25);color:#fde047;padding:2px 7px;border-radius:8px;font-size:10px">● $PAPUA</span></div>
+    <div class="bnum" id="bal">0.0000</div>
+    <div style="font-size:11px;color:#fdba74" id="rt">Klik ikon Mining untuk mulai (12 Jam)</div>
   </div>
 </div>
-<div class="mdl" id="adMdl">
-  <div class="mcard">
-    <h3 style="color:#fbbf24;margin-bottom:8px">Verifikasi Sponsor (<span id="adN">0</span>/3)</h3>
-    <p style="font-size:12px;color:#cbd5e1;margin-bottom:14px" id="adTxt">Tonton 3 iklan sponsor singkat untuk mengaktifkan mesin tambang 12 jam.</p>
-    <button class="btn" id="adBtn" style="margin:0" onclick="nextAd()">Tonton Iklan 1/3</button>
-  </div>
+<div class="card"><div class="grid">
+  <div class="it" onclick="clkM()"><div class="tag" id="tm">OFFLINE</div><div class="ico act" id="mIco">⛏️</div><div class="lbl" id="mLbl">Start Mine</div></div>
+  <div class="it" onclick="sw('send')"><div class="ico">⬆️</div><div class="lbl">Send</div></div>
+  <div class="it" onclick="window.open('https://flap.sh/bnb/0xb8c666b0bb9c9f360b562b05c909d158aa147777?lang=en')"><div class="ico">⬇️</div><div class="lbl">Buy $PAPUA</div></div>
+  <div class="it" onclick="alert('Bridge segera hadir!')"><div class="ico">🔄</div><div class="lbl">Bridge</div></div>
+  <div class="it" onclick="alert('PapuaPay segera hadir!')"><div class="ico">💳</div><div class="lbl">PapuaPay</div></div>
+  <div class="it" onclick="alert('KYC Terverifikasi Otomatis')"><div class="ico">🔑</div><div class="lbl">KYC</div></div>
+  <div class="it" onclick="alert('Loans dibuka saat Mainnet penuh')"><div class="ico">🏛️</div><div class="lbl">Loans</div></div>
+  <div class="it" onclick="sw('airdrop')"><div class="ico glw">📡</div><div class="lbl" style="color:#ea580c">Airdrop</div></div>
+  <div class="it" onclick="window.open('https://t.me')"><div class="ico">💬</div><div class="lbl">Community</div></div>
+</div></div>
+<div class="pnl show" id="p-airdrop"><b style="font-size:14px;color:#9a3412">📡 Absen Harian (Airdrop)</b><div class="dgrid" id="gd"></div><button class="btn" id="cBtn" onclick="claimC()">Klaim Absen Hari Ini</button></div>
+<div class="pnl" id="p-send"><b style="font-size:14px;color:#9a3412">⬆️ Tarik $PAPUA (Min 1.000)</b><input id="wl" placeholder="Alamat wallet BSC (0x...)"><button class="btn" onclick="wd()">Kirim Penarikan</button></div>
+<div class="nav">
+  <div class="nit on" onclick="sw('airdrop',this)">🏠<br>HOME</div>
+  <div class="nit" onclick="sw('send',this)">⇄<br>SEND</div>
+  <div class="nit" onclick="window.open('https://t.me')">👥<br>TEAM</div>
+  <div class="nit" onclick="window.open('https://flap.sh/bnb/0xb8c666b0bb9c9f360b562b05c909d158aa147777?lang=en')">🔍<br>SWAP</div>
 </div>
+<div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#c2410c;margin-bottom:6px">Sponsor (<span id="adN">0</span>/3)</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">Selesaikan 3 iklan untuk menyalakan mining 12 jam.</p><button class="btn" id="adBtn" onclick="nextAd()">Tonton Iklan 1/3</button></div></div>
 <script>
-const AD_LINKS=["https://google.com","https://google.com","https://google.com"];
-const R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
-let b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,adStep=0;
-const fmt=m=>{if(m<=0)return"00:00:00";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
-function openAd(){adStep=0;document.getElementById("adN").innerText=0;document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Tonton Iklan 1/3";document.getElementById("adMdl").style.display="flex"}
-function nextAd(){
-  window.open(AD_LINKS[adStep],"_blank");
-  let btn=document.getElementById("adBtn"),sec=5;btn.disabled=true;
-  let iv=setInterval(()=>{btn.innerText="Tunggu "+sec+" detik...";sec--;if(sec<0){clearInterval(iv);adStep++;document.getElementById("adN").innerText=adStep;if(adStep<3){btn.disabled=false;btn.innerText="Tonton Iklan "+(adStep+1)+"/3"}else{document.getElementById("adMdl").style.display="none";startM()}}},1e3);
-}
-function upd(){
-  let n=Date.now();
-  if(e>t){let u=Math.min(n,e),d=(u-t)/1e3;if(d>0)b+=d*R}
-  t=n;localStorage.setItem("pb",b);localStorage.setItem("pt",t);
-  document.getElementById("bal").innerText=b.toFixed(4);
-  let on=n<e;
-  document.getElementById("cr").className=on?"core on":"core";
-  document.getElementById("st").innerText=on?"SEDANG MINING":"MESIN MATI";
-  document.getElementById("tm").innerText=on?fmt(e-n):"00:00:00";
-  document.getElementById("sb").innerText=on?"Berjalan otomatis 12 jam":"Klik tombol di bawah";
-  document.getElementById("rt").innerText=on?"⚡ 18.00 $PAPUA / jam":"⚡ 0.00 $PAPUA / jam";
-  document.getElementById("mBtn").disabled=on;
-  document.getElementById("mBtn").innerText=on?"✓ MINING SEDANG BERJALAN":"⛏️ MULAI MINING (12 JAM)";
-}
-function startM(){e=Date.now()+M;t=Date.now();localStorage.setItem("pe",e);localStorage.setItem("pt",t);upd()}
-function rChk(){
-  let g=document.getElementById("gd");g.innerHTML="";
-  for(let i=0;i<7;i++)g.innerHTML+='<div class="day '+(i<s?"ok":"")+'">H'+(i+1)+'<br><b>+'+RW[i]+'</b></div>';
-  let w=lc&&(Date.now()-lc)<D,cb=document.getElementById("cBtn");
-  cb.disabled=w;cb.innerText=w?"Tunggu "+fmt(D-(Date.now()-lc)):"Absen Hari ke-"+(s%7+1)+" (+"+RW[s%7]+" $PAPUA)";
-}
+const AD=["https://google.com","https://google.com","https://google.com"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
+let b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,st=0;
+const fmt=m=>{if(m<=0)return"OFFLINE";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
+function sw(id,el){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('show'));document.getElementById('p-'+id).classList.add('show');if(el){document.querySelectorAll('.nit').forEach(n=>n.classList.remove('on'));el.classList.add('on')}}
+function clkM(){if(Date.now()<e)return alert("Mining sedang berjalan!");st=0;document.getElementById("adN").innerText=0;document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Tonton Iklan 1/3";document.getElementById("adMdl").style.display="flex"}
+function nextAd(){window.open(AD[st],"_blank");let btn=document.getElementById("adBtn"),sec=5;btn.disabled=true;let iv=setInterval(()=>{btn.innerText="Tunggu "+sec+"d...";sec--;if(sec<0){clearInterval(iv);st++;document.getElementById("adN").innerText=st;if(st<3){btn.disabled=false;btn.innerText="Tonton Iklan "+(st+1)+"/3"}else{document.getElementById("adMdl").style.display="none";e=Date.now()+M;t=Date.now();localStorage.setItem("pe",e);localStorage.setItem("pt",t);upd()}}},1e3)}
+function upd(){let n=Date.now();if(e>t){let u=Math.min(n,e),d=(u-t)/1e3;if(d>0)b+=d*R}t=n;localStorage.setItem("pb",b);localStorage.setItem("pt",t);document.getElementById("bal").innerText=b.toFixed(4);let on=n<e;document.getElementById("tm").innerText=on?fmt(e-n):"OFFLINE";document.getElementById("mLbl").innerText=on?"Mining...":"Start Mine";document.getElementById("mIco").className=on?"ico act":"ico glw";document.getElementById("rt").innerText=on?"⚡ Mining Aktif: 18.00 $PAPUA / jam":"Klik ikon Mining untuk mulai (12 Jam)"}
+function rChk(){let g=document.getElementById("gd");g.innerHTML="";for(let i=0;i<7;i++)g.innerHTML+='<div class="dbox '+(i<s?"ok":"")+'">H'+(i+1)+'<br>+'+RW[i]+'</div>';let w=lc&&(Date.now()-lc)<D,cb=document.getElementById("cBtn");cb.disabled=w;cb.innerText=w?"Tunggu "+fmt(D-(Date.now()-lc)):"Absen Hari ke-"+(s%7+1)+" (+"+RW[s%7]+" $PAPUA)"}
 function claimC(){let r=RW[s%7];b+=r;s=s%7+1;lc=Date.now();localStorage.setItem("pb",b);localStorage.setItem("ps",s);localStorage.setItem("pl",lc);alert("Berhasil +"+r+" $PAPUA!");rChk();upd()}
 function wd(){let w=document.getElementById("wl").value.trim();if(!w.startsWith("0x")||w.length<40)return alert("Alamat BSC tidak valid!");if(b<1e3)return alert("Minimal 1.000 $PAPUA!");alert("Penarikan "+b.toFixed(2)+" $PAPUA ke "+w+" dicatat! Kirim screenshot ke @PAPUA_AIRDROP");b=0;localStorage.setItem("pb",0);upd()}
 setInterval(()=>{upd();rChk()},1e3);upd();rChk();
