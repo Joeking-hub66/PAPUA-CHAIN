@@ -4,44 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PAPUA CHAIN</title>
+<script src="https://jsdelivr.net"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
 body{position:relative;background:linear-gradient(180deg,rgba(224,242,254,.92),rgba(186,230,253,.95)),url('image_fa256936.png') center/cover fixed;color:#0c4a6e;min-height:100vh;padding-bottom:105px}
-.top{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(56,189,248,.82),rgba(2,132,199,.88) 55%,rgba(3,105,161,.92)),url('image_fa256936.png') center/cover no-repeat;color:#fff;padding:20px 18px 66px;border-radius:0 0 28px 28px;box-shadow:0 10px 25px rgba(2,132,199,.35)}
+.auth-scr{position:fixed;inset:0;background:linear-gradient(160deg,rgba(3,105,161,.92),rgba(12,74,110,.96)),url('image_fa256936.png') center/cover;display:flex;justify-content:center;align-items:center;padding:20px;z-index:20}
+.acard{background:rgba(255,255,255,.97);border-radius:26px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;box-shadow:0 8px 18px rgba(0,0,0,.3);margin-bottom:10px}
+.tabs{display:flex;background:#e0f2fe;border-radius:12px;padding:4px;margin:14px 0}
+.tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
+.tab.on{background:#0284c7;color:#fff;box-shadow:0 3px 8px rgba(2,132,199,.3)}
+.top{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(56,189,248,.82),rgba(2,132,199,.88) 55%,rgba(3,105,161,.92)),url('image_fa256936.png') center/cover;color:#fff;padding:20px 18px 66px;border-radius:0 0 28px 28px;box-shadow:0 10px 25px rgba(2,132,199,.35)}
 .hdr,.prof{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hdr{margin-bottom:20px}
-.coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fef08a;box-shadow:0 5px 14px rgba(0,0,0,.45);background:#f59e0b}
-.bdg{background:rgba(255,255,255,.22);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:12px;text-align:right;font-size:10px}
+.coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fef08a;box-shadow:0 5px 14px rgba(0,0,0,.45)}
+.bdg{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:12px;text-align:right;font-size:10px}
 .bal{position:relative;z-index:2;text-align:center}
 .bnum{font-size:36px;font-weight:800;margin:4px 0;text-shadow:0 3px 10px rgba(3,105,161,.6)}
-.card{position:relative;z-index:3;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,249,255,.96));backdrop-filter:blur(6px);margin:-44px 16px 16px;border-radius:24px;padding:22px 12px;box-shadow:0 14px 30px rgba(2,132,199,.18)}
+.card{position:relative;z-index:3;background:rgba(255,255,255,.96);margin:-44px 16px 16px;border-radius:24px;padding:22px 12px;box-shadow:0 14px 30px rgba(2,132,199,.18)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 8px;text-align:center}
 .it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
 .tag{position:absolute;top:-13px;background:#0c4a6e;color:#bae6fd;font-size:9px;font-weight:800;padding:3px 8px;border-radius:9px;z-index:2}
-.ico{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#fff,#e0f2fe);color:#0284c7;display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:7px;border:1px solid #bae6fd;box-shadow:5px 7px 14px rgba(2,132,199,.16),-3px -3px 8px #fff,inset 0 -3px 5px rgba(56,189,248,.25)}
+.ico{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#fff,#e0f2fe);color:#0284c7;display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:7px;border:1px solid #bae6fd;box-shadow:5px 7px 14px rgba(2,132,199,.16),-3px -3px 8px #fff}
 .ico.act{background:linear-gradient(145deg,#0369a1,#0c4a6e);color:#fff;border-color:#38bdf8}
 .ico.glw{background:linear-gradient(145deg,#38bdf8,#0284c7 60%,#0369a1);color:#fff;border-color:#7dd3fc;box-shadow:5px 8px 18px rgba(2,132,199,.45)}
 .lbl{font-size:11px;font-weight:700;color:#0c4a6e}
-.pnl{display:none;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.14)}
+.pnl{display:none;background:rgba(255,255,255,.95);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.14)}
 .pnl.show{display:block}
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
 .dbox{background:#f8fafc;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
 .dbox.ok{background:#bae6fd;border-color:#0284c7;color:#0369a1;font-weight:700}
 .btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff}
 .btn:disabled{background:#cbd5e1;color:#64748b}
-input{width:100%;padding:10px;border-radius:10px;border:1px solid #bae6fd;margin:8px 0;font-size:13px;user-select:text}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text}
 .nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(180deg,#0369a1,#0c4a6e);border-radius:24px;padding:10px 8px;display:flex;justify-content:space-around;box-shadow:0 12px 25px rgba(12,74,110,.4);z-index:8}
 .nit{color:#bae6fd;font-size:11px;font-weight:700;text-align:center;cursor:pointer;padding:7px 14px;border-radius:16px;line-height:1.25}
 .nit span{display:block;font-size:22px;margin-bottom:2px}
-.nit.on{background:rgba(255,255,255,.24);color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.nit.on{background:rgba(255,255,255,.24);color:#fff}
 .mdl{display:none;position:fixed;inset:0;background:rgba(12,74,110,.85);justify-content:center;align-items:center;padding:18px;z-index:9}
 .mcard{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:300px;text-align:center}
 </style>
 </head>
 <body>
+<div class="auth-scr" id="authScr">
+  <div class="acard">
+    <img src="image_fa256936.png" class="acoin">
+    <h2 style="color:#0369a1;font-size:20px">PAPUA CHAIN</h2>
+    <p style="font-size:11px;color:#64748b">The Black Pearl Cloud Mining</p>
+    <div class="tabs"><div class="tab on" id="tIn" onclick="setMode('in')">SIGN IN</div><div class="tab" id="tUp" onclick="setMode('up')">SIGN UP</div></div>
+    <input id="aName" placeholder="Full Name (e.g. Andre Joeking)" style="display:none">
+    <input id="aMail" type="email" placeholder="Email Address">
+    <input id="aPass" type="password" placeholder="Password (min 6 chars)">
+    <button class="btn" id="aBtn" style="margin-top:8px" onclick="doAuth()">Sign In to Account</button>
+    <p id="aMsg" style="font-size:11px;color:#dc2626;margin-top:8px"></p>
+  </div>
+</div>
 <div class="top">
   <div class="hdr">
-    <div class="prof" onclick="editName()" style="cursor:pointer"><img src="image_fa256936.png" onerror="this.src='koin.png'" class="coin"><div><div style="font-size:10px;color:#e0f2fe">Welcome back</div><div style="font-size:14px;font-weight:800" id="uName">PAPUA Miner</div></div></div>
+    <div class="prof" onclick="doLogout()" style="cursor:pointer"><img src="image_fa256936.png" class="coin"><div><div style="font-size:10px;color:#e0f2fe">Welcome back</div><div style="font-size:14px;font-weight:800" id="uName">Miner</div></div></div>
     <div class="bdg"><div style="font-weight:700;color:#fef08a">● Mainnet</div><div>BSC BEP-20</div></div>
   </div>
   <div class="bal">
@@ -53,7 +73,7 @@ input{width:100%;padding:10px;border-radius:10px;border:1px solid #bae6fd;margin
 <div class="card"><div class="grid">
   <div class="it" onclick="clkM()"><div class="tag" id="tm">OFFLINE</div><div class="ico act" id="mIco">⛏️</div><div class="lbl" id="mLbl">Start Mine</div></div>
   <div class="it" onclick="sw('send')"><div class="ico">⬆️</div><div class="lbl">Send</div></div>
-  <div class="it" onclick="window.open('https://flap.sh/bnb/0xb8c666b0bb9c9f360b562b05c909d158aa147777?lang=en')"><div class="ico">💎</div><div class="lbl">Buy $PAPUA</div></div>
+  <div class="it" onclick="window.open('https://flap.sh')"><div class="ico">💎</div><div class="lbl">Buy $PAPUA</div></div>
   <div class="it" onclick="alert('PapuaPay is coming soon!')"><div class="ico">💳</div><div class="lbl">PapuaPay</div></div>
   <div class="it" onclick="alert('KYC Verified Automatically (Early Miner)')"><div class="ico">🛡️</div><div class="lbl">KYC</div></div>
   <div class="it" onclick="sw('airdrop')"><div class="ico glw">📡</div><div class="lbl" style="color:#0284c7">Airdrop</div></div>
@@ -68,27 +88,46 @@ input{width:100%;padding:10px;border-radius:10px;border:1px solid #bae6fd;margin
   <div class="nit" onclick="sw('team',this)"><span>👥</span>TEAM</div>
   <div class="nit" onclick="sw('swap',this)"><span>🔄</span>SWAP</div>
 </div>
-<div class="mdl" id="regMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Miner Registration</h3><p style="font-size:12px;color:#475569;margin-bottom:10px">Enter your name to start mining $PAPUA:</p><input id="regIn" placeholder="e.g. Andre Joeking"><button class="btn" onclick="saveReg()">Save & Start</button></div></div>
 <div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Mining Sponsor (<span id="adN">0</span>/3)</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">Complete 3 short ads to activate 12-hour mining.</p><button class="btn" id="adBtn" onclick="nextAd()">Watch Ad 1/3</button></div></div>
 <script>
+const sb=supabase.createClient("https://supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwZWxlbWxsZ2NhanRlem1weWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjk0MTEsImV4cCI6MjExMjg0NTQxMX0.lakC6RO7rf2hgafWzDBLXbDi_gFvcyDfMrxUOXOp7VM");
 const AD=["https://google.com","https://google.com","https://google.com"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
-let b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,st=0,un=localStorage.getItem("pun")||"",rc=localStorage.getItem("prc")||("PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase());
-localStorage.setItem("prc",rc);document.getElementById("refIn").value=location.origin+location.pathname+"?ref="+rc;
-if(!un){document.getElementById("regMdl").style.display="flex"}else{document.getElementById("uName").innerText=un}
-function saveReg(){let v=document.getElementById("regIn").value.trim();if(v.length<2)return alert("Please enter at least 2 characters!");un=v;localStorage.setItem("pun",un);document.getElementById("uName").innerText=un;document.getElementById("regMdl").style.display="none"}
-function editName(){document.getElementById("regIn").value=un;document.getElementById("regMdl").style.display="flex"}
+let uid="",b=0,e=0,t=Date.now(),s=0,lc=0,st=0,mode="in";
+function setMode(m){mode=m;document.getElementById("tIn").className=m=="in"?"tab on":"tab";document.getElementById("tUp").className=m=="up"?"tab on":"tab";document.getElementById("aName").style.display=m=="up"?"block":"none";document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";document.getElementById("aMsg").innerText=""}
+async function doAuth(){
+  let em=document.getElementById("aMail").value.trim(),pw=document.getElementById("aPass").value,nm=document.getElementById("aName").value.trim(),msg=document.getElementById("aMsg");
+  if(!em||pw.length<6)return msg.innerText="Enter valid email & min 6 char password!";
+  if(mode=="up"){
+    if(nm.length<2)return msg.innerText="Please enter your full name!";
+    let{data,error}=await sb.auth.signUp({email:em,password:pw});
+    if(error)return msg.innerText=error.message;
+    let rc="PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase();
+    await sb.from("miners").insert({id:data.user.id,name:nm,balance:0,end_time:0,streak:0,last_checkin:0,ref_code:rc});
+    loadUser(data.user.id);
+  }else{
+    let{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(error)return msg.innerText=error.message;
+    loadUser(data.user.id);
+  }
+}
+async function loadUser(id){
+  uid=id;let{data}=await sb.from("miners").select("*").eq("id",id).single();
+  if(data){document.getElementById("uName").innerText=data.name;b=+data.balance;e=+data.end_time;s=+data.streak;lc=+data.last_checkin;t=Date.now();document.getElementById("refIn").value=location.origin+location.pathname+"?ref="+data.ref_code}
+  document.getElementById("authScr").style.display="none";upd();rChk();
+}
+async function syncDB(){if(uid)await sb.from("miners").update({balance:b,end_time:e,streak:s,last_checkin:lc}).eq("id",uid)}
+async function doLogout(){if(confirm("Logout from your account?")){await sb.auth.signOut();location.reload()}}
+sb.auth.getSession().then(({data})=>{if(data.session)loadUser(data.session.user.id)});
 const fmt=m=>{if(m<=0)return"OFFLINE";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
 function sw(id,el){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('show'));document.getElementById('p-'+id).classList.add('show');document.querySelectorAll('.nit').forEach(n=>n.classList.remove('on'));if(el)el.classList.add('on')}
 function clkM(){if(Date.now()<e)return alert("Mining session is already active!");st=0;document.getElementById("adN").innerText=0;document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Watch Ad 1/3";document.getElementById("adMdl").style.display="flex"}
-function nextAd(){window.open(AD[st],"_blank");let btn=document.getElementById("adBtn"),sec=5;btn.disabled=true;let iv=setInterval(()=>{btn.innerText="Wait "+sec+"s...";sec--;if(sec<0){clearInterval(iv);st++;document.getElementById("adN").innerText=st;if(st<3){btn.disabled=false;btn.innerText="Watch Ad "+(st+1)+"/3"}else{document.getElementById("adMdl").style.display="none";e=Date.now()+M;t=Date.now();localStorage.setItem("pe",e);localStorage.setItem("pt",t);upd()}}},1e3)}
-function upd(){let n=Date.now();if(e>t){let u=Math.min(n,e),d=(u-t)/1e3;if(d>0)b+=d*R}t=n;localStorage.setItem("pb",b);localStorage.setItem("pt",t);document.getElementById("bal").innerText=b.toFixed(4);let on=n<e;document.getElementById("tm").innerText=on?fmt(e-n):"OFFLINE";document.getElementById("mLbl").innerText=on?"Mining...":"Start Mine";document.getElementById("mIco").className=on?"ico act":"ico glw";document.getElementById("rt").innerText=on?"⚡ Mining Active: 18.00 $PAPUA / hr":"Tap Mining icon to start (12 Hours)"}
+function nextAd(){window.open(AD[st],"_blank");let btn=document.getElementById("adBtn"),sec=5;btn.disabled=true;let iv=setInterval(()=>{btn.innerText="Wait "+sec+"s...";sec--;if(sec<0){clearInterval(iv);st++;document.getElementById("adN").innerText=st;if(st<3){btn.disabled=false;btn.innerText="Watch Ad "+(st+1)+"/3"}else{document.getElementById("adMdl").style.display="none";e=Date.now()+M;t=Date.now();syncDB();upd()}}},1e3)}
+function upd(){if(!uid)return;let n=Date.now();if(e>t){let u=Math.min(n,e),d=(u-t)/1e3;if(d>0)b+=d*R}t=n;document.getElementById("bal").innerText=b.toFixed(4);let on=n<e;document.getElementById("tm").innerText=on?fmt(e-n):"OFFLINE";document.getElementById("mLbl").innerText=on?"Mining...":"Start Mine";document.getElementById("mIco").className=on?"ico act":"ico glw";document.getElementById("rt").innerText=on?"⚡ Mining Active: 18.00 $PAPUA / hr":"Tap Mining icon to start (12 Hours)"}
 function rChk(){let g=document.getElementById("gd");g.innerHTML="";for(let i=0;i<7;i++)g.innerHTML+='<div class="dbox '+(i<s?"ok":"")+'">D'+(i+1)+'<br>+'+RW[i]+'</div>';let w=lc&&(Date.now()-lc)<D,cb=document.getElementById("cBtn");cb.disabled=w;cb.innerText=w?"Wait "+fmt(D-(Date.now()-lc)):"Check-in Day "+(s%7+1)+" (+"+RW[s%7]+" $PAPUA)"}
-function claimC(){let r=RW[s%7];b+=r;s=s%7+1;lc=Date.now();localStorage.setItem("pb",b);localStorage.setItem("ps",s);localStorage.setItem("pl",lc);alert("Success! +"+r+" $PAPUA added.");rChk();upd()}
+function claimC(){let r=RW[s%7];b+=r;s=s%7+1;lc=Date.now();syncDB();alert("Success! +"+r+" $PAPUA added.");rChk();upd()}
 function cpRef(){navigator.clipboard.writeText(document.getElementById("refIn").value);alert("Referral link copied!")}
 function calcSw(){let v=+document.getElementById("swIn").value||0;document.getElementById("usdtOut").innerText=(v*0.001).toFixed(2)}
-function doSw(){let v=+document.getElementById("swIn").value||0;if(v<1e3)return alert("Minimum swap is 1,000 $PAPUA!");if(v>b)return alert("Insufficient $PAPUA balance!");b-=v;localStorage.setItem("pb",b);upd();alert("Swapped "+v+" $PAPUA to "+(v*0.001).toFixed(2)+" USDT successfully!")}
-function wd(){let w=document.getElementById("wl").value.trim();if(!w.startsWith("0x")||w.length<40)return alert("Invalid BSC address!");if(b<1e3)return alert("Minimum withdrawal is 1,000 $PAPUA!");alert("Withdrawal of "+b.toFixed(2)+" $PAPUA to "+w+" submitted! Send screenshot to @PAPUA_AIRDROP");b=0;localStorage.setItem("pb",0);upd()}
-setInterval(()=>{upd();rChk()},1e3);upd();rChk();
-</script>
-</body>
-</html>
+function doSw(){let v=+document.getElementById("swIn").value||0;if(v<1e3)return alert("Minimum swap is 1,000 $PAPUA!");if(v>b)return alert("Insufficient $PAPUA balance!");b-=v;syncDB();upd();alert("Swapped "+v+" $PAPUA to "+(v*0.001).toFixed(2)+" USDT successfully!")}
+function wd(){let w=document.getElementById("wl").value.trim();if(!w.startsWith("0x")||w.length<40)return alert("Invalid BSC address!");if(b<1e3)return alert("Minimum withdrawal is 1,000 $PAPUA!");alert("Withdrawal of "+b.toFixed(2)+" $PAPUA to "+w+" submitted! Send screenshot to @PAPUA_AIRDROP");b=0;syncDB();upd()}
+setInterval(()=>{upd();rChk()},1e3);setInterval(syncDB,15000);
+  
