@@ -4,24 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PAPUA CHAIN</title>
-<script src="https://jsdelivr.net"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
-body{position:relative;background:linear-gradient(180deg,rgba(224,242,254,.92),rgba(186,230,253,.95)),url('image_fa256936.png') center/cover fixed;color:#0c4a6e;min-height:100vh;padding-bottom:105px}
-.auth-scr{position:fixed;inset:0;background:linear-gradient(160deg,rgba(3,105,161,.92),rgba(12,74,110,.96)),url('image_fa256936.png') center/cover;display:flex;justify-content:center;align-items:center;padding:20px;z-index:20}
-.acard{background:rgba(255,255,255,.97);border-radius:26px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.35)}
-.acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;box-shadow:0 8px 18px rgba(0,0,0,.3);margin-bottom:10px}
+body{background:linear-gradient(180deg,#e0f2fe,#bae6fd);color:#0c4a6e;min-height:100vh;padding-bottom:105px}
+.auth-scr{position:fixed;inset:0;background:linear-gradient(160deg,#0369a1,#0c4a6e);display:flex;justify-content:center;align-items:center;padding:20px;z-index:20}
+.acard{background:#fff;border-radius:26px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;box-shadow:0 8px 18px rgba(0,0,0,.3);margin-bottom:10px;background:#f59e0b}
 .tabs{display:flex;background:#e0f2fe;border-radius:12px;padding:4px;margin:14px 0}
 .tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
 .tab.on{background:#0284c7;color:#fff;box-shadow:0 3px 8px rgba(2,132,199,.3)}
-.top{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(56,189,248,.82),rgba(2,132,199,.88) 55%,rgba(3,105,161,.92)),url('image_fa256936.png') center/cover;color:#fff;padding:20px 18px 66px;border-radius:0 0 28px 28px;box-shadow:0 10px 25px rgba(2,132,199,.35)}
+.top{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(56,189,248,.85),rgba(2,132,199,.9) 55%,rgba(3,105,161,.95)),url('image_fa256936.png') center/cover;color:#fff;padding:20px 18px 66px;border-radius:0 0 28px 28px;box-shadow:0 10px 25px rgba(2,132,199,.35)}
 .hdr,.prof{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hdr{margin-bottom:20px}
-.coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fef08a;box-shadow:0 5px 14px rgba(0,0,0,.45)}
+.coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fef08a;box-shadow:0 5px 14px rgba(0,0,0,.45);background:#f59e0b}
 .bdg{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:12px;text-align:right;font-size:10px}
 .bal{position:relative;z-index:2;text-align:center}
 .bnum{font-size:36px;font-weight:800;margin:4px 0;text-shadow:0 3px 10px rgba(3,105,161,.6)}
-.card{position:relative;z-index:3;background:rgba(255,255,255,.96);margin:-44px 16px 16px;border-radius:24px;padding:22px 12px;box-shadow:0 14px 30px rgba(2,132,199,.18)}
+.card{position:relative;z-index:3;background:#fff;margin:-44px 16px 16px;border-radius:24px;padding:22px 12px;box-shadow:0 14px 30px rgba(2,132,199,.18)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 8px;text-align:center}
 .it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
 .tag{position:absolute;top:-13px;background:#0c4a6e;color:#bae6fd;font-size:9px;font-weight:800;padding:3px 8px;border-radius:9px;z-index:2}
@@ -29,7 +28,7 @@ body{position:relative;background:linear-gradient(180deg,rgba(224,242,254,.92),r
 .ico.act{background:linear-gradient(145deg,#0369a1,#0c4a6e);color:#fff;border-color:#38bdf8}
 .ico.glw{background:linear-gradient(145deg,#38bdf8,#0284c7 60%,#0369a1);color:#fff;border-color:#7dd3fc;box-shadow:5px 8px 18px rgba(2,132,199,.45)}
 .lbl{font-size:11px;font-weight:700;color:#0c4a6e}
-.pnl{display:none;background:rgba(255,255,255,.95);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.14)}
+.pnl{display:none;background:#fff;margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.14)}
 .pnl.show{display:block}
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
 .dbox{background:#f8fafc;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
@@ -89,35 +88,42 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin
   <div class="nit" onclick="sw('swap',this)"><span>🔄</span>SWAP</div>
 </div>
 <div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Mining Sponsor (<span id="adN">0</span>/3)</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">Complete 3 short ads to activate 12-hour mining.</p><button class="btn" id="adBtn" onclick="nextAd()">Watch Ad 1/3</button></div></div>
+<script src="https://jsdelivr.net"></script>
 <script>
-const sb=supabase.createClient("https://supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwZWxlbWxsZ2NhanRlem1weWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjk0MTEsImV4cCI6MjExMjg0NTQxMX0.lakC6RO7rf2hgafWzDBLXbDi_gFvcyDfMrxUOXOp7VM");
+const SB_URL="https://supabase.co",SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwZWxlbWxsZ2NhanRlem1weWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjk0MTEsImV4cCI6MjExMjg0NTQxMX0.lakC6RO7rf2hgafWzDBLXbDi_gFvcyDfMrxUOXOp7VM";
+let sb=null;const initSB=()=>{if(!sb&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY);return sb};
 const AD=["https://google.com","https://google.com","https://google.com"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
 let uid="",b=0,e=0,t=Date.now(),s=0,lc=0,st=0,mode="in";
 function setMode(m){mode=m;document.getElementById("tIn").className=m=="in"?"tab on":"tab";document.getElementById("tUp").className=m=="up"?"tab on":"tab";document.getElementById("aName").style.display=m=="up"?"block":"none";document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";document.getElementById("aMsg").innerText=""}
 async function doAuth(){
-  let em=document.getElementById("aMail").value.trim(),pw=document.getElementById("aPass").value,nm=document.getElementById("aName").value.trim(),msg=document.getElementById("aMsg");
+  let client=initSB(),btn=document.getElementById("aBtn"),msg=document.getElementById("aMsg");
+  if(!client)return msg.innerText="Connecting to server, tap again in 2s...";
+  let em=document.getElementById("aMail").value.trim(),pw=document.getElementById("aPass").value,nm=document.getElementById("aName").value.trim();
   if(!em||pw.length<6)return msg.innerText="Enter valid email & min 6 char password!";
-  if(mode=="up"){
-    if(nm.length<2)return msg.innerText="Please enter your full name!";
-    let{data,error}=await sb.auth.signUp({email:em,password:pw});
-    if(error)return msg.innerText=error.message;
-    let rc="PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase();
-    await sb.from("miners").insert({id:data.user.id,name:nm,balance:0,end_time:0,streak:0,last_checkin:0,ref_code:rc});
-    loadUser(data.user.id);
-  }else{
-    let{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
-    if(error)return msg.innerText=error.message;
-    loadUser(data.user.id);
-  }
+  btn.disabled=true;btn.innerText="Processing...";msg.innerText="";
+  try{
+    if(mode=="up"){
+      if(nm.length<2)throw new Error("Please enter your full name!");
+      let{data,error}=await client.auth.signUp({email:em,password:pw});
+      if(error)throw error;
+      let rc="PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase();
+      await client.from("miners").insert({id:data.user.id,name:nm,balance:0,end_time:0,streak:0,last_checkin:0,ref_code:rc});
+      loadUser(data.user.id);
+    }else{
+      let{data,error}=await client.auth.signInWithPassword({email:em,password:pw});
+      if(error)throw error;
+      loadUser(data.user.id);
+    }
+  }catch(err){msg.innerText=err.message;btn.disabled=false;btn.innerText=mode=="in"?"Sign In to Account":"Create Miner Account"}
 }
 async function loadUser(id){
-  uid=id;let{data}=await sb.from("miners").select("*").eq("id",id).single();
+  uid=id;let{data}=await initSB().from("miners").select("*").eq("id",id).single();
   if(data){document.getElementById("uName").innerText=data.name;b=+data.balance;e=+data.end_time;s=+data.streak;lc=+data.last_checkin;t=Date.now();document.getElementById("refIn").value=location.origin+location.pathname+"?ref="+data.ref_code}
   document.getElementById("authScr").style.display="none";upd();rChk();
 }
-async function syncDB(){if(uid)await sb.from("miners").update({balance:b,end_time:e,streak:s,last_checkin:lc}).eq("id",uid)}
-async function doLogout(){if(confirm("Logout from your account?")){await sb.auth.signOut();location.reload()}}
-sb.auth.getSession().then(({data})=>{if(data.session)loadUser(data.session.user.id)});
+async function syncDB(){if(uid&&initSB())await sb.from("miners").update({balance:b,end_time:e,streak:s,last_checkin:lc}).eq("id",uid)}
+async function doLogout(){if(confirm("Logout from your account?")){if(initSB())await sb.auth.signOut();location.reload()}}
+window.addEventListener("load",()=>{if(initSB())sb.auth.getSession().then(({data})=>{if(data.session)loadUser(data.session.user.id)})});
 const fmt=m=>{if(m<=0)return"OFFLINE";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
 function sw(id,el){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('show'));document.getElementById('p-'+id).classList.add('show');document.querySelectorAll('.nit').forEach(n=>n.classList.remove('on'));if(el)el.classList.add('on')}
 function clkM(){if(Date.now()<e)return alert("Mining session is already active!");st=0;document.getElementById("adN").innerText=0;document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Watch Ad 1/3";document.getElementById("adMdl").style.display="flex"}
@@ -129,5 +135,4 @@ function cpRef(){navigator.clipboard.writeText(document.getElementById("refIn").
 function calcSw(){let v=+document.getElementById("swIn").value||0;document.getElementById("usdtOut").innerText=(v*0.001).toFixed(2)}
 function doSw(){let v=+document.getElementById("swIn").value||0;if(v<1e3)return alert("Minimum swap is 1,000 $PAPUA!");if(v>b)return alert("Insufficient $PAPUA balance!");b-=v;syncDB();upd();alert("Swapped "+v+" $PAPUA to "+(v*0.001).toFixed(2)+" USDT successfully!")}
 function wd(){let w=document.getElementById("wl").value.trim();if(!w.startsWith("0x")||w.length<40)return alert("Invalid BSC address!");if(b<1e3)return alert("Minimum withdrawal is 1,000 $PAPUA!");alert("Withdrawal of "+b.toFixed(2)+" $PAPUA to "+w+" submitted! Send screenshot to @PAPUA_AIRDROP");b=0;syncDB();upd()}
-setInterval(()=>{upd();rChk()},1e3);setInterval(syncDB,15000);
-  
+setInterval(()=>{upd();rChk()},1e3);setInterval(syncDB,15000);                                                                                                                                                                                                                                            
