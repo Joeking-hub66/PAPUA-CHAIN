@@ -92,7 +92,13 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin
 const URL="https://"+"wpelemllgcajtezmpyax"+".supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndwZWxlbWxsZ2NhanRlem1weWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjk0MTEsImV4cCI6MjExMjg0NTQxMX0.lakC6RO7rf2hgafWzDBLXbDi_gFvcyDfMrxUOXOp7VM";
 const AD=["https://google.com","https://google.com","https://google.com"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
 let uid=localStorage.getItem("p_uid")||"",tok=localStorage.getItem("p_tok")||"",b=0,e=0,t=Date.now(),s=0,lc=0,st=0,mode="in";
-const api=(p,m,d)=>fetch(URL+p,{method:m,headers:{"apikey":KEY,"Authorization":"Bearer "+(tok||KEY),"Content-Type":"application/json","Prefer":"return=representation"},body:d?JSON.stringify(d):null}).then(r=>r.json());
+async function api(p,m,d){
+  let ctrl=new AbortController(),id=setTimeout(()=>ctrl.abort(),8000);
+  try{
+    let r=await fetch(URL+p,{method:m,signal:ctrl.signal,headers:{"apikey":KEY,"Authorization":"Bearer "+(tok||KEY),"Content-Type":"application/json","Prefer":"return=representation"},body:d?JSON.stringify(d):null});
+    clearTimeout(id);return await r.json();
+  }catch(err){clearTimeout(id);throw new Error("Server timeout / jaringan lambat, coba lagi!")}
+}
 function setMode(m){mode=m;document.getElementById("tIn").className=m=="in"?"tab on":"tab";document.getElementById("tUp").className=m=="up"?"tab on":"tab";document.getElementById("aName").style.display=m=="up"?"block":"none";document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";document.getElementById("aMsg").innerText=""}
 async function doAuth(){
   let em=document.getElementById("aMail").value.trim(),pw=document.getElementById("aPass").value,nm=document.getElementById("aName").value.trim(),msg=document.getElementById("aMsg"),btn=document.getElementById("aBtn");
@@ -103,20 +109,24 @@ async function doAuth(){
       if(nm.length<2)throw new Error("Please enter your full name!");
       let res=await api("/auth/v1/signup","POST",{email:em,password:pw});
       if(res.error||res.msg)throw new Error(res.msg||res.error_description||"Sign up failed");
+      if(!res.access_token)throw new Error("Matikan 'Confirm email' di Supabase Auth > Providers > Email!");
       uid=res.user.id;tok=res.access_token;let rc="PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase();
-      await api("/rest/v1/miners","POST",{id:uid,name:nm,balance:0,end_time:0,streak:0,last_checkin:0,ref_code:rc});
+      let ins=await api("/rest/v1/miners","POST",{id:uid,name:nm,balance:0,end_time:0,streak:0,last_checkin:0,ref_code:rc});
+      if(ins&&ins.message)throw new Error("Tabel miners belum dibuat: "+ins.message);
     }else{
       let res=await api("/auth/v1/token?grant_type=password","POST",{email:em,password:pw});
       if(res.error||res.msg)throw new Error(res.error_description||res.msg||"Invalid email or password");
       uid=res.user.id;tok=res.access_token;
     }
-    localStorage.setItem("p_uid",uid);localStorage.setItem("p_tok",tok);loadUser();
+    localStorage.setItem("p_uid",uid);localStorage.setItem("p_tok",tok);await loadUser();
   }catch(err){msg.innerText=err.message;btn.disabled=false;btn.innerText=mode=="in"?"Sign In to Account":"Create Miner Account"}
 }
 async function loadUser(){
   if(!uid)return;
-  let rows=await api("/rest/v1/miners?id=eq."+uid,"GET");
-  if(rows&&rows[0]){let d=rows[0];document.getElementById("uName").innerText=d.name;b=+d.balance;e=+d.end_time;s=+d.streak;lc=+d.last_checkin;t=Date.now();document.getElementById("refIn").value=location.origin+location.pathname+"?ref="+d.ref_code;document.getElementById("authScr").style.display="none";upd();rChk()}else{localStorage.removeItem("p_uid")}
+  try{
+    let rows=await api("/rest/v1/miners?id=eq."+uid,"GET");
+    if(rows&&rows[0]){let d=rows[0];document.getElementById("uName").innerText=d.name;b=+d.balance;e=+d.end_time;s=+d.streak;lc=+d.last_checkin;t=Date.now();document.getElementById("refIn").value=location.origin+location.pathname+"?ref="+d.ref_code;document.getElementById("authScr").style.display="none";upd();rChk()}else{localStorage.removeItem("p_uid")}
+  }catch(e){localStorage.removeItem("p_uid")}
 }
 function syncDB(){if(uid)api("/rest/v1/miners?id=eq."+uid,"PATCH",{balance:b,end_time:e,streak:s,last_checkin:lc})}
 function doLogout(){if(confirm("Logout from your account?")){localStorage.removeItem("p_uid");localStorage.removeItem("p_tok");location.reload()}}
