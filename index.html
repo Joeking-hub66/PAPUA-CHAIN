@@ -305,7 +305,6 @@
     let mode = "in";
     const MINE_RATE = 0.0025;
     let lastTick = Date.now();
-    let lastCloudSave = 0;
     let wheelDeg = 0;
     let isSpinning = false;
     const urlParams = new URLSearchParams(window.location.search);
@@ -344,13 +343,28 @@
       opt.headers = Object.assign({
         "apikey": SB_KEY,
         "Authorization": "Bearer " + SB_KEY,
-        "Content-Type": "application/json",
-        "Prefer": "return=representation"
+        "Content-Type": "application/json"
       }, opt.headers || {});
       let res = await fetch(SB_URL + "/rest/v1/" + path, opt);
       let txt = await res.text();
       if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
       return txt ? JSON.parse(txt) : [];
+    }
+
+    async function sbRpc(fnName, params = {}) {
+      let res = await fetch(SB_URL + "/rest/v1/rpc/" + fnName, {
+        method: "POST",
+        headers: {
+          "apikey": SB_KEY,
+          "Authorization": "Bearer " + SB_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(params)
+      });
+      let txt = await res.text();
+      let data = txt ? JSON.parse(txt) : {};
+      if (!res.ok) throw new Error(data.message || "Server rejected request");
+      return data;
     }
           function setMode(m) {
       mode = m;
@@ -363,28 +377,6 @@
       }
       document.getElementById("aBtn").innerText = m === "in" ? "Sign In to Account" : "Create Miner Account";
       document.getElementById("aMsg").innerText = "";
-    }
-
-    async function rewardReferrer(refInput) {
-      if (!refInput) return;
-      let cleanRef = refInput.trim().toLowerCase();
-      try {
-        let allUsers = await sbFetch("miners?select=email,name,balance,ref_code,ref_count");
-        if (!Array.isArray(allUsers)) return;
-        let inviter = allUsers.find(u => {
-          let uClean = (u.name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-          let uCode = (u.ref_code || "").toLowerCase();
-          return uClean === cleanRef || uCode === cleanRef;
-        });
-        if (inviter) {
-          let newBal = (parseFloat(inviter.balance) || 0) + 100;
-          let newCnt = (parseInt(inviter.ref_count) || 0) + 1;
-          await sbFetch("miners?email=eq." + encodeURIComponent(inviter.email), {
-            method: "PATCH",
-            body: JSON.stringify({ balance: newBal, ref_count: newCnt })
-          });
-        }
-      } catch (err) {}
     }
 
     async function doAuth() {
@@ -400,45 +392,25 @@
       btn.innerText = "Connecting to Cloud...";
       msg.innerText = "";
       try {
-        let rows = await sbFetch("miners?email=eq." + encodeURIComponent(em));
         if (mode === "up") {
-          if (Array.isArray(rows) && rows.length > 0) {
-            btn.disabled = false;
-            btn.innerText = "Create Miner Account";
-            return msg.innerText = "Email already registered! Please Sign In.";
-          }
           let rc = "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
-          let newUser = {
-            email: em, password: pw, name: nm, balance: 0, mine_end: 0,
-            streak: 0, total_days: 0, last_claim: 0, wallet: "", kyc_ok: false,
-            kyc_status: "none", ref_code: rc, ref_count: 0, stake_amt: 0, stake_end: 0, last_spin: 0
-          };
-          await sbFetch("miners", { method: "POST", body: JSON.stringify(newUser) });
-          if (rf) await rewardReferrer(rf);
-          loadUserData(newUser);
+          let user = await sbRpc("rpc_register", {
+            p_email: em, p_password: pw, p_name: nm, p_ref_code: rc, p_inviter: rf
+          });
+          loadUserData(user);
         } else {
-          if (!Array.isArray(rows) || rows.length === 0) {
-            btn.disabled = false;
-            btn.innerText = "Sign In to Account";
-            return msg.innerText = "Account not found! Please Register first.";
-          }
-          let userRow = rows[0];
-          if (userRow.password !== pw) {
-            btn.disabled = false;
-            btn.innerText = "Sign In to Account";
-            return msg.innerText = "Wrong password!";
-          }
-          loadUserData(userRow);
+          let user = await sbRpc("rpc_login", { p_email: em, p_password: pw });
+          loadUserData(user);
         }
       } catch (err) {
-        msg.innerText = "Error: " + (err.message || "Connection failed. Try again.");
+        msg.innerText = err.message || "Connection failed. Try again.";
       }
       btn.disabled = false;
       btn.innerText = mode === "in" ? "Sign In to Account" : "Create Miner Account";
     }
 
     function loadUserData(u) {
-      if (!u) return;
+      if (!u || !u.email) return;
       uEmail = u.email;
       uPassSaved = u.password;
       b = parseFloat(u.balance) || 0;
@@ -485,12 +457,12 @@
       updSpinUI();
     }
 
-    async function doLogout() {
-      await syncDB(true);
+    function doLogout() {
       closeProf();
       localStorage.removeItem("p_em");
       localStorage.removeItem("p_pw");
       uEmail = "";
+      uPassSaved = "";
       document.getElementById("uPass").value = "";
       document.getElementById("aMsg").innerText = "";
       document.getElementById("authScr").style.display = "flex";
@@ -510,15 +482,7 @@
       updNotifUI();
       if (nextState) {
         if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
-        if (!localStorage.getItem("p_nbonus_" + uEmail)) {
-          localStorage.setItem("p_nbonus_" + uEmail, "1");
-          b += 0.3;
-          syncDB(true);
-          upd();
-          showNotif("Reminder Active!", "Mining Reminder turned ON! (+0.3000 $PAPUA Bonus added)");
-        } else {
-          showNotif("Reminder Active!", "Mining Reminder Notification is ON.");
-        }
+        showNotif("Reminder Active!", "Mining Reminder Notification is ON.");
       } else {
         showNotif("Reminder Off", "Mining Reminder Notification is turned OFF.");
       }
@@ -537,14 +501,15 @@
       let cur = localStorage.getItem("p_name") || "";
       let nm = prompt("Enter new Miner Name:", cur);
       if (nm && nm.trim().length >= 2) {
-        let cleanNm = nm.trim();
-        let cleanUser = cleanNm.toLowerCase().replace(/[^a-z0-9]/g, "");
-        localStorage.setItem("p_name", cleanNm);
-        document.getElementById("hName").innerText = cleanNm;
-        document.getElementById("pTitle").innerText = cleanNm;
-        document.getElementById("refIn").value = BASE_URL + cleanUser;
-        await syncDB(true);
-        showNotif("Profile Updated", "Your Miner Name and Referral Link have been updated!");
+        try {
+          let user = await sbRpc("rpc_update_profile", {
+            p_email: uEmail, p_password: uPassSaved, p_name: nm.trim()
+          });
+          loadUserData(user);
+          showNotif("Profile Updated", "Your Miner Name and Referral Link have been updated!");
+        } catch (err) {
+          showNotif("Error", err.message);
+        }
       }
     }
 
@@ -562,14 +527,18 @@
       document.getElementById("adMdl").style.display = "flex";
     }
 
-    function startMineNow() {
+    async function startMineNow() {
       document.getElementById("adMdl").style.display = "none";
       try { window.open(AD_LINK, "_blank"); } catch (err) {}
-      e = Date.now() + (12 * 3600 * 1000);
-      lastTick = Date.now();
-      localStorage.removeItem("p_rSent");
-      syncDB(true);
-      upd();
+      try {
+        let user = await sbRpc("rpc_sync_mine", {
+          p_email: uEmail, p_password: uPassSaved, p_start_new: true
+        });
+        localStorage.removeItem("p_rSent");
+        loadUserData(user);
+      } catch (err) {
+        showNotif("Mining Info", err.message);
+      }
     }
 
     function syncLocalOnly() {
@@ -585,43 +554,10 @@
       localStorage.setItem("p_spin", lastSpin);
     }
 
-    async function syncDB(force = false) {
-      syncLocalOnly();
-      if (!uEmail) return;
-      let now = Date.now();
-      if (!force && (now - lastCloudSave) < 10000) return;
-      lastCloudSave = now;
-      try {
-        await sbFetch("miners?email=eq." + encodeURIComponent(uEmail), {
-          method: "PATCH",
-          body: JSON.stringify({
-            name: localStorage.getItem("p_name") || "Miner",
-            balance: parseFloat(b.toFixed(4)),
-            mine_end: e,
-            streak: st,
-            total_days: st,
-            last_claim: lt,
-            wallet: myWl,
-            kyc_ok: (kycStatus === "approved"),
-            kyc_status: kycStatus,
-            ref_count: refCnt,
-            stake_amt: stkAmt,
-            stake_end: stkEnd,
-            last_spin: lastSpin
-          })
-        });
-      } catch (err) {}
-    }
-
     function upd() {
       let now = Date.now();
       let diff = e - now;
       if (diff > 0) {
-        let elapsedSec = (now - lastTick) / 1000;
-        if (elapsedSec > 0 && elapsedSec < 30) {
-          b += elapsedSec * MINE_RATE;
-          syncDB(false);
-        }
         lastTick = now;
         let h = Math.floor(diff / 3600000);
         let m = Math.floor((diff % 3600000) / 60000);
@@ -631,6 +567,9 @@
         document.getElementById("mIco").classList.add("act");
         document.getElementById("mLbl").innerText = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
         document.getElementById("rt").innerText = "Mining Active • +0.0025 $PAPUA/sec";
+        let liveBal = Math.max(0, b - ((diff / 1000) * MINE_RATE));
+        document.getElementById("bal").innerText = liveBal.toFixed(4);
+        document.getElementById("wBal").innerText = liveBal.toFixed(4) + " $PAPUA";
       } else {
         lastTick = now;
         document.getElementById("mTag").innerText = "OFFLINE";
@@ -638,14 +577,13 @@
         document.getElementById("mIco").classList.remove("act");
         document.getElementById("mLbl").innerText = "Start Mine";
         document.getElementById("rt").innerText = "Tap Mining icon to start (12 Hours)";
+        document.getElementById("bal").innerText = b.toFixed(4);
+        document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA";
         if (e > 0 && !localStorage.getItem("p_rSent")) {
           localStorage.setItem("p_rSent", "1");
-          syncDB(true);
           sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
         }
       }
-      document.getElementById("bal").innerText = b.toFixed(4);
-      document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA";
       }
           function updStakeUI() {
       document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
@@ -673,30 +611,30 @@
     async function doStake() {
       let amt = parseFloat(document.getElementById("stkIn").value);
       if (isNaN(amt) || amt < 50) return showNotif("Minimum 50 $PAPUA", "Please enter at least 50.0000 $PAPUA to stake.");
-      if (amt > b) return showNotif("Insufficient Balance", "Your available balance is " + b.toFixed(4) + " $PAPUA.");
-      b = parseFloat((b - amt).toFixed(4));
-      stkAmt = parseFloat(amt.toFixed(4));
-      stkEnd = Date.now() + (7 * 86400 * 1000);
-      document.getElementById("stkIn").value = "";
-      await syncDB(true);
-      upd();
-      updStakeUI();
-      showNotif("Staking Active!", "Successfully staked " + stkAmt.toFixed(4) + " $PAPUA for 7 days (+5% reward)!");
+      try {
+        let user = await sbRpc("rpc_stake", {
+          p_email: uEmail, p_password: uPassSaved, p_amount: amt
+        });
+        document.getElementById("stkIn").value = "";
+        loadUserData(user);
+        showNotif("Staking Active!", "Successfully staked " + amt.toFixed(4) + " $PAPUA for 7 days (+5% reward)!");
+      } catch (err) {
+        showNotif("Staking Failed", err.message);
+      }
     }
 
     async function claimStake() {
-      if (stkAmt <= 0 || Date.now() < stkEnd) return;
-      let totalReturn = parseFloat((stkAmt * 1.05).toFixed(4));
-      b = parseFloat((b + totalReturn).toFixed(4));
-      stkAmt = 0;
-      stkEnd = 0;
-      await syncDB(true);
-      upd();
-      updStakeUI();
-      showNotif("Staking Claimed!", "Received " + totalReturn.toFixed(4) + " $PAPUA (Principal + 5% Profit)!");
-    }
-
-    function updSpinUI() {
+      try {
+        let user = await sbRpc("rpc_claim_stake", {
+          p_email: uEmail, p_password: uPassSaved
+        });
+        loadUserData(user);
+        showNotif("Staking Claimed!", "Principal + 5% Profit has been added to your balance!");
+      } catch (err) {
+        showNotif("Claim Failed", err.message);
+      }
+      }
+          function updSpinUI() {
       let now = Date.now();
       let cd = (lastSpin + 86400000) - now;
       let freeBtn = document.getElementById("spinFreeBtn");
@@ -711,7 +649,7 @@
       }
     }
 
-    function doSpin(isAdSpin) {
+    async function doSpin(isAdSpin) {
       if (isSpinning) return;
       if (!isAdSpin && Date.now() < (lastSpin + 86400000)) return updSpinUI();
       if (isAdSpin) {
@@ -723,23 +661,27 @@
       freeBtn.disabled = true;
       adBtn.disabled = true;
       document.getElementById("spinCd").innerText = "Spinning the wheel...";
-      const prizes = new Array(5, 15, 25, 50, 100, 250);
-      const idx = Math.floor(Math.random() * prizes.length);
-      const won = prizes[idx];
-      wheelDeg += 1440 + (idx * 60) + 30;
-      document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
-      setTimeout(async () => {
-        b = parseFloat((b + won).toFixed(4));
-        if (!isAdSpin) lastSpin = Date.now();
+      try {
+        let res = await sbRpc("rpc_spin_wheel", {
+          p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin
+        });
+        wheelDeg += 1440 + (res.idx * 60) + 30;
+        document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+        setTimeout(() => {
+          isSpinning = false;
+          adBtn.disabled = false;
+          loadUserData(res.user);
+          showNotif("🎉 Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
+        }, 3200);
+      } catch (err) {
         isSpinning = false;
         adBtn.disabled = false;
-        await syncDB(true);
-        upd();
         updSpinUI();
-        showNotif("🎉 Lucky Spin Winner!", "Congratulations! You won +" + won.toFixed(4) + " $PAPUA from the Lucky Wheel!");
-      }, 3200);
+        showNotif("Spin Info", err.message);
       }
-          function rChk() {
+    }
+
+    function rChk() {
       let g = document.getElementById("gd");
       g.innerHTML = "";
       let cycleDay = st % 7 === 0 && st > 0 ? 7 : st % 7;
@@ -752,26 +694,32 @@
       document.getElementById("cBtn").innerText = canClaim ? "Claim Daily Check-in (+15.0000 $PAPUA)" : "Come back tomorrow!";
     }
 
-    function claim() {
+    async function claim() {
       if ((Date.now() - lt) < 86400000) return;
-      st += 1;
-      lt = Date.now();
-      b += 15;
-      syncDB(true);
-      upd();
-      rChk();
-      chkKyc();
-      showNotif("Check-in Success!", "Day " + st + " completed! +15.0000 $PAPUA added to your balance.");
-    }
-
-    function saveWl() {
+      document.getElementById("cBtn").disabled = true;
+      try {
+        let user = await sbRpc("rpc_claim_checkin", {
+          p_email: uEmail, p_password: uPassSaved
+        });
+        loadUserData(user);
+        showNotif("Check-in Success!", "Day " + st + " completed! +15.0000 $PAPUA added to your balance.");
+      } catch (err) {
+        rChk();
+        showNotif("Check-in Info", err.message);
+      }
+      }
+          async function saveWl() {
       let val = document.getElementById("wl").value.trim();
       if (!val.startsWith("0x") || val.length < 40) return showNotif("Invalid Address", "Please enter a valid BSC (BEP-20) wallet address starting with 0x...");
-      myWl = val;
-      document.getElementById("wSaved").innerText = "Registered Wallet: " + myWl;
-      syncDB(true);
-      chkKyc();
-      showNotif("Wallet Saved", "Your BSC (BEP-20) wallet address has been saved to Cloud!");
+      try {
+        let user = await sbRpc("rpc_update_profile", {
+          p_email: uEmail, p_password: uPassSaved, p_wallet: val
+        });
+        loadUserData(user);
+        showNotif("Wallet Saved", "Your BSC (BEP-20) wallet address has been saved to Cloud!");
+      } catch (err) {
+        showNotif("Error", err.message);
+      }
     }
 
     function cpRcv() {
@@ -800,65 +748,35 @@
     }
 
     async function refreshBal() {
-      if (!uEmail) return;
+      if (!uEmail || !uPassSaved) return;
       try {
-        let rows = await sbFetch("miners?email=eq." + encodeURIComponent(uEmail));
-        if (Array.isArray(rows) && rows.length > 0) {
-          let u = rows[0];
-          let cloudBal = parseFloat(u.balance) || 0;
-          let cloudRef = parseInt(u.ref_count) || 0;
-          if (cloudBal > b) b = cloudBal;
-          if (cloudRef > refCnt) refCnt = cloudRef;
-          kycStatus = u.kyc_status || kycStatus;
-          syncLocalOnly();
-          upd();
-          chkKyc();
-          loadTxHistory();
-          document.getElementById("refCntBadge").innerText = "Invited: " + refCnt + " / 5";
-          showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
-        }
+        let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
+        loadUserData(user);
+        loadTxHistory();
+        showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
       } catch (err) {
-        showNotif("Sync Failed", "Unable to reach server.");
+        showNotif("Sync Failed", err.message);
       }
-    }
+      }
           async function sendP2P() {
-      let myId = document.getElementById("rcvId").value.toUpperCase();
       let toId = document.getElementById("sndTo").value.trim().toUpperCase();
       let amt = parseFloat(document.getElementById("sndAmt").value);
       let btn = document.getElementById("sndBtn");
       if (!toId.startsWith("PE-ID-")) return showNotif("Invalid Receive ID", "Recipient ID must start with PE-ID-.");
-      if (toId === myId) return showNotif("Invalid Recipient", "You cannot send $PAPUA to your own Receive ID!");
       if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Please enter a valid $PAPUA amount greater than 0.");
-      if (amt > b) return showNotif("Insufficient Balance", "Your current balance (" + b.toFixed(4) + " $PAPUA) is not enough.");
-      let targetCode = toId.replace("PE-ID-", "");
       btn.disabled = true;
       btn.innerText = "Sending $PAPUA...";
       try {
-        let rows = await sbFetch("miners?ref_code=eq." + encodeURIComponent(targetCode));
-        if (!Array.isArray(rows) || rows.length === 0) {
-          btn.disabled = false;
-          btn.innerText = "Send $PAPUA Now";
-          return showNotif("User Not Found", "No miner account found with Receive ID: " + toId);
-        }
-        let recipient = rows[0];
-        let newRecipientBal = parseFloat(((parseFloat(recipient.balance) || 0) + amt).toFixed(4));
-        await sbFetch("miners?email=eq." + encodeURIComponent(recipient.email), {
-          method: "PATCH",
-          body: JSON.stringify({ balance: newRecipientBal })
+        let user = await sbRpc("rpc_send_p2p", {
+          p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt
         });
-        await sbFetch("tx_history", {
-          method: "POST",
-          body: JSON.stringify({ sender_id: myId, receiver_id: toId, amount: parseFloat(amt.toFixed(4)) })
-        });
-        b = parseFloat((b - amt).toFixed(4));
-        await syncDB(true);
-        upd();
+        loadUserData(user);
         loadTxHistory();
         document.getElementById("sndTo").value = "";
         document.getElementById("sndAmt").value = "";
-        showNotif("Transfer Success!", "Sent " + amt.toFixed(4) + " $PAPUA to " + (recipient.name || toId) + "!");
+        showNotif("Transfer Success!", "Sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
       } catch (err) {
-        showNotif("Transfer Error", "Failed to send $PAPUA.");
+        showNotif("Transfer Failed", err.message);
       }
       btn.disabled = false;
       btn.innerText = "Send $PAPUA Now";
@@ -905,14 +823,14 @@
 
     async function setKycUser(targetEmail, status) {
       try {
-        await sbFetch("miners?email=eq." + encodeURIComponent(targetEmail), {
-          method: "PATCH",
-          body: JSON.stringify({ kyc_status: status, kyc_ok: (status === "approved") })
+        await sbRpc("rpc_admin_action", {
+          p_admin_email: uEmail, p_admin_password: uPassSaved,
+          p_action: "kyc", p_target_email: targetEmail, p_status: status
         });
         showNotif("KYC Updated", "User " + targetEmail + " status set to: " + status.toUpperCase());
         loadAdmin();
       } catch (err) {
-        showNotif("Error", "Failed to update user KYC status.");
+        showNotif("Error", err.message);
       }
     }
 
@@ -921,12 +839,15 @@
       let msg = document.getElementById("admBody").value.trim();
       if (!t || !msg) return showNotif("Incomplete", "Please enter both announcement title and message.");
       try {
-        await sbFetch("announcements", { method: "POST", body: JSON.stringify({ title: t, body: msg }) });
+        await sbRpc("rpc_admin_action", {
+          p_admin_email: uEmail, p_admin_password: uPassSaved,
+          p_action: "news", p_title: t, p_body: msg
+        });
         document.getElementById("admTitle").value = "";
         document.getElementById("admBody").value = "";
         showNotif("Published!", "Announcement is now live for all miners!");
       } catch (err) {
-        showNotif("Error", "Failed to publish announcement.");
+        showNotif("Error", err.message);
       }
       }
           function chkKyc() {
@@ -952,10 +873,15 @@
       if (!myWl) return showNotif("Wallet Required", "Please bind your BSC Wallet in the Wallet menu first!");
       if (st < 30) return showNotif("30-Day Check-in Required", "You have completed " + st + "/30 days. Keep checking in daily until 30 days!");
       if (refCnt < 3) return showNotif("Referral Required", "You have invited " + refCnt + " friend(s). Invite at least 3–5 friends using your referral link!");
-      kycStatus = "pending";
-      await syncDB(true);
-      chkKyc();
-      showNotif("KYC Submitted!", "Your KYC application is now awaiting manual approval from Admin.");
+      try {
+        let user = await sbRpc("rpc_update_profile", {
+          p_email: uEmail, p_password: uPassSaved, p_kyc_status: "pending"
+        });
+        loadUserData(user);
+        showNotif("KYC Submitted!", "Your KYC application is now awaiting manual approval from Admin.");
+      } catch (err) {
+        showNotif("Error", err.message);
+      }
     }
 
     function cpRef() {
@@ -969,11 +895,11 @@
 
     (async function initApp() {
       if (refFromUrl && !uEmail) setMode("up");
-      if (uEmail) {
+      if (uEmail && uPassSaved) {
         enterDash(localStorage.getItem("p_name"), localStorage.getItem("p_rc"));
         try {
-          let rows = await sbFetch("miners?email=eq." + encodeURIComponent(uEmail));
-          if (Array.isArray(rows) && rows.length > 0) loadUserData(rows[0]);
+          let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
+          loadUserData(user);
         } catch (err) {}
       }
     })();
