@@ -61,7 +61,7 @@
     .wheel-box{width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 25px rgba(245,158,11,.4);transition:transform 3s cubic-bezier(.17,.67,.12,.99);position:relative}
     .wheel-in{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0369a1;position:relative;z-index:2}
     .w-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:13px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);transform:rotate(calc(var(--i) * 60deg + 30deg))}
- </style>
+  </style>
   <meta name="theme-color" content="#06182c">
 </head>
 <body>
@@ -177,7 +177,7 @@
     <p style="font-size:11px;color:#64748b;margin:4px 0">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA!</p>
     <p id="spinCd" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">Free Daily Spin is ready!</p>
     <div style="font-size:16px;color:#dc2626;font-weight:900">▼</div>
-        <div class="wheel-box" id="wheelEl">
+    <div class="wheel-box" id="wheelEl">
       <span class="w-num" style="--i:0">5</span>
       <span class="w-num" style="--i:1">15</span>
       <span class="w-num" style="--i:2">25</span>
@@ -291,8 +291,8 @@
       <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="startMineNow()">Activate Mining Now</button>
       <button class="btn" style="background:#64748b;margin-top:6px" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
     </div>
-  </div>
-    <script>
+        </div>
+          <script>
     const P = "https://";
     const SB_URL = P + "wpelemllgcajtezmpyax" + ".supabase.co";
     const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
@@ -302,6 +302,7 @@
     let uEmail = localStorage.getItem("p_em") || "";
     let uPassSaved = localStorage.getItem("p_pw") || "";
     let b = parseFloat(localStorage.getItem("pb")) || 0;
+    let pendingMine = parseFloat(localStorage.getItem("p_pmine")) || 0;
     let e = parseInt(localStorage.getItem("pe")) || 0;
     let st = parseInt(localStorage.getItem("ps")) || 0;
     let lt = parseInt(localStorage.getItem("plt")) || 0;
@@ -375,7 +376,7 @@
       if (!res.ok) throw new Error(data.message || "Server rejected request");
       return data;
     }
-          function setMode(m) {
+                function setMode(m) {
       mode = m;
       document.getElementById("tIn").className = m === "in" ? "tab on" : "tab";
       document.getElementById("tUp").className = m === "up" ? "tab on" : "tab";
@@ -423,6 +424,7 @@
       uEmail = u.email;
       uPassSaved = u.password;
       b = parseFloat(u.balance) || 0;
+      pendingMine = parseFloat(u.pending_mine) || 0;
       e = parseInt(u.mine_end) || 0;
       st = parseInt(u.total_days || u.streak) || 0;
       lt = parseInt(u.last_claim) || 0;
@@ -438,8 +440,8 @@
       localStorage.setItem("p_rc", u.ref_code || "PAPUA-MINER");
       syncLocalOnly();
       enterDash(u.name, u.ref_code);
-      }
-          function enterDash(nm, rc) {
+            }
+             function enterDash(nm, rc) {
       let savedName = localStorage.getItem("p_name") || nm || "Miner Account";
       let refCode = rc || localStorage.getItem("p_rc") || "PAPUA-MINER";
       let cleanUser = savedName.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -530,8 +532,8 @@
         document.querySelectorAll(".nit").forEach(n => n.classList.remove("on"));
         el.classList.add("on");
       }
-      }
-          function clkM() {
+            }
+                function clkM() {
       if (e > Date.now()) return showNotif("Mining Active", "Your 12-hour mining session is already running (+0.0025 $PAPUA/sec)!");
       document.getElementById("adMdl").style.display = "flex";
     }
@@ -552,6 +554,7 @@
 
     function syncLocalOnly() {
       localStorage.setItem("pb", b);
+      localStorage.setItem("p_pmine", pendingMine);
       localStorage.setItem("pe", e);
       localStorage.setItem("ps", st);
       localStorage.setItem("plt", lt);
@@ -575,10 +578,11 @@
         document.getElementById("mTag").style.background = "#059669";
         document.getElementById("mIco").classList.add("act");
         document.getElementById("mLbl").innerText = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-        document.getElementById("rt").innerText = "Mining Active • +0.0025 $PAPUA/sec";
-        let liveBal = Math.max(0, b - ((diff / 1000) * MINE_RATE));
-        document.getElementById("bal").innerText = liveBal.toFixed(4);
-        document.getElementById("wBal").innerText = liveBal.toFixed(4) + " $PAPUA";
+        let elapsedSec = Math.max(0, 43200 - (diff / 1000));
+        let minedNow = Math.min(pendingMine, elapsedSec * MINE_RATE);
+        document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA (+0.0025/s)";
+        document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
+        document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA (Available)";
       } else {
         lastTick = now;
         document.getElementById("mTag").innerText = "OFFLINE";
@@ -586,6 +590,14 @@
         document.getElementById("mIco").classList.remove("act");
         document.getElementById("mLbl").innerText = "Start Mine";
         document.getElementById("rt").innerText = "Tap Mining icon to start (12 Hours)";
+        if (pendingMine > 0 && e > 0) {
+          b = parseFloat((b + pendingMine).toFixed(4));
+          pendingMine = 0;
+          syncLocalOnly();
+          if (uEmail && uPassSaved) {
+            sbRpc("rpc_sync_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: false }).then(u => loadUserData(u)).catch(() => {});
+          }
+        }
         document.getElementById("bal").innerText = b.toFixed(4);
         document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA";
         if (e > 0 && !localStorage.getItem("p_rSent")) {
@@ -593,8 +605,8 @@
           sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
         }
       }
-      }
-          function updStakeUI() {
+            }
+               function updStakeUI() {
       document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
       if (stkAmt > 0) {
         let now = Date.now();
@@ -642,8 +654,8 @@
       } catch (err) {
         showNotif("Claim Failed", err.message);
       }
-      }
-          function updSpinUI() {
+            }
+                function updSpinUI() {
       let now = Date.now();
       let cd = (lastSpin + 86400000) - now;
       let freeBtn = document.getElementById("spinFreeBtn");
@@ -674,7 +686,7 @@
         let res = await sbRpc("rpc_spin_wheel", {
           p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin
         });
-                let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+        let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
         let currentMod = wheelDeg % 360;
         let delta = (targetAngle - currentMod + 360) % 360;
         wheelDeg += 1800 + delta;
@@ -691,9 +703,8 @@
         updSpinUI();
         showNotif("Spin Info", err.message);
       }
-    }
-
-    function rChk() {
+            }
+               function rChk() {
       let g = document.getElementById("gd");
       g.innerHTML = "";
       let cycleDay = st % 7 === 0 && st > 0 ? 7 : st % 7;
@@ -719,8 +730,9 @@
         rChk();
         showNotif("Check-in Info", err.message);
       }
-      }
-          async function saveWl() {
+    }
+
+    async function saveWl() {
       let val = document.getElementById("wl").value.trim();
       if (!val.startsWith("0x") || val.length < 40) return showNotif("Invalid Address", "Please enter a valid BSC (BEP-20) wallet address starting with 0x...");
       try {
@@ -737,83 +749,58 @@
     function cpRcv() {
       navigator.clipboard.writeText(document.getElementById("rcvId").value);
       showNotif("ID Copied", "Your Receive ID has been copied! Share it with another user to receive $PAPUA.");
-    }
-
-    async function loadTxHistory() {
+            }
+             async function loadTxHistory() {
       let myId = document.getElementById("rcvId").value;
       if (!myId) return;
       try {
-        let txs = await sbFetch(`tx_history?or=(sender_id.eq.${encodeURIComponent(myId)},receiver_id.eq.${encodeURIComponent(myId)})&order=id.desc&limit=10`);
-        let html = "";
-        if (Array.isArray(txs) && txs.length > 0) {
-          txs.forEach(t => {
-            let isIn = t.receiver_id === myId;
-            let peer = isIn ? t.sender_id : t.receiver_id;
-            html += `<div class="txrow"><div><b>${isIn ? 'Received from' : 'Sent to'}</b><br><span style="font-size:10px;color:#64748b">${peer}</span></div><b style="color:${isIn ? '#059669' : '#dc2626'}">${isIn ? '+' : '-'}${parseFloat(t.amount).toFixed(4)} $PAPUA</b></div>`;
-          });
-        } else {
-          html = `<p style="font-size:11px;color:#64748b">No P2P transactions yet.</p>`;
-        }
-        document.getElementById("txList1").innerHTML = html;
-        document.getElementById("txList2").innerHTML = html;
-      } catch (err) {}
-    }
-
-    async function refreshBal() {
-      if (!uEmail || !uPassSaved) return;
-      try {
-        let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
-        loadUserData(user);
-        loadTxHistory();
-        showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
-      } catch (err) {
-        showNotif("Sync Failed", err.message);
-      }
-      }
-          async function sendP2P() {
-      let toId = document.getElementById("sndTo").value.trim().toUpperCase();
-      let amt = parseFloat(document.getElementById("sndAmt").value);
-      let btn = document.getElementById("sndBtn");
-      if (!toId.startsWith("PE-ID-")) return showNotif("Invalid Receive ID", "Recipient ID must start with PE-ID-.");
-      if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Please enter a valid $PAPUA amount greater than 0.");
-      btn.disabled = true;
-      btn.innerText = "Sending $PAPUA...";
-      try {
-        let user = await sbRpc("rpc_send_p2p", {
-          p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt
-        });
-        loadUserData(user);
-        loadTxHistory();
-        document.getElementById("sndTo").value = "";
-        document.getElementById("sndAmt").value = "";
-        showNotif("Transfer Success!", "Sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
-      } catch (err) {
-        showNotif("Transfer Failed", err.message);
-      }
-      btn.disabled = false;
-      btn.innerText = "Send $PAPUA Now";
-    }
-
-    async function loadRank() {
-      let box = document.getElementById("rankList");
-      try {
-        let top = await sbFetch("miners?select=name,balance&order=balance.desc&limit=10");
-        if (Array.isArray(top) && top.length > 0) {
-          let html = "";
-          top.forEach((u, i) => {
-            let cls = i === 0 ? "r1" : (i === 1 ? "r2" : (i === 2 ? "r3" : ""));
-            html += `<div class="lrow"><div><span class="lrank ${cls}">${i + 1}</span><b>${u.name || 'Miner'}</b></div><b style="color:#0369a1">${parseFloat(u.balance || 0).toFixed(4)} $PAPUA</b></div>`;
-          });
-          box.innerHTML = html;
-        }
-      } catch (err) {
-        box.innerHTML = `<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>`;
-      }
-    }
-
+        let txs = await sbFetch(`tx_history?or=(sender_id.eq.${encodetransactions yet.`;
+}
+document.getElementById("txList1").innerHTML = html;
+document.getElementById("txList2").innerHTML = html;
+} catch (err) {}
+}
+async function refreshBal() {
+if (!uEmail || !uPassSaved) return;
+try {
+let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
+loadUserData(user);
+loadTxHistory();
+showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
+} catch (err) {
+showNotif("Sync Failed", err.message);
+}
+}
+async function sendP2P() {
+let toId = document.getElementById("sndTo").value.trim().toUpperCase();
+let amt = parseFloat(document.getElementById("sndAmt").value);
+let btn = document.getElementById("sndBtn");
+if (!toId.startsWith("PE-ID-")) return showNotif("Invalid Receive ID", "Recipient ID must start with PE-ID-.");
+if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Please enter a valid $PAPUA amount greater than 0.");
+btn.disabled = true;
+btn.innerText = "Sending $PAPUA...";
+try {
+let user = await sbRpc("rpc_send_p2p", {
+p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt
+});
+loadUserData(user);
+loadTxHistory();
+document.getElementById("sndTo").value = "";
+document.getElementById("sndAmt").value = "";
+showNotif("Transfer Success!", "Sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
+} catch (err) {
+showNotif("Transfer Failed", err.message);
+}
+btn.disabled = false;
+btn.innerText = "Send $PAPUA Now";
+            }
+        
     async function loadAdmin() {
       try {
-        let all = await sbFetch("miners?select=email,name,balance,wallet,total_days,ref_count,kyc_status");
+        let all = await sbRpc("rpc_admin_get_data", {
+          p_admin_email: uEmail,
+          p_admin_password: uPassSaved
+        });
         if (Array.isArray(all)) {
           let total = all.reduce((sum, u) => sum + (parseFloat(u.balance) || 0), 0);
           document.getElementById("admUsers").innerText = all.length + " Miners";
@@ -830,7 +817,9 @@
             kBox.innerHTML = h;
           }
         }
-      } catch (err) {}
+      } catch (err) {
+        showNotif("Admin Error", err.message);
+      }
     }
 
     async function setKycUser(targetEmail, status) {
@@ -861,8 +850,8 @@
       } catch (err) {
         showNotif("Error", err.message);
       }
-      }
-          function chkKyc() {
+            }    
+                function chkKyc() {
       document.getElementById("kWl").innerHTML = myWl ? "<span style='color:#059669'>✓ Bound</span>" : "<span style='color:#dc2626'>✗ Required</span>";
       document.getElementById("kSt").innerHTML = st >= 30 ? "<span style='color:#059669'>✓ " + st + " / 30 Days</span>" : "<span style='color:#dc2626'>" + st + " / 30 Days</span>";
       document.getElementById("kRf").innerHTML = refCnt >= 3 ? "<span style='color:#059669'>✓ " + refCnt + " Friends</span>" : "<span style='color:#dc2626'>" + refCnt + " / 3 Friends</span>";
