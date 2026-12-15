@@ -113,7 +113,7 @@
       <div class="ico">📤</div>
       <div class="lbl">Send</div>
     </div>
-    <div class="it" onclick="window.open('https://flap.sh')">
+    <div class="it" onclick="window.open('https://flap.sh', '_blank')">
       <div class="ico">💎</div>
       <div class="lbl">Buy $PAPUA</div>
     </div>
@@ -121,11 +121,11 @@
       <div class="ico">🛡️</div>
       <div class="lbl">KYC</div>
     </div>
-    <div class="it" onclick="sw('airdrop')">
+    <div class="it" onclick="window.open('https://t.me', '_blank')">
       <div class="ico">🛰️</div>
       <div class="lbl">Airdrop</div>
     </div>
-    <div class="it" onclick="window.open('https://t.me')">
+    <div class="it" onclick="window.open('https://t.me', '_blank')">
       <div class="ico">💬</div>
       <div class="lbl">Community</div>
     </div>
@@ -133,7 +133,7 @@
 
   <!-- PANEL-PANEL MENU -->
   <div class="pnl show" id="p-airdrop">
-    <b style="font-size:14px;color:#0369a1">🛰️ Daily Check-in (Airdrop)</b>
+    <b style="font-size:14px;color:#0369a1">🛰️ Daily Check-in (Bonus)</b>
     <div class="dgrid" id="gd"></div>
     <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+10 $PAPUA)</button>
   </div>
@@ -218,62 +218,6 @@
     </div>
   </div>
     <script>
-    const AD = ["https://otieu.com"];
-    let uid = localStorage.getItem("p_uid") || "";
-    let b = parseFloat(localStorage.getItem("pb")) || 0;
-    let e = parseInt(localStorage.getItem("pe")) || 0;
-    let st = parseInt(localStorage.getItem("ps")) || 0;
-    let lt = parseInt(localStorage.getItem("plt")) || 0;
-    let myWl = localStorage.getItem("pw") || "";
-    let mode = "in";
-
-    // Kecepatan mining: 15.0000 $PAPUA per jam (15 / 3600 detik)
-    const MINE_RATE = 15 / 3600;
-    let lastTick = Date.now();
-
-    function setMode(m) {
-      mode = m;
-      document.getElementById("tIn").className = m === "in" ? "tab on" : "tab";
-      document.getElementById("tUp").className = m === "up" ? "tab on" : "tab";
-      document.getElementById("uName").style.display = m === "up" ? "block" : "none";
-      document.getElementById("aBtn").innerText = m === "in" ? "Sign In to Account" : "Create Miner Account";
-      document.getElementById("aMsg").innerText = "";
-    }
-
-    function doAuth() {
-      let em = document.getElementById("uMail").value.trim().toLowerCase();
-      let pw = document.getElementById("uPass").value;
-      let nm = document.getElementById("uName").value.trim();
-      let msg = document.getElementById("aMsg");
-
-      if (!em || !em.includes("@") || pw.length < 6) {
-        return msg.innerText = "Enter valid email & min 6 char password!";
-      }
-      if (mode === "up" && nm.length < 2) {
-        return msg.innerText = "Please enter your full name!";
-      }
-
-      let rc = localStorage.getItem("p_rc") || ("PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase());
-      if (mode === "up") {
-        localStorage.setItem("p_name", nm);
-      } else if (!localStorage.getItem("p_name")) {
-        localStorage.setItem("p_name", em.split("@")[0]);
-      }
-
-      localStorage.setItem("p_rc", rc);
-      uid = "usr_" + Date.now();
-      localStorage.setItem("p_uid", uid);
-      localStorage.setItem("p_em", em);
-      enterDash(nm || localStorage.getItem("p_name"), rc);
-    }
-
-    function enterDash(nm, rc) {
-      let em = localStorage.getItem("p_em") || "";
-      let savedName = localStorage.getItem("p_name") || nm || "Miner Account";
-      document.getElementById("hName").innerText = savedName;
-      document.getElementById("pTitle").innerText = savedName;
-      document.getElementById("pMail").innerText = em;
-  <script>
     const AD = ["https://" + "https://otieu.com"];
     const BASE_URL = "https://" + "joeking-hub66.github.io/PAPUA-CHAIN/?ref=";
     let uid = localStorage.getItem("p_uid") || "";
@@ -461,7 +405,7 @@
 
       if (diff > 0) {
         let elapsedSec = (now - lastTick) / 1000;
-        if (elapsedSec > 0 && elapsedSec < 10) {
+        if (elapsedSec > 0 && elapsedSec < 30) {
           b += elapsedSec * MINE_RATE;
           syncDB();
         }
@@ -476,7 +420,7 @@
         document.getElementById("mTag").style.background = "#059669";
         document.getElementById("mIco").classList.add("act");
         document.getElementById("mLbl").innerText = timeStr;
-        document.getElementById("rt").innerText = "Mining Active • +" + (MINE_RATE * 3600).toFixed(4) + " $PAPUA/hr";
+        document.getElementById("rt").innerText = "Mining Active • +15.0000 $PAPUA/hr";
       } else {
         lastTick = now;
         document.getElementById("mTag").innerText = "OFFLINE";
@@ -584,9 +528,10 @@
 
     setInterval(upd, 1000);
 
+    // PAKSA HAPUS CACHE SERVICE WORKER LAMA AGAR LANGSUNG UPDATE
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.getRegistrations().then(function(regs) {
+        for (let r of regs) { r.unregister(); }
       });
     }
   </script>
