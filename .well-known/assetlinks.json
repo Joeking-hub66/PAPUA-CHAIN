@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.joeking_hub66.twa",
+        "sha256_cert_fingerprints": ["8D:E9:86:84:52:38:C7:29:EB:3D:91:1A:C5:AD:6D:22:E1:B2:93:09:FD:A3:BF:2C:F9:69:18:E4:BD:54:F4:42"]
+      }
+    }]
