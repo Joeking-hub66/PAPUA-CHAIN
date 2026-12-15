@@ -1,247 +1,531 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="image_fa256936.png"><link rel="apple-touch-icon" href="image_fa256936.png">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>PAPUA CHAIN</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
-body{background:linear-gradient(180deg,#e0f2fe,#bae6fd);color:#0c4a6e;min-height:100vh;padding-bottom:105px}
-.auth-scr{position:fixed;inset:0;background:linear-gradient(160deg,#0369a1,#0c4a6e);display:flex;justify-content:center;align-items:center;padding:20px;z-index:20}
-.acard{background:#fff;border-radius:26px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.35)}
-.acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;margin-bottom:10px;background:#f59e0b}
-.tabs{display:flex;background:#e0f2fe;border-radius:12px;padding:4px;margin:14px 0}
-.tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
-.tab.on{background:#0284c7;color:#fff}
-.top{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(56,189,248,.85),rgba(2,132,199,.9) 55%,rgba(3,105,161,.95)),url('image_fa256936.png') center/cover;color:#fff;padding:20px 18px 66px;border-radius:0 0 28px 28px}
-.hdr,.prof{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.hdr{margin-bottom:20px}
-.coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fef08a;background:#f59e0b;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-.bdg{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:12px;text-align:right;font-size:10px}
-.bal{position:relative;z-index:2;text-align:center}
-.bnum{font-size:36px;font-weight:800;margin:4px 0}
-.card{position:relative;z-index:3;background:#fff;margin:-44px 16px 16px;border-radius:24px;padding:20px 10px;box-shadow:0 14px 30px rgba(2,132,199,.18)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;text-align:center}
-.it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
-.tag{position:absolute;top:-12px;background:#0c4a6e;color:#bae6fd;font-size:8px;font-weight:800;padding:2px 6px;border-radius:8px;z-index:2}
-.ico{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff,#e0f2fe);color:#0284c7;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:5px;border:1px solid #bae6fd}
-.ico.act{background:linear-gradient(145deg,#0369a1,#0c4a6e);color:#fff}
-.ico.glw{background:linear-gradient(145deg,#38bdf8,#0284c7);color:#fff}
-.lbl{font-size:10px;font-weight:700;color:#0c4a6e;line-height:1.2}
-.pnl{display:none;background:#fff;margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.14)}
-.pnl.show{display:block}
-.wbox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
-.krow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e0f2fe;font-size:12px}
-.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
-.dbox{background:#f8fafc;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
-.dbox.ok{background:#bae6fd;border-color:#0284c7;color:#0369a1;font-weight:700}
-.btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff}
-.btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
-.mitem{width:100%;padding:11px 12px;border:1px solid #bae6fd;border-radius:12px;background:#f0f9ff;color:#0369a1;font-weight:700;font-size:12px;margin-bottom:8px;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center}
-.nbadge{padding:3px 9px;border-radius:8px;font-size:11px;font-weight:800;background:#cbd5e1;color:#475569}
-.nbadge.on{background:#10b981;color:#fff}
-input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text}
-.nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(180deg,#0369a1,#0c4a6e);border-radius:24px;padding:10px 8px;display:flex;justify-content:space-around;z-index:8}
-.nit{color:#bae6fd;font-size:11px;font-weight:700;text-align:center;cursor:pointer;padding:7px 14px;border-radius:16px;line-height:1.25}
-.nit span{display:block;font-size:22px;margin-bottom:2px}
-.nit.on{background:rgba(255,255,255,.24);color:#fff}
-.mdl{display:none;position:fixed;inset:0;background:rgba(12,74,110,.85);justify-content:center;align-items:center;padding:18px;z-index:9}
-.mcard{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:310px;text-align:center}
-</style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b0f19">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="image_fa256936.png">
+  <link rel="apple-touch-icon" href="image_fa256936.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>PAPUA-CHAIN</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
+    body{background:linear-gradient(135deg,#0f2f2e,#bae6fd);color:#064e3b;min-height:100vh;padding-bottom:105px}
+    .auth-scr{position:fixed;inset:0;background:linear-gradient(160deg,#0369a1,#0c4a6e);display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
+    .acard{background:#fff;border-radius:26px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+    .acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;margin-bottom:10px;background:#0f172a}
+    .tabs{display:flex;background:#e0f2fe;border-radius:12px;padding:4px;margin:16px 0}
+    .tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
+    .tab.on{background:#0284c7;color:#fff}
+    .top{position:relative;overflow:hidden;background:linear-gradient(155deg,rgba(56,189,248,.85),rgba(2,132,199,.93) 55%,rgba(3,105,161,.96));padding:18px 18px 65px;border-radius:0 0 38px 38px;color:#fff}
+    .hdr,.prof{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .hdr{margin-bottom:20px}
+    .coin{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2.5px solid #fde047;background:#0f172a;box-shadow:0 0 18px rgba(253,224,71,.5)}
+    .bdg{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:6px 11px;border-radius:12px;text-align:right}
+    .bal{position:relative;z-index:2;text-align:center}
+    .bnum{font-size:36px;font-weight:800;margin:4px 0}
+    .card{position:relative;z-index:3;background:#fff;margin:-44px 16px 16px;border-radius:24px;padding:20px 16px;box-shadow:0 12px 28px rgba(2,132,199,.15)}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;text-align:center}
+    .it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
+    .tag{position:absolute;top:-12px;background:#0c4a6e;color:#bae6fd;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #38bdf8}
+    .ico{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff,#e0f2fe);color:#0284c7;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:6px;border:1px solid #bae6fd}
+    .ico.act{background:linear-gradient(145deg,#38bdf8,#0284c7);color:#fff}
+    .lbl{font-size:11px;font-weight:700;color:#0c4a6e;line-height:1.2}
+    .pnl{display:none;background:#fff;margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(2,132,199,.1)}
+    .pnl.show{display:block}
+    .mbox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
+    .krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e0f2fe;font-size:12px}
+    .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
+    .dbox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
+    .dbox.ok{background:#bae6fd;border-color:#0284c7;color:#0369a1;font-weight:700}
+    .btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:#0284c7;color:#fff;margin-top:8px}
+    .btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+    .mitem{width:100%;padding:11px 12px;border:1px solid #bae6fd;border-radius:12px;background:#f0f9ff;color:#0369a1;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
+    .nbadge{padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#cbd5e1;color:#475569}
+    .nbadge.on{background:#10b981;color:#fff}
+    input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text}
+    .nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(180deg,#0369a1,#0c4a6e);border-radius:24px;padding:8px 6px;display:flex;justify-content:space-around;z-index:100;box-shadow:0 10px 25px rgba(12,74,110,.3)}
+    .nit{color:#bae6fd;font-size:11px;font-weight:700;text-align:center;cursor:pointer;padding:7px 14px;border-radius:16px}
+    .nit span{display:block;font-size:19px;margin-bottom:2px}
+    .nit.on{background:rgba(255,255,255,.22);color:#fff}
+    .mdl{display:none;position:fixed;inset:0;background:rgba(12,74,110,.85);justify-content:center;align-items:center;padding:16px;z-index:999}
+    .mcard{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:310px;text-align:center}
+  </style>
+  <meta name="theme-color" content="#0b0f19">
 </head>
 <body>
-<div class="auth-scr" id="authScr">
-  <div class="acard">
-    <img src="image_fa256936.png" class="acoin">
-    <h2 style="color:#0369a1;font-size:20px">PAPUA CHAIN</h2>
-    <p style="font-size:11px;color:#64748b">The Black Pearl Cloud Mining</p>
-    <div class="tabs"><div class="tab on" id="tIn" onclick="setMode('in')">SIGN IN</div><div class="tab" id="tUp" onclick="setMode('up')">SIGN UP</div></div>
-    <input id="aName" placeholder="Full Name (e.g. Andre Joeking)" style="display:none">
-    <input id="aMail" type="email" placeholder="Email Address">
-    <input id="aPass" type="password" placeholder="Password (min 6 chars)">
-    <button class="btn" id="aBtn" style="margin-top:8px" onclick="doAuth()">Sign In to Account</button>
-    <p id="aMsg" style="font-size:11px;color:#dc2626;margin-top:8px"></p>
+
+  <!-- LAYAR LOGIN / REGISTER -->
+  <div class="auth-scr" id="authScr">
+    <div class="acard">
+      <img src="image_fa256936.png" class="acoin">
+      <h2 style="color:#0369a1;font-size:20px">PAPUA-CHAIN</h2>
+      <p style="font-size:11px;color:#64748b">The Black Pearl Cloud Mining</p>
+      <div class="tabs">
+        <div class="tab on" id="tIn" onclick="setMode('in')">SIGN IN</div>
+        <div class="tab" id="tUp" onclick="setMode('up')">REGISTER</div>
+      </div>
+      <input id="uName" placeholder="Full Name (e.g. Andre Joeking)" style="display:none">
+      <input id="uMail" type="email" placeholder="Email Address">
+      <input id="uPass" type="password" placeholder="Password (min 6 chars)">
+      <button class="btn" id="aBtn" style="margin-top:8px" onclick="doAuth()">Sign In to Account</button>
+      <p id="aMsg" style="font-size:11px;color:#dc2626;margin-top:8px"></p>
+    </div>
   </div>
-</div>
-<div class="top">
-  <div class="hdr">
-    <div class="prof" onclick="openProf()" style="cursor:pointer"><img src="image_fa256936.png" class="coin"><div><div style="font-size:10px;color:#e0f2fe">Welcome back ▾</div><div style="font-size:14px;font-weight:800" id="uName">Miner</div></div></div>
-    <div class="bdg"><div style="font-weight:700;color:#fef08a">● Mainnet</div><div>BSC BEP-20</div></div>
+
+  <!-- HEADER & SALDO UTAMA -->
+  <div class="top">
+    <div class="hdr">
+      <div class="prof" onclick="openProf()" style="cursor:pointer">
+        <img src="image_fa256936.png" class="coin">
+        <div>
+          <b style="font-size:15px">PAPUA-CHAIN</b><br>
+          <span id="hName" style="font-size:11px;color:#fde047">Miner Account</span>
+        </div>
+      </div>
+      <div class="bdg">
+        <div style="font-size:10px;font-weight:700;color:#fde047">Mainnet</div>
+        <div style="font-size:11px;font-weight:800">BSC BEP-20</div>
+      </div>
+    </div>
+    <div class="bal">
+      <div style="font-size:11px;color:#e0f2fe">Total Balance <span style="background:rgba(255,255,255,.25);color:#fef08a;padding:2px 6px;border-radius:6px;font-weight:700">$PAPUA</span></div>
+      <div class="bnum" id="bal">0.0000</div>
+      <div style="font-size:11px;color:#bae6fd" id="rt">Tap Mining icon to start (12 Hours)</div>
+    </div>
   </div>
-  <div class="bal">
-    <div style="font-size:11px;color:#e0f2fe">Total Balance <span style="background:rgba(255,255,255,.25);color:#fef08a;padding:2px 8px;border-radius:8px;font-size:10px">● $PAPUA</span></div>
-    <div class="bnum" id="bal">0.0000</div>
-    <div style="font-size:11px;color:#bae6fd" id="rt">Tap Mining icon to start (12 Hours)</div>
+
+  <!-- MENU ICON GRID -->
+  <div class="card grid">
+    <div class="it" onclick="clkM()">
+      <div class="tag" id="mTag">OFFLINE</div>
+      <div class="ico" id="mIco">⛏️</div>
+      <div class="lbl" id="mLbl" style="color:#0284c7">Start Mine</div>
+    </div>
+    <div class="it" onclick="sw('wallet')">
+      <div class="ico">👛</div>
+      <div class="lbl">Wallet</div>
+    </div>
+    <div class="it" onclick="sw('receive')">
+      <div class="ico">📥</div>
+      <div class="lbl">Receive</div>
+    </div>
+    <div class="it" onclick="alert('Transfer / Send is locked until Mainnet Distribution! Register your wallet first.')">
+      <div class="ico">📤</div>
+      <div class="lbl">Send</div>
+    </div>
+    <div class="it" onclick="window.open('https://flap.sh')">
+      <div class="ico">💎</div>
+      <div class="lbl">Buy $PAPUA</div>
+    </div>
+    <div class="it" onclick="sw('kyc')">
+      <div class="ico">🛡️</div>
+      <div class="lbl">KYC</div>
+    </div>
+    <div class="it" onclick="sw('airdrop')">
+      <div class="ico">🛰️</div>
+      <div class="lbl">Airdrop</div>
+    </div>
+    <div class="it" onclick="window.open('https://t.me')">
+      <div class="ico">💬</div>
+      <div class="lbl">Community</div>
+    </div>
   </div>
-</div>
-<div class="card"><div class="grid">
-  <div class="it" onclick="clkM()"><div class="tag" id="tm">OFFLINE</div><div class="ico act" id="mIco">⛏️</div><div class="lbl" id="mLbl">Start Mine</div></div>
-  <div class="it" onclick="sw('wallet')"><div class="ico glw">👛</div><div class="lbl" style="color:#0284c7">Wallet</div></div>
-  <div class="it" onclick="sw('receive')"><div class="ico">⬇️</div><div class="lbl">Receive</div></div>
-  <div class="it" onclick="alert('Transfer / Send is locked until Mainnet distribution! Register your wallet first.')"><div class="ico" style="opacity:.6">⬆️</div><div class="lbl" style="color:#64748b">Send</div></div>
-  <div class="it" onclick="window.open('https://flap.sh')"><div class="ico">💎</div><div class="lbl">Buy $PAPUA</div></div>
-  <div class="it" onclick="sw('kyc')"><div class="ico">🛡️</div><div class="lbl">KYC</div></div>
-  <div class="it" onclick="sw('airdrop')"><div class="ico">📡</div><div class="lbl">Airdrop</div></div>
-  <div class="it" onclick="window.open('https://t.me')"><div class="ico">💬</div><div class="lbl">Community</div></div>
-</div></div>
-<div class="pnl show" id="p-airdrop"><b style="font-size:14px;color:#0369a1">📡 Daily Check-in (Airdrop)</b><div class="dgrid" id="gd"></div><button class="btn" id="cBtn" onclick="claimC()">Claim Today's Reward</button></div>
-<div class="pnl" id="p-wallet">
-  <b style="font-size:14px;color:#0369a1">👛 My Crypto Wallet (BEP-20)</b>
-  <div class="wbox">
-    <div style="font-size:11px;color:#bae6fd">Available Mined Balance</div>
-    <div style="font-size:24px;font-weight:800;margin:4px 0" id="wBal">0.0000 $PAPUA</div>
-    <div style="font-size:10px;color:#fde047;word-break:break-all" id="wSaved">Registered Wallet: Not set yet</div>
+
+  <!-- PANEL-PANEL MENU -->
+  <div class="pnl show" id="p-airdrop">
+    <b style="font-size:14px;color:#0369a1">🛰️ Daily Check-in (Airdrop)</b>
+    <div class="dgrid" id="gd"></div>
+    <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+10 $PAPUA)</button>
   </div>
-  <p style="font-size:11px;color:#64748b;margin-top:8px">Bind your BSC (BEP-20) wallet address for future distribution:</p>
-  <input id="wl" placeholder="Paste BSC Address (0x...)">
-  <button class="btn" onclick="saveWl()">Save Wallet Address</button>
-  <button class="btn" style="margin-top:8px" disabled>🔒 Withdraw Locked (Coming Soon)</button>
-</div>
-<div class="pnl" id="p-receive">
-  <b style="font-size:14px;color:#0369a1">⬇️ Receive $PAPUA (P2P Internal)</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0">Share your Papua Chain ID to receive $PAPUA from other miners:</p>
-  <input id="rcvId" readonly style="font-weight:700;text-align:center;color:#0369a1;background:#f0f9ff">
-  <button class="btn" onclick="cpRcv()">Copy My Receive ID</button>
-  <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
-  <p style="font-size:11px;color:#64748b">Have a transfer voucher code from another user?</p>
-  <input id="vCode" placeholder="Enter Transfer Code (e.g. TX-PAPUA-100)">
-  <button class="btn" style="background:#059669" onclick="claimTx()">Receive $PAPUA</button>
-</div>
-<div class="pnl" id="p-kyc">
-  <b style="font-size:14px;color:#0369a1">🛡️ KYC Eligibility Verification</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0 8px">Complete checklist below to be eligible when Mainnet KYC opens:</p>
-  <div class="krow"><span>1. Active Miner Account</span><b style="color:#059669">✓ Completed</b></div>
-  <div class="krow"><span>2. BSC Wallet Bound</span><b id="kWlSt" style="color:#dc2626">✗ Required</b></div>
-  <div class="krow"><span>3. Min. 1 Check-in Streak</span><b id="kStSt" style="color:#dc2626">✗ Required</b></div>
-  <div class="krow" style="border:none"><span>KYC Status</span><b id="kBadge" style="color:#d97706">Pending Pre-Check</b></div>
-  <button class="btn" id="kycBtn" style="margin-top:10px" onclick="subKyc()">Register for KYC Whitelist</button>
-</div>
-<div class="pnl" id="p-team"><b style="font-size:14px;color:#0369a1">👥 Invite Friends (+100 $PAPUA)</b><p style="font-size:11px;color:#64748b;margin:4px 0">Share your referral link with friends:</p><input id="refIn" readonly><button class="btn" onclick="cpRef()">Copy Referral Link</button></div>
-<div class="pnl" id="p-swap"><b style="font-size:14px;color:#0369a1">🔄 Swap $PAPUA to USDT</b><p style="font-size:11px;color:#64748b;margin:4px 0">Rate: 1,000 $PAPUA = 1.00 USDT</p><input id="swIn" type="number" placeholder="Amount of $PAPUA" oninput="calcSw()"><div style="font-size:12px;font-weight:700;color:#059669;margin-bottom:8px">Estimated: <span id="usdtOut">0.00</span> USDT</div><button class="btn" style="background:#059669" onclick="doSw()">Swap to USDT Now</button></div>
-<div class="nav">
-  <div class="nit on" onclick="sw('airdrop',this)"><span>🏠</span>HOME</div>
-  <div class="nit" onclick="sw('wallet',this)"><span>👛</span>WALLET</div>
-  <div class="nit" onclick="sw('team',this)"><span>👥</span>TEAM</div>
-  <div class="nit" onclick="sw('swap',this)"><span>🔄</span>SWAP</div>
-</div>
-<div class="mdl" id="profMdl">
-  <div class="mcard">
-    <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:6px">
-    <h3 style="color:#0369a1;margin-bottom:2px" id="pTitle">Miner Account</h3>
-    <p style="font-size:11px;color:#64748b;margin-bottom:12px" id="pMail">miner@papuachain.io</p>
-    <button class="mitem" onclick="togNotif()"><span>🔔 Mining Reminder (+0.3 $PAPUA)</span><span class="nbadge" id="nSt">OFF</span></button>
-    <button class="mitem" onclick="editAcc()"><span>⚙️ Account Settings (Edit Name)</span><span>›</span></button>
-    <button class="mitem" onclick="closeProf();sw('wallet')"><span>👛 My Crypto Wallet</span><span>›</span></button>
-    <button class="mitem" onclick="closeProf();sw('wallet')"><span>🔒 Withdraw (Locked)</span><span>›</span></button>
-    <button class="mitem" style="background:#fef2f2;border-color:#fecaca;color:#dc2626" onclick="doLogout()"><span>🚪 Log Out</span><span>›</span></button>
-    <button class="btn" style="margin-top:6px;background:#64748b" onclick="closeProf()">Close</button>
+
+  <div class="pnl" id="p-wallet">
+    <b style="font-size:14px;color:#0369a1">👛 My Crypto Wallet (BEP-20)</b>
+    <div class="mbox">
+      <div style="font-size:11px;color:#bae6fd">Available Mined Balance</div>
+      <div style="font-size:20px;font-weight:800;margin:4px 0" id="wBal">0.0000 $PAPUA</div>
+      <div style="font-size:10px;color:#fde047;word-break:break-all" id="wSaved">Registered Wallet: Not set yet</div>
+    </div>
+    <p style="font-size:11px;color:#64748b;margin-bottom:4px">Bind your BSC (BEP-20) wallet address for future distribution:</p>
+    <input id="wl" placeholder="Paste BSC Address (0x...)">
+    <button class="btn" onclick="saveWl()">Save Wallet Address</button>
+    <button class="btn" style="margin-top:6px" disabled>Withdraw Locked (Coming Soon)</button>
   </div>
-</div>
-<div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Mining Sponsor</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">View sponsor page for 10 seconds to activate 12-hour mining.</p><button class="btn" id="adBtn" onclick="nextAd()">Start 10s Sponsor Ad</button></div></div>
-<script>
-const AD=["https://asiafilm.org"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
-let uid=localStorage.getItem("p_uid")||"",b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,mode="in",myWl=localStorage.getItem("p_wl")||"",kycOk=localStorage.getItem("p_kyc")||"",nOn=localStorage.getItem("p_notif")=="1",nBonus=localStorage.getItem("p_nbonus")=="1",nSent=localStorage.getItem("p_nsent")=="1";
-function setMode(m){
-  mode=m;
-  document.getElementById("tIn").className=m=="in"?"tab on":"tab";
-  document.getElementById("tUp").className=m=="up"?"tab on":"tab";
-  document.getElementById("aName").style.display=m=="up"?"block":"none";
-  document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";
-  document.getElementById("aMsg").innerText="";}
-function doAuth(){
-  let em=document.getElementById("aMail").value.trim().toLowerCase(),pw=document.getElementById("aPass").value,nm=document.getElementById("aName").value.trim(),msg=document.getElementById("aMsg");
-  if(!em||pw.length<6)return msg.innerText="Enter valid email & min 6 char password!";
-  if(mode=="up"&&nm.length<2)return msg.innerText="Please enter your full name!";
-  let cleanUser=(nm||localStorage.getItem("p_name_"+em)||em.split("@")[0]).trim().split(" ").join("");
-  let rc=cleanUser||("PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase());
-  if(mode=="up"){localStorage.setItem("p_name_"+em,nm);localStorage.setItem("p_rc_"+em,rc)}else{nm=localStorage.getItem("p_name_"+em)||em.split("@")[0];rc=nm.trim().split(" ").join("")}
-  uid="usr_"+em;localStorage.setItem("p_uid",uid);localStorage.setItem("p_em",em);
-  enterDash(nm,rc);}
-function enterDash(nm,rc){
-  let em=localStorage.getItem("p_em")||"";
-  let refUser=(nm||rc||"Miner").trim().split(" ").join("");
-  document.getElementById("uName").innerText=nm;
-  document.getElementById("pTitle").innerText=nm;
-  document.getElementById("pMail").innerText=em;
-  document.getElementById("refIn").value="https://github.io"+refUser;
-  document.getElementById("rcvId").value="PC-ID-"+refUser;
-  if(myWl){document.getElementById("wl").value=myWl;document.getElementById("wSaved").innerText="Registered Wallet: "+myWl}
-  document.getElementById("authScr").style.display="none";
-  updNotifUI();upd();rChk();chkKyc();}
-function updNotifUI(){let el=document.getElementById("nSt");el.innerText=nOn?"ON":"OFF";el.className=nOn?"nbadge on":"nbadge"}
-function togNotif(){
-  nOn=!nOn;localStorage.setItem("p_notif",nOn?"1":"0");updNotifUI();
-  if(nOn){
-    if("Notification" in window&&Notification.permission!="granted")Notification.requestPermission();
-    if(!nBonus){nBonus=true;localStorage.setItem("p_nbonus","1");b+=0.3;syncDB();upd();alert("Mining Reminder turned ON! You received +0.3 $PAPUA bonus!")}
-    else{alert("Mining Reminder Notification is ON!")}
-  }else{alert("Mining Reminder Notification is OFF.")}}
-function sendPush(title,body){if(nOn&&"Notification" in window&&Notification.permission=="granted"){try{new Notification(title,{body:body,icon:"image_fa256936.png"})}catch(err){}}}
-function openProf(){updNotifUI();document.getElementById("profMdl").style.display="flex"}
-function closeProf(){document.getElementById("profMdl").style.display="none"}
-function editAcc(){
-  let em=localStorage.getItem("p_em")||"",cur=document.getElementById("uName").innerText,nn=prompt("Enter new display name:",cur);
-  if(nn&&nn.trim().length>=2){
-    let clean=nn.trim();
-    localStorage.setItem("p_name_"+em,clean);
-    document.getElementById("uName").innerText=clean;
-    document.getElementById("pTitle").innerText=clean;
-    document.getElementById("refIn").value="https://github.io"+clean.split(" ").join("");
-    alert("Account name updated!");}}
-function dologout(){localStorage.removeItem("p_uid");document.getElementById("profMdl").style.display="none";document.getElementById("authScr").style.display="flex";uid="";}
-function logOut(){dologout();}
-if(uid){let em=localStorage.getItem("p_em")||"";enterDash(localStorage.getItem("p_name_"+em)||"Miner",localStorage.getItem("p_rc_"+em)||"Miner")}
-const fmt=m=>{if(m<=0)return"OFFLINE";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
-function sw(id,el){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('show'));document.getElementById('p-'+id).classList.add('show');document.querySelectorAll('.nit').forEach(n=>n.classList.remove('on'));if(el)el.classList.add('on');if(id=="kyc")chkKyc()}
-function clkM(){if(Date.now()<e)return alert("Mining session is already active!");document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Start 10s Sponsor Ad";document.getElementById("adMdl").style.display="flex"}
-function nextAd(){
-  try{window.open(AD[0],"_blank")}catch(err){}
-  let btn=document.getElementById("adBtn"),sec=10;btn.disabled=true;
-  let iv=setInterval(()=>{
-    btn.innerText="Verifying Sponsor ("+sec+"s)...";sec--;
-    if(sec<0){
-      clearInterval(iv);document.getElementById("adMdl").style.display="none";
-      e=Date.now()+M;t=Date.now();nSent=false;localStorage.setItem("p_nsent","0");
-      syncDB();upd();sendPush("PAPUA CHAIN Mining Started","Your 12-hour mining session is now active!");}},1e3);}
-function syncDB(){localStorage.setItem("pb",b);localStorage.setItem("pe",e);localStorage.setItem("pt",t);localStorage.setItem("ps",s);localStorage.setItem("pl",lc)}
-function upd(){
-  if(!uid)return;
-  let n=Date.now();
-  if(e>t){let u=Math.min(n,e),d=(u-t)/1e3;if(d>0)b+=d*R}
-  t=n;syncDB();
-  document.getElementById("bal").innerText=b.toFixed(6);
-  document.getElementById("wBal").innerText=b.toFixed(6)+" $PAPUA";
-  let on=n<e;
-  if(!on&&e>0&&!nSent){nSent=true;localStorage.setItem("p_nsent","1");sendPush("⛏️ PAPUA Mining Finished!","Your 12-hour session has ended. Tap to start mining again!")}
-  document.getElementById("tm").innerText=on?fmt(e-n):"OFFLINE";
-  document.getElementById("mLbl").innerText=on?"Mining...":"Start Mine";
-  document.getElementById("mIco").className=on?"ico act":"ico glw";
-  document.getElementById("rt").innerText=on?"⚡ Mining Active: 18.00 $PAPUA / hr":"Tap Mining icon to start (12 Hours)";}
-function rChk(){let g=document.getElementById("gd");g.innerHTML="";for(let i=0;i<7;i++)g.innerHTML+='<div class="dbox '+(i<s?"ok":"")+'">D'+(i+1)+'<br>+'+RW[i]+'</div>';let w=lc&&(Date.now()-lc)<D,cb=document.getElementById("cBtn");cb.disabled=w;cb.innerText=w?"Wait "+fmt(D-(Date.now()-lc)):"Check-in Day "+(s%7+1)+" (+"+RW[s%7]+" $PAPUA)"}
-function claimC(){let r=RW[s%7];b+=r;s=s%7+1;lc=Date.now();syncDB();alert("Success! +"+r+" $PAPUA added.");rChk();upd();chkKyc()}
-function saveWl(){let w=document.getElementById("wl").value.trim();if(!w.startsWith("0x")||w.length<40)return alert("Invalid BSC (BEP-20) wallet address!");myWl=w;localStorage.setItem("p_wl",w);document.getElementById("wSaved").innerText="Registered Wallet: "+w;chkKyc();alert("Wallet address saved! You are now one step closer to KYC eligibility.")}
-function cpRcv(){navigator.clipboard.writeText(document.getElementById("rcvId").value);alert("Receive ID copied! Share this ID to receive $PAPUA.")}
-function cpRef(){navigator.clipboard.writeText(document.getElementById("refIn").value);alert("Referral link copied!")}
-function claimTx(){let c=document.getElementById("vCode").value.trim().toUpperCase();if(!c.startsWith("TX-PAPUA-"))return alert("Invalid transfer voucher code!");if(localStorage.getItem("used_"+c))return alert("This transfer code has already been claimed!");let amt=parseFloat(c.split("-")[2]);if(!amt||amt<=0)return alert("Invalid amount in code!");localStorage.setItem("used_"+c,"1");b+=amt;syncDB();upd();document.getElementById("vCode").value="";alert("Received +"+amt+" $PAPUA successfully!")}
-function chkKyc(){
-  document.getElementById("kWlSt").innerHTML=myWl?'<span style="color:#059669">✓ Bound</span>':'<span style="color:#dc2626">✗ Required</span>';
-  document.getElementById("kStSt").innerHTML=s>0?'<span style="color:#059669">✓ '+s+' Day(s)</span>':'<span style="color:#dc2626">✗ Required</span>';
-  if(kycOk){document.getElementById("kBadge").innerHTML='<span style="color:#059669">✓ ELIGIBLE (Whitelisted)</span>';document.getElementById("kycBtn").disabled=true;document.getElementById("kycBtn").innerText="✓ Registered for Upcoming KYC"}}
-function subKyc(){if(!myWl)return alert("Please bind your BSC Wallet in the Wallet menu first!");if(s<1)return alert("Please complete at least 1 Daily Check-in streak first!");kycOk="1";localStorage.setItem("p_kyc","1");chkKyc();alert("Success! You are registered for the Papua Chain KYC Whitelist.")}
-function swapUsdt(){alert("Swap to USDT will open at Mainnet TGE!")}
-setInterval(()=>{upd();rChk()},1000);
-</script>
-<script>
-if ('serviceWorker' in navigator) {
-window.addEventListener('load', () => {
-navigator.serviceWorker.register('./sw.js')
-.then((reg) => console.log('Service Worker terdaftar:', reg.scope))
-.catch((err) => console.log('Service Worker gagal:', err));
-});}
-</script>
+
+  <div class="pnl" id="p-receive">
+    <b style="font-size:14px;color:#0369a1">📥 Receive $PAPUA (P2P Internal)</b>
+    <p style="font-size:11px;color:#64748b;margin:4px 0">Share your Papua Chain ID to receive $PAPUA from other miners:</p>
+    <input id="rcvId" readonly style="font-weight:700;text-align:center;color:#0369a1;background:#f0f9ff">
+    <button class="btn" onclick="cpRcv()">Copy My Receive ID</button>
+    <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
+    <b style="font-size:14px;color:#0369a1">🎁 Have a transfer voucher code from another user?</b>
+    <input id="vCode" placeholder="Enter Transfer Code (e.g. TX-PAPUA-100)">
+    <button class="btn" style="background:#059669" onclick="claimTx()">Receive $PAPUA</button>
+  </div>
+
+  <div class="pnl" id="p-kyc">
+    <b style="font-size:14px;color:#0369a1">🛡️ KYC Eligibility Verification</b>
+    <p style="font-size:11px;color:#64748b;margin:4px 0 8px">Complete checklist below to be eligible when Mainnet KYC opens:</p>
+    <div class="krow"><span>1. Active Miner Account</span><b style="color:#059669">✓ Completed</b></div>
+    <div class="krow"><span>2. BSC Wallet Bound</span><b id="kWl" style="color:#dc2626">✗ Required</b></div>
+    <div class="krow"><span>3. Min. 1 Check-in Streak</span><b id="kSt" style="color:#dc2626">✗ Required</b></div>
+    <div class="krow" style="border:none"><span>KYC Status</span><b id="kBadge" style="color:#d97706">Pending Pre-Check</b></div>
+    <button class="btn" id="kycBtn" style="margin-top:10px" onclick="subKyc()">Register for KYC Whitelist</button>
+  </div>
+
+  <div class="pnl" id="p-team">
+    <b style="font-size:14px;color:#0369a1">👥 Invite Friends (+100 $PAPUA)</b>
+    <p style="font-size:11px;color:#64748b;margin:4px 0">Share your referral link with friends:</p>
+    <input id="refIn" readonly style="font-size:12px;color:#0369a1;background:#f0f9ff">
+    <button class="btn" onclick="cpRef()">Copy Referral Link</button>
+  </div>
+
+  <div class="pnl" id="p-swap">
+    <b style="font-size:14px;color:#0369a1">🔄 Swap $PAPUA to USDT</b>
+    <p style="font-size:11px;color:#64748b;margin:4px 0">Swap liquidity pool will open automatically after Mainnet Token Generation Event (TGE).</p>
+    <button class="btn" onclick="swapUsdt()">Swap $PAPUA to USDT</button>
+  </div>
+
+  <!-- NAVIGASI BAWAH -->
+  <div class="nav">
+    <div class="nit on" onclick="sw('airdrop',this)"><span>🏠</span>HOME</div>
+    <div class="nit" onclick="sw('wallet',this)"><span>👛</span>WALLET</div>
+    <div class="nit" onclick="sw('team',this)"><span>👥</span>TEAM</div>
+    <div class="nit" onclick="sw('swap',this)"><span>🔄</span>SWAP</div>
+  </div>
+
+  <!-- MODAL PROFIL & TOMBOL LOG OUT -->
+  <div class="mdl" id="profMdl">
+    <div class="mcard">
+      <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:6px">
+      <h3 style="color:#0369a1;margin-bottom:2px" id="pTitle">Miner Account</h3>
+      <p style="font-size:11px;color:#64748b;margin-bottom:12px" id="pMail">miner@papuachain.io</p>
+      <button class="mitem" onclick="togNotif()"><span>🔔 Mining Reminder (+0.3 $PAPUA)</span><span class="nbadge" id="nBadge">OFF</span></button>
+      <button class="mitem" onclick="editAcc()"><span>✏️ Account Settings (Edit Name)</span><span>❯</span></button>
+      <button class="mitem" onclick="closeProf();sw('wallet')"><span>👛 My Crypto Wallet</span><span>❯</span></button>
+      <button class="mitem" onclick="closeProf();sw('wallet')"><span>📤 Withdraw (Locked)</span><span>❯</span></button>
+      <button class="mitem" style="background:#fef2f2;border-color:#fecaca;color:#dc2626" onclick="doLogout()"><span>🚪 Log Out</span><span>❯</span></button>
+      <button class="btn" style="margin-top:10px;background:#64748b" onclick="closeProf()">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL SPONSOR MINING -->
+  <div class="mdl" id="adMdl">
+    <div class="mcard">
+      <h3 style="color:#0369a1;margin-bottom:6px">⚡ Mining Sponsor</h3>
+      <p style="font-size:12px;color:#64748b;margin-bottom:12px">Watch sponsor to boost your 12-hour mining session!</p>
+      <button class="btn" style="background:#059669" onclick="startMineNow()">Activate Mining Now</button>
+      <button class="btn" style="background:#64748b;margin-top:6px" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
+    </div>
+  </div>
+    <script>
+    const AD = ["https://otieu.com"];
+    let uid = localStorage.getItem("p_uid") || "";
+    let b = parseFloat(localStorage.getItem("pb")) || 0;
+    let e = parseInt(localStorage.getItem("pe")) || 0;
+    let st = parseInt(localStorage.getItem("ps")) || 0;
+    let lt = parseInt(localStorage.getItem("plt")) || 0;
+    let myWl = localStorage.getItem("pw") || "";
+    let mode = "in";
+
+    // Kecepatan mining: 15.0000 $PAPUA per jam (15 / 3600 detik)
+    const MINE_RATE = 15 / 3600;
+    let lastTick = Date.now();
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("tIn").className = m === "in" ? "tab on" : "tab";
+      document.getElementById("tUp").className = m === "up" ? "tab on" : "tab";
+      document.getElementById("uName").style.display = m === "up" ? "block" : "none";
+      document.getElementById("aBtn").innerText = m === "in" ? "Sign In to Account" : "Create Miner Account";
+      document.getElementById("aMsg").innerText = "";
+    }
+
+    function doAuth() {
+      let em = document.getElementById("uMail").value.trim().toLowerCase();
+      let pw = document.getElementById("uPass").value;
+      let nm = document.getElementById("uName").value.trim();
+      let msg = document.getElementById("aMsg");
+
+      if (!em || !em.includes("@") || pw.length < 6) {
+        return msg.innerText = "Enter valid email & min 6 char password!";
+      }
+      if (mode === "up" && nm.length < 2) {
+        return msg.innerText = "Please enter your full name!";
+      }
+
+      let rc = localStorage.getItem("p_rc") || ("PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase());
+      if (mode === "up") {
+        localStorage.setItem("p_name", nm);
+      } else if (!localStorage.getItem("p_name")) {
+        localStorage.setItem("p_name", em.split("@")[0]);
+      }
+
+      localStorage.setItem("p_rc", rc);
+      uid = "usr_" + Date.now();
+      localStorage.setItem("p_uid", uid);
+      localStorage.setItem("p_em", em);
+      enterDash(nm || localStorage.getItem("p_name"), rc);
+    }
+
+    function enterDash(nm, rc) {
+      let em = localStorage.getItem("p_em") || "";
+      let savedName = localStorage.getItem("p_name") || nm || "Miner Account";
+      document.getElementById("hName").innerText = savedName;
+      document.getElementById("pTitle").innerText = savedName;
+      document.getElementById("pMail").innerText = em;
+      document.getElementById("refIn").value = "https://github.io" + rc;
+      document.getElementById("rcvId").value = "PE-ID-" + rc;
+
+      if (myWl) {
+        document.getElementById("wl").value = myWl;
+        document.getElementById("wSaved").innerText = "Registered Wallet: " + myWl;
+      }
+      document.getElementById("authScr").style.display = "none";
+      updNotifUI();
+      upd();
+      rChk();
+      chkKyc();
+    }
+
+    function doLogout() {
+      closeProf();
+      localStorage.removeItem("p_uid");
+      uid = "";
+      document.getElementById("uPass").value = "";
+      document.getElementById("aMsg").innerText = "";
+      document.getElementById("authScr").style.display = "flex";
+    }
+
+    function updNotifUI() {
+      let el = document.getElementById("nBadge");
+      let isOn = localStorage.getItem("p_notif") === "1";
+      el.innerText = isOn ? "ON" : "OFF";
+      el.className = isOn ? "nbadge on" : "nbadge";
+    }
+
+    function togNotif() {
+      let isOn = localStorage.getItem("p_notif") === "1";
+      let nextState = !isOn;
+      localStorage.setItem("p_notif", nextState ? "1" : "0");
+      updNotifUI();
+
+      if (nextState) {
+        if ("Notification" in window && Notification.permission !== "granted") {
+          Notification.requestPermission();
+        }
+        if (!localStorage.getItem("p_nbonus")) {
+          localStorage.setItem("p_nbonus", "1");
+          b += 0.3;
+          syncDB();
+          upd();
+          alert("Mining Reminder turned ON! (+0.3 $PAPUA Bonus)");
+        } else {
+          alert("Mining Reminder Notification is ON!");
+        }
+      } else {
+        alert("Mining Reminder Notification is OFF.");
+      }
+    }
+
+    function sendPush(title, body) {
+      if (localStorage.getItem("p_notif") === "1" && "Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, { body: body, icon: "image_fa256936.png" });
+        } catch (err) {}
+      }
+    }
+
+    function openProf() {
+      updNotifUI();
+      document.getElementById("profMdl").style.display = "flex";
+    }
+
+    function closeProf() {
+      document.getElementById("profMdl").style.display = "none";
+    }
+
+    function editAcc() {
+      let cur = localStorage.getItem("p_name") || "";
+      let nm = prompt("Enter new Miner Name:", cur);
+      if (nm && nm.trim().length >= 2) {
+        localStorage.setItem("p_name", nm.trim());
+        document.getElementById("hName").innerText = nm.trim();
+        document.getElementById("pTitle").innerText = nm.trim();
+        alert("Name updated!");
+      }
+    }
+          function sw(id, el) {
+      document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+      let target = document.getElementById("p-" + id);
+      if (target) target.classList.add("show");
+      if (el) {
+        document.querySelectorAll(".nit").forEach(n => n.classList.remove("on"));
+        el.classList.add("on");
+      }
+    }
+
+    function clkM() {
+      if (e > Date.now()) {
+        return alert("Mining session is already active!");
+      }
+      document.getElementById("adMdl").style.display = "flex";
+    }
+
+    function startMineNow() {
+      document.getElementById("adMdl").style.display = "none";
+      try {
+        window.open(AD[0], "_blank");
+      } catch (err) {}
+      e = Date.now() + (12 * 3600 * 1000);
+      lastTick = Date.now();
+      localStorage.removeItem("p_rSent");
+      syncDB();
+      upd();
+    }
+
+    function syncDB() {
+      localStorage.setItem("pb", b);
+      localStorage.setItem("pe", e);
+      localStorage.setItem("ps", st);
+      localStorage.setItem("plt", lt);
+      localStorage.setItem("pw", myWl);
+    }
+
+    // UPDATE SALDO 4 DIGIT DI BELAKANG KOMA & BERJALAN REAL-TIME (15.0000 / JAM)
+    function upd() {
+      let now = Date.now();
+      let diff = e - now;
+
+      if (diff > 0) {
+        let elapsedSec = (now - lastTick) / 1000;
+        if (elapsedSec > 0 && elapsedSec < 10) {
+          b += elapsedSec * MINE_RATE;
+          syncDB();
+        }
+        lastTick = now;
+
+        let h = Math.floor(diff / 3600000);
+        let m = Math.floor((diff % 3600000) / 60000);
+        let s = Math.floor((diff % 60000) / 1000);
+        let timeStr = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+
+        document.getElementById("mTag").innerText = "MINING";
+        document.getElementById("mTag").style.background = "#059669";
+        document.getElementById("mIco").classList.add("act");
+        document.getElementById("mLbl").innerText = timeStr;
+        document.getElementById("rt").innerText = "Mining Active • +" + (MINE_RATE * 3600).toFixed(4) + " $PAPUA/hr";
+      } else {
+        lastTick = now;
+        document.getElementById("mTag").innerText = "OFFLINE";
+        document.getElementById("mTag").style.background = "#0c4a6e";
+        document.getElementById("mIco").classList.remove("act");
+        document.getElementById("mLbl").innerText = "Start Mine";
+        document.getElementById("rt").innerText = "Tap Mining icon to start (12 Hours)";
+
+        if (e > 0 && !localStorage.getItem("p_rSent")) {
+          localStorage.setItem("p_rSent", "1");
+          sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
+        }
+      }
+
+      document.getElementById("bal").innerText = b.toFixed(4);
+      document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA";
+    }
+
+    function rChk() {
+      let g = document.getElementById("gd");
+      g.innerHTML = "";
+      for (let i = 1; i <= 7; i++) {
+        g.innerHTML += `<div class="dbox ${i <= st ? 'ok' : ''}">Day ${i}<br><b>+10</b></div>`;
+      }
+      let canClaim = (Date.now() - lt) >= 86400000;
+      document.getElementById("cBtn").disabled = !canClaim;
+      document.getElementById("cBtn").innerText = canClaim ? "Claim Daily Check-in (+10 $PAPUA)" : "Come back tomorrow!";
+    }
+
+    function claim() {
+      if ((Date.now() - lt) < 86400000) return;
+      st = (st >= 7) ? 1 : st + 1;
+      lt = Date.now();
+      b += 10;
+      syncDB();
+      upd();
+      rChk();
+      chkKyc();
+      alert("Success! +10 $PAPUA added!");
+    }
+
+    function saveWl() {
+      let val = document.getElementById("wl").value.trim();
+      if (!val.startsWith("0x") || val.length < 40) {
+        return alert("Invalid BSC (BEP-20) address! Must start with 0x...");
+      }
+      myWl = val;
+      document.getElementById("wSaved").innerText = "Registered Wallet: " + myWl;
+      syncDB();
+      chkKyc();
+      alert("BSC Wallet saved successfully!");
+    }
+
+    function cpRcv() {
+      navigator.clipboard.writeText(document.getElementById("rcvId").value);
+      alert("Receive ID copied! Share it to receive $PAPUA.");
+    }
+
+    function claimTx() {
+      let code = document.getElementById("vCode").value.trim().toUpperCase();
+      if (!code.startsWith("TX-PAPUA-")) {
+        return alert("Invalid Transfer Voucher Code!");
+      }
+      if (localStorage.getItem("used_" + code)) {
+        return alert("This voucher code has already been redeemed!");
+      }
+      localStorage.setItem("used_" + code, "1");
+      b += 50;
+      syncDB();
+      upd();
+      document.getElementById("vCode").value = "";
+      alert("Success! +50 $PAPUA received!");
+    }
+
+    function chkKyc() {
+      document.getElementById("kWl").innerHTML = myWl ? "<span style='color:#059669'>✓ Bound</span>" : "<span style='color:#dc2626'>✗ Required</span>";
+      document.getElementById("kSt").innerHTML = st > 0 ? "<span style='color:#059669'>✓ " + st + " Day(s)</span>" : "<span style='color:#dc2626'>✗ Required</span>";
+      if (localStorage.getItem("kycOk")) {
+        document.getElementById("kBadge").innerHTML = "<span style='color:#059669'>✓ ELIGIBLE (Whitelisted)</span>";
+        document.getElementById("kycBtn").disabled = true;
+        document.getElementById("kycBtn").innerText = "Already Registered";
+      }
+    }
+
+    function subKyc() {
+      if (!myWl) return alert("Please bind your BSC Wallet in the Wallet menu first!");
+      if (st < 1) return alert("Complete at least 1 Daily Check-in first!");
+      localStorage.setItem("kycOk", "1");
+      chkKyc();
+      alert("Congratulations! You are whitelisted for Mainnet KYC.");
+    }
+
+    function cpRef() {
+      navigator.clipboard.writeText(document.getElementById("refIn").value);
+      alert("Referral link copied!");
+    }
+
+    function swapUsdt() {
+      alert("Swap to USDT will open at Mainnet TGE!");
+    }
+
+    if (uid) {
+      enterDash(localStorage.getItem("p_name"), localStorage.getItem("p_rc"));
+    }
+
+    setInterval(upd, 1000);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
