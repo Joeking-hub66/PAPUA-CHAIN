@@ -59,8 +59,9 @@
     .lrank.r1{background:#f59e0b}.lrank.r2{background:#64748b}.lrank.r3{background:#b45309}
     .txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e0f2fe;font-size:11.5px;text-align:left}
     .wheel-box{width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 25px rgba(245,158,11,.4);transition:transform 3s cubic-bezier(.17,.67,.12,.99);position:relative}
-    .wheel-in{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0369a1}
-  </style>
+    .wheel-in{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0369a1;position:relative;z-index:2}
+    .w-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:13px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);transform:rotate(calc(var(--i) * 60deg + 30deg))}
+ </style>
   <meta name="theme-color" content="#06182c">
 </head>
 <body>
@@ -176,7 +177,15 @@
     <p style="font-size:11px;color:#64748b;margin:4px 0">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA!</p>
     <p id="spinCd" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">Free Daily Spin is ready!</p>
     <div style="font-size:16px;color:#dc2626;font-weight:900">▼</div>
-    <div class="wheel-box" id="wheelEl"><div class="wheel-in">PAPUA</div></div>
+        <div class="wheel-box" id="wheelEl">
+      <span class="w-num" style="--i:0">5</span>
+      <span class="w-num" style="--i:1">15</span>
+      <span class="w-num" style="--i:2">25</span>
+      <span class="w-num" style="--i:3">50</span>
+      <span class="w-num" style="--i:4">100</span>
+      <span class="w-num" style="--i:5">250</span>
+      <div class="wheel-in">PAPUA</div>
+    </div>
     <button class="btn" id="spinFreeBtn" onclick="doSpin(false)">🎁 Free Daily Spin (1x/Day)</button>
     <button class="btn" id="spinAdBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="doSpin(true)">⚡ Extra Spin (Watch Sponsor)</button>
   </div>
@@ -665,7 +674,10 @@
         let res = await sbRpc("rpc_spin_wheel", {
           p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin
         });
-        wheelDeg += 1440 + (res.idx * 60) + 30;
+                let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+        let currentMod = wheelDeg % 360;
+        let delta = (targetAngle - currentMod + 360) % 360;
+        wheelDeg += 1800 + delta;
         document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
         setTimeout(() => {
           isSpinning = false;
