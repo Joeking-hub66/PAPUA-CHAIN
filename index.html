@@ -139,10 +139,10 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin
     <button class="btn" style="margin-top:6px;background:#64748b" onclick="closeProf()">Close</button>
   </div>
 </div>
-<div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Mining Sponsor (<span id="adN">0</span>/3)</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">Complete 3 short ads to activate 12-hour mining.</p><button class="btn" id="adBtn" onclick="nextAd()">Watch Ad 1/3</button></div></div>
-  <script>
-const AD=["https://uplcm.com/4/12495239","https://uplcm.com/4/12495239","https://uplcm.com/4/12495239"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
-let uid=localStorage.getItem("p_uid")||"",b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,st=0,mode="in",myWl=localStorage.getItem("p_wl")||"",kycOk=localStorage.getItem("p_kyc")||"",nOn=localStorage.getItem("p_notif")=="1",nBonus=localStorage.getItem("p_nbonus")=="1",nSent=localStorage.getItem("p_nsent")=="1";
+<div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Mining Sponsor</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">View sponsor page for 10 seconds to activate 12-hour mining.</p><button class="btn" id="adBtn" onclick="nextAd()">Start 10s Sponsor Ad</button></div></div>
+<script>
+const AD=["https://asiafilm.org/4/c216720e21251d8a9052f19bed878616"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
+let uid=localStorage.getItem("p_uid")||"",b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,mode="in",myWl=localStorage.getItem("p_wl")||"",kycOk=localStorage.getItem("p_kyc")||"",nOn=localStorage.getItem("p_notif")=="1",nBonus=localStorage.getItem("p_nbonus")=="1",nSent=localStorage.getItem("p_nsent")=="1";
 function setMode(m){mode=m;document.getElementById("tIn").className=m=="in"?"tab on":"tab";document.getElementById("tUp").className=m=="up"?"tab on":"tab";document.getElementById("aName").style.display=m=="up"?"block":"none";document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";document.getElementById("aMsg").innerText=""}
 function doAuth(){
   let em=document.getElementById("aMail").value.trim().toLowerCase(),pw=document.getElementById("aPass").value,nm=document.getElementById("aName").value.trim(),msg=document.getElementById("aMsg");
@@ -178,8 +178,8 @@ function doLogout(){if(confirm("Log out from your account?")){localStorage.remov
 if(uid){let em=localStorage.getItem("p_em")||"";enterDash(localStorage.getItem("p_name_"+em)||"Miner",localStorage.getItem("p_rc_"+em)||"PAPUA-VIP")}
 const fmt=m=>{if(m<=0)return"OFFLINE";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
 function sw(id,el){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('show'));document.getElementById('p-'+id).classList.add('show');document.querySelectorAll('.nit').forEach(n=>n.classList.remove('on'));if(el)el.classList.add('on');if(id=="kyc")chkKyc()}
-function clkM(){if(Date.now()<e)return alert("Mining session is already active!");st=0;document.getElementById("adN").innerText=0;document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Watch Ad 1/3";document.getElementById("adMdl").style.display="flex"}
-function nextAd(){window.open(AD[st],"_blank");let btn=document.getElementById("adBtn"),sec=5;btn.disabled=true;let iv=setInterval(()=>{btn.innerText="Wait "+sec+"s...";sec--;if(sec<0){clearInterval(iv);st++;document.getElementById("adN").innerText=st;if(st<3){btn.disabled=false;btn.innerText="Watch Ad "+(st+1)+"/3"}else{document.getElementById("adMdl").style.display="none";e=Date.now()+M;t=Date.now();nSent=false;localStorage.setItem("p_nsent","0");syncDB();upd();sendPush("PAPUA CHAIN Mining Started","Your 12-hour mining session is now active!")}}},1e3)}
+function clkM(){if(Date.now()<e)return alert("Mining session is already active!");document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Start 10s Sponsor Ad";document.getElementById("adMdl").style.display="flex"}
+function nextAd(){try{window.open(AD[0],"_blank")}catch(err){}let btn=document.getElementById("adBtn"),sec=10;btn.disabled=true;let iv=setInterval(()=>{btn.innerText="Verifying Sponsor ("+sec+"s)...";sec--;if(sec<0){clearInterval(iv);document.getElementById("adMdl").style.display="none";e=Date.now()+M;t=Date.now();nSent=false;localStorage.setItem("p_nsent","0");syncDB();upd();sendPush("PAPUA CHAIN Mining Started","Your 12-hour mining session is now active!")}},1e3)}
 function syncDB(){localStorage.setItem("pb",b);localStorage.setItem("pe",e);localStorage.setItem("pt",t);localStorage.setItem("ps",s);localStorage.setItem("pl",lc)}
 function upd(){
   if(!uid)return;let n=Date.now();
