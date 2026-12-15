@@ -273,8 +273,68 @@
       document.getElementById("hName").innerText = savedName;
       document.getElementById("pTitle").innerText = savedName;
       document.getElementById("pMail").innerText = em;
-      document.getElementById("refIn").value = "https://github.io" + rc;
-      document.getElementById("rcvId").value = "PE-ID-" + rc;
+  <script>
+    const AD = ["https://" + "https://otieu.com"];
+    const BASE_URL = "https://" + "joeking-hub66.github.io/PAPUA-CHAIN/?ref=";
+    let uid = localStorage.getItem("p_uid") || "";
+    let b = parseFloat(localStorage.getItem("pb")) || 0;
+    let e = parseInt(localStorage.getItem("pe")) || 0;
+    let st = parseInt(localStorage.getItem("ps")) || 0;
+    let lt = parseInt(localStorage.getItem("plt")) || 0;
+    let myWl = localStorage.getItem("pw") || "";
+    let mode = "in";
+
+    // Kecepatan mining: 15.0000 $PAPUA per jam
+    const MINE_RATE = 15 / 3600;
+    let lastTick = Date.now();
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("tIn").className = m === "in" ? "tab on" : "tab";
+      document.getElementById("tUp").className = m === "up" ? "tab on" : "tab";
+      document.getElementById("uName").style.display = m === "up" ? "block" : "none";
+      document.getElementById("aBtn").innerText = m === "in" ? "Sign In to Account" : "Create Miner Account";
+      document.getElementById("aMsg").innerText = "";
+    }
+
+    function doAuth() {
+      let em = document.getElementById("uMail").value.trim().toLowerCase();
+      let pw = document.getElementById("uPass").value;
+      let nm = document.getElementById("uName").value.trim();
+      let msg = document.getElementById("aMsg");
+
+      if (!em || !em.includes("@") || pw.length < 6) {
+        return msg.innerText = "Enter valid email & min 6 char password!";
+      }
+      if (mode === "up" && nm.length < 2) {
+        return msg.innerText = "Please enter your full name!";
+      }
+
+      let rc = localStorage.getItem("p_rc") || ("PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase());
+      if (mode === "up") {
+        localStorage.setItem("p_name", nm);
+      } else if (!localStorage.getItem("p_name")) {
+        localStorage.setItem("p_name", em.split("@")[0]);
+      }
+
+      localStorage.setItem("p_rc", rc);
+      uid = "usr_" + Date.now();
+      localStorage.setItem("p_uid", uid);
+      localStorage.setItem("p_em", em);
+      enterDash(nm || localStorage.getItem("p_name"), rc);
+    }
+
+    function enterDash(nm, rc) {
+      let em = localStorage.getItem("p_em") || "";
+      let savedName = localStorage.getItem("p_name") || nm || "Miner Account";
+      let refCode = rc || localStorage.getItem("p_rc") || ("PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase());
+      let cleanUser = savedName.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+      document.getElementById("hName").innerText = savedName;
+      document.getElementById("pTitle").innerText = savedName;
+      document.getElementById("pMail").innerText = em;
+      document.getElementById("refIn").value = BASE_URL + (cleanUser || refCode);
+      document.getElementById("rcvId").value = "PE-ID-" + refCode;
 
       if (myWl) {
         document.getElementById("wl").value = myWl;
@@ -348,10 +408,13 @@
       let cur = localStorage.getItem("p_name") || "";
       let nm = prompt("Enter new Miner Name:", cur);
       if (nm && nm.trim().length >= 2) {
-        localStorage.setItem("p_name", nm.trim());
-        document.getElementById("hName").innerText = nm.trim();
-        document.getElementById("pTitle").innerText = nm.trim();
-        alert("Name updated!");
+        let cleanNm = nm.trim();
+        let cleanUser = cleanNm.toLowerCase().replace(/[^a-z0-9]/g, "");
+        localStorage.setItem("p_name", cleanNm);
+        document.getElementById("hName").innerText = cleanNm;
+        document.getElementById("pTitle").innerText = cleanNm;
+        document.getElementById("refIn").value = BASE_URL + cleanUser;
+        alert("Name & Referral Link updated!");
       }
     }
           function sw(id, el) {
