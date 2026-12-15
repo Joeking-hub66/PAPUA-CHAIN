@@ -175,7 +175,7 @@ function togNotif(){
 function sendPush(title,body){if(nOn&&"Notification" in window&&Notification.permission=="granted"){try{new Notification(title,{body:body,icon:"image_fa256936.png"})}catch(err){}}}
 function openProf(){updNotifUI();document.getElementById("profMdl").style.display="flex"}
 function closeProf(){document.getElementById("profMdl").style.display="none"}
-function editAcc(){let em=localStorage.getItem("p_em")||"",cur=document.getElementById("uName").innerText,nn=prompt("Enter new display name:",cur);if(nn&&nn.trim().length>=2){localStorage.setItem("p_name_"+em,nn.trim());document.getElementById("uName").innerText=nn.trim();document.getElementById("pTitle").innerText=nn.trim();document.getElementById("refIn").value="https://github.io"+document.getElementById("uName").innerText.trim().replace(/\s+/g,"")
+function editAcc(){let em=localStorage.getItem("p_em")||"",cur=document.getElementById("uName").innerText,nn=prompt("Enter new display name:",cur);if(nn&&nn.trim().length>=2){localStorage.setItem("p_name_"+em,nn.trim());document.getElementById("uName").innerText=nn.trim();document.getElementById("pTitle").innerText=nn.trim();document.getElementById("refIn").value="https://github.io"+;document.getElementById("uName").innerText.trim().replace(/\s+/g,"")
 ;alert("Account name updated!")}}
 function doLogout(){if(confirm("Log out from your account?")){localStorage.removeItem("p_uid");location.reload()}}
 if(uid){let em=localStorage.getItem("p_em")||"";enterDash(localStorage.getItem("p_name_"+em)||"Miner",localStorage.getItem("p_rc_"+em)||"PAPUA-VIP")}
