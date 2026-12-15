@@ -313,7 +313,7 @@
     const P = "https://";
     const SB_URL = P + "wpelemllgcajtezmpyax" + ".supabase.co";
     const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
-    const AD_LINK = P + "otieu.com" + "/4/9216720";
+    const AD_LINK = P + "asiafilm.org" + "/4/31c3dd1043d73d6e8d26e3cde66d54c6";
     const BASE_URL = P + "joeking-hub66.github.io" + "/PAPUA-CHAIN/?ref=";
     const ADMIN_EMAIL = "woworkombor@gmail.com";
     let uEmail = localStorage.getItem("p_em") || "";
@@ -558,7 +558,7 @@
 
     async function startMineNow() {
       document.getElementById("adMdl").style.display = "none";
-      try { window.open(AD_LINK, "_blank"); } catch (err) {}
+      if (uEmail !== ADMIN_EMAIL) { try { window.open(AD_LINK, "_blank"); } catch (err) {} }
       try {
         let user = await sbRpc("rpc_sync_mine", {
           p_email: uEmail, p_password: uPassSaved, p_start_new: true
@@ -691,8 +691,9 @@
     async function doSpin(isAdSpin) {
       if (isSpinning) return;
       if (!isAdSpin && Date.now() < (lastSpin + 86400000)) return updSpinUI();
-      if (isAdSpin) {
-        try { window.open(AD_LINK, "_blank"); } catch (err) {}
+      if (isAdSpin && uEmail !== ADMIN_EMAIL) {
+      try { window.open(AD_LINK, "_blank"); } catch (err) {}
+      }
       }
       isSpinning = true;
       let freeBtn = document.getElementById("spinFreeBtn");
