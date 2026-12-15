@@ -243,21 +243,10 @@
     </div>
     <div id="admKycList"><p style="font-size:11px;color:#64748b">No pending KYC applications.</p></div>
   </div>
-    <div class="ad-slot" id="bannerAdBox">
+      <div class="ad-slot" id="bannerAdBox">
     <span class="ad-lbl">Sponsored</span>
-    <div id="adContainer" style="width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden">
-      <script>
-        atOptions = {
-          'key' : 'c97700f9973a2bf8ee8803d1c5892fc6',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://bicea.org/22/c97700f9973a2bf8ee8803d1c5892fc6"></script>
-    </div>
-    </div>
+    <div id="adContainer" style="width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
+  </div>
   <div class="nav">
     <div class="nit on" onclick="sw('airdrop',this)"><span>🏠</span>HOME</div>
     <div class="nit" onclick="sw('wallet',this)"><span>👛</span>WALLET</div>
@@ -469,7 +458,17 @@
       document.getElementById("rcvId").value = "PE-ID-" + refCode;
       document.getElementById("refCntBadge").innerText = "Invited: " + refCnt + " / 5";
       document.getElementById("admMenuBtn").style.display = (uEmail === ADMIN_EMAIL) ? "flex" : "none";
-      document.getElementById("bannerAdBox").style.display = (uEmail === ADMIN_EMAIL) ? "none" : "flex";
+      let adBox = document.getElementById("bannerAdBox");
+      if (adBox) {
+        adBox.style.display = (uEmail === ADMIN_EMAIL) ? "none" : "flex";
+        if (uEmail !== ADMIN_EMAIL && !window.adLoaded) {
+          window.adLoaded = true;
+          window.atOptions = { key: 'c97700f9973a2bf8ee8803d1c5892fc6', format: 'iframe', height: 50, width: 320, params: {} };
+          let s = document.createElement('script');
+          s.src = P + 'bicea.org' + '/22/c97700f9973a2bf8ee8803d1c5892fc6';
+          document.getElementById("adContainer").appendChild(s);
+        }
+      }
       if (myWl) {
         document.getElementById("wl").value = myWl;
         document.getElementById("wSaved").innerText = "Registered Wallet: " + myWl;
