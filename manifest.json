@@ -13,11 +13,4 @@
       "src": "image_fa256936.png",
       "sizes": "1024x1024",
       "type": "image/png"
-    },
-    {
-      "src": "https://github.io",
-      "sizes": "512x512",
-      "type": "image/png"
     }
-  ]
-}
