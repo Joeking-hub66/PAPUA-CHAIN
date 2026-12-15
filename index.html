@@ -25,7 +25,7 @@
     .bdg{background:rgba(15,23,42,.55);border:1px solid #fde047;padding:5px 9px;border-radius:12px;text-align:right;backdrop-filter:blur(4px)}
     .bal{position:relative;z-index:2;text-align:center}
     .bnum{font-size:38px;font-weight:800;margin:4px 0;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-        .card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:20px 16px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+    .card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:20px 16px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
     .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;text-align:center}
     .it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
     .tag{position:absolute;top:-12px;background:#0c4a6e;color:#bae6fd;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #38bdf8}
@@ -291,7 +291,7 @@
       <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="startMineNow()">Activate Mining Now</button>
       <button class="btn" style="background:#64748b;margin-top:6px" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
     </div>
-        </div>
+                                               </div>
           <script>
     const P = "https://";
     const SB_URL = P + "wpelemllgcajtezmpyax" + ".supabase.co";
@@ -376,7 +376,7 @@
       if (!res.ok) throw new Error(data.message || "Server rejected request");
       return data;
     }
-                function setMode(m) {
+              function setMode(m) {
       mode = m;
       document.getElementById("tIn").className = m === "in" ? "tab on" : "tab";
       document.getElementById("tUp").className = m === "up" ? "tab on" : "tab";
@@ -441,7 +441,7 @@
       syncLocalOnly();
       enterDash(u.name, u.ref_code);
             }
-             function enterDash(nm, rc) {
+            function enterDash(nm, rc) {
       let savedName = localStorage.getItem("p_name") || nm || "Miner Account";
       let refCode = rc || localStorage.getItem("p_rc") || "PAPUA-MINER";
       let cleanUser = savedName.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -533,7 +533,7 @@
         el.classList.add("on");
       }
             }
-                function clkM() {
+            function clkM() {
       if (e > Date.now()) return showNotif("Mining Active", "Your 12-hour mining session is already running (+0.0025 $PAPUA/sec)!");
       document.getElementById("adMdl").style.display = "flex";
     }
@@ -606,7 +606,7 @@
         }
       }
             }
-               function updStakeUI() {
+                function updStakeUI() {
       document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
       if (stkAmt > 0) {
         let now = Date.now();
@@ -655,7 +655,7 @@
         showNotif("Claim Failed", err.message);
       }
             }
-                function updSpinUI() {
+            function updSpinUI() {
       let now = Date.now();
       let cd = (lastSpin + 86400000) - now;
       let freeBtn = document.getElementById("spinFreeBtn");
@@ -704,7 +704,7 @@
         showNotif("Spin Info", err.message);
       }
             }
-               function rChk() {
+              function rChk() {
       let g = document.getElementById("gd");
       g.innerHTML = "";
       let cycleDay = st % 7 === 0 && st > 0 ? 7 : st % 7;
@@ -754,47 +754,78 @@
       let myId = document.getElementById("rcvId").value;
       if (!myId) return;
       try {
-        let txs = await sbFetch(`tx_history?or=(sender_id.eq.${encodetransactions yet.`;
-}
-document.getElementById("txList1").innerHTML = html;
-document.getElementById("txList2").innerHTML = html;
-} catch (err) {}
-}
-async function refreshBal() {
-if (!uEmail || !uPassSaved) return;
-try {
-let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
-loadUserData(user);
-loadTxHistory();
-showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
-} catch (err) {
-showNotif("Sync Failed", err.message);
-}
-}
-async function sendP2P() {
-let toId = document.getElementById("sndTo").value.trim().toUpperCase();
-let amt = parseFloat(document.getElementById("sndAmt").value);
-let btn = document.getElementById("sndBtn");
-if (!toId.startsWith("PE-ID-")) return showNotif("Invalid Receive ID", "Recipient ID must start with PE-ID-.");
-if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Please enter a valid $PAPUA amount greater than 0.");
-btn.disabled = true;
-btn.innerText = "Sending $PAPUA...";
-try {
-let user = await sbRpc("rpc_send_p2p", {
-p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt
-});
-loadUserData(user);
-loadTxHistory();
-document.getElementById("sndTo").value = "";
-document.getElementById("sndAmt").value = "";
-showNotif("Transfer Success!", "Sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
-} catch (err) {
-showNotif("Transfer Failed", err.message);
-}
-btn.disabled = false;
-btn.innerText = "Send $PAPUA Now";
+        let q = "tx_history?or=(sender_id.eq." + encodeURIComponent(myId) + ",receiver_id.eq." + encodeURIComponent(myId) + ")&order=id.desc&limit=10";
+        let txs = await sbFetch(q);
+        let html = "";
+        if (Array.isArray(txs) && txs.length > 0) {
+          txs.forEach(function(t) {
+            let isIn = t.receiver_id === myId;
+            let peer = isIn ? t.sender_id : t.receiver_id;
+            let color = isIn ? "#059669" : "#dc2626";
+            let sign = isIn ? "+" : "-";
+            let label = isIn ? "Received from" : "Sent to";
+            html += '<div class="txrow"><div><b>' + label + '</b><br><span style="font-size:10px;color:#64748b">' + peer + '</span></div><b style="color:' + color + '">' + sign + parseFloat(t.amount).toFixed(4) + ' $PAPUA</b></div>';
+          });
+        } else {
+          html = '<p style="font-size:11px;color:#64748b">No P2P transactions yet.</p>';
+        }
+        document.getElementById("txList1").innerHTML = html;
+        document.getElementById("txList2").innerHTML = html;
+      } catch (err) {}
+    }
+
+    async function refreshBal() {
+      if (!uEmail || !uPassSaved) return;
+      try {
+        let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
+        loadUserData(user);
+        loadTxHistory();
+        showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
+      } catch (err) {
+        showNotif("Sync Failed", err.message);
+      }
+    }
+
+    async function sendP2P() {
+      let toId = document.getElementById("sndTo").value.trim().toUpperCase();
+      let amt = parseFloat(document.getElementById("sndAmt").value);
+      let btn = document.getElementById("sndBtn");
+      if (!toId.startsWith("PE-ID-")) return showNotif("Invalid Receive ID", "Recipient ID must start with PE-ID-.");
+      if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Please enter a valid $PAPUA amount greater than 0.");
+      btn.disabled = true;
+      btn.innerText = "Sending $PAPUA...";
+      try {
+        let user = await sbRpc("rpc_send_p2p", {
+          p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt
+        });
+        loadUserData(user);
+        loadTxHistory();
+        document.getElementById("sndTo").value = "";
+        document.getElementById("sndAmt").value = "";
+        showNotif("Transfer Success!", "Sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
+      } catch (err) {
+        showNotif("Transfer Failed", err.message);
+      }
+      btn.disabled = false;
+      btn.innerText = "Send $PAPUA Now";
             }
-        
+                async function loadRank() {
+      let box = document.getElementById("rankList");
+      try {
+        let top = await sbFetch("miners?select=name,balance&order=balance.desc&limit=10");
+        if (Array.isArray(top) && top.length > 0) {
+          let html = "";
+          top.forEach(function(u, i) {
+            let cls = i === 0 ? "r1" : (i === 1 ? "r2" : (i === 2 ? "r3" : ""));
+            html += '<div class="lrow"><div><span class="lrank ' + cls + '">' + (i + 1) + '</span><b>' + (u.name || 'Miner') + '</b></div><b style="color:#0369a1">' + parseFloat(u.balance || 0).toFixed(4) + ' $PAPUA</b></div>';
+          });
+          box.innerHTML = html;
+        }
+      } catch (err) {
+        box.innerHTML = '<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>';
+      }
+    }
+
     async function loadAdmin() {
       try {
         let all = await sbRpc("rpc_admin_get_data", {
@@ -802,17 +833,17 @@ btn.innerText = "Send $PAPUA Now";
           p_admin_password: uPassSaved
         });
         if (Array.isArray(all)) {
-          let total = all.reduce((sum, u) => sum + (parseFloat(u.balance) || 0), 0);
+          let total = all.reduce(function(sum, u) { return sum + (parseFloat(u.balance) || 0); }, 0);
           document.getElementById("admUsers").innerText = all.length + " Miners";
           document.getElementById("admSupply").innerText = total.toFixed(4) + " $PAPUA";
-          let pending = all.filter(u => u.kyc_status === "pending");
+          let pending = all.filter(function(u) { return u.kyc_status === "pending"; });
           let kBox = document.getElementById("admKycList");
           if (pending.length === 0) {
-            kBox.innerHTML = `<p style="font-size:11px;color:#64748b">No pending KYC requests.</p>`;
+            kBox.innerHTML = '<p style="font-size:11px;color:#64748b">No pending KYC requests.</p>';
           } else {
             let h = "";
-            pending.forEach(u => {
-              h += `<div class="kyc-card"><b>${u.name}</b> (${u.email})<br><span style="font-size:10px;color:#475569">Days: ${u.total_days || 0} | Refs: ${u.ref_count || 0} | Wallet: ${(u.wallet || '').slice(0, 10)}...</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser('${u.email}','approved')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">✓ Approve</button><button onclick="setKycUser('${u.email}','none')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#dc2626;color:#fff;font-weight:700;font-size:11px;cursor:pointer">✗ Reject</button></div></div>`;
+            pending.forEach(function(u) {
+              h += '<div class="kyc-card"><b>' + u.name + '</b> (' + u.email + ')<br><span style="font-size:10px;color:#475569">Days: ' + (u.total_days || 0) + ' | Refs: ' + (u.ref_count || 0) + ' | Wallet: ' + (u.wallet || '').slice(0, 10) + '...</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser(\'' + u.email + '\',\'approved\')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">✓ Approve</button><button onclick="setKycUser(\'' + u.email + '\',\'none\')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#dc2626;color:#fff;font-weight:700;font-size:11px;cursor:pointer">✗ Reject</button></div></div>';
             });
             kBox.innerHTML = h;
           }
@@ -850,7 +881,7 @@ btn.innerText = "Send $PAPUA Now";
       } catch (err) {
         showNotif("Error", err.message);
       }
-            }    
+            }
                 function chkKyc() {
       document.getElementById("kWl").innerHTML = myWl ? "<span style='color:#059669'>✓ Bound</span>" : "<span style='color:#dc2626'>✗ Required</span>";
       document.getElementById("kSt").innerHTML = st >= 30 ? "<span style='color:#059669'>✓ " + st + " / 30 Days</span>" : "<span style='color:#dc2626'>" + st + " / 30 Days</span>";
