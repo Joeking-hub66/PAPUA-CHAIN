@@ -187,7 +187,7 @@ function syncDB(){localStorage.setItem("pb",b);localStorage.setItem("pe",e);loca
 function upd(){
   if(!uid)return;let n=Date.now();
   if(e>t){let u=Math.min(n,e),d=(u-t)/1e3;if(d>0)b+=d*R}
-  t=n;syncDB();document.getElementById("bal").innerText=b.toFixed(4);document.getElementById("wBal").innerText=b.toFixed(4)+" $PAPUA";
+  t=n;syncDB();document.getElementById("bal").innerText=b.toFixed(6);document.getElementById("wBal").innerText=b.toFixed(6)+" $PAPUA";
   let on=n<e;
   if(!on&&e>0&&!nSent){nSent=true;localStorage.setItem("p_nsent","1");sendPush("⛏️ PAPUA Mining Finished!","Your 12-hour session has ended. Tap to start mining again!")}
   document.getElementById("tm").innerText=on?fmt(e-n):"OFFLINE";document.getElementById("mLbl").innerText=on?"Mining...":"Start Mine";document.getElementById("mIco").className=on?"ico act":"ico glw";document.getElementById("rt").innerText=on?"⚡ Mining Active: 18.00 $PAPUA / hr":"Tap Mining icon to start (12 Hours)";
