@@ -49,6 +49,8 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin
 .mdl{display:none;position:fixed;inset:0;background:rgba(12,74,110,.85);justify-content:center;align-items:center;padding:18px;z-index:9}
 .mcard{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:310px;text-align:center}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0f19">
 </head>
 <body>
 <div class="auth-scr" id="authScr">
@@ -203,6 +205,15 @@ function cpRef(){navigator.clipboard.writeText(document.getElementById("refIn").
 function calcSw(){let v=+document.getElementById("swIn").value||0;document.getElementById("usdtOut").innerText=(v*0.001).toFixed(2)}
 function doSw(){let v=+document.getElementById("swIn").value||0;if(v<1e3)return alert("Minimum swap is 1,000 $PAPUA!");if(v>b)return alert("Insufficient $PAPUA balance!");b-=v;syncDB();upd();alert("Swapped "+v+" $PAPUA to "+(v*0.001).toFixed(2)+" USDT successfully!")}
 setInterval(()=>{upd();rChk()},1e3);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('./sw.js')
+.then((reg) => console.log('Service Worker terdaftar:', reg.scope))
+.catch((err) => console.log('Service Worker gagal:', err));
+});
+}
 </script>
 </body>
 </html>
