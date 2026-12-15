@@ -140,7 +140,7 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin
 </div>
 <div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Mining Sponsor (<span id="adN">0</span>/3)</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">Complete 3 short ads to activate 12-hour mining.</p><button class="btn" id="adBtn" onclick="nextAd()">Watch Ad 1/3</button></div></div>
   <script>
-const AD=["https://uplcm.com/4/12495061","https://uplcm.com/4/12495061","https://uplcm.com/4/12495061"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
+const AD=["https://uplcm.com/4/12495239","https://uplcm.com/4/12495239","https://uplcm.com/4/12495239"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
 let uid=localStorage.getItem("p_uid")||"",b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,st=0,mode="in",myWl=localStorage.getItem("p_wl")||"",kycOk=localStorage.getItem("p_kyc")||"",nOn=localStorage.getItem("p_notif")=="1",nBonus=localStorage.getItem("p_nbonus")=="1",nSent=localStorage.getItem("p_nsent")=="1";
 function setMode(m){mode=m;document.getElementById("tIn").className=m=="in"?"tab on":"tab";document.getElementById("tUp").className=m=="up"?"tab on":"tab";document.getElementById("aName").style.display=m=="up"?"block":"none";document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";document.getElementById("aMsg").innerText=""}
 function doAuth(){
