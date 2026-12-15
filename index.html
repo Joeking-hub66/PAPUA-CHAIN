@@ -143,26 +143,35 @@ input{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin
 </div>
 <div class="mdl" id="adMdl"><div class="mcard"><h3 style="color:#0369a1;margin-bottom:6px">Mining Sponsor</h3><p style="font-size:12px;color:#475569;margin-bottom:14px">View sponsor page for 10 seconds to activate 12-hour mining.</p><button class="btn" id="adBtn" onclick="nextAd()">Start 10s Sponsor Ad</button></div></div>
 <script>
-const AD=["https://asiafilm.org/4/c216720e21251d8a9052f19bed878616"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
+const AD=["https://asiafilm.org"],R=0.005,M=43200000,D=86400000,RW=[50,75,100,150,200,300,500];
 let uid=localStorage.getItem("p_uid")||"",b=+localStorage.getItem("pb")||0,e=+localStorage.getItem("pe")||0,t=+localStorage.getItem("pt")||Date.now(),s=+localStorage.getItem("ps")||0,lc=+localStorage.getItem("pl")||0,mode="in",myWl=localStorage.getItem("p_wl")||"",kycOk=localStorage.getItem("p_kyc")||"",nOn=localStorage.getItem("p_notif")=="1",nBonus=localStorage.getItem("p_nbonus")=="1",nSent=localStorage.getItem("p_nsent")=="1";
-function setMode(m){mode=m;document.getElementById("tIn").className=m=="in"?"tab on":"tab";document.getElementById("tUp").className=m=="up"?"tab on":"tab";document.getElementById("aName").style.display=m=="up"?"block":"none";document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";document.getElementById("aMsg").innerText=""}
+function setMode(m){
+  mode=m;
+  document.getElementById("tIn").className=m=="in"?"tab on":"tab";
+  document.getElementById("tUp").className=m=="up"?"tab on":"tab";
+  document.getElementById("aName").style.display=m=="up"?"block":"none";
+  document.getElementById("aBtn").innerText=m=="in"?"Sign In to Account":"Create Miner Account";
+  document.getElementById("aMsg").innerText="";}
 function doAuth(){
   let em=document.getElementById("aMail").value.trim().toLowerCase(),pw=document.getElementById("aPass").value,nm=document.getElementById("aName").value.trim(),msg=document.getElementById("aMsg");
   if(!em||pw.length<6)return msg.innerText="Enter valid email & min 6 char password!";
   if(mode=="up"&&nm.length<2)return msg.innerText="Please enter your full name!";
-  let rc=localStorage.getItem("p_rc_"+em)||("PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase());
-  if(mode=="up"){localStorage.setItem("p_name_"+em,nm);localStorage.setItem("p_rc_"+em,rc)}else{nm=localStorage.getItem("p_name_"+em)||em.split("@")[0]}
+  let cleanUser=(nm||localStorage.getItem("p_name_"+em)||em.split("@")[0]).trim().split(" ").join("");
+  let rc=cleanUser||("PAPUA-"+Math.random().toString(36).substr(2,5).toUpperCase());
+  if(mode=="up"){localStorage.setItem("p_name_"+em,nm);localStorage.setItem("p_rc_"+em,rc)}else{nm=localStorage.getItem("p_name_"+em)||em.split("@")[0];rc=nm.trim().split(" ").join("")}
   uid="usr_"+em;localStorage.setItem("p_uid",uid);localStorage.setItem("p_em",em);
-  enterDash(nm,rc);
-}
+  enterDash(nm,rc);}
 function enterDash(nm,rc){
   let em=localStorage.getItem("p_em")||"";
-  document.getElementById("uName").innerText=nm;document.getElementById("pTitle").innerText=nm;document.getElementById("pMail").innerText=em;
-  document.getElementById("refIn").value="https://joeking-hub66.github.io/PAPUA-CHAIN/?ref="+(nm||"Miner").trim().split(" ").join("");
-  document.getElementById("rcvId").value="PC-ID-"+rc;
+  let refUser=(nm||rc||"Miner").trim().split(" ").join("");
+  document.getElementById("uName").innerText=nm;
+  document.getElementById("pTitle").innerText=nm;
+  document.getElementById("pMail").innerText=em;
+  document.getElementById("refIn").value="https://github.io"+refUser;
+  document.getElementById("rcvId").value="PC-ID-"+refUser;
   if(myWl){document.getElementById("wl").value=myWl;document.getElementById("wSaved").innerText="Registered Wallet: "+myWl}
-  document.getElementById("authScr").style.display="none";updNotifUI();upd();rChk();chkKyc();
-}
+  document.getElementById("authScr").style.display="none";
+  updNotifUI();upd();rChk();chkKyc();}
 function updNotifUI(){let el=document.getElementById("nSt");el.innerText=nOn?"ON":"OFF";el.className=nOn?"nbadge on":"nbadge"}
 function togNotif(){
   nOn=!nOn;localStorage.setItem("p_notif",nOn?"1":"0");updNotifUI();
@@ -170,39 +179,59 @@ function togNotif(){
     if("Notification" in window&&Notification.permission!="granted")Notification.requestPermission();
     if(!nBonus){nBonus=true;localStorage.setItem("p_nbonus","1");b+=0.3;syncDB();upd();alert("Mining Reminder turned ON! You received +0.3 $PAPUA bonus!")}
     else{alert("Mining Reminder Notification is ON!")}
-  }else{alert("Mining Reminder Notification is OFF.")}
-}
+  }else{alert("Mining Reminder Notification is OFF.")}}
 function sendPush(title,body){if(nOn&&"Notification" in window&&Notification.permission=="granted"){try{new Notification(title,{body:body,icon:"image_fa256936.png"})}catch(err){}}}
 function openProf(){updNotifUI();document.getElementById("profMdl").style.display="flex"}
 function closeProf(){document.getElementById("profMdl").style.display="none"}
-function editAcc(){let em=localStorage.getItem("p_em")||"",cur=document.getElementById("uName").innerText,nn=prompt("Enter new display name:",cur);if(nn&&nn.trim().length>=2){localStorage.setItem("p_name_"+em,nn.trim());document.getElementById("uName").innerText=nn.trim();document.getElementById("pTitle").innerText=nn.trim();document.getElementById("refIn").value="https://joeking-hub66.github.io/PAPUA-CHAIN/?ref="+document.getElementById("uName").innerText.trim().split(" ").join("");alert("Account name updated!")}}
-if(uid){let em=localStorage.getItem("p_em")||"";enterDash(localStorage.getItem("p_name_"+em)||"Miner",localStorage.getItem("p_rc_"+em)||"PAPUA-VIP")}
+function editAcc(){
+  let em=localStorage.getItem("p_em")||"",cur=document.getElementById("uName").innerText,nn=prompt("Enter new display name:",cur);
+  if(nn&&nn.trim().length>=2){
+    let clean=nn.trim();
+    localStorage.setItem("p_name_"+em,clean);
+    document.getElementById("uName").innerText=clean;
+    document.getElementById("pTitle").innerText=clean;
+    document.getElementById("refIn").value="https://github.io"+clean.split(" ").join("");
+    alert("Account name updated!");}}
+function dologout(){localStorage.removeItem("p_uid");document.getElementById("profMdl").style.display="none";document.getElementById("authScr").style.display="flex";uid="";}
+function logOut(){dologout();}
+if(uid){let em=localStorage.getItem("p_em")||"";enterDash(localStorage.getItem("p_name_"+em)||"Miner",localStorage.getItem("p_rc_"+em)||"Miner")}
 const fmt=m=>{if(m<=0)return"OFFLINE";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
 function sw(id,el){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('show'));document.getElementById('p-'+id).classList.add('show');document.querySelectorAll('.nit').forEach(n=>n.classList.remove('on'));if(el)el.classList.add('on');if(id=="kyc")chkKyc()}
 function clkM(){if(Date.now()<e)return alert("Mining session is already active!");document.getElementById("adBtn").disabled=false;document.getElementById("adBtn").innerText="Start 10s Sponsor Ad";document.getElementById("adMdl").style.display="flex"}
-function nextAd(){try{window.open(AD[0],"_blank")}catch(err){}let btn=document.getElementById("adBtn"),sec=10;btn.disabled=true;let iv=setInterval(()=>{btn.innerText="Verifying Sponsor ("+sec+"s)...";sec--;if(sec<0){clearInterval(iv);document.getElementById("adMdl").style.display="none";e=Date.now()+M;t=Date.now();nSent=false;localStorage.setItem("p_nsent","0");syncDB();upd();sendPush("PAPUA CHAIN Mining Started","Your 12-hour mining session is now active!")}},1e3)}
+function nextAd(){
+  try{window.open(AD[0],"_blank")}catch(err){}
+  let btn=document.getElementById("adBtn"),sec=10;btn.disabled=true;
+  let iv=setInterval(()=>{
+    btn.innerText="Verifying Sponsor ("+sec+"s)...";sec--;
+    if(sec<0){
+      clearInterval(iv);document.getElementById("adMdl").style.display="none";
+      e=Date.now()+M;t=Date.now();nSent=false;localStorage.setItem("p_nsent","0");
+      syncDB();upd();sendPush("PAPUA CHAIN Mining Started","Your 12-hour mining session is now active!");}},1e3);}
 function syncDB(){localStorage.setItem("pb",b);localStorage.setItem("pe",e);localStorage.setItem("pt",t);localStorage.setItem("ps",s);localStorage.setItem("pl",lc)}
 function upd(){
-  if(!uid)return;let n=Date.now();
+  if(!uid)return;
+  let n=Date.now();
   if(e>t){let u=Math.min(n,e),d=(u-t)/1e3;if(d>0)b+=d*R}
-  t=n;syncDB();document.getElementById("bal").innerText=b.toFixed(6);document.getElementById("wBal").innerText=b.toFixed(6)+" $PAPUA";
+  t=n;syncDB();
+  document.getElementById("bal").innerText=b.toFixed(6);
+  document.getElementById("wBal").innerText=b.toFixed(6)+" $PAPUA";
   let on=n<e;
   if(!on&&e>0&&!nSent){nSent=true;localStorage.setItem("p_nsent","1");sendPush("⛏️ PAPUA Mining Finished!","Your 12-hour session has ended. Tap to start mining again!")}
-  document.getElementById("tm").innerText=on?fmt(e-n):"OFFLINE";document.getElementById("mLbl").innerText=on?"Mining...":"Start Mine";document.getElementById("mIco").className=on?"ico act":"ico glw";document.getElementById("rt").innerText=on?"⚡ Mining Active: 18.00 $PAPUA / hr":"Tap Mining icon to start (12 Hours)";
-}
+  document.getElementById("tm").innerText=on?fmt(e-n):"OFFLINE";
+  document.getElementById("mLbl").innerText=on?"Mining...":"Start Mine";
+  document.getElementById("mIco").className=on?"ico act":"ico glw";
+  document.getElementById("rt").innerText=on?"⚡ Mining Active: 18.00 $PAPUA / hr":"Tap Mining icon to start (12 Hours)";}
 function rChk(){let g=document.getElementById("gd");g.innerHTML="";for(let i=0;i<7;i++)g.innerHTML+='<div class="dbox '+(i<s?"ok":"")+'">D'+(i+1)+'<br>+'+RW[i]+'</div>';let w=lc&&(Date.now()-lc)<D,cb=document.getElementById("cBtn");cb.disabled=w;cb.innerText=w?"Wait "+fmt(D-(Date.now()-lc)):"Check-in Day "+(s%7+1)+" (+"+RW[s%7]+" $PAPUA)"}
 function claimC(){let r=RW[s%7];b+=r;s=s%7+1;lc=Date.now();syncDB();alert("Success! +"+r+" $PAPUA added.");rChk();upd();chkKyc()}
 function saveWl(){let w=document.getElementById("wl").value.trim();if(!w.startsWith("0x")||w.length<40)return alert("Invalid BSC (BEP-20) wallet address!");myWl=w;localStorage.setItem("p_wl",w);document.getElementById("wSaved").innerText="Registered Wallet: "+w;chkKyc();alert("Wallet address saved! You are now one step closer to KYC eligibility.")}
 function cpRcv(){navigator.clipboard.writeText(document.getElementById("rcvId").value);alert("Receive ID copied! Share this ID to receive $PAPUA.")}
+function cpRef(){navigator.clipboard.writeText(document.getElementById("refIn").value);alert("Referral link copied!")}
 function claimTx(){let c=document.getElementById("vCode").value.trim().toUpperCase();if(!c.startsWith("TX-PAPUA-"))return alert("Invalid transfer voucher code!");if(localStorage.getItem("used_"+c))return alert("This transfer code has already been claimed!");let amt=parseFloat(c.split("-")[2]);if(!amt||amt<=0)return alert("Invalid amount in code!");localStorage.setItem("used_"+c,"1");b+=amt;syncDB();upd();document.getElementById("vCode").value="";alert("Received +"+amt+" $PAPUA successfully!")}
 function chkKyc(){
   document.getElementById("kWlSt").innerHTML=myWl?'<span style="color:#059669">✓ Bound</span>':'<span style="color:#dc2626">✗ Required</span>';
   document.getElementById("kStSt").innerHTML=s>0?'<span style="color:#059669">✓ '+s+' Day(s)</span>':'<span style="color:#dc2626">✗ Required</span>';
-  if(kycOk){document.getElementById("kBadge").innerHTML='<span style="color:#059669">✓ ELIGIBLE (Whitelisted)</span>';document.getElementById("kycBtn").disabled=true;document.getElementById("kycBtn").innerText="✓ Registered for Upcoming KYC"}
-}
-  function subKyc(){if(!myWl)return alert("Please bind your BSC Wallet in the Wallet menu first!");if(s<1)return alert("Please complete at least 1 Daily Check-in streak first!");kycOk="1";localStorage.setItem("p_kyc","1");chkKyc();alert("Success! You are registered for the Papua Chain KYC Whitelist.")}
-function logOut(){localStorage.removeItem("p_uid");location.reload()}
-function cpRef(){navigator.clipboard.writeText(document.getElementById("refIn").value);alert("Referral link copied!")}
+  if(kycOk){document.getElementById("kBadge").innerHTML='<span style="color:#059669">✓ ELIGIBLE (Whitelisted)</span>';document.getElementById("kycBtn").disabled=true;document.getElementById("kycBtn").innerText="✓ Registered for Upcoming KYC"}}
+function subKyc(){if(!myWl)return alert("Please bind your BSC Wallet in the Wallet menu first!");if(s<1)return alert("Please complete at least 1 Daily Check-in streak first!");kycOk="1";localStorage.setItem("p_kyc","1");chkKyc();alert("Success! You are registered for the Papua Chain KYC Whitelist.")}
 function swapUsdt(){alert("Swap to USDT will open at Mainnet TGE!")}
 setInterval(()=>{upd();rChk()},1000);
 </script>
@@ -212,8 +241,7 @@ window.addEventListener('load', () => {
 navigator.serviceWorker.register('./sw.js')
 .then((reg) => console.log('Service Worker terdaftar:', reg.scope))
 .catch((err) => console.log('Service Worker gagal:', err));
-});
-}
+});}
 </script>
 </body>
 </html>
