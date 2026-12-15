@@ -158,7 +158,7 @@ function doAuth(){
 function enterDash(nm,rc){
   let em=localStorage.getItem("p_em")||"";
   document.getElementById("uName").innerText=nm;document.getElementById("pTitle").innerText=nm;document.getElementById("pMail").innerText=em;
-  document.getElementById("refIn").value="https://joeking-hub66.github.io/PAPUA-CHAIN/?ref="+(nm||"Miner").trim().replace(/\s+/g,"");
+  document.getElementById("refIn").value = "https://joeking-hub66.github.io/PAPUA-CHAIN/?ref=" + (nm || "Miner").trim().split(" ").join("");
   document.("rcvId").value="PC-ID-"+rc;
   if(myWl){document.getElementById("wl").value=myWl;document.getElementById("wSaved").innerText="Registered Wallet: "+myWl}
   document.getElementById("authScr").style.display="none";updNotifUI();upd();rChk();chkKyc();
@@ -175,8 +175,7 @@ function togNotif(){
 function sendPush(title,body){if(nOn&&"Notification" in window&&Notification.permission=="granted"){try{new Notification(title,{body:body,icon:"image_fa256936.png"})}catch(err){}}}
 function openProf(){updNotifUI();document.getElementById("profMdl").style.display="flex"}
 function closeProf(){document.getElementById("profMdl").style.display="none"}
-function editAcc(){let em=localStorage.getItem("p_em")||"",cur=document.getElementById("uName").innerText,nn=prompt("Enter new display name:",cur);if(nn&&nn.trim().length>=2){localStorage.setItem("p_name_"+em,nn.trim());document.getElementById("uName").innerText=nn.trim();document.getElementById("pTitle").innerText=nn.trim();document.getElementById("refIn").value="https://joeking-hub66.github.io/PAPUA-CHAIN"+;document.getElementById("uName").innerText.trim().replace(/\s+/g,"");alert("Account name updated!")}}
-function doLogout(){if(confirm("Log out from your account?")){localStorage.removeItem("p_uid");location.reload()}}
+function editAcc(){let em=localStorage.getItem("p_em")||"",cur=document.getElementById("uName").innerText,nn=prompt("Enter new display name:",cur);if(nn&&nn.trim().length>=2){localStorage.setItem("p_name_"+em,nn.trim());document.getElementById("uName").innerText=nn.trim();document.getElementById("pTitle").innerText=nn.trim();document.getElementById("refIn").value="https://joeking-hub66.github.io/PAPUA-CHAIN" + document.getElementById("uName").innerText.trim().split(" ").join("");alert("Account name updated!")}}
 if(uid){let em=localStorage.getItem("p_em")||"";enterDash(localStorage.getItem("p_name_"+em)||"Miner",localStorage.getItem("p_rc_"+em)||"PAPUA-VIP")}
 const fmt=m=>{if(m<=0)return"OFFLINE";let x=Math.floor(m/1e3),h=String(Math.floor(x/3600)).padStart(2,"0"),i=String(Math.floor(x%3600/60)).padStart(2,"0"),c=String(x%60).padStart(2,"0");return h+":"+i+":"+c};
 function sw(id,el){document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('show'));document.getElementById('p-'+id).classList.add('show');document.querySelectorAll('.nit').forEach(n=>n.classList.remove('on'));if(el)el.classList.add('on');if(id=="kyc")chkKyc()}
