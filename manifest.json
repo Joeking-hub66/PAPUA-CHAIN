@@ -1,0 +1,23 @@
+{
+  "name": "Papua Chain",
+  "short_name": "Papua Chain",
+  "description": "The Black Pearl Cloud Mining - Papua Chain Ecosystem",
+  "start_url": "/PAPUA-CHAIN/",
+  "scope": "/PAPUA-CHAIN/",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://github.io",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://github.io",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
