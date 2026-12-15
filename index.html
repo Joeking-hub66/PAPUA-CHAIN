@@ -200,11 +200,11 @@ function chkKyc(){
   document.getElementById("kStSt").innerHTML=s>0?'<span style="color:#059669">✓ '+s+' Day(s)</span>':'<span style="color:#dc2626">✗ Required</span>';
   if(kycOk){document.getElementById("kBadge").innerHTML='<span style="color:#059669">✓ ELIGIBLE (Whitelisted)</span>';document.getElementById("kycBtn").disabled=true;document.getElementById("kycBtn").innerText="✓ Registered for Upcoming KYC"}
 }
-function subKyc(){if(!myWl)return alert("Please bind your BSC Wallet in the Wallet menu first!");if(s<1)return alert("Please complete at least 1 Daily Check-in first!");kycOk="1";localStorage.setItem("p_kyc","1");chkKyc();alert("Congratulations! Your account is now marked ELIGIBLE for the upcoming KYC opening.")}
+  function subKyc(){if(!myWl)return alert("Please bind your BSC Wallet in the Wallet menu first!");if(s<1)return alert("Please complete at least 1 Daily Check-in streak first!");kycOk="1";localStorage.setItem("p_kyc","1");chkKyc();alert("Success! You are registered for the Papua Chain KYC Whitelist.")}
+function logOut(){localStorage.removeItem("p_uid");location.reload()}
 function cpRef(){navigator.clipboard.writeText(document.getElementById("refIn").value);alert("Referral link copied!")}
-function calcSw(){let v=+document.getElementById("swIn").value||0;document.getElementById("usdtOut").innerText=(v*0.001).toFixed(2)}
-function doSw(){let v=+document.getElementById("swIn").value||0;if(v<1e3)return alert("Minimum swap is 1,000 $PAPUA!");if(v>b)return alert("Insufficient $PAPUA balance!");b-=v;syncDB();upd();alert("Swapped "+v+" $PAPUA to "+(v*0.001).toFixed(2)+" USDT successfully!")}
-setInterval(()=>{upd();rChk()},1e3);
+function swapUsdt(){alert("Swap to USDT will open at Mainnet TGE!")}
+setInterval(()=>{upd();rChk()},1000);
 </script>
 <script>
 if ('serviceWorker' in navigator) {
