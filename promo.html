@@ -7,7 +7,7 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    background: #01060c;
+    background: #010710;
     height: 100vh;
     width: 100vw;
     overflow: hidden;
@@ -15,127 +15,65 @@
     justify-content: center;
     align-items: center;
     font-family: 'Segoe UI', sans-serif;
-    perspective: 1200px;
   }
 
-  /* Wadah Kamera Sinematik */
-  .camera-rig {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    animation: cinematicMove 10s ease-in-out infinite alternate;
-  }
-
-  /* Lapisan 1: Background Peta & Jaringan */
-  .base-art {
-    position: absolute;
-    top: -4%; left: -4%;
-    width: 108%; height: 108%;
-    background-image: url('promo-bg.jpg');
-    background-size: cover;
-    background-position: center;
-    filter: contrast(1.1) saturate(1.15) brightness(0.9);
+  /* Lapisan 1: Langit & Jaringan Blockchain yang Bersih */
+  .bg-sky {
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(circle at 50% 44%, rgba(14, 116, 144, 0.38) 0%, rgba(2, 18, 36, 0.92) 55%, #01060d 100%);
     z-index: 1;
   }
 
-  /* Lapisan 2: Efek Denyut Cahaya Biru Hologram pada Peta */
-  .holo-glow {
-    position: absolute;
-    top: -4%; left: -4%;
-    width: 108%; height: 108%;
+  /* Lapisan 2: Peta Papua Bercahaya di Bagian Bawah (Diambil mulus dari promo-bg.jpg tanpa koin diam) */
+  .bg-map-bottom {
+    position: fixed;
+    bottom: -2%;
+    left: -5%;
+    width: 110%;
+    height: 56%;
     background-image: url('promo-bg.jpg');
     background-size: cover;
-    background-position: center;
-    mix-blend-mode: screen;
-    filter: brightness(1.6) contrast(1.4) hue-rotate(-5deg);
-    opacity: 0.25;
+    background-position: center bottom;
+    /* Masking gradien halus di bagian atas agar menyatu 100% natural dengan langit */
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to top, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
+    filter: contrast(1.15) saturate(1.25) brightness(1.05);
     z-index: 2;
-    animation: energyPulse 3s ease-in-out infinite alternate;
-    pointer-events: none;
+    animation: mapBreathing 6s ease-in-out infinite alternate;
   }
 
-  /* Aura Cahaya di Belakang Koin */
-  .coin-aura {
-    position: absolute;
-    top: 44.5%; left: 50%;
-    transform: translate(-50%, -50%);
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 200, 40, 0.35) 0%, rgba(0, 195, 255, 0.2) 55%, transparent 75%);
+  /* Lapisan 3: Sorotan Cahaya Volumetrik dari Koin ke Peta Papua */
+  .volumetric-beam {
+    position: fixed;
+    top: 38%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    height: 360px;
+    background: radial-gradient(ellipse at 50% 25%, rgba(255, 210, 70, 0.28) 0%, rgba(56, 189, 248, 0.18) 45%, transparent 75%);
+    filter: blur(18px);
     z-index: 3;
     pointer-events: none;
+    animation: beamPulse 4s ease-in-out infinite alternate;
   }
 
-  /* WADAH KOIN 3D ULTRA NYATA */
-  .coin-3d-wrapper {
-    position: absolute;
-    top: 44.5%; left: 50%;
-    width: 246px;
-    height: 246px;
-    margin-top: -123px;
-    margin-left: -123px;
-    transform-style: preserve-3d;
-    animation: spinCoin3D 7s linear infinite;
+  /* Lapisan 4: Kanvas 3D WebGL untuk Koin Fisik Ultra Nyata */
+  #coin-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 4;
   }
 
-  /* Lapisan Ketebalan Logam Emas (16 Lapisan agar Tebal & Padat saat Berputar) */
-  .coin-layer {
-    position: absolute;
-    top: 2px; left: 2px;
-    width: calc(100% - 4px);
-    height: calc(100% - 4px);
-    border-radius: 50%;
-    background: linear-gradient(135deg, #693e00, #ffd700, #8a580c, #ffe875, #5c3500);
-    box-shadow: inset 0 0 6px rgba(0,0,0,0.7);
-  }
-
-  /* Sisi Depan & Belakang Koin Menggunakan image_fa256936.png */
-  .coin-face {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    border-radius: 50%;
-    overflow: hidden;
-    background-image: url('image_fa256936.png');
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
-    filter: contrast(1.12) saturate(1.2) brightness(1.04) drop-shadow(0 0 22px rgba(255, 200, 40, 0.55));
-  }
-
-  .coin-front {
-    transform: translateZ(8px);
-  }
-
-  .coin-back {
-    transform: rotateY(180deg) translateZ(8px);
-  }
-
-  /* Sapuan Kilau Logam Emas di Permukaan Koin */
-  .metallic-sweep {
-    position: absolute;
-    top: -50%; left: -50%;
-    width: 200%; height: 200%;
-    background: linear-gradient(
-      115deg,
-      transparent 35%,
-      rgba(255, 245, 190, 0.25) 45%,
-      rgba(255, 255, 255, 0.95) 50%,
-      rgba(255, 220, 100, 0.35) 55%,
-      transparent 65%
-    );
-    animation: lightSweep 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    mix-blend-mode: screen;
-  }
-
-  /* Partikel Cahaya Melayang */
+  /* Lapisan 5: Partikel Cahaya Melayang */
   #particles {
     position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 5;
     pointer-events: none;
   }
@@ -148,6 +86,7 @@
     text-align: center;
     z-index: 6;
     padding: 0 16px;
+    pointer-events: none;
   }
   .title {
     color: #ffd700;
@@ -172,12 +111,13 @@
     display: flex;
     justify-content: center;
     z-index: 6;
+    pointer-events: none;
   }
   .badge {
     padding: 9px 22px;
     border-radius: 999px;
-    background: rgba(2, 12, 24, 0.8);
-    backdrop-filter: blur(6px);
+    background: rgba(2, 12, 24, 0.82);
+    backdrop-filter: blur(8px);
     border: 1px solid rgba(56, 189, 248, 0.65);
     box-shadow: 0 0 25px rgba(0, 190, 255, 0.4);
     color: #f0f9ff;
@@ -186,46 +126,22 @@
     letter-spacing: 1px;
   }
 
-  /* Animasi Putaran Koin 3D */
-  @keyframes spinCoin3D {
-    0%   { transform: rotateY(0deg) rotateX(4deg); }
-    50%  { transform: rotateY(180deg) rotateX(-4deg); }
-    100% { transform: rotateY(360deg) rotateX(4deg); }
+  @keyframes mapBreathing {
+    0%   { transform: scale(1) translateY(0px); filter: brightness(1); }
+    100% { transform: scale(1.04) translateY(-4px); filter: brightness(1.18); }
   }
 
-  @keyframes cinematicMove {
-    0%   { transform: scale(1); }
-    100% { transform: scale(1.06); }
-  }
-
-  @keyframes energyPulse {
-    0%   { opacity: 0.1; }
-    100% { opacity: 0.45; }
-  }
-
-  @keyframes lightSweep {
-    0% { transform: translate(-60%, -60%); }
-    55%, 100% { transform: translate(60%, 60%); }
+  @keyframes beamPulse {
+    0%   { opacity: 0.7; transform: translateX(-50%) scale(0.96); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1.05); }
   }
 </style>
 </head>
 <body>
-  <div class="camera-rig">
-    <div class="base-art"></div>
-    <div class="holo-glow"></div>
-    <div class="coin-aura"></div>
-
-    <!-- Koin 3D dengan ketebalan emas berlapis -->
-    <div class="coin-3d-wrapper" id="coin3d">
-      <div class="coin-face coin-front">
-        <div class="metallic-sweep"></div>
-      </div>
-      <div class="coin-face coin-back">
-        <div class="metallic-sweep"></div>
-      </div>
-    </div>
-  </div>
-
+  <div class="bg-sky"></div>
+  <div class="bg-map-bottom"></div>
+  <div class="volumetric-beam"></div>
+  <div id="coin-canvas"></div>
   <canvas id="particles"></canvas>
 
   <div class="ui-top">
@@ -237,49 +153,156 @@
     <div class="badge">Telegram: @PAPUA_AIRDROP</div>
   </div>
 
+  <!-- Memuat Engine 3D Three.js -->
+  <script src="https://cloudflare.com"></script>
   <script>
-    // Membuat 15 lapisan ketebalan logam emas di tengah koin agar tampak tebal & solid 3D
-    const coinWrapper = document.getElementById('coin3d');
-    for (let z = -7; z <= 7; z++) {
-      const edge = document.createElement('div');
-      edge.className = 'coin-layer';
-      edge.style.transform = `translateZ(${z}px)`;
-      coinWrapper.appendChild(edge);
+    // === 1. SETUP SCENE 3D ULTRA NYATA ===
+    const container = document.getElementById('coin-canvas');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0.25, 6.2); // Posisi koin sedikit ke atas agar pas di atas peta Papua
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    container.appendChild(renderer.domElement);
+
+    // === 2. PENCAHAYAAN LOGAM REALISTIS (STUDIO LIGHTING) ===
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    // Cahaya Utama Emas Hangat (Kiri Atas)
+    const keyLight = new THREE.DirectionalLight(0xfff1c1, 2.4);
+    keyLight.position.set(-4, 5, 5);
+    scene.add(keyLight);
+
+    // Cahaya Pantulan Biru Hologram dari Peta Papua di Bawah
+    const bottomBlueLight = new THREE.PointLight(0x38bdf8, 2.2, 10);
+    bottomBlueLight.position.set(0, -3.2, 2);
+    scene.add(bottomBlueLight);
+
+    // Rim Light (Kilau Tepi Logam Kanan Belakang)
+    const rimLight = new THREE.DirectionalLight(0xffd700, 1.8);
+    rimLight.position.set(5, 2, -4);
+    scene.add(rimLight);
+
+    // === 3. MEMBUAT TEKSTUR PINGGIRAN GERIGI KOIN (REEDED EDGE) ===
+    function createEdgeBumpTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 64;
+      const g = c.getContext('2d');
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, 512, 64);
+      for (let x = 0; x < 512; x += 4) {
+        g.fillStyle = (x % 8 === 0) ? '#ffffff' : '#222222';
+        g.fillRect(x, 0, 2, 64);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(6, 1);
+      return tex;
     }
 
-    // Animasi Partikel
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    // === 4. MEMUAT GAMBAR KOIN ANDA (image_fa256936.png) ===
+    const loader = new THREE.TextureLoader();
+    const coinTexture = loader.load('image_fa256936.png');
+    coinTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    // Zoom sedikit tekstur agar tepi kotak gambar terpotong sempurna di pinggir silinder
+    coinTexture.center.set(0.5, 0.5);
+    coinTexture.repeat.set(0.92, 0.92);
+
+    // Material Pinggiran Logam Emas Bergerigi
+    const edgeMaterial = new THREE.MeshStandardMaterial({
+      color: 0xf5b921,
+      metalness: 0.92,
+      roughness: 0.22,
+      bumpMap: createEdgeBumpTexture(),
+      bumpScale: 0.03
+    });
+
+    // Material Muka Koin (Depan & Belakang)
+    const faceMaterial = new THREE.MeshStandardMaterial({
+      map: coinTexture,
+      metalness: 0.72,
+      roughness: 0.24,
+      bumpMap: coinTexture,
+      bumpScale: 0.025
+    });
+
+    // Geometri Silinder Koin (Radius, Radius, Ketebalan, Segmen Halus)
+    const geometry = new THREE.CylinderGeometry(1.32, 1.32, 0.16, 96);
+    const coinMesh = new THREE.Mesh(geometry, [edgeMaterial, faceMaterial, faceMaterial]);
+    
+    // Posisikan koin berdiri menghadap kamera
+    coinMesh.rotation.x = Math.PI / 2;
+    coinMesh.position.y = 0.22;
+
+    // Grup utama agar mudah dianimasikan mengambang + berputar
+    const coinGroup = new THREE.Group();
+    coinGroup.add(coinMesh);
+    scene.add(coinGroup);
+
+    // === 5. ANIMASI LOOP ===
+    const clock = new THREE.Clock();
+    function renderScene() {
+      const t = clock.getElapsedTime();
+
+      // Putaran halus 360 derajat
+      coinGroup.rotation.y = t * 1.15;
+      // Gerakan melayang alami (floating anti-gravity)
+      coinGroup.position.y = Math.sin(t * 2) * 0.06;
+      coinGroup.rotation.z = Math.sin(t * 1.5) * 0.04;
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(renderScene);
+    }
+    renderScene();
+
+    // Responsif saat layar diubah ukurannya
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // === 6. PARTIKEL CAHAYA ===
+    const pCanvas = document.getElementById('particles');
+    const pCtx = pCanvas.getContext('2d');
+    pCanvas.width = window.innerWidth;
+    pCanvas.height = window.innerHeight;
 
     const particles = Array.from({ length: 45 }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
+      x: Math.random() * pCanvas.width,
+      y: Math.random() * pCanvas.height,
       r: Math.random() * 2 + 0.6,
-      speedY: Math.random() * 0.7 + 0.2,
+      speedY: Math.random() * 0.6 + 0.2,
       alpha: Math.random() * 0.8 + 0.2,
       color: Math.random() > 0.35 ? '125, 211, 252' : '255, 225, 110'
     }));
 
-    function animate() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function animateParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
       particles.forEach(p => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = `rgba(${p.color}, 1)`;
-        ctx.fill();
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+        pCtx.shadowBlur = 10;
+        pCtx.shadowColor = `rgba(${p.color}, 1)`;
+        pCtx.fill();
         p.y -= p.speedY;
         if (p.y < 0) {
-          p.y = canvas.height;
-          p.x = Math.random() * canvas.width;
+          p.y = pCanvas.height;
+          p.x = Math.random() * pCanvas.width;
         }
       });
-      requestAnimationFrame(animate);
+      requestAnimationFrame(animateParticles);
     }
-    animate();
+    animateParticles();
   </script>
 </body>
 </html>
