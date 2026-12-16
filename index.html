@@ -156,7 +156,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   </div>
   <div style="width:1px;height:26px;background:rgba(253,224,71,.25)"></div>
   <div>
-    <div style="font-size:9px;color:#bae6fd;text-transform:uppercase;letter-spacing:.5px" id="tTotMined">⛏️ Total $PAPUA Mined</div>
+    <div style="font-size:9px;color:#bae6fd;text-transform:uppercase;letter-spacing:.5px" id="tTotMined">⛏️ Total $PAPUA Point Mined</div>
     <div style="font-size:14px;font-weight:900;color:#10b981;margin-top:2px" id="netSupply">Loading...</div>
   </div>
 </div>
@@ -413,6 +413,7 @@ let refCnt = parseInt(localStorage.getItem("p_rcnt")) || 0;
 let stkAmt = parseFloat(localStorage.getItem("p_stkA")) || 0;
 let stkEnd = parseInt(localStorage.getItem("p_stkE")) || 0;
 let lastSpin = parseInt(localStorage.getItem("p_spin")) || 0;
+let tokBal = parseFloat(localStorage.getItem("p_tok")) || 0;
 const MINE_RATE = 0.0025;
 let lastTick = Date.now();
 let wheelDeg = 0;
@@ -650,6 +651,8 @@ async function doAuth() {
   uEmail = u.email;
   uPassSaved = u.password || uPassSaved;
   b = parseFloat(u.balance) || 0;
+  tokBal = parseFloat(u.token_bal) || 0;
+  localStorage.setItem("p_tok", tokBal);
   pendingMine = parseFloat(u.pending_mine) || 0;
   e = parseInt(u.mine_end) || 0;
   st = parseInt(u.checkin_streak) || 0;
@@ -875,6 +878,9 @@ function upd() {
     document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA Point (+0.0025/s)";
     document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
     document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Poin (Available)";
+    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Point | " + tokBal.toFixed(4) + " $PAPUA Token";
+    if (document.getElementById("swPtBal")) document.getElementById("swPtBal").innerText = b.toFixed(4) + " Point";
+    if (document.getElementById("swTkBal")) document.getElementById("swTkBal").innerText = tokBal.toFixed(4) + " $PAPUA";
   } else {
     document.getElementById("mTag").innerText = "OFFLINE";
     document.getElementById("mTag").style.background = "#dc2626";
@@ -1228,7 +1234,7 @@ async function loadNetStats() {
     let st = await sbRpc("rpc_network_stats");
     if (st) {
       document.getElementById("netMiners").innerText = Number(st.total_miners || 0).toLocaleString("en-US") + " Miners";
-      document.getElementById("netSupply").innerText = Number(st.total_mined || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $PAPUA";
+      document.getElementById("netSupply").innerText = Number(st.total_mined || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $PAPUA Point";
     }
   } catch (err) {}
 }
