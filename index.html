@@ -992,7 +992,9 @@ loadNetStats();
 setInterval(loadNetStats, 30000);
 setInterval(upd, 1000);
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    regs.forEach(r => r.unregister());
+  });
 }
   let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
