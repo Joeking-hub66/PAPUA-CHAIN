@@ -858,7 +858,7 @@ function upd() {
     let minedNow = Math.min(pendingMine, elapsedSec * MINE_RATE);
     document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA Point (+0.0025/s)";
     document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
-    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Token (Available)";
+    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Poin (Available)";
   } else {
     document.getElementById("mTag").innerText = "OFFLINE";
     document.getElementById("mTag").style.background = "#dc2626";
