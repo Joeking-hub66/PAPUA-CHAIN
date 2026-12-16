@@ -780,29 +780,6 @@ function doSpin(isAdSpin) {
     runWheel();
   }
 }
-  try {
-    isSpinning = true;
-    let freeBtn = document.getElementById("spinFreeBtn");
-    let adBtn = document.getElementById("spinAdBtn");
-    freeBtn.disabled = true; adBtn.disabled = true;
-    document.getElementById("spinCd").innerText = "Spinning the wheel...";
-    let res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
-    let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
-    let currentMod = wheelDeg % 360;
-    let delta = (targetAngle - currentMod + 360) % 360;
-    wheelDeg += 1800 + delta;
-    document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
-    setTimeout(() => {
-      isSpinning = false; adBtn.disabled = false;
-      loadUserData(res.user);
-      showNotif("Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
-    }, 3200);
-  } catch (err) {
-    isSpinning = false;
-    document.getElementById("spinAdBtn").disabled = false;
-    updSpinUI();
-    showNotif("Spin Info", err.message);
-  }
   }
   function chk() {
   let g = document.getElementById("gd");
