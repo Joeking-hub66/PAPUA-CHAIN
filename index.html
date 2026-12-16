@@ -84,6 +84,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <input id="uRef" placeholder="Referral Code (Optional)" style="display:none">
     <button class="btn" id="aBtn" onclick="doAuth()">Sign In to Account</button>
     <p id="aMsg" style="font-size:11px;color:#dc2626;margin-top:8px"></p>
+  <button class="btn" id="instBtn" style="display:none;background:linear-gradient(135deg,#10b981,#059669);margin-top:8px" onclick="installPWA()">📲 Install App (Full Screen)</button>
   </div>
 </div>
 
@@ -313,6 +314,15 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" style="background:#64748b;margin-top:6px" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
   </div>
 </div>
+  <div class="mdl" id="watchAdMdl" style="z-index:10000">
+  <div class="mcard">
+    <img src="image_fa256936.png" class="ntf-ico">
+    <h3 style="color:#0369a1;font-size:16px;margin-bottom:6px">⏳ Sponsor Verification</h3>
+    <div id="adTimerTxt" style="font-size:34px;font-weight:900;color:#dc2626;margin:10px 0">10s</div>
+    <p style="font-size:12px;color:#334155;line-height:1.5;margin-bottom:12px" id="adSubTxt">Sponsor page opened. Please wait 10 seconds to claim your reward automatically...</p>
+    <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="window.open(AD_LINK,'_blank')">🔗 Re-open Sponsor Page</button>
+  </div>
+  </div>
 <script>
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
@@ -565,15 +575,53 @@ function clkM() {
   document.getElementById("adMdl").style.display = "flex";
 }
 
-async function startMineNow() {
-  document.getElementById("adMdl").style.display = "none";
-  if (uEmail !== ADMIN_EMAIL) { try { window.open(AD_LINK, "_blank"); } catch (err) {} }
-  try {
-    let user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
-    localStorage.removeItem("p_sent");
-    loadUserData(user);
-  } catch (err) { showNotif("Mining Info", err.message); }
+function playAd10Sec(onFinishCallback) {
+  if (uEmail === ADMIN_EMAIL) {
+    onFinishCallback();
+    return;
   }
+  try { window.open(AD_LINK, "_blank"); } catch (err) {}
+
+  let mdl = document.getElementById("watchAdMdl");
+  let timerEl = document.getElementById("adTimerTxt");
+  let subEl = document.getElementById("adSubTxt");
+
+  let sec = 10;
+  timerEl.innerText = sec + "s";
+  timerEl.style.color = "#dc2626";
+  subEl.innerText = "Sponsor page opened. Please wait 10 seconds to claim your reward automatically...";
+  mdl.style.display = "flex";
+
+  let iv = setInterval(() => {
+    sec--;
+    if (sec > 0) {
+      timerEl.innerText = sec + "s";
+    } else {
+      clearInterval(iv);
+      timerEl.innerText = "DONE ✓";
+      timerEl.style.color = "#059669";
+      subEl.innerText = "Reward unlocked! Crediting your account...";
+      setTimeout(() => {
+        mdl.style.display = "none";
+        onFinishCallback();
+      }, 600);
+    }
+  }, 1000);
+}
+
+function startMineNow() {
+  document.getElementById("adMdl").style.display = "none";
+  playAd10Sec(async () => {
+    try {
+      let user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
+      localStorage.removeItem("p_sent");
+      loadUserData(user);
+      showNotif("Mining Started!", "12-Hour Cloud Mining is now active (+0.0025 $PAPUA/sec)!");
+    } catch (err) {
+      showNotif("Mining Info", err.message);
+    }
+  });
+}
   function syncLocalOnly() {
   localStorage.setItem("pb", b);
   localStorage.setItem("p_mine", pendingMine);
@@ -685,10 +733,42 @@ function updSpinUI() {
   }
 }
 
-async function doSpin(isAdSpin) {
+function doSpin(isAdSpin) {
   if (isSpinning) return;
   if (!isAdSpin && Date.now() < (lastSpin + 86400000)) return updSpinUI();
-  if (isAdSpin && uEmail !== ADMIN_EMAIL) { try { window.open(AD_LINK, "_blank"); } catch (err) {} }
+
+  const runWheel = async () => {
+    try {
+      isSpinning = true;
+      let freeBtn = document.getElementById("spinFreeBtn");
+      let adBtn = document.getElementById("spinAdBtn");
+      freeBtn.disabled = true; adBtn.disabled = true;
+      document.getElementById("spinCd").innerText = "Spinning the wheel...";
+      let res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
+      let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+      let currentMod = wheelDeg % 360;
+      let delta = (targetAngle - currentMod + 360) % 360;
+      wheelDeg += 1800 + delta;
+      document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+      setTimeout(() => {
+        isSpinning = false; adBtn.disabled = false;
+        loadUserData(res.user);
+        showNotif("Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
+      }, 3200);
+    } catch (err) {
+      isSpinning = false;
+      document.getElementById("spinAdBtn").disabled = false;
+      updSpinUI();
+      showNotif("Spin Info", err.message);
+    }
+  };
+
+  if (isAdSpin) {
+    playAd10Sec(runWheel);
+  } else {
+    runWheel();
+  }
+}
   try {
     isSpinning = true;
     let freeBtn = document.getElementById("spinFreeBtn");
@@ -917,6 +997,23 @@ function swapUsdt() {
 setInterval(upd, 1000);
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+  let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  let btn = document.getElementById('instBtn');
+  if (btn) btn.style.display = 'block';
+});
+
+async function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') {
+    document.getElementById('instBtn').style.display = 'none';
+  }
+  deferredPrompt = null;
 }
 </script>
 </body>
