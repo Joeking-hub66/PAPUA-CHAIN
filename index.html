@@ -856,9 +856,9 @@ function upd() {
     document.getElementById("mLbl").innerText = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     let elapsedSec = Math.max(0, 43200 - (diff / 1000));
     let minedNow = Math.min(pendingMine, elapsedSec * MINE_RATE);
-    document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA (+0.0025/s)";
+    document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA Point (+0.0025/s)";
     document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
-    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA (Available)";
+    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Token (Available)";
   } else {
     document.getElementById("mTag").innerText = "OFFLINE";
     document.getElementById("mTag").style.background = "#dc2626";
@@ -874,7 +874,9 @@ function upd() {
       }
     }
     document.getElementById("bal").innerText = b.toFixed(4);
-    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA";
+    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Point | " + tokBal.toFixed(4) + " $PAPUA Token";
+    if (document.getElementById("swPtBal")) document.getElementById("swPtBal").innerText = b.toFixed(4) + " Point";
+    if (document.getElementById("swTkBal")) document.getElementById("swTkBal").innerText = tokBal.toFixed(4) + " $PAPUA";
     if (e > 0 && !localStorage.getItem("p_sent")) {
       localStorage.setItem("p_sent", "1");
       sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
