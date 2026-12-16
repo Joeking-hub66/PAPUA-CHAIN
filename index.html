@@ -178,11 +178,11 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 </div>
 <div class="pnl show" id="p-airdrop">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <b style="font-size:14px;color:#0369a1" id="tDaily">📅 Daily Check-in (+15.0000 $PAPUA)</b>
+    <b style="font-size:14px;color:#0369a1" id="tDaily">📅 Daily Check-in (+15.0000 $PAPUA Point)</b>
     <span id="dayCnt" style="font-size:11px;font-weight:800;color:#059669">0 / 30 Days</span>
   </div>
   <div class="dgrid" id="gd"></div>
-  <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+15.0000 $PAPUA)</button>
+  <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+15.0000 $PAPUA Point)</button>
 </div>
 <div class="pnl" id="p-wallet">
   <b style="font-size:14px;color:#0369a1" id="tMyWl">💼 My Crypto Wallet (BEP-20)</b>
@@ -198,7 +198,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 </div>
 <div class="pnl" id="p-receive">
   <b style="font-size:14px;color:#0369a1" id="tRcvTitle">📥 Receive $PAPUA (P2P Instant Transfer)</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tRcvDesc">Share your Papua Receive ID below to receive $PAPUA directly:</p>
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tRcvDesc">Share your Papua Receive ID below to receive $PAPUA Point directly:</p>
   <input id="rcvId" readonly style="font-weight:800;text-align:center;color:#0369a1;background:#f0f9ff;font-size:14px">
   <button class="btn" id="bCpRcv" onclick="cpRcv()">Copy Receive ID</button>
   <button class="btn" id="bRefBal" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="refreshBal()">🔄 Refresh Balance & History</button>
@@ -208,10 +208,10 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 </div>
 <div class="pnl" id="p-send">
   <b style="font-size:14px;color:#0369a1" id="tSndTitle">📤 Send $PAPUA to Another Miner</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tSndDesc">Transfer $PAPUA instantly using the recipient's Receive ID:</p>
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tSndDesc">Transfer $PAPUA Point instantly using the recipient's Receive ID:</p>
   <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
   <input id="sndAmt" type="number" step="0.0001" placeholder="Amount $PAPUA (e.g. 10.0000)">
-  <button class="btn" id="sndBtn" onclick="sendP2P()">Send $PAPUA Now</button>
+  <button class="btn" id="sndBtn" onclick="sendP2P()">Send $PAPUA Point Now</button>
   <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
   <b style="font-size:13px;color:#0369a1" id="tTxHist2">📜 Recent P2P Transaction History</b>
   <div id="txList2" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
@@ -220,8 +220,8 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <b style="font-size:14px;color:#0369a1" id="tStkTitle">🏦 $PAPUA Staking Vault (+5% APY / 7 Days)</b>
   <div class="abox">
     <div style="font-size:11px;color:#bae6fd" id="tStkCur">Currently Staked Balance</div>
-    <div style="font-size:20px;font-weight:800;margin:4px 0" id="stkAmtDisplay">0.0000 $PAPUA</div>
-    <div style="font-size:10px;color:#fde047" id="stkStatus">No active stake. Lock min 50 $PAPUA for 7 days!</div>
+    <div style="font-size:20px;font-weight:800;margin:4px 0" id="stkAmtDisplay">0.0000 $PAPUA Token</div>
+    <div style="font-size:10px;color:#fde047" id="stkStatus">No active stake. Lock min 50 $PAPUA Token for 7 days!</div>
   </div>
   <input id="stkIn" type="number" placeholder="Enter Amount to Stake (Min 50 $PAPUA)">
   <button class="btn" id="stkBtn" onclick="doStake()">🔒 Lock & Stake (+5% Bonus)</button>
@@ -229,7 +229,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 </div>
 <div class="pnl" id="p-spin" style="text-align:center">
   <b style="font-size:14px;color:#0369a1" id="tSpinTitle">🎡 Lucky Wheel (Max 3x per 12 Hours!)</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0" id="tSpinSub">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA! (3 Spins / 12h)</p>
+  <p style="font-size:11px;color:#64748b;margin:4px 0" id="tSpinSub">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point! (3 Spins / 12h)</p>
   <div id="spinQuota" style="font-size:11.5px;font-weight:800;color:#0284c7;margin-bottom:2px">Remaining Spins (12h): 3 / 3</div>
   <div id="spinCd" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">Free Spin is ready!</div>
   <div style="font-size:15px;color:#dc2626;font-weight:900">▼</div>
@@ -257,7 +257,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 </div>
 <div class="pnl" id="p-rank">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b style="font-size:14px;color:#0369a1" id="tRankTitle">🏆 Top 10 PAPUA Miners</b>
+    <b style="font-size:14px;color:#0369a1" id="tRankTitle">🏆 Top 10 PAPUA Point Miners</b>
     <button onclick="loadRank()" id="bRefRank" style="border:none;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">Refresh</button>
   </div>
   <div id="rankList"><p style="font-size:11px;color:#64748b">Loading leaderboard...</p></div>
