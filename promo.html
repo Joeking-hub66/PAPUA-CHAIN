@@ -22,24 +22,23 @@
     position: fixed;
     inset: 0;
     background: 
-      radial-gradient(circle at 50% 44%, rgba(14, 116, 144, 0.38) 0%, rgba(2, 18, 36, 0.92) 55%, #01060d 100%);
+      radial-gradient(circle at 50% 42%, rgba(14, 116, 144, 0.42) 0%, rgba(2, 18, 36, 0.94) 55%, #01060d 100%);
     z-index: 1;
   }
 
-  /* Lapisan 2: Peta Papua Bercahaya di Bagian Bawah (Diambil mulus dari promo-bg.jpg tanpa koin diam) */
+  /* Lapisan 2: Peta Papua Bercahaya di Bagian Bawah (Dipotong bersih di bawah koin lama) */
   .bg-map-bottom {
     position: fixed;
-    bottom: -2%;
+    bottom: -1%;
     left: -5%;
     width: 110%;
-    height: 56%;
+    height: 44%;
     background-image: url('promo-bg.jpg');
     background-size: cover;
     background-position: center bottom;
-    /* Masking gradien halus di bagian atas agar menyatu 100% natural dengan langit */
-    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
-    mask-image: linear-gradient(to top, rgba(0,0,0,1) 55%, rgba(0,0,0,0) 100%);
-    filter: contrast(1.15) saturate(1.25) brightness(1.05);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%);
+    mask-image: linear-gradient(to top, rgba(0,0,0,1) 68%, rgba(0,0,0,0) 100%);
+    filter: contrast(1.18) saturate(1.25) brightness(1.08);
     z-index: 2;
     animation: mapBreathing 6s ease-in-out infinite alternate;
   }
@@ -47,12 +46,12 @@
   /* Lapisan 3: Sorotan Cahaya Volumetrik dari Koin ke Peta Papua */
   .volumetric-beam {
     position: fixed;
-    top: 38%;
+    top: 32%;
     left: 50%;
     transform: translateX(-50%);
     width: 340px;
     height: 360px;
-    background: radial-gradient(ellipse at 50% 25%, rgba(255, 210, 70, 0.28) 0%, rgba(56, 189, 248, 0.18) 45%, transparent 75%);
+    background: radial-gradient(ellipse at 50% 30%, rgba(255, 210, 70, 0.32) 0%, rgba(56, 189, 248, 0.2) 45%, transparent 75%);
     filter: blur(18px);
     z-index: 3;
     pointer-events: none;
@@ -127,8 +126,8 @@
   }
 
   @keyframes mapBreathing {
-    0%   { transform: scale(1) translateY(0px); filter: brightness(1); }
-    100% { transform: scale(1.04) translateY(-4px); filter: brightness(1.18); }
+    0%   { transform: scale(1) translateY(0px); filter: brightness(1.02); }
+    100% { transform: scale(1.03) translateY(-3px); filter: brightness(1.18); }
   }
 
   @keyframes beamPulse {
@@ -153,7 +152,7 @@
     <div class="badge">Telegram: @PAPUA_AIRDROP</div>
   </div>
 
-  <!-- Memuat Engine 3D Three.js -->
+  <!-- Memuat Engine 3D Three.js dari CDN Resmi -->
   <script src="https://cloudflare.com"></script>
   <script>
     // === 1. SETUP SCENE 3D ULTRA NYATA ===
@@ -161,7 +160,7 @@
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 0.25, 6.2); // Posisi koin sedikit ke atas agar pas di atas peta Papua
+    camera.position.set(0, 0.15, 6.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -170,26 +169,23 @@
     renderer.toneMappingExposure = 1.25;
     container.appendChild(renderer.domElement);
 
-    // === 2. PENCAHAYAAN LOGAM REALISTIS (STUDIO LIGHTING) ===
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    // === 2. PENCAHAYAAN LOGAM REALISTIS ===
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.75);
     scene.add(ambientLight);
 
-    // Cahaya Utama Emas Hangat (Kiri Atas)
-    const keyLight = new THREE.DirectionalLight(0xfff1c1, 2.4);
+    const keyLight = new THREE.DirectionalLight(0xfff1c1, 2.5);
     keyLight.position.set(-4, 5, 5);
     scene.add(keyLight);
 
-    // Cahaya Pantulan Biru Hologram dari Peta Papua di Bawah
     const bottomBlueLight = new THREE.PointLight(0x38bdf8, 2.2, 10);
     bottomBlueLight.position.set(0, -3.2, 2);
     scene.add(bottomBlueLight);
 
-    // Rim Light (Kilau Tepi Logam Kanan Belakang)
-    const rimLight = new THREE.DirectionalLight(0xffd700, 1.8);
+    const rimLight = new THREE.DirectionalLight(0xffd700, 1.9);
     rimLight.position.set(5, 2, -4);
     scene.add(rimLight);
 
-    // === 3. MEMBUAT TEKSTUR PINGGIRAN GERIGI KOIN (REEDED EDGE) ===
+    // === 3. TEKSTUR PINGGIRAN GERIGI KOIN ===
     function createEdgeBumpTexture() {
       const c = document.createElement('canvas');
       c.width = 512;
@@ -212,11 +208,9 @@
     const loader = new THREE.TextureLoader();
     const coinTexture = loader.load('image_fa256936.png');
     coinTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    // Zoom sedikit tekstur agar tepi kotak gambar terpotong sempurna di pinggir silinder
     coinTexture.center.set(0.5, 0.5);
     coinTexture.repeat.set(0.92, 0.92);
 
-    // Material Pinggiran Logam Emas Bergerigi
     const edgeMaterial = new THREE.MeshStandardMaterial({
       color: 0xf5b921,
       metalness: 0.92,
@@ -225,36 +219,32 @@
       bumpScale: 0.03
     });
 
-    // Material Muka Koin (Depan & Belakang)
     const faceMaterial = new THREE.MeshStandardMaterial({
       map: coinTexture,
-      metalness: 0.72,
-      roughness: 0.24,
+      metalness: 0.68,
+      roughness: 0.25,
       bumpMap: coinTexture,
       bumpScale: 0.025
     });
 
-    // Geometri Silinder Koin (Radius, Radius, Ketebalan, Segmen Halus)
+    // Geometri Silinder Koin 3D
     const geometry = new THREE.CylinderGeometry(1.32, 1.32, 0.16, 96);
     const coinMesh = new THREE.Mesh(geometry, [edgeMaterial, faceMaterial, faceMaterial]);
     
-    // Posisikan koin berdiri menghadap kamera
+    // Posisikan koin berdiri tegak menghadap kamera
     coinMesh.rotation.x = Math.PI / 2;
-    coinMesh.position.y = 0.22;
+    coinMesh.position.y = 0.25;
 
-    // Grup utama agar mudah dianimasikan mengambang + berputar
     const coinGroup = new THREE.Group();
     coinGroup.add(coinMesh);
     scene.add(coinGroup);
 
-    // === 5. ANIMASI LOOP ===
+    // === 5. ANIMASI PUTARAN 3D ===
     const clock = new THREE.Clock();
     function renderScene() {
       const t = clock.getElapsedTime();
 
-      // Putaran halus 360 derajat
       coinGroup.rotation.y = t * 1.15;
-      // Gerakan melayang alami (floating anti-gravity)
       coinGroup.position.y = Math.sin(t * 2) * 0.06;
       coinGroup.rotation.z = Math.sin(t * 1.5) * 0.04;
 
@@ -263,7 +253,6 @@
     }
     renderScene();
 
-    // Responsif saat layar diubah ukurannya
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
