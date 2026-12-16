@@ -272,10 +272,26 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <button class="btn" id="bCpRef" onclick="cpRef()">Copy Referral Link</button>
 </div>
 <div class="pnl" id="p-swap">
-  <b style="font-size:14px;color:#0369a1" id="tSwapTitle">🔄 Swap $PAPUA to USDT</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0" id="tSwapDesc">Swap liquidity pool will open automatically at Mainnet Token Generation Event (TGE).</p>
-  <button class="btn" id="bSwap" onclick="swapUsdt()">Swap $PAPUA to USDT</button>
+  <b style="font-size:14px;color:#0369a1" id="tSwapTitle">🔄 Swap $PAPUA Point to $PAPUA Token</b>
+  <div class="abox">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#bae6fd">
+      <span>Available $PAPUA Point:</span><b id="swPtBal" style="color:#fde047">0.0000 Point</b>
     </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+      <span>Converted $PAPUA Token:</span><b id="swTkBal" style="color:#10b981;font-size:14px">0.0000 $PAPUA</b>
+    </div>
+    <div style="font-size:10px;color:#e0f2fe;margin-top:6px;border-top:1px solid rgba(255,255,255,.15);padding-top:4px">
+      Rate: <b>1,000 $PAPUA Point = 1 $PAPUA Token</b>
+    </div>
+  </div>
+  <input id="swPtIn" type="number" step="100" placeholder="Enter $PAPUA Point (Min 1000)" oninput="calcSwapPt()">
+  <div id="swPreview" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">You will receive: 0.0000 $PAPUA Token</div>
+  <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
+  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
+  <b style="font-size:13px;color:#0369a1">💵 Swap $PAPUA Token to USDT</b>
+  <p style="font-size:11px;color:#64748b;margin:4px 0">USDT liquidity pool will open automatically at Mainnet Token Generation Event (TGE).</p>
+  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bSwap" onclick="swapUsdt()">Swap $PAPUA Token to USDT</button>
+</div>
     <div class="pnl" id="p-admin">
   <b style="font-size:14px;color:#b45309">👑 PAPUA-CHAIN Admin Control</b>
   <div class="abox" style="background:linear-gradient(135deg,#78350f,#b45309)">
