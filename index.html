@@ -111,6 +111,17 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <div style="font-size:11px;color:#fef08a;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8)" id="rt">Tap Mining icon to start (12 Hours)</div>
   </div>
 </div>
+  <div style="position:relative;z-index:4;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);margin:-34px 16px 46px;border-radius:16px;padding:10px 14px;border:1px solid rgba(253,224,71,.5);display:flex;justify-content:space-around;align-items:center;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35)">
+  <div>
+    <div style="font-size:9px;color:#bae6fd;text-transform:uppercase;letter-spacing:.5px">🟢 Active Miners</div>
+    <div style="font-size:14px;font-weight:900;color:#fde047;margin-top:2px" id="netMiners">Loading...</div>
+  </div>
+  <div style="width:1px;height:26px;background:rgba(253,224,71,.25)"></div>
+  <div>
+    <div style="font-size:9px;color:#bae6fd;text-transform:uppercase;letter-spacing:.5px">⛏️ Total $PAPUA Mined</div>
+    <div style="font-size:14px;font-weight:900;color:#10b981;margin-top:2px" id="netSupply">Loading...</div>
+  </div>
+  </div>
 <div class="card">
   <div class="grid">
     <div class="it" onclick="clkM()">
@@ -962,7 +973,6 @@ function chkKyc() {
     document.getElementById("kycBtn").innerText = "Submit KYC Application";
   }
 }
-
 async function subKyc() {
   if (!myWl) return showNotif("Wallet Required", "Please bind your BSC Wallet in the Wallet menu first!");
   if (st < 30) return showNotif("30-Day Check-in Required", "You have completed " + st + "/30 days. Keep checking in daily until 30 days!");
@@ -993,7 +1003,17 @@ function swapUsdt() {
     } catch (err) {}
   }
 })();
-
+async function loadNetStats() {
+  try {
+    let st = await sbRpc("rpc_network_stats");
+    if (st) {
+      document.getElementById("netMiners").innerText = Number(st.total_miners || 0).toLocaleString("en-US") + " Miners";
+      document.getElementById("netSupply").innerText = Number(st.total_mined || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $PAPUA";
+    }
+  } catch (err) {}
+}
+loadNetStats();
+setInterval(loadNetStats, 30000);
 setInterval(upd, 1000);
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
