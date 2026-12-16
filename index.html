@@ -1173,6 +1173,29 @@ function cpRef() {
 function swapUsdt() {
   showNotif("Swap Coming Soon", "Swap $PAPUA to USDT liquidity pool will open automatically at Mainnet TGE!");
 }
+  function calcSwapPt() {
+  let pts = parseFloat(document.getElementById("swPtIn").value) || 0;
+  let est = pts / 1000;
+  document.getElementById("swPreview").innerText = "You will receive: " + est.toFixed(4) + " $PAPUA Token";
+}
+async function doSwapPoint() {
+  let pts = parseFloat(document.getElementById("swPtIn").value);
+  let btn = document.getElementById("bSwapPt");
+  if (isNaN(pts) || pts < 1000) return showNotif("Minimum 1,000 Point", "Please enter at least 1,000 $PAPUA Point (= 1 $PAPUA Token).");
+  btn.disabled = true;
+  btn.innerText = "Converting to Token...";
+  try {
+    let user = await sbRpc("rpc_swap_point", { p_email: uEmail, p_password: uPassSaved, p_points: pts });
+    document.getElementById("swPtIn").value = "";
+    calcSwapPt();
+    loadUserData(user);
+    showNotif("Swap Successful!", "Converted " + pts.toFixed(0) + " $PAPUA Point into +" + (pts / 1000).toFixed(4) + " $PAPUA Token!");
+  } catch (err) {
+    showNotif("Swap Failed", err.message);
+  }
+  btn.disabled = false;
+  btn.innerText = "🔄 Swap Point to $PAPUA Token";
+}
 (async function initApp() {
   setLang(curLang);
   if (refFromUrl && !uEmail) setMode("up");
