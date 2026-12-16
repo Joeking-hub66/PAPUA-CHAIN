@@ -351,6 +351,20 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="mitem" onclick="editAcc()"><span id="tEditAcc">✏️ Account Settings (Edit Name)</span><span>›</span></button>
     <button class="mitem" onclick="closeProf();sw('stake');updStakeUI()"><span id="tProfStk">🏦 $PAPUA Staking Vault</span><span>›</span></button>
     <button class="mitem" onclick="closeProf();sw('send');loadTxHistory()"><span id="tProfSnd">📤 Send $PAPUA (P2P)</span><span>›</span></button>
+        <div class="mitem" style="cursor:default">
+      <span>🌐 <span id="tLangMenu">Language</span></span>
+      <select id="langProf" onchange="setLang(this.value)" style="border:none;background:#e0f2fe;color:#0369a1;font-weight:800;font-size:11px;padding:4px 8px;border-radius:8px;cursor:pointer;outline:none">
+        <option value="en">🇬🇧 English</option>
+        <option value="id">🇮🇩 Indonesia</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="th">🇹🇭 ไทย</option>
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+        <option value="sg">🇸🇬 Singapore</option>
+        <option value="tl">🇵🇭 Filipino</option>
+      </select>
+        </div>
     <button class="mitem" style="background:#fef2f2;border-color:#fecaca;color:#dc2626" onclick="doLogout()"><span id="tLogout">🚪 Log Out</span><span>›</span></button>
     <button class="btn" style="margin-top:10px;background:#64748b" id="bCloseProf" onclick="closeProf()">Close</button>
   </div>
@@ -488,7 +502,7 @@ function setLang(l) {
   localStorage.setItem("p_lang", curLang);
   let t = I18N[curLang];
   if (document.getElementById("langAuth")) document.getElementById("langAuth").value = curLang;
-  if (document.getElementById("langTop")) document.getElementById("langTop").value = curLang;
+  if (document.getElementById("langProf")) document.getElementById("langProf").value = curLang;
   document.getElementById("tSub").innerText = t.sub;
   document.getElementById("tSplashSub").innerText = t.splash;
   document.getElementById("tIn").innerText = t.signIn;
