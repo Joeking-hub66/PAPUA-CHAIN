@@ -15,10 +15,10 @@
     justify-content: center;
     align-items: center;
     font-family: 'Segoe UI', sans-serif;
-    perspective: 1000px;
+    perspective: 1200px;
   }
 
-  /* Wadah Kamera Sinematik (Gerak Zoom In & Parallax Halus) */
+  /* Wadah Kamera Sinematik */
   .camera-rig {
     position: relative;
     width: 100%;
@@ -27,7 +27,7 @@
     animation: cinematicMove 10s ease-in-out infinite alternate;
   }
 
-  /* Lapisan 1: Gambar Asli Utuh dengan Kontras & Ketajaman Logam */
+  /* Lapisan 1: Background Peta & Jaringan */
   .base-art {
     position: absolute;
     top: -4%; left: -4%;
@@ -35,11 +35,11 @@
     background-image: url('promo-bg.jpg');
     background-size: cover;
     background-position: center;
-    filter: contrast(1.1) saturate(1.15) brightness(0.95);
+    filter: contrast(1.1) saturate(1.15) brightness(0.9);
     z-index: 1;
   }
 
-  /* Lapisan 2: Efek Denyut Cahaya Biru Hologram pada Peta & Kubus */
+  /* Lapisan 2: Efek Denyut Cahaya Biru Hologram pada Peta */
   .holo-glow {
     position: absolute;
     top: -4%; left: -4%;
@@ -52,22 +52,69 @@
     opacity: 0.25;
     z-index: 2;
     animation: energyPulse 3s ease-in-out infinite alternate;
+    pointer-events: none;
   }
 
-  /* Lapisan 3: Sapuan Kilau Logam Emas Menyapu Koin */
-  .coin-glint-area {
+  /* Aura Cahaya di Belakang Koin */
+  .coin-aura {
     position: absolute;
-    top: 44.5%; left: 49.5%;
+    top: 44.5%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 245px;
-    height: 245px;
+    width: 260px;
+    height: 260px;
     border-radius: 50%;
-    overflow: hidden;
+    background: radial-gradient(circle, rgba(255, 200, 40, 0.35) 0%, rgba(0, 195, 255, 0.2) 55%, transparent 75%);
     z-index: 3;
     pointer-events: none;
-    box-shadow: 0 0 50px rgba(255, 210, 60, 0.35);
   }
 
+  /* WADAH KOIN 3D ULTRA NYATA */
+  .coin-3d-wrapper {
+    position: absolute;
+    top: 44.5%; left: 50%;
+    width: 246px;
+    height: 246px;
+    margin-top: -123px;
+    margin-left: -123px;
+    transform-style: preserve-3d;
+    animation: spinCoin3D 7s linear infinite;
+    z-index: 4;
+  }
+
+  /* Lapisan Ketebalan Logam Emas (16 Lapisan agar Tebal & Padat saat Berputar) */
+  .coin-layer {
+    position: absolute;
+    top: 2px; left: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #693e00, #ffd700, #8a580c, #ffe875, #5c3500);
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.7);
+  }
+
+  /* Sisi Depan & Belakang Koin Menggunakan image_fa256936.png */
+  .coin-face {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background-image: url('image_fa256936.png');
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: contrast(1.12) saturate(1.2) brightness(1.04) drop-shadow(0 0 22px rgba(255, 200, 40, 0.55));
+  }
+
+  .coin-front {
+    transform: translateZ(8px);
+  }
+
+  .coin-back {
+    transform: rotateY(180deg) translateZ(8px);
+  }
+
+  /* Sapuan Kilau Logam Emas di Permukaan Koin */
   .metallic-sweep {
     position: absolute;
     top: -50%; left: -50%;
@@ -75,35 +122,16 @@
     background: linear-gradient(
       115deg,
       transparent 35%,
-      rgba(255, 245, 190, 0.2) 45%,
-      rgba(255, 255, 255, 0.9) 50%,
-      rgba(255, 220, 100, 0.3) 55%,
+      rgba(255, 245, 190, 0.25) 45%,
+      rgba(255, 255, 255, 0.95) 50%,
+      rgba(255, 220, 100, 0.35) 55%,
       transparent 65%
     );
-    animation: lightSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    animation: lightSweep 3.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     mix-blend-mode: screen;
   }
 
-  /* Lapisan 4: Kilatan Bintang Tajam (Lens Flare) di Tepi Koin */
-  .lens-flare {
-    position: absolute;
-    top: 31%; left: 36%;
-    width: 80px; height: 80px;
-    z-index: 4;
-    pointer-events: none;
-    animation: flareSparkle 3.2s ease-in-out infinite;
-  }
-  .lens-flare::before, .lens-flare::after {
-    content: '';
-    position: absolute;
-    top: 50%; left: 50%;
-    background: radial-gradient(circle, #ffffff 0%, rgba(255, 235, 150, 0.8) 20%, transparent 70%);
-    transform: translate(-50%, -50%);
-  }
-  .lens-flare::before { width: 80px; height: 3px; }
-  .lens-flare::after { width: 3px; height: 80px; }
-
-  /* Lapisan 5: Partikel Cahaya Halus Melayang */
+  /* Partikel Cahaya Melayang */
   #particles {
     position: fixed;
     top: 0; left: 0;
@@ -112,7 +140,7 @@
     pointer-events: none;
   }
 
-  /* Teks Promosi Minimalis & Elegan */
+  /* Teks Promosi */
   .ui-top {
     position: fixed;
     top: 7%;
@@ -158,14 +186,20 @@
     letter-spacing: 1px;
   }
 
+  /* Animasi Putaran Koin 3D */
+  @keyframes spinCoin3D {
+    0%   { transform: rotateY(0deg) rotateX(4deg); }
+    50%  { transform: rotateY(180deg) rotateX(-4deg); }
+    100% { transform: rotateY(360deg) rotateX(4deg); }
+  }
+
   @keyframes cinematicMove {
-    0% { transform: scale(1) rotateX(0deg) rotateY(0deg); }
-    50% { transform: scale(1.06) rotateX(1.5deg) rotateY(-1.5deg); }
-    100% { transform: scale(1.11) rotateX(-1deg) rotateY(1.5deg); }
+    0%   { transform: scale(1); }
+    100% { transform: scale(1.06); }
   }
 
   @keyframes energyPulse {
-    0% { opacity: 0.1; }
+    0%   { opacity: 0.1; }
     100% { opacity: 0.45; }
   }
 
@@ -173,22 +207,23 @@
     0% { transform: translate(-60%, -60%); }
     55%, 100% { transform: translate(60%, 60%); }
   }
-
-  @keyframes flareSparkle {
-    0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
-    45% { transform: scale(1.2) rotate(45deg); opacity: 1; }
-    70% { transform: scale(0.4) rotate(90deg); opacity: 0.2; }
-  }
 </style>
 </head>
 <body>
   <div class="camera-rig">
     <div class="base-art"></div>
     <div class="holo-glow"></div>
-    <div class="coin-glint-area">
-      <div class="metallic-sweep"></div>
+    <div class="coin-aura"></div>
+
+    <!-- Koin 3D dengan ketebalan emas berlapis -->
+    <div class="coin-3d-wrapper" id="coin3d">
+      <div class="coin-face coin-front">
+        <div class="metallic-sweep"></div>
+      </div>
+      <div class="coin-face coin-back">
+        <div class="metallic-sweep"></div>
+      </div>
     </div>
-    <div class="lens-flare"></div>
   </div>
 
   <canvas id="particles"></canvas>
@@ -203,6 +238,16 @@
   </div>
 
   <script>
+    // Membuat 15 lapisan ketebalan logam emas di tengah koin agar tampak tebal & solid 3D
+    const coinWrapper = document.getElementById('coin3d');
+    for (let z = -7; z <= 7; z++) {
+      const edge = document.createElement('div');
+      edge.className = 'coin-layer';
+      edge.style.transform = `translateZ(${z}px)`;
+      coinWrapper.appendChild(edge);
+    }
+
+    // Animasi Partikel
     const canvas = document.getElementById('particles');
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
