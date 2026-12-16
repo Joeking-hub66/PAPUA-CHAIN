@@ -20,10 +20,9 @@ body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_
 .tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
 .tab.on{background:#0284c7;color:#fff}
   .top{background:linear-gradient(180deg,rgba(15,23,42,.62),rgba(3,105,161,.72)),url('image_fa256936.png') center/cover no-repeat;padding:14px 16px 68px;border-radius:0 0 34px 34px;color:#fff;border-bottom:2px solid #fde047;box-shadow:0 10px 30px rgba(245,158,11,.25)}
-.hdr{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hdr{margin-bottom:18px}
+.hdr{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
 .coin{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #fde047;background:#0f172a;box-shadow:0 0 15px rgba(253,224,71,.6)}
-.ann-btn{width:40px;height:40px;background:rgba(15,23,42,.65);border:1.5px solid #fde047;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;flex-shrink:0}
+.ann-btn{position:relative;width:40px;height:40px;background:rgba(15,23,42,.65);border:1.5px solid #fde047;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;flex-shrink:0}
 .ann-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:#ef4444;border-radius:50%;border:1.5px solid #fff}
 .bdg{background:rgba(15,23,42,.55);border:1px solid #fde047;padding:5px 9px;border-radius:12px;text-align:right;backdrop-filter:blur(4px)}
 .bal{position:relative;z-index:2;text-align:center}
@@ -31,25 +30,24 @@ body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_
 .card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:18px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);border:1px solid #fde047}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;text-align:center}
 .it{cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative}
-.ico{width:54px;height:54px;border-radius:16px;background:#e0f2fe;font-size:24px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #38bdf8}
-.ico{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#ffffff,#e0f2fe);display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:5px;border:1px solid #bae6fd}
+.tag{position:absolute;top:-6px;background:#dc2626;color:#fff;font-size:8px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #fff;z-index:2}
+  .ico{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#ffffff,#e0f2fe);display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:5px;border:1px solid #bae6fd}
 .ico.act{background:linear-gradient(145deg,#10b981,#0284c7);color:#fff}
 .lbl{font-size:11px;font-weight:700;color:#0c4a6e;line-height:1.2}
-.pnl{background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.3)}
-.pnl{display:none}
+.pnl{background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.3);display:none}
 .pnl.show{display:block}
 .abox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
-.krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e0f2fe;font-size:12px}
-.kyc-card{background:#f8fafc;border:1px solid #bae6fd;border-radius:12px;padding:10px;margin-bottom:8px;font-size:12px}
+.krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e0f2fe;font-size:12px;color:#0f172a}
+.kyc-card{background:#f8fafc;border:1px solid #bae6fd;border-radius:12px;padding:10px;margin-bottom:8px;font-size:12px;color:#0f172a}
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0;text-align:center}
-.dbox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
+.dbox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px;color:#0369a1}
 .dbox.ok{background:#0284c7;color:#fff;border-color:#0284c7}
 .btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;margin-top:8px}
 .btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
   .mitem{width:100%;padding:12px;border:1px solid #e0f2fe;border-radius:12px;background:#f8fafc;color:#0369a1;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
 .mbadge{background:#dbeafe;color:#475569;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:800}
 .mbadge.on{background:#10b981;color:#fff}
-input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text;font-family:sans-serif}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text;font-family:sans-serif;color:#0f172a;background:#fff}
 .nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(12,74,110,.95));backdrop-filter:blur(12px);border-radius:24px;padding:8px 4px;display:flex;justify-content:space-around;z-index:100;box-shadow:0 10px 25px rgba(0,0,0,.45);border:1px solid rgba(253,224,71,.35)}
 .nit{color:#bae6fd;font-size:10px;font-weight:700;text-align:center;cursor:pointer;padding:6px 10px;border-radius:14px}
 .nit span{display:block;font-size:18px;margin-bottom:2px}
@@ -58,11 +56,11 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 .mcard{background:#fff;color:#0f172a;border-radius:24px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);border:2px solid #fde047;max-height:85vh;overflow-y:auto}
 .ntf-ico{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;border:2.5px solid #f59e0b;box-shadow:0 4px 15px rgba(245,158,11,.35);object-fit:cover;background:#0f172a}
 .news-item{background:#f0f9ff;border-left:4px solid #0284c7;padding:10px;border-radius:10px;text-align:left;margin-bottom:8px}
-.rkrow{display:flex;align-items:center;justify-content:space-between;padding:9px;background:#f8fafc;border:1px solid #e0f2fe;border-radius:12px;margin-bottom:6px;font-size:12px}
+.rkrow{display:flex;align-items:center;justify-content:space-between;padding:9px;background:#f8fafc;border:1px solid #e0f2fe;border-radius:12px;margin-bottom:6px;font-size:12px;color:#0f172a}
 .lrank{width:24px;height:24px;border-radius:50%;background:#0284c7;color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;margin-right:8px}
 .lrank.r1{background:#f59e0b}.lrank.r2{background:#64748b}.lrank.r3{background:#b45309}
-.txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e0f2fe;font-size:11px}
-.wheel-box{position:relative;width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);box-shadow:0 8px 25px rgba(0,0,0,.25);transition:transform 3s cubic-bezier(.17,.67,.12,.99);position:relative}
+.txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e0f2fe;font-size:11px;color:#0f172a}
+.wheel-box{position:relative;width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);box-shadow:0 8px 25px rgba(0,0,0,.25);transition:transform 3s cubic-bezier(.17,.67,.12,.99);display:flex;align-items:center;justify-content:center}
 .wheel-in{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0369a1;position:relative;z-index:2}
 .w-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:13px;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);transform:rotate(calc(var(--i) * 60deg + 30deg))}
 .ad-slot{margin:14px 16px 0;background:rgba(15,23,42,.72);border:1.5px solid rgba(253,224,71,.65);border-radius:18px;padding:8px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(0,0,0,.35)}
@@ -316,10 +314,10 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   </div>
 </div>
 <script>
-const SB_URL = "https://supabase.co";
+const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
-const AD_LINK = "https://otieu.com";
-const BASE_URL = "https://github.io";
+const AD_LINK = "https://asiafilm.org" + "/4/31c3dd1043d73d6e8d26e3cde66d54c6";
+const BASE_URL = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/?ref=";
 const ADMIN_EMAIL = "woworkombor@gmail.com";
 
 let mode = "in";
@@ -366,189 +364,10 @@ async function openNews() {
 }
 function closeNews() { document.getElementById("newsMdl").style.display = "none"; }
 function openLink(domainPath) { window.open("https://" + domainPath, "_blank"); }
-function openTg(username) {
-  window.location.href = "tg://resolve?domain=" + username;
-  setTimeout(function() { window.open("https://t.me" + username, "_blank"); }, 400);
+function openTg() {
+  window.location.href = "tg://resolve?domain=PAPUA_AIRDROP";
+  setTimeout(function() { window.open("https://t.me" + "/PAPUA_AIRDROP", "_blank"); }, 400);
 }
-
-async function sbFetch(path, opt = {}) {
-  opt.headers = Object.assign({
-    "apikey": SB_KEY,
-<script>
-const SB_URL = "https://supabase.co";
-const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
-const AD_LINK = "https://asafflm.org";
-const BASE_URL = "https://github.io";
-const ADMIN_EMAIL = "woworkombor@gmail.com";
-
-let mode = "in";
-let uEmail = localStorage.getItem("p_em") || "";
-let uPassSaved = localStorage.getItem("p_pw") || "";
-let b = parseFloat(localStorage.getItem("pb")) || 0;
-let pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
-let e = parseInt(localStorage.getItem("pe")) || 0;
-let st = parseInt(localStorage.getItem("ps")) || 0;
-let lt = parseInt(localStorage.getItem("plt")) || 0;
-let myWl = localStorage.getItem("pw") || "";
-let kycStatus = localStorage.getItem("kycSt") || "none";
-let refCnt = parseInt(localStorage.getItem("p_rcnt")) || 0;
-let stkAmt = parseFloat(localStorage.getItem("p_stkA")) || 0;
-let stkEnd = parseInt(localStorage.getItem("p_stkE")) || 0;
-let lastSpin = parseInt(localStorage.getItem("p_spin")) || 0;
-const MINE_RATE = 0.0025;
-let lastTick = Date.now();
-let wheelDeg = 0;
-let isSpinning = false;
-const urlParams = new URLSearchParams(window.location.search);
-const refFromUrl = urlParams.get("ref") || "";
-
-function showNotif(title, text) {
-  document.getElementById("ntfTitle").innerText = title;
-  document.getElementById("ntfBody").innerText = text;
-  document.getElementById("ntfMdl").style.display = "flex";
-}
-function closeNotif() { document.getElementById("ntfMdl").style.display = "none"; }
-
-async function openNews() {
-  document.getElementById("newsDot").style.display = "none";
-  document.getElementById("newsMdl").style.display = "flex";
-  try {
-    let list = await sbFetch("announcements?select=*&order=id.desc&limit=5");
-    if (Array.isArray(list) && list.length > 0) {
-      let html = "";
-      list.forEach(item => {
-        html += `<div class="news-item"><b style="font-size:12px;color:#0369a1">${item.title}</b><p style="font-size:11px;color:#334155;margin-top:2px">${item.body}</p></div>`;
-      });
-      document.getElementById("newsBox").innerHTML = html;
-    }
-  } catch (err) {}
-}
-function closeNews() { document.getElementById("newsMdl").style.display = "none"; }
-function openLink(domainPath) { window.open("https://" + domainPath, "_blank"); }
-function openTg(username) {
-  window.location.href = "tg://resolve?domain=" + username;
-  setTimeout(function() { window.open("https://t.me" + username, "_blank"); }, 400);
-}
-
-async function sbFetch(path, opt = {}) {
-  opt.headers = Object.assign({
-    "apikey": SB_KEY,
-    "Content-Type": "application/json"
-  }, opt.headers || {});
-  let res = await fetch(SB_URL + "/rest/v1/" + path, opt);
-  let txt = await res.text();
-  if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
-  return txt ? JSON.parse(txt) : [];
-}
-
-async function sbRpc(fnName, params = {}) {
-  let res = await fetch(SB_URL + "/rest/v1/rpc/" + fnName, {
-    method: "POST",
-    headers: {
-      "apikey": SB_KEY,
-      "Content-Type": "application/json"
-    },
-<script>
-const SB_URL = "https://supabase.co";
-const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
-const AD_LINK = "https://asafflm.org";
-const BASE_URL = "https://github.io";
-const ADMIN_EMAIL = "woworkombor@gmail.com";
-
-let mode = "in";
-let uEmail = localStorage.getItem("p_em") || "";
-let uPassSaved = localStorage.getItem("p_pw") || "";
-let b = parseFloat(localStorage.getItem("pb")) || 0;
-let pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
-let e = parseInt(localStorage.getItem("pe")) || 0;
-let st = parseInt(localStorage.getItem("ps")) || 0;
-let lt = parseInt(localStorage.getItem("plt")) || 0;
-let myWl = localStorage.getItem("pw") || "";
-let kycStatus = localStorage.getItem("kycSt") || "none";
-let refCnt = parseInt(localStorage.getItem("p_rcnt")) || 0;
-let stkAmt = parseFloat(localStorage.getItem("p_stkA")) || 0;
-let stkEnd = parseInt(localStorage.getItem("p_stkE")) || 0;
-let lastSpin = parseInt(localStorage.getItem("p_spin")) || 0;
-const MINE_RATE = 0.0025;
-let lastTick = Date.now();
-let wheelDeg = 0;
-let isSpinning = false;
-const urlParams = new URLSearchParams(window.location.search);
-const refFromUrl = urlParams.get("ref") || "";
-
-function showNotif(title, text) {
-  document.getElementById("ntfTitle").innerText = title;
-  document.getElementById("ntfBody").innerText = text;
-  document.getElementById("ntfMdl").style.display = "flex";
-}
-function closeNotif() { document.getElementById("ntfMdl").style.display = "none"; }
-
-async function openNews() {
-  document.getElementById("newsDot").style.display = "none";
-  document.getElementById("newsMdl").style.display = "flex";
-  try {
-    let list = await sbFetch("announcements?select=*&order=id.desc&limit=5");
-    if (Array.isArray(list) && list.length > 0) {
-      let html = "";
-      list.forEach(item => {
-        html += `<div class="news-item"><b style="font-size:12px;color:#0369a1">${item.title}</b><p style="font-size:11px;color:#334155;margin-top:2px">${item.body}</p></div>`;
-      });
-<script>
-const SB_URL = "https://wpelemllgcajtezmpyax.supabase.co";
-const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
-const AD_LINK = "https://asiafilm.org/4/31c3dd1043d73d6e8d26e3cde66d54c6";
-const BASE_URL = "https://github.io";
-const ADMIN_EMAIL = "woworkombor@gmail.com";
-
-let mode = "in";
-let uEmail = localStorage.getItem("p_em") || "";
-let uPassSaved = localStorage.getItem("p_pw") || "";
-let b = parseFloat(localStorage.getItem("pb")) || 0;
-let pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
-let e = parseInt(localStorage.getItem("pe")) || 0;
-let st = parseInt(localStorage.getItem("ps")) || 0;
-let lt = parseInt(localStorage.getItem("plt")) || 0;
-let myWl = localStorage.getItem("pw") || "";
-let kycStatus = localStorage.getItem("kycSt") || "none";
-let refCnt = parseInt(localStorage.getItem("p_rcnt")) || 0;
-let stkAmt = parseFloat(localStorage.getItem("p_stkA")) || 0;
-let stkEnd = parseInt(localStorage.getItem("p_stkE")) || 0;
-let lastSpin = parseInt(localStorage.getItem("p_spin")) || 0;
-const MINE_RATE = 0.0025;
-let lastTick = Date.now();
-let wheelDeg = 0;
-let isSpinning = false;
-const urlParams = new URLSearchParams(window.location.search);
-const refFromUrl = urlParams.get("ref") || "";
-
-function showNotif(title, text) {
-  document.getElementById("ntfTitle").innerText = title;
-  document.getElementById("ntfBody").innerText = text;
-  document.getElementById("ntfMdl").style.display = "flex";
-}
-function closeNotif() { document.getElementById("ntfMdl").style.display = "none"; }
-
-async function openNews() {
-  document.getElementById("newsDot").style.display = "none";
-  document.getElementById("newsMdl").style.display = "flex";
-  try {
-    let list = await sbFetch("announcements?select=*&order=id.desc&limit=5");
-    if (Array.isArray(list) && list.length > 0) {
-      let html = "";
-      list.forEach(item => {
-        html += `<div class="news-item"><b style="font-size:12px;color:#0369a1">${item.title}</b><p style="font-size:11px;color:#334155;margin-top:2px">${item.body}</p></div>`;
-      });
-      document.getElementById("newsBox").innerHTML = html;
-    }
-  } catch (err) {}
-}
-function closeNews() { document.getElementById("newsMdl").style.display = "none"; }
-function openLink(domainPath) { window.open("https://" + domainPath, "_blank"); }
-function openTg(username) {
-  window.location.href = "tg://resolve?domain=" + username;
-  setTimeout(function() { window.open("https://t.me" + username, "_blank"); }, 400);
-}
-
 async function sbFetch(path, opt = {}) {
   opt.headers = Object.assign({
     "apikey": SB_KEY,
@@ -620,7 +439,7 @@ async function doAuth() {
   }
   btn.disabled = false;
   btn.innerText = mode === "in" ? "Sign In to Account" : "Create Miner Account";
-  }
+}
   function loadUserData(u) {
   if (!u || !u.email) return;
   uEmail = u.email;
@@ -669,7 +488,7 @@ function enterDash(nm, rc) {
       };
       let s = document.createElement("script");
       s.setAttribute("data-cfasync", "false");
-      s.src = "https://bicea.org/22/c97700f9973a2bf8ee8803d1c5892fc6";
+      s.src = "https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6";
       document.getElementById("adContainer").appendChild(s);
     }
   }
@@ -893,8 +712,8 @@ async function doSpin(isAdSpin) {
     updSpinUI();
     showNotif("Spin Info", err.message);
   }
-}
-function chk() {
+  }
+  function chk() {
   let g = document.getElementById("gd");
   g.innerHTML = "";
   let cycleDay = st % 7 === 0 && st > 0 ? 7 : st % 7;
@@ -1024,8 +843,8 @@ async function loadAdmin() {
       }
     }
   } catch (err) { showNotif("Admin Error", err.message); }
-}
-async function setKycUser(targetEmail, status) {
+  }
+  async function setKycUser(targetEmail, status) {
   try {
     await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_kyc_status: status });
     showNotif("KYC Updated", "User " + targetEmail + " status set to " + status.toUpperCase());
@@ -1102,6 +921,3 @@ if ("serviceWorker" in navigator) {
 </script>
 </body>
 </html>
-
-  
-  
