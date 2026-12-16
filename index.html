@@ -1,965 +1,922 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="image_fa256936.png">
-  <link rel="apple-touch-icon" href="image_fa256936.png">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>PAPUA-CHAIN</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
-    body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.85)),url('image_fa256936.png') center/cover no-repeat fixed;color:#064e3b;min-height:100vh;padding-bottom:105px}
-    .auth-scr{position:fixed;inset:0;background:linear-gradient(rgba(3,30,54,.78),rgba(6,24,44,.90)),url('image_fa256936.png') center/cover no-repeat;display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
-    .acard{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:26px;padding:26px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);border:1.5px solid #fde047}
-    .acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;margin-bottom:10px;background:#0f172a}
-    .tabs{display:flex;background:#e0f2fe;border-radius:12px;padding:4px;margin:16px 0}
-    .tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
-    .tab.on{background:#0284c7;color:#fff}
-    .top{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(15,23,42,.62),rgba(3,105,161,.72)),url('image_fa256936.png') center/cover no-repeat;padding:14px 16px 68px;border-radius:0 0 38px 38px;color:#fff;border-bottom:2px solid #fde047;box-shadow:0 10px 30px rgba(245,158,11,.25)}
-    .hdr,.prof{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .hdr{margin-bottom:18px}
-    .coin{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fde047;background:#0f172a;box-shadow:0 0 15px rgba(253,224,71,.6)}
-    .ann-btn{position:relative;background:rgba(15,23,42,.65);border:1.5px solid #fde047;color:#fde047;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
-    .ann-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:#ef4444;border-radius:50%;border:1.5px solid #fff}
-    .bdg{background:rgba(15,23,42,.55);border:1px solid #fde047;padding:5px 9px;border-radius:12px;text-align:right;backdrop-filter:blur(4px)}
-    .bal{position:relative;z-index:2;text-align:center}
-    .bnum{font-size:38px;font-weight:800;margin:4px 0;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-    .card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:20px 16px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
-    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;text-align:center}
-    .it{display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative}
-    .tag{position:absolute;top:-12px;background:#0c4a6e;color:#bae6fd;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #38bdf8}
-    .ico{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff,#e0f2fe);color:#0284c7;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:6px;border:1px solid #bae6fd}
-    .ico.act{background:linear-gradient(145deg,#38bdf8,#0284c7);color:#fff}
-    .lbl{font-size:11px;font-weight:700;color:#0c4a6e;line-height:1.2}
-    .pnl{display:none;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 22px rgba(0,0,0,.3)}
-    .pnl.show{display:block}
-    .mbox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
-    .krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e0f2fe;font-size:12px}
-    .kyc-card{background:#f8fafc;border:1px solid #bae6fd;border-radius:12px;padding:10px;margin-bottom:8px;font-size:12px}
-    .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
-    .dbox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
-    .dbox.ok{background:#bae6fd;border-color:#0284c7;color:#0369a1;font-weight:700}
-    .btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;margin-top:8px}
-    .btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
-    .mitem{width:100%;padding:11px 12px;border:1px solid #bae6fd;border-radius:12px;background:#f0f9ff;color:#0369a1;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
-    .nbadge{padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#cbd5e1;color:#475569}
-    .nbadge.on{background:#10b981;color:#fff}
-    input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text;font-family:sans-serif}
-    .nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(180deg,rgba(3,105,161,.96),rgba(12,74,110,.98));border-radius:24px;padding:8px 4px;display:flex;justify-content:space-around;z-index:100;box-shadow:0 10px 25px rgba(0,0,0,.45);border:1px solid rgba(253,224,71,.35)}
-    .nit{color:#bae6fd;font-size:10px;font-weight:700;text-align:center;cursor:pointer;padding:6px 10px;border-radius:14px}
-    .nit span{display:block;font-size:18px;margin-bottom:2px}
-    .nit.on{background:rgba(255,255,255,.22);color:#fff}
-    .mdl{display:none;position:fixed;inset:0;background:rgba(6,24,44,.75);backdrop-filter:blur(4px);justify-content:center;align-items:center;padding:20px;z-index:99999}
-    .mcard{background:linear-gradient(180deg,#ffffff,#f0f9ff);border-radius:24px;padding:22px 20px;width:100%;max-width:330px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);border:2px solid #fde047;max-height:85vh;overflow-y:auto}
-    .ntf-ico{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;border:2.5px solid #f59e0b;box-shadow:0 4px 15px rgba(245,158,11,.35);object-fit:cover;background:#0f172a}
-    .news-item{background:#f0f9ff;border-left:4px solid #0284c7;padding:10px;border-radius:10px;text-align:left;margin-bottom:8px}
-    .lrow{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:6px;font-size:12px}
-    .lrank{width:24px;height:24px;border-radius:50%;background:#0284c7;color:#fff;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
-    .lrank.r1{background:#f59e0b}.lrank.r2{background:#64748b}.lrank.r3{background:#b45309}
-    .txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e0f2fe;font-size:11.5px;text-align:left}
-    .wheel-box{width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 25px rgba(245,158,11,.4);transition:transform 3s cubic-bezier(.17,.67,.12,.99);position:relative}
-    .wheel-in{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0369a1;position:relative;z-index:2}
-    .w-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:13px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);transform:rotate(calc(var(--i) * 60deg + 30deg))}
-    .ad-slot{margin:14px 16px 18px;background:rgba(15,23,42,.75);border:1.5px solid rgba(253,224,71,.45);border-radius:18px;padding:8px 6px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px);overflow:hidden}
-    .ad-lbl{font-size:9px;color:#fde047;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;opacity:.8}
-  </style>
-  <meta name="theme-color" content="#06182c">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#06182c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="image_fa256936.png">
+<link rel="apple-touch-icon" href="image_fa256936.png">
+<title>$PAPUA-CHAIN</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
+body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.85)),url('image_fa256936.png') center/cover no-repeat fixed;color:#0f4c81;min-height:100vh;padding-bottom:105px}
+.auth-scr{position:fixed;inset:0;background:linear-gradient(rgba(3,18,34,.78),rgba(3,18,34,.90)),url('image_fa256936.png') center/cover no-repeat;display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
+.acard{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:24px;padding:24px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);border:1.5px solid #fde047}
+.acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;margin-bottom:10px;background:#0f172a}
+.tabs{display:flex;background:#e0f2fe;border-radius:12px;padding:4px;margin:15px 0}
+.tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
+.tab.on{background:#0284c7;color:#fff}
+.top{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(15,23,42,.62),rgba(3,105,161,.72)),url('image_fa256936.png') center/cover no-repeat;padding:14px 16px 68px;border-radius:0 0 34px 34px;color:#fff;border-bottom:2px solid #fde047;box-shadow:0 10px 30px rgba(245,158,11,.25)}
+.hdr,.prof{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hdr{margin-bottom:18px}
+.coin{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #fde047;background:#0f172a;box-shadow:0 0 15px rgba(253,224,71,.6)}
+.ann-btn{position:relative;background:rgba(15,23,42,.65);border:1.5px solid #fde047;color:#fde047;width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0}
+.ann-dot{position:absolute;top:-3px;right:-3px;width:10px;height:10px;background:#ef4444;border-radius:50%;border:1.5px solid #fff}
+.bdg{background:rgba(15,23,42,.55);border:1px solid #fde047;padding:5px 9px;border-radius:12px;text-align:right;backdrop-filter:blur(4px)}
+.bal{position:relative;z-index:2;text-align:center}
+.bnum{font-size:38px;font-weight:900;letter-spacing:-1px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:20px 16px;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;text-align:center}
+.it{cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative}
+.tag{position:absolute;top:-12px;background:#0c4a6e;color:#bae6fd;font-size:9px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #38bdf8}
+.ico{width:54px;height:54px;border-radius:18px;background:linear-gradient(145deg,#fff,#f0f9ff);color:#0284c7;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:6px;border:1px solid #bae6fd}
+.ico.act{background:linear-gradient(145deg,#38bdf8,#0284c7);color:#fff}
+.lbl{font-size:11px;font-weight:700;color:#0c4a6e;line-height:1.2}
+.pnl{display:none;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.pnl.show{display:block}
+.wbox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
+.krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e0f2fe;font-size:12px}
+.kyc-card{background:#f8fafc;border:1px solid #bae6fd;border-radius:12px;padding:10px;margin-bottom:8px;font-size:12px}
+.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
+.dbox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px}
+.dbox.ok{background:#0284c7;color:#fff;border-color:#0284c7}
+.btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;margin-top:8px}
+.btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
+.mitem{width:100%;padding:11px 12px;border:1px solid #bae6fd;border-radius:12px;background:#f0f9ff;color:#0369a1;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
+.nbadge{background:#cbd5e1;color:#475569;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:800}
+.nbadge.on{background:#10b981;color:#fff}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text;font-family:sans-serif}
+.nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(180deg,rgba(3,105,161,.96),rgba(12,74,110,.98));border-radius:24px;padding:8px 4px;display:flex;justify-content:space-around;z-index:100;box-shadow:0 10px 25px rgba(0,0,0,.45);border:1px solid rgba(253,224,71,.35)}
+.nit{color:#bae6fd;font-size:10px;font-weight:700;text-align:center;cursor:pointer;padding:6px 10px;border-radius:14px}
+.nit span{display:block;font-size:18px;margin-bottom:2px}
+.nit.on{background:rgba(255,255,255,.22);color:#fff}
+.mdl{display:none;position:fixed;inset:0;background:rgba(6,24,44,.75);backdrop-filter:blur(4px);justify-content:center;align-items:center;z-index:999;padding:20px}
+.mcard{background:linear-gradient(180deg,#ffffff,#f0f9ff);border-radius:24px;padding:22px 20px;width:100%;max-width:330px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);border:2px solid #fde047;max-height:85vh;overflow-y:auto}
+.ntf-ico{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;border:2.5px solid #f59e0b;box-shadow:0 4px 15px rgba(245,158,11,.35);object-fit:cover;background:#0f172a}
+.news-item{background:#f0f9ff;border-left:4px solid #0284c7;padding:10px;border-radius:10px;text-align:left;margin-bottom:8px}
+.lrow{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:6px;font-size:12px}
+.lrank{width:24px;height:24px;border-radius:50%;background:#0284c7;color:#fff;font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
+.lrank.r1{background:#f59e0b}.lrank.r2{background:#64748b}.lrank.r3{background:#b45309}
+.txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e0f2fe;font-size:11px}
+.wheel-box{width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);box-shadow:0 8px 25px rgba(0,0,0,.25);transition:transform 3s cubic-bezier(.17,.67,.12,.99);position:relative}
+.wheel-in{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0369a1;position:relative;z-index:2}
+.w-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:13px;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);transform:rotate(calc(var(--i) * 60deg + 30deg))}
+.ad-slot{margin:14px 16px 0;background:rgba(15,23,42,.72);border:1.5px solid rgba(253,224,71,.45);border-radius:18px;padding:8px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(5px);overflow:hidden}
+.ad-lbl{font-size:9px;color:#fde047;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;opacity:.8}
+</style>
 </head>
 <body>
-  <div class="auth-scr" id="authScr">
-    <div class="acard">
-      <img src="image_fa256936.png" class="acoin">
-      <h2 style="color:#0369a1;font-size:20px">PAPUA-CHAIN</h2>
-      <p style="font-size:11px;color:#64748b">The Black Pearl Cloud Mining</p>
-      <div class="tabs">
-        <div class="tab on" id="tIn" onclick="setMode('in')">SIGN IN</div>
-        <div class="tab" id="tUp" onclick="setMode('up')">REGISTER</div>
-      </div>
-      <input id="uName" placeholder="Full Name (e.g. Andre Joeking)" style="display:none">
-      <input id="uMail" type="email" placeholder="Email Address">
-      <input id="uPass" type="password" placeholder="Password (min 6 chars)">
-      <input id="uRef" placeholder="Referral Code (Optional)" style="display:none">
-      <button class="btn" id="aBtn" style="margin-top:8px" onclick="doAuth()">Sign In to Account</button>
-      <p id="aMsg" style="font-size:11px;color:#dc2626;margin-top:8px"></p>
+<div class="auth-scr" id="authScr">
+  <div class="acard">
+    <img src="image_fa256936.png" class="acoin">
+    <h2 style="color:#0369a1;font-size:20px">$PAPUA-CHAIN</h2>
+    <p style="font-size:11px;color:#64748b">The Black Pearl Cloud Mining</p>
+    <div class="tabs">
+      <div class="tab on" id="tIn" onclick="setMode('in')">SIGN IN</div>
+      <div class="tab" id="tUp" onclick="setMode('up')">REGISTER</div>
     </div>
+    <input id="uName" placeholder="Full Name (e.g. Andre Joeking)" style="display:none">
+    <input id="uMail" type="email" placeholder="Email Address">
+    <input id="uPass" type="password" placeholder="Password (min 6 chars)">
+    <input id="uRef" placeholder="Referral Code (Optional)" style="display:none">
+    <button class="btn" id="aBtn" onclick="doAuth()">Sign In to Account</button>
+    <p id="aMsg" style="font-size:11px;color:#dc2626;margin-top:8px"></p>
   </div>
-  <div class="top">
-    <div class="hdr">
-      <div style="display:flex;align-items:center;gap:8px">
-        <div class="ann-btn" onclick="openNews()" title="Announcements">
-          📢<div class="ann-dot" id="newsDot"></div>
-        </div>
-        <div class="prof" onclick="openProf()" style="cursor:pointer">
-          <img src="image_fa256936.png" class="coin">
-          <div>
-            <b style="font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)">PAPUA-CHAIN</b><br>
-            <span id="hName" style="font-size:11px;color:#fde047;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8)">Miner Account</span>
-          </div>
+</div>
+
+<div class="top">
+  <div class="hdr">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="ann-btn" onclick="openNews()" title="Announcements">📢<div class="ann-dot" id="newsDot"></div></div>
+      <div class="prof" onclick="openProf()" style="cursor:pointer">
+        <img src="image_fa256936.png" class="coin">
+        <div>
+          <div style="font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)">$PAPUA-CHAIN<br>
+          <span id="MName" style="font-size:11px;color:#fde047;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8)">Miner Account</span></div>
         </div>
       </div>
-      <div class="bdg">
-        <div style="font-size:10px;font-weight:700;color:#fde047">Mainnet</div>
-        <div style="font-size:11px;font-weight:800">BSC BEP-20</div>
-      </div>
     </div>
-    <div class="bal">
-      <div style="font-size:11px;color:#f8fafc;text-shadow:0 1px 4px rgba(0,0,0,.7)">Total Balance <span style="background:rgba(245,158,11,.85);color:#fff;padding:2px 7px;border-radius:6px;font-weight:800">$PAPUA</span></div>
-      <div class="bnum" id="bal">0.0000</div>
-      <div style="font-size:11px;color:#fef08a;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8)" id="rt">Tap Mining icon to start (12 Hours)</div>
+    <div class="bdg">
+      <div style="font-size:10px;font-weight:700;color:#fde047">Mainnet</div>
+      <div style="font-size:11px;font-weight:800">BSC BEP-20</div>
     </div>
   </div>
-  <div class="card grid">
+  <div class="bal">
+    <div style="font-size:11px;color:#f8fafc;text-shadow:0 1px 4px rgba(0,0,0,.7)">Total Balance <span style="background:rgba(253,224,71,.85);color:#0f172a;padding:2px 7px;border-radius:6px;font-weight:800">$PAPUA</span></div>
+    <div class="bnum" id="bal">0.0000</div>
+    <div style="font-size:11px;color:#fef08a;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.8)" id="rt">Tap Mining icon to start (12 Hours)</div>
+  </div>
+</div>
+<div class="card">
+  <div class="grid">
     <div class="it" onclick="clkM()">
       <div class="tag" id="mTag">OFFLINE</div>
       <div class="ico" id="mIco">⛏️</div>
       <div class="lbl" id="mLbl" style="color:#0284c7">Start Mine</div>
     </div>
-    <div class="it" onclick="sw('wallet')"><div class="ico">👛</div><div class="lbl">Wallet</div></div>
-    <div class="it" onclick="sw('receive');loadTxHistory()"><div class="ico">📥</div><div class="lbl">Receive</div></div>
-    <div class="it" onclick="sw('send');loadTxHistory()"><div class="ico">📤</div><div class="lbl">Send</div></div>
-    <div class="it" onclick="sw('stake');updStakeUI()"><div class="ico">🔒</div><div class="lbl">Staking</div></div>
-    <div class="it" onclick="sw('spin');updSpinUI()"><div class="ico">🎡</div><div class="lbl">Lucky Spin</div></div>
-    <div class="it" onclick="sw('kyc')"><div class="ico">🛡️</div><div class="lbl">KYC</div></div>
-    <div class="it" onclick="openTg('PAPUA_AIRDROP')"><div class="ico">💬</div><div class="lbl">Community</div></div>
+    <div class="it" onclick="sw('wallet',this)"><div class="ico">💳</div><div class="lbl">Wallet</div></div>
+    <div class="it" onclick="sw('receive',this);loadTxHistory()"><div class="ico">📥</div><div class="lbl">Receive</div></div>
+    <div class="it" onclick="sw('send',this);loadTxHistory()"><div class="ico">📤</div><div class="lbl">Send</div></div>
+    <div class="it" onclick="sw('stake',this);updStakeUI()"><div class="ico">🏦</div><div class="lbl">Staking</div></div>
+    <div class="it" onclick="sw('spin',this);updSpinUI()"><div class="ico">🎡</div><div class="lbl">Lucky Spin</div></div>
+    <div class="it" onclick="sw('kyc',this)"><div class="ico">🛡️</div><div class="lbl">KYC</div></div>
+    <div class="it" onclick="openTg('PAPUA_AIRDROP')"><div class="ico">✈️</div><div class="lbl">Community</div></div>
   </div>
-    <div class="pnl show" id="p-airdrop">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:14px;color:#0369a1">🛰️ Daily Check-in (+15.0000 $PAPUA)</b>
-      <span id="dayCnt" style="font-size:11px;font-weight:800;color:#059669">0 / 30 Days</span>
+</div>
+
+<div class="pnl show" id="p-airdrop">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="font-size:14px;color:#0369a1">🎁 Daily Check-in (+15.0000 $PAPUA)</b>
+    <span id="dayCnt" style="font-size:11px;font-weight:800;color:#059669">0 / 30 Days</span>
+  </div>
+  <div class="dgrid" id="gd"></div>
+  <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+15.0000 $PAPUA)</button>
+</div>
+
+<div class="pnl" id="p-wallet">
+  <b style="font-size:14px;color:#0369a1">💼 My Crypto Wallet (BEP-20)</b>
+  <div class="wbox">
+    <div style="font-size:11px;color:#bae6fd">Available Mined Balance</div>
+    <div style="font-size:20px;font-weight:800;margin:4px 0" id="wBal">0.0000 $PAPUA</div>
+    <div style="font-size:10px;color:#fde047;word-break:break-all" id="wSaved">Registered Wallet: Not set yet</div>
+  </div>
+  <p style="font-size:11px;color:#64748b;margin-bottom:4px">Bind your BSC (BEP-20) wallet address for future distribution:</p>
+  <input id="wl" placeholder="Paste BSC Address (0x...)">
+  <button class="btn" onclick="saveWl()">Save Wallet Address</button>
+  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="openLink('flap.sh/bnb/0xb8c666b0bb9c9f360b562b05c909d158aa147777')">💎 Buy $PAPUA on flap.sh</button>
+</div>
+<div class="pnl" id="p-receive">
+  <b style="font-size:14px;color:#0369a1">📥 Receive $PAPUA (P2P Instant Transfer)</b>
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px">Share your Papua Receive ID below to receive $PAPUA directly:</p>
+  <input id="rcvId" readonly style="font-weight:800;text-align:center;color:#0369a1;background:#f0f9ff;font-size:14px">
+  <button class="btn" onclick="cpRcv()">Copy My Receive ID</button>
+  <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="refreshBal()">🔄 Refresh Balance & History</button>
+  <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
+  <b style="font-size:13px;color:#0369a1">📜 Recent P2P Transaction History</b>
+  <div id="txList1" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
+</div>
+
+<div class="pnl" id="p-send">
+  <b style="font-size:14px;color:#0369a1">📤 Send $PAPUA to Another Miner</b>
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px">Transfer $PAPUA instantly using the recipient's Receive ID:</p>
+  <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
+  <input id="sndAmt" type="number" step="0.0001" placeholder="Amount $PAPUA (e.g. 10.0000)">
+  <button class="btn" id="sndBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="sendP2P()">Send $PAPUA Now</button>
+  <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
+  <b style="font-size:13px;color:#0369a1">📜 Recent P2P Transaction History</b>
+  <div id="txList2" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
+</div>
+
+<div class="pnl" id="p-stake">
+  <b style="font-size:14px;color:#0369a1">🏦 $PAPUA Staking Vault (+5% APY / 7 Days)</b>
+  <div class="wbox">
+    <div style="font-size:11px;color:#bae6fd">Currently Staked Balance</div>
+    <div style="font-size:20px;font-weight:800;margin:4px 0" id="stkAmtDisplay">0.0000 $PAPUA</div>
+    <div style="font-size:10px;color:#fde047" id="stkStatus">No active stake. Lock min 50 $PAPUA for 7 days!</div>
+  </div>
+  <input id="stkIn" type="number" placeholder="Enter Amount to Stake (Min 50 $PAPUA)">
+  <button class="btn" id="stkBtn" onclick="doStake()">🔒 Lock & Stake (+5% Bonus)</button>
+  <button class="btn" id="unstkBtn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="claimStake()" disabled>Claim Principal + 5% Reward</button>
+</div>
+<div class="pnl" id="p-spin" style="text-align:center">
+  <b style="font-size:14px;color:#0369a1">🎡 Daily Lucky Wheel (Win up to 250 $PAPUA!)</b>
+  <p style="font-size:11px;color:#64748b;margin:4px 0">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA!</p>
+  <div id="spinCd" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">Free Daily Spin is ready!</div>
+  <div style="font-size:16px;color:#dc2626;font-weight:900">▼</div>
+  <div class="wheel-box" id="wheelEl">
+    <span class="w-num" style="--i:0">5</span>
+    <span class="w-num" style="--i:1">15</span>
+    <span class="w-num" style="--i:2">25</span>
+    <span class="w-num" style="--i:3">50</span>
+    <span class="w-num" style="--i:4">100</span>
+    <span class="w-num" style="--i:5">250</span>
+    <div class="wheel-in">PAPUA</div>
+  </div>
+  <button class="btn" id="spinFreeBtn" onclick="doSpin(false)">🎁 Free Daily Spin (1x/Day)</button>
+  <button class="btn" id="spinAdBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="doSpin(true)">⚡ Extra Spin (Watch Sponsor)</button>
+</div>
+
+<div class="pnl" id="p-kyc">
+  <b style="font-size:14px;color:#0369a1">🛡️ KYC Eligibility Verification</b>
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px">Complete all requirements below to apply for Mainnet KYC:</p>
+  <div class="krow"><span>1. Active Miner Account</span><b style="color:#059669">✓ Completed</b></div>
+  <div class="krow"><span>2. BSC Wallet Bound</span><b id="kWl" style="color:#dc2626">✗ Required</b></div>
+  <div class="krow"><span>3. Check-in 30 Days</span><b id="kSt" style="color:#dc2626">✗ 0 / 30 Days</b></div>
+  <div class="krow"><span>4. Invite 3–5 Referrals</span><b id="kRf" style="color:#dc2626">✗ 0 / 3 Friends</b></div>
+  <div class="krow" style="border:none"><span>KYC Status</span><b id="kBadge" style="color:#d97706">In Progress</b></div>
+  <button class="btn" id="kycBtn" style="margin-top:10px" onclick="subKyc()">Submit KYC Application</button>
+</div>
+<div class="pnl" id="p-rank">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <b style="font-size:14px;color:#0369a1">🏆 Top 10 PAPUA Miners</b>
+    <button onclick="loadRank()" style="border:none;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">Refresh</button>
+  </div>
+  <div id="rankList"><p style="font-size:11px;color:#64748b">Loading leaderboard...</p></div>
+</div>
+
+<div class="pnl" id="p-team">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="font-size:14px;color:#0369a1">👥 Invite Friends (+100.0000 $PAPUA)</b>
+    <span id="refCntBadge" style="font-size:11px;font-weight:800;color:#0284c7">Invited: 0 / 5</span>
+  </div>
+  <p style="font-size:11px;color:#64748b;margin:4px 0">Invite 3–5 friends to unlock KYC eligibility & earn +100 $PAPUA per friend:</p>
+  <input id="refIn" readonly style="font-size:12px;color:#0369a1;background:#f0f9ff">
+  <button class="btn" onclick="cpRef()">Copy Referral Link</button>
+</div>
+
+<div class="pnl" id="p-swap">
+  <b style="font-size:14px;color:#0369a1">🔄 Swap $PAPUA to USDT</b>
+  <p style="font-size:11px;color:#64748b;margin:4px 0">Swap liquidity pool will open automatically at Mainnet Token Generation Event (TGE).</p>
+  <button class="btn" onclick="swapUsdt()">Swap $PAPUA to USDT</button>
+</div>
+
+<div class="pnl" id="p-admin">
+  <b style="font-size:14px;color:#b45309">👑 PAPUA-CHAIN Admin Control</b>
+  <div class="wbox" style="background:linear-gradient(135deg,#78350f,#b45309)">
+    <div style="display:flex;justify-content:space-between;font-size:12px">
+      <span>Total Registered Miners:</span><b id="admUsers">0</b>
     </div>
-    <div class="dgrid" id="gd"></div>
-    <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+15.0000 $PAPUA)</button>
-  </div>
-  <div class="pnl" id="p-wallet">
-    <b style="font-size:14px;color:#0369a1">👛 My Crypto Wallet (BEP-20)</b>
-    <div class="mbox">
-      <div style="font-size:11px;color:#bae6fd">Available Mined Balance</div>
-      <div style="font-size:20px;font-weight:800;margin:4px 0" id="wBal">0.0000 $PAPUA</div>
-      <div style="font-size:10px;color:#fde047;word-break:break-all" id="wSaved">Registered Wallet: Not set yet</div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+      <span>Total Mined Supply:</span><b id="admSupply">0.0000 $PAPUA</b>
     </div>
-    <p style="font-size:11px;color:#64748b;margin-bottom:4px">Bind your BSC (BEP-20) wallet address for future distribution:</p>
-    <input id="wl" placeholder="Paste BSC Address (0x...)">
-    <button class="btn" onclick="saveWl()">Save Wallet Address</button>
-    <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="openLink('flap.sh')">💎 Buy $PAPUA on Flap.sh</button>
   </div>
-  <div class="pnl" id="p-receive">
-    <b style="font-size:14px;color:#0369a1">📥 Receive $PAPUA (P2P Instant Transfer)</b>
-    <p style="font-size:11px;color:#64748b;margin:4px 0">Share your Papua Receive ID below to receive $PAPUA directly:</p>
-    <input id="rcvId" readonly style="font-weight:800;text-align:center;color:#0369a1;background:#f0f9ff;font-size:14px">
-    <button class="btn" onclick="cpRcv()">Copy My Receive ID</button>
-    <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="refreshBal()">🔄 Refresh Balance & History</button>
-    <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
-    <b style="font-size:13px;color:#0369a1">📜 Recent P2P Transaction History</b>
-    <div id="txList1" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
+  <b style="font-size:12px;color:#0369a1">📢 Post New Announcement</b>
+  <input id="admTitle" placeholder="Announcement Title">
+  <textarea id="admBody" rows="2" placeholder="Write announcement message..."></textarea>
+  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="postNews()">Publish Announcement</button>
+  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <b style="font-size:12px;color:#0369a1">🛡️ Pending KYC Approvals</b>
+    <button onclick="loadAdmin()" style="border:none;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer">Reload</button>
   </div>
-  <div class="pnl" id="p-send">
-    <b style="font-size:14px;color:#0369a1">📤 Send $PAPUA to Another Miner</b>
-    <p style="font-size:11px;color:#64748b;margin:4px 0">Transfer $PAPUA instantly using the recipient's Receive ID:</p>
-    <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
-    <input id="sndAmt" type="number" step="0.0001" placeholder="Amount $PAPUA (e.g. 10.0000)">
-    <button class="btn" id="sndBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="sendP2P()">Send $PAPUA Now</button>
-    <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
-    <b style="font-size:13px;color:#0369a1">📜 Recent P2P Transaction History</b>
-    <div id="txList2" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
-  </div>
-  <div class="pnl" id="p-stake">
-    <b style="font-size:14px;color:#0369a1">🔒 $PAPUA Staking Vault (+5% APY / 7 Days)</b>
-    <div class="mbox">
-      <div style="font-size:11px;color:#bae6fd">Currently Staked Balance</div>
-      <div style="font-size:20px;font-weight:800;margin:4px 0" id="stkAmtDisplay">0.0000 $PAPUA</div>
-      <div style="font-size:11px;color:#fde047" id="stkStatus">No active stake. Lock min 50 $PAPUA for 7 days!</div>
-    </div>
-    <input id="stkIn" type="number" placeholder="Enter Amount to Stake (Min 50 $PAPUA)">
-    <button class="btn" id="stkBtn" onclick="doStake()">Lock & Stake (+5% Bonus)</button>
-    <button class="btn" id="unstkBtn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="claimStake()" disabled>Claim Principal + 5% Reward</button>
-  </div>
-  <div class="pnl" id="p-spin" style="text-align:center">
-    <b style="font-size:14px;color:#0369a1">🎡 Daily Lucky Wheel (Win up to 250 $PAPUA!)</b>
-    <p style="font-size:11px;color:#64748b;margin:4px 0">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA!</p>
-    <p id="spinCd" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">Free Daily Spin is ready!</p>
-    <div style="font-size:16px;color:#dc2626;font-weight:900">▼</div>
-    <div class="wheel-box" id="wheelEl">
-      <span class="w-num" style="--i:0">5</span>
-      <span class="w-num" style="--i:1">15</span>
-      <span class="w-num" style="--i:2">25</span>
-      <span class="w-num" style="--i:3">50</span>
-      <span class="w-num" style="--i:4">100</span>
-      <span class="w-num" style="--i:5">250</span>
-      <div class="wheel-in">PAPUA</div>
-    </div>
-    <button class="btn" id="spinFreeBtn" onclick="doSpin(false)">🎁 Free Daily Spin (1x/Day)</button>
-    <button class="btn" id="spinAdBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="doSpin(true)">⚡ Extra Spin (Watch Sponsor)</button>
-  </div>
-    <div class="pnl" id="p-kyc">
-    <b style="font-size:14px;color:#0369a1">🛡️ KYC Eligibility Verification</b>
-    <p style="font-size:11px;color:#64748b;margin:4px 0 8px">Complete all requirements below to apply for Mainnet KYC:</p>
-    <div class="krow"><span>1. Active Miner Account</span><b style="color:#059669">✓ Completed</b></div>
-    <div class="krow"><span>2. BSC Wallet Bound</span><b id="kWl" style="color:#dc2626">✗ Required</b></div>
-    <div class="krow"><span>3. Check-in 30 Days</span><b id="kSt" style="color:#dc2626">0 / 30 Days</b></div>
-    <div class="krow"><span>4. Invite 3–5 Referrals</span><b id="kRf" style="color:#dc2626">0 / 3 Friends</b></div>
-    <div class="krow" style="border:none"><span>KYC Status</span><b id="kBadge" style="color:#d97706">In Progress</b></div>
-    <button class="btn" id="kycBtn" style="margin-top:10px" onclick="subKyc()">Submit KYC Application</button>
-  </div>
-  <div class="pnl" id="p-rank">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <b style="font-size:14px;color:#0369a1">🏆 Top 10 PAPUA Miners</b>
-      <button onclick="loadRank()" style="border:none;background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">Refresh</button>
-    </div>
-    <div id="rankList"><p style="font-size:11px;color:#64748b">Loading leaderboard...</p></div>
-  </div>
-  <div class="pnl" id="p-team">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:14px;color:#0369a1">👥 Invite Friends (+100.0000 $PAPUA)</b>
-      <span id="refCntBadge" style="font-size:11px;font-weight:800;color:#0284c7">Invited: 0</span>
-    </div>
-    <p style="font-size:11px;color:#64748b;margin:4px 0">Invite 3–5 friends to unlock KYC eligibility & earn +100 $PAPUA per friend:</p>
-    <input id="refIn" readonly style="font-size:12px;color:#0369a1;background:#f0f9ff">
-    <button class="btn" onclick="cpRef()">Copy Referral Link</button>
-  </div>
-  <div class="pnl" id="p-swap">
-    <b style="font-size:14px;color:#0369a1">🔄 Swap $PAPUA to USDT</b>
-    <p style="font-size:11px;color:#64748b;margin:4px 0">Swap liquidity pool will open automatically after Mainnet Token Generation Event (TGE).</p>
-    <button class="btn" onclick="swapUsdt()">Swap $PAPUA to USDT</button>
-  </div>
-  <div class="pnl" id="p-admin">
-    <b style="font-size:14px;color:#b45309">👑 PAPUA-CHAIN Admin Control</b>
-    <div class="mbox" style="background:linear-gradient(135deg,#78350f,#b45309)">
-      <div style="display:flex;justify-content:space-between;font-size:12px">
-        <span>Total Registered Miners:</span><b id="admUsers">0</b>
+  <div id="admKycList"><p style="font-size:11px;color:#64748b">No pending KYC applications.</p></div>
+</div>
+  <div class="ad-slot" id="bannerAdBox">
+  <span class="ad-lbl">Sponsored</span>
+  <div id="adContainer" style="width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
+</div>
+
+<div class="nav">
+  <div class="nit on" onclick="sw('airdrop',this)"><span>🏠</span>HOME</div>
+  <div class="nit" onclick="sw('wallet',this)"><span>💳</span>WALLET</div>
+  <div class="nit" onclick="sw('rank',this);loadRank()"><span>🏆</span>TOP 10</div>
+  <div class="nit" onclick="sw('team',this)"><span>👥</span>TEAM</div>
+  <div class="nit" onclick="sw('swap',this)"><span>🔄</span>SWAP</div>
+</div>
+
+<div class="mdl" id="newsMdl">
+  <div class="mcard">
+    <img src="image_fa256936.png" class="ntf-ico">
+    <h3 style="color:#0369a1;font-size:16px;margin-bottom:10px">📢 PAPUA-CHAIN News</h3>
+    <div id="newsBox">
+      <div class="news-item">
+        <b style="font-size:12px;color:#0369a1">🎉 Staking & Lucky Spin Live!</b>
+        <p style="font-size:11px;color:#334155;margin-top:2px">Stake $PAPUA for +5% bonus or spin daily to win up to 250 $PAPUA.</p>
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
-        <span>Total Mined Supply:</span><b id="admSupply">0.0000 $PAPUA</b>
-      </div>
     </div>
-    <b style="font-size:12px;color:#0369a1">📢 Post New Announcement</b>
-    <input id="admTitle" placeholder="Announcement Title">
-    <textarea id="admBody" rows="2" placeholder="Write announcement message..."></textarea>
-    <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="postNews()">Publish Announcement</button>
-    <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <b style="font-size:12px;color:#0369a1">🛡️ Pending KYC Approvals</b>
-      <button onclick="loadAdmin()" style="border:none;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700">Reload</button>
-    </div>
-    <div id="admKycList"><p style="font-size:11px;color:#64748b">No pending KYC applications.</p></div>
+    <button class="btn" style="margin-top:8px" onclick="closeNews()">Close Announcements</button>
   </div>
-      <div class="ad-slot" id="bannerAdBox">
-    <span class="ad-lbl">Sponsored</span>
-    <div id="adContainer" style="width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
+</div>
+
+<div class="mdl" id="ntfMdl">
+  <div class="mcard">
+    <img src="image_fa256936.png" class="ntf-ico">
+    <h3 style="color:#0369a1;font-size:16px;margin-bottom:6px" id="ntfTitle">$PAPUA-CHAIN</h3>
+    <p style="font-size:12.5px;color:#334155;line-height:1.5;margin-bottom:14px" id="ntfBody"></p>
+    <button class="btn" style="background:linear-gradient(135deg,#0284c7,#0369a1);font-size:13px" onclick="closeNotif()">OK, Got It</button>
   </div>
-  <div class="nav">
-    <div class="nit on" onclick="sw('airdrop',this)"><span>🏠</span>HOME</div>
-    <div class="nit" onclick="sw('wallet',this)"><span>👛</span>WALLET</div>
-    <div class="nit" onclick="sw('rank',this);loadRank()"><span>🏆</span>TOP 10</div>
-    <div class="nit" onclick="sw('team',this)"><span>👥</span>TEAM</div>
-    <div class="nit" onclick="sw('swap',this)"><span>🔄</span>SWAP</div>
-  </div>
-  <div class="mdl" id="newsMdl">
-    <div class="mcard">
-      <img src="image_fa256936.png" class="ntf-ico">
-      <h3 style="color:#0369a1;font-size:16px;margin-bottom:10px">📢 PAPUA-CHAIN News</h3>
-      <div id="newsBox">
-        <div class="news-item">
-          <b style="font-size:12px;color:#0369a1">🔒 Staking & Lucky Spin Live!</b>
-          <p style="font-size:11px;color:#334155;margin-top:2px">Stake $PAPUA for +5% bonus or spin daily to win up to 250 $PAPUA.</p>
-        </div>
-      </div>
-      <button class="btn" style="margin-top:8px" onclick="closeNews()">Close Announcements</button>
-    </div>
-  </div>
-  <div class="mdl" id="ntfMdl">
-    <div class="mcard">
-      <img src="image_fa256936.png" class="ntf-ico">
-      <h3 style="color:#0369a1;font-size:16px;margin-bottom:6px" id="ntfTitle">PAPUA-CHAIN</h3>
-      <p style="font-size:12.5px;color:#334155;line-height:1.5;margin-bottom:14px" id="ntfBody"></p>
-      <button class="btn" style="background:linear-gradient(135deg,#0284c7,#0369a1);font-size:13px" onclick="closeNotif()">OK, Got It</button>
-    </div>
-  </div>
+</div>
   <div class="mdl" id="profMdl">
-    <div class="mcard">
-      <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:6px">
-      <h3 style="color:#0369a1;margin-bottom:2px" id="pTitle">Miner Account</h3>
-      <p style="font-size:11px;color:#64748b;margin-bottom:12px" id="pMail">miner@papuachain.io</p>
-      <button class="mitem" id="admMenuBtn" style="display:none;background:#fef3c7;border-color:#f59e0b;color:#b45309" onclick="closeProf();sw('admin');loadAdmin()"><span>👑 Admin Control & KYC Panel</span><span>❯</span></button>
-      <button class="mitem" onclick="togNotif()"><span>🔔 Mining Reminder (+0.3 $PAPUA)</span><span class="nbadge" id="nBadge">OFF</span></button>
-      <button class="mitem" onclick="editAcc()"><span>✏️ Account Settings (Edit Name)</span><span>❯</span></button>
-      <button class="mitem" onclick="closeProf();sw('stake');updStakeUI()"><span>🔒 $PAPUA Staking Vault</span><span>❯</span></button>
-      <button class="mitem" onclick="closeProf();sw('send');loadTxHistory()"><span>📤 Send $PAPUA (P2P)</span><span>❯</span></button>
-      <button class="mitem" style="background:#fef2f2;border-color:#fecaca;color:#dc2626" onclick="doLogout()"><span>🚪 Log Out</span><span>❯</span></button>
-      <button class="btn" style="margin-top:10px;background:#64748b" onclick="closeProf()">Close</button>
-    </div>
+  <div class="mcard">
+    <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:6px">
+    <h3 style="color:#0369a1;margin-bottom:2px" id="pTitle">Miner Account</h3>
+    <p style="font-size:11px;color:#64748b;margin-bottom:12px" id="pMail">miner@papuachain.io</p>
+    <button class="mitem" id="admMenuBtn" style="display:none;background:#fef3c7;border-color:#f59e0b;color:#b45309" onclick="closeProf();sw('admin');loadAdmin()"><span>👑 Admin Control & KYC Panel</span><span>›</span></button>
+    <button class="mitem" onclick="togNotif()"><span>🔔 Mining Reminder (+0.3 $PAPUA)</span><span class="nbadge" id="nBadge">OFF</span></button>
+    <button class="mitem" onclick="editAcc()"><span>✏️ Account Settings (Edit Name)</span><span>›</span></button>
+    <button class="mitem" onclick="closeProf();sw('stake');updStakeUI()"><span>🏦 $PAPUA Staking Vault</span><span>›</span></button>
+    <button class="mitem" onclick="closeProf();sw('send');loadTxHistory()"><span>📤 Send $PAPUA (P2P)</span><span>›</span></button>
+    <button class="mitem" style="background:#fef2f2;border-color:#fecaca;color:#dc2626" onclick="doLogout()"><span>🚪 Log Out</span><span>›</span></button>
+    <button class="btn" style="margin-top:10px;background:#64748b" onclick="closeProf()">Close</button>
   </div>
-  <div class="mdl" id="adMdl">
-    <div class="mcard">
-      <img src="image_fa256936.png" class="ntf-ico">
-      <h3 style="color:#0369a1;margin-bottom:6px">⚡ Mining Sponsor</h3>
-      <p style="font-size:12px;color:#334155;margin-bottom:12px">Watch sponsor to boost your 12-hour mining session (+0.0025 $PAPUA/sec)!</p>
-      <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="startMineNow()">Activate Mining Now</button>
-      <button class="btn" style="background:#64748b;margin-top:6px" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
-    </div>
-                                               </div>
-          <script>
-    const P = "https://";
-    const SB_URL = P + "wpelemllgcajtezmpyax" + ".supabase.co";
-    const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
-    const AD_LINK = P + "asiafilm.org" + "/4/31c3dd1043d73d6e8d26e3cde66d54c6";
-    const BASE_URL = P + "joeking-hub66.github.io" + "/PAPUA-CHAIN/?ref=";
-    const ADMIN_EMAIL = "woworkombor@gmail.com";
-    let uEmail = localStorage.getItem("p_em") || "";
-    let uPassSaved = localStorage.getItem("p_pw") || "";
-    let b = parseFloat(localStorage.getItem("pb")) || 0;
-    let pendingMine = parseFloat(localStorage.getItem("p_pmine")) || 0;
-    let e = parseInt(localStorage.getItem("pe")) || 0;
-    let st = parseInt(localStorage.getItem("ps")) || 0;
-    let lt = parseInt(localStorage.getItem("plt")) || 0;
-    let myWl = localStorage.getItem("pw") || "";
-    let kycStatus = localStorage.getItem("kycSt") || "none";
-    let refCnt = parseInt(localStorage.getItem("p_rcnt")) || 0;
-    let stkAmt = parseFloat(localStorage.getItem("p_stkA")) || 0;
-    let stkEnd = parseInt(localStorage.getItem("p_stkE")) || 0;
-    let lastSpin = parseInt(localStorage.getItem("p_spin")) || 0;
-    let mode = "in";
-    const MINE_RATE = 0.0025;
-    let lastTick = Date.now();
-    let wheelDeg = 0;
-    let isSpinning = false;
-    const urlParams = new URLSearchParams(window.location.search);
-    const refFromUrl = urlParams.get("ref") || "";
+</div>
 
-    function showNotif(title, text) {
-      document.getElementById("ntfTitle").innerText = title;
-      document.getElementById("ntfBody").innerText = text;
-      document.getElementById("ntfMdl").style.display = "flex";
-    }
-    function closeNotif() { document.getElementById("ntfMdl").style.display = "none"; }
+<div class="mdl" id="adMdl">
+  <div class="mcard">
+    <img src="image_fa256936.png" class="ntf-ico">
+    <h3 style="color:#0369a1;margin-bottom:6px">⛏️ Mining Sponsor</h3>
+    <p style="font-size:12px;color:#334155;margin-bottom:12px">Watch sponsor to boost your 12-hour mining session (+0.0025 $PAPUA/sec)!</p>
+    <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="startMineNow()">Activate Mining Now</button>
+    <button class="btn" style="background:#64748b;margin-top:6px" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
+  </div>
+</div>
 
-    async function openNews() {
-      document.getElementById("newsDot").style.display = "none";
-      document.getElementById("newsMdl").style.display = "flex";
-      try {
-        let list = await sbFetch("announcements?select=*&order=id.desc&limit=5");
-        if (Array.isArray(list) && list.length > 0) {
-          let html = "";
-          list.forEach(item => {
-            html += `<div class="news-item"><b style="font-size:12px;color:#0369a1">📢 ${item.title}</b><p style="font-size:11px;color:#334155;margin-top:2px">${item.body}</p></div>`;
-          });
-          document.getElementById("newsBox").innerHTML = html;
-        }
-      } catch (err) {}
-    }
-    function closeNews() { document.getElementById("newsMdl").style.display = "none"; }
+<script>
+const SB_URL = "https://supabase.co";
+const SB_KEY = "sb_publishable_3FRp-gvtU2RdWXLjBDEIA_ney-tqKg";
+const AD_LINK = "https://asiafilm.org";
+const BASE_URL = "https://github.io";
+const ADMIN_EMAIL = "woworkombor@gmail.com";
 
-    function openLink(domainPath) { window.open(P + domainPath, "_blank"); }
-    function openTg(username) {
-      window.location.href = "tg://resolve?domain=" + username;
-      setTimeout(function() { window.open(P + "t.me/" + username, "_blank"); }, 800);
-    }
+let mode = "in";
+let uEmail = localStorage.getItem("p_em") || "";
+let uPassSaved = localStorage.getItem("p_pw") || "";
+let b = parseFloat(localStorage.getItem("pB")) || 0;
+let pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
+let e = parseInt(localStorage.getItem("pe")) || 0;
+let st = parseInt(localStorage.getItem("ps")) || 0;
+let lt = parseInt(localStorage.getItem("plt")) || 0;
+let myWl = localStorage.getItem("pW") || "";
+let kycStatus = localStorage.getItem("kycSt") || "none";
+let refCnt = parseInt(localStorage.getItem("p_rcnt")) || 0;
+let stkAmt = parseFloat(localStorage.getItem("p_stkA")) || 0;
+let stkEnd = parseInt(localStorage.getItem("p_stkE")) || 0;
+let lastSpin = parseInt(localStorage.getItem("p_spin")) || 0;
+const MINE_RATE = 0.0025;
+let lastTick = Date.now();
+let wheelDeg = 0;
+let isSpinning = false;
+const urlParams = new URLSearchParams(window.location.search);
+const refFromUrl = urlParams.get("ref") || "";
+  function showNotif(title, text) {
+  document.getElementById("ntfTitle").innerText = title;
+  document.getElementById("ntfBody").innerText = text;
+  document.getElementById("ntfMdl").style.display = "flex";
+}
+function closeNotif() { document.getElementById("ntfMdl").style.display = "none"; }
 
-    async function sbFetch(path, opt = {}) {
-      opt.headers = Object.assign({
-        "apikey": SB_KEY,
-        "Authorization": "Bearer " + SB_KEY,
-        "Content-Type": "application/json"
-      }, opt.headers || {});
-      let res = await fetch(SB_URL + "/rest/v1/" + path, opt);
-      let txt = await res.text();
-      if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
-      return txt ? JSON.parse(txt) : [];
-    }
-
-    async function sbRpc(fnName, params = {}) {
-      let res = await fetch(SB_URL + "/rest/v1/rpc/" + fnName, {
-        method: "POST",
-        headers: {
-          "apikey": SB_KEY,
-          "Authorization": "Bearer " + SB_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(params)
+async function openNews() {
+  document.getElementById("newsDot").style.display = "none";
+  document.getElementById("newsMdl").style.display = "flex";
+  try {
+    let list = await sbFetch("announcements?select=*&order=id.desc&limit=5");
+    if (Array.isArray(list) && list.length > 0) {
+      let html = "";
+      list.forEach(item => {
+        html += `<div class="news-item"><b style="font-size:12px;color:#0369a1">${item.title}</b><p style="font-size:11px;color:#334155;margin-top:2px">${item.body}</p></div>`;
       });
-      let txt = await res.text();
-      let data = txt ? JSON.parse(txt) : {};
-      if (!res.ok) throw new Error(data.message || "Server rejected request");
-      return data;
+      document.getElementById("newsBox").innerHTML = html;
     }
-              function setMode(m) {
-      mode = m;
-      document.getElementById("tIn").className = m === "in" ? "tab on" : "tab";
-      document.getElementById("tUp").className = m === "up" ? "tab on" : "tab";
-      document.getElementById("uName").style.display = m === "up" ? "block" : "none";
-      document.getElementById("uRef").style.display = m === "up" ? "block" : "none";
-      if (m === "up" && refFromUrl && !document.getElementById("uRef").value) {
-        document.getElementById("uRef").value = refFromUrl;
-      }
-      document.getElementById("aBtn").innerText = m === "in" ? "Sign In to Account" : "Create Miner Account";
-      document.getElementById("aMsg").innerText = "";
-    }
+  } catch (err) {}
+}
+function closeNews() { document.getElementById("newsMdl").style.display = "none"; }
+function openLink(domainPath) { window.open("https://" + domainPath, "_blank"); }
+function openTg(username) {
+  window.location.href = "tg://resolve?domain=" + username;
+  setTimeout(function() { window.open("https://t.me" + username, "_blank"); }, 800);
+}
 
-    async function doAuth() {
-      let em = document.getElementById("uMail").value.trim().toLowerCase();
-      let pw = document.getElementById("uPass").value;
-      let nm = document.getElementById("uName").value.trim();
-      let rf = document.getElementById("uRef").value.trim();
-      let msg = document.getElementById("aMsg");
-      let btn = document.getElementById("aBtn");
-      if (!em || !em.includes("@") || pw.length < 6) return msg.innerText = "Enter valid email & min 6 char password!";
-      if (mode === "up" && nm.length < 2) return msg.innerText = "Please enter your full name!";
-      btn.disabled = true;
-      btn.innerText = "Connecting to Cloud...";
-      msg.innerText = "";
-      try {
-        if (mode === "up") {
-          let rc = "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
-          let user = await sbRpc("rpc_register", {
-            p_email: em, p_password: pw, p_name: nm, p_ref_code: rc, p_inviter: rf
-          });
-          loadUserData(user);
-        } else {
-          let user = await sbRpc("rpc_login", { p_email: em, p_password: pw });
-          loadUserData(user);
-        }
-      } catch (err) {
-        msg.innerText = err.message || "Connection failed. Try again.";
-      }
-      btn.disabled = false;
-      btn.innerText = mode === "in" ? "Sign In to Account" : "Create Miner Account";
-    }
+async function sbFetch(path, opt = {}) {
+  opt.headers = Object.assign({
+    "apikey": SB_KEY,
+    "Authorization": "Bearer " + SB_KEY,
+    "Content-Type": "application/json"
+  }, opt.headers || {});
+  let res = await fetch(SB_URL + "/rest/v1/" + path, opt);
+  let txt = await res.text();
+  if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
+  return txt ? JSON.parse(txt) : [];
+}
 
-    function loadUserData(u) {
-      if (!u || !u.email) return;
-      uEmail = u.email;
-      uPassSaved = u.password;
-      b = parseFloat(u.balance) || 0;
-      pendingMine = parseFloat(u.pending_mine) || 0;
-      e = parseInt(u.mine_end) || 0;
-      st = parseInt(u.total_days || u.streak) || 0;
-      lt = parseInt(u.last_claim) || 0;
-      myWl = u.wallet || "";
-      kycStatus = u.kyc_status || (u.kyc_ok ? "approved" : "none");
-      refCnt = parseInt(u.ref_count) || 0;
-      stkAmt = parseFloat(u.stake_amt) || 0;
-      stkEnd = parseInt(u.stake_end) || 0;
-      lastSpin = parseInt(u.last_spin) || 0;
-      localStorage.setItem("p_em", uEmail);
-      localStorage.setItem("p_pw", uPassSaved);
-      localStorage.setItem("p_name", u.name || uEmail.split("@")[0]);
-      localStorage.setItem("p_rc", u.ref_code || "PAPUA-MINER");
+async function sbRpc(fnName, params = {}) {
+  let res = await fetch(SB_URL + "/rest/v1/rpc/" + fnName, {
+    method: "POST",
+    headers: {
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(params)
+  });
+  let txt = await res.text();
+  let data = txt ? JSON.parse(txt) : {};
+  if (!res.ok) throw new Error(data.message || "Server rejected request");
+  return data;
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("tIn").className = m === "in" ? "tab on" : "tab";
+  document.getElementById("tUp").className = m === "up" ? "tab on" : "tab";
+  document.getElementById("uName").style.display = m === "up" ? "block" : "none";
+  document.getElementById("uRef").style.display = m === "up" ? "block" : "none";
+  if (m === "up" && refFromUrl && !document.getElementById("uRef").value) {
+    document.getElementById("uRef").value = refFromUrl;
+  }
+  document.getElementById("aBtn").innerText = m === "in" ? "Sign In to Account" : "Create Miner Account";
+  document.getElementById("aMsg").innerText = "";
+}
+
+async function doAuth() {
+  let em = document.getElementById("uMail").value.trim().toLowerCase();
+  let pw = document.getElementById("uPass").value;
+  let nm = document.getElementById("uName").value.trim();
+  let rf = document.getElementById("uRef").value.trim();
+  let msg = document.getElementById("aMsg");
+  let btn = document.getElementById("aBtn");
+  if (!em || !em.includes("@") || pw.length < 6) {
+    msg.innerText = "Enter valid email & min 6 char password!";
+    return;
+  }
+  if (mode === "up" && nm.length < 2) {
+    msg.innerText = "Please enter your full name!";
+    return;
+  }
+  btn.disabled = true;
+  btn.innerText = "Connecting to Cloud...";
+  msg.innerText = "";
+  try {
+    if (mode === "up") {
+      let rc = "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
+      let user = await sbRpc("rpc_register", { p_email: em, p_password: pw, p_name: nm, p_ref_code: rc, p_inviter: rf });
+      loadUserData(user);
+    } else {
+      let user = await sbRpc("rpc_login", { p_email: em, p_password: pw });
+      loadUserData(user);
+    }
+  } catch (err) {
+    msg.innerText = err.message || "Connection failed. Try again.";
+  }
+  btn.disabled = false;
+  btn.innerText = mode === "in" ? "Sign In to Account" : "Create Miner Account";
+  }
+  function loadUserData(u) {
+  if (!u || !u.email) return;
+  uEmail = u.email;
+  uPassSaved = u.password;
+  b = parseFloat(u.balance) || 0;
+  pendingMine = parseFloat(u.pending_mine) || 0;
+  e = parseInt(u.mine_end) || 0;
+  st = parseInt(u.total_days || u.streak) || 0;
+  lt = parseInt(u.last_claim) || 0;
+  myWl = u.wallet || "";
+  kycStatus = u.kyc_status || (u.kyc_ok ? "approved" : "none");
+  refCnt = parseInt(u.ref_count) || 0;
+  stkAmt = parseFloat(u.stake_amt) || 0;
+  stkEnd = parseInt(u.stake_end) || 0;
+  lastSpin = parseInt(u.last_spin) || 0;
+  localStorage.setItem("p_em", uEmail);
+  localStorage.setItem("p_pw", uPassSaved);
+  localStorage.setItem("p_name", u.name || uEmail.split("@")[0]);
+  localStorage.setItem("p_rc", u.ref_code || "PAPUA-MINER");
+  syncLocalOnly();
+  enterDash(u.name, u.ref_code);
+}
+
+function enterDash(nm, rc) {
+  let savedName = localStorage.getItem("p_name") || "Miner Account";
+  let refCode = rc || localStorage.getItem("p_rc") || "PAPUA-MINER";
+  let cleanUser = (nm || savedName).replace(/[^a-zA-Z0-9]/g, "");
+  document.getElementById("MName").innerText = savedName;
+  document.getElementById("pTitle").innerText = savedName;
+  document.getElementById("pMail").innerText = uEmail;
+  document.getElementById("refIn").value = BASE_URL + (cleanUser || refCode);
+  document.getElementById("rcvId").value = "PE-ID-" + refCode;
+  document.getElementById("refCntBadge").innerText = "Invited: " + refCnt + " / 5";
+  document.getElementById("admMenuBtn").style.display = (uEmail === ADMIN_EMAIL) ? "flex" : "none";
+  let adBox = document.getElementById("bannerAdBox");
+  if (adBox) {
+    adBox.style.display = (uEmail === ADMIN_EMAIL) ? "none" : "flex";
+    if (uEmail !== ADMIN_EMAIL && !window.adLoaded) {
+      window.adLoaded = true;
+      window.atOptions = { 'key': 'c97700f9973a2bf8ee883d1c1d892fc6', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
+      let s = document.createElement("script");
+      s.src = "https://highperformanceformat.com";
+      document.getElementById("adContainer").appendChild(s);
+    }
+  }
+  if (myWl) {
+    document.getElementById("wl").value = myWl;
+    document.getElementById("wSaved").innerText = "Registered Wallet: " + myWl;
+  } else {
+    document.getElementById("wl").value = "";
+    document.getElementById("wSaved").innerText = "Registered Wallet: Not set yet";
+  }
+  document.getElementById("authScr").style.display = "none";
+  updNotifUI(); upd(); chk(); chkKyc(); updStakeUI(); updSpinUI();
+}
+
+function doLogout() {
+  localStorage.removeItem("p_em");
+  localStorage.removeItem("p_pw");
+  uEmail = ""; uPassSaved = "";
+  document.getElementById("uPass").value = "";
+  document.getElementById("aMsg").innerText = "";
+  document.getElementById("authScr").style.display = "flex";
+}
+
+function updNotifUI() {
+  let el = document.getElementById("nBadge");
+  let isOn = localStorage.getItem("p_notif") === "1";
+  el.innerText = isOn ? "ON" : "OFF";
+  el.className = isOn ? "nbadge on" : "nbadge";
+}
+
+function togNotif() {
+  let isOn = localStorage.getItem("p_notif") === "1";
+  let nextState = !isOn;
+  localStorage.setItem("p_notif", nextState ? "1" : "0");
+  updNotifUI();
+  if (nextState && "Notification" in window && Notification.permission !== "granted") {
+    Notification.requestPermission();
+  }
+}
+
+function sendPush(title, body) {
+  if (localStorage.getItem("p_notif") === "1" && "Notification" in window && Notification.permission === "granted") {
+    try { new Notification(title, { body: body, icon: "image_fa256936.png" }); } catch (err) {}
+  }
+  }
+  function openProf() { updNotifUI(); document.getElementById("profMdl").style.display = "flex"; }
+function closeProf() { document.getElementById("profMdl").style.display = "none"; }
+
+async function editAcc() {
+  let cur = localStorage.getItem("p_name") || "";
+  let nm = prompt("Enter new Miner Name:", cur);
+  if (nm && nm.trim().length >= 2) {
+    try {
+      let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_name: nm.trim() });
+      loadUserData(user);
+      showNotif("Profile Updated", "Your Miner Name and Referral Link have been updated!");
+    } catch (err) { showNotif("Error", err.message); }
+  }
+}
+
+function sw(id, el) {
+  document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+  let target = document.getElementById("p-" + id);
+  if (target) target.classList.add("show");
+  if (el) {
+    document.querySelectorAll(".nit").forEach(n => n.classList.remove("on"));
+    el.classList.add("on");
+  }
+}
+
+function clkM() {
+  if (e > Date.now()) return showNotif("Mining Active", "Your 12-hour mining session is already running (+0.0025 $PAPUA/sec)!");
+  document.getElementById("adMdl").style.display = "flex";
+}
+
+async function startMineNow() {
+  document.getElementById("adMdl").style.display = "none";
+  if (uEmail !== ADMIN_EMAIL) { try { window.open(AD_LINK, "_blank"); } catch (err) {} }
+  try {
+    let user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
+    localStorage.removeItem("p_rSent");
+    loadUserData(user);
+  } catch (err) { showNotif("Mining Info", err.message); }
+}
+
+function syncLocalOnly() {
+  localStorage.setItem("pB", b);
+  localStorage.setItem("p_mine", pendingMine);
+  localStorage.setItem("pe", e);
+  localStorage.setItem("ps", st);
+  localStorage.setItem("plt", lt);
+  localStorage.setItem("pW", myWl);
+  localStorage.setItem("kycSt", kycStatus);
+  localStorage.setItem("p_rcnt", refCnt);
+  localStorage.setItem("p_stkA", stkAmt);
+  localStorage.setItem("p_stkE", stkEnd);
+  localStorage.setItem("p_spin", lastSpin);
+}
+
+function upd() {
+  let now = Date.now();
+  let diff = e - now;
+  if (diff > 0) {
+    lastTick = now;
+    let h = Math.floor(diff / 3600000);
+    let m = Math.floor((diff % 3600000) / 60000);
+    let s = Math.floor((diff % 60000) / 1000);
+    document.getElementById("mTag").innerText = "MINING";
+    document.getElementById("mTag").style.background = "#059669";
+    document.getElementById("mIco").classList.add("act");
+    document.getElementById("mLbl").innerText = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    let elapsedSec = Math.max(0, 43200 - (diff / 1000));
+    let minedNow = Math.min(pendingMine, elapsedSec * MINE_RATE);
+    document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA (+0.0025/s)";
+    document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
+    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA (Available)";
+  } else {
+    document.getElementById("mTag").innerText = "OFFLINE";
+    document.getElementById("mTag").style.background = "#0c4a6e";
+    document.getElementById("mIco").classList.remove("act");
+    document.getElementById("mLbl").innerText = "Start Mine";
+    document.getElementById("rt").innerText = "Tap Mining icon to start (12 Hours)";
+    if (pendingMine > 0 && e > 0) {
+      b = parseFloat((b + pendingMine).toFixed(4));
+      pendingMine = 0;
       syncLocalOnly();
-      enterDash(u.name, u.ref_code);
-            }
-            function enterDash(nm, rc) {
-      let savedName = localStorage.getItem("p_name") || nm || "Miner Account";
-      let refCode = rc || localStorage.getItem("p_rc") || "PAPUA-MINER";
-      let cleanUser = savedName.toLowerCase().replace(/[^a-z0-9]/g, "");
-      document.getElementById("hName").innerText = savedName;
-      document.getElementById("pTitle").innerText = savedName;
-      document.getElementById("pMail").innerText = uEmail;
-      document.getElementById("refIn").value = BASE_URL + (cleanUser || refCode);
-      document.getElementById("rcvId").value = "PE-ID-" + refCode;
-      document.getElementById("refCntBadge").innerText = "Invited: " + refCnt + " / 5";
-      document.getElementById("admMenuBtn").style.display = (uEmail === ADMIN_EMAIL) ? "flex" : "none";
-      let adBox = document.getElementById("bannerAdBox");
-      if (adBox) {
-        adBox.style.display = (uEmail === ADMIN_EMAIL) ? "none" : "flex";
-        if (uEmail !== ADMIN_EMAIL && !window.adLoaded) {
-          window.adLoaded = true;
-          window.atOptions = { key: 'c97700f9973a2bf8ee8803d1c5892fc6', format: 'iframe', height: 50, width: 320, params: {} };
-          let s = document.createElement('script');
-          s.src = P + 'bicea.org' + '/22/c97700f9973a2bf8ee8803d1c5892fc6';
-          document.getElementById("adContainer").appendChild(s);
-        }
-      }
-      if (myWl) {
-        document.getElementById("wl").value = myWl;
-        document.getElementById("wSaved").innerText = "Registered Wallet: " + myWl;
-      } else {
-        document.getElementById("wl").value = "";
-        document.getElementById("wSaved").innerText = "Registered Wallet: Not set yet";
-      }
-      document.getElementById("authScr").style.display = "none";
-      updNotifUI();
-      upd();
-      rChk();
-      chkKyc();
-      updStakeUI();
-      updSpinUI();
-    }
-
-    function doLogout() {
-      closeProf();
-      localStorage.removeItem("p_em");
-      localStorage.removeItem("p_pw");
-      uEmail = "";
-      uPassSaved = "";
-      document.getElementById("uPass").value = "";
-      document.getElementById("aMsg").innerText = "";
-      document.getElementById("authScr").style.display = "flex";
-    }
-
-    function updNotifUI() {
-      let el = document.getElementById("nBadge");
-      let isOn = localStorage.getItem("p_notif") === "1";
-      el.innerText = isOn ? "ON" : "OFF";
-      el.className = isOn ? "nbadge on" : "nbadge";
-    }
-
-    function togNotif() {
-      let isOn = localStorage.getItem("p_notif") === "1";
-      let nextState = !isOn;
-      localStorage.setItem("p_notif", nextState ? "1" : "0");
-      updNotifUI();
-      if (nextState) {
-        if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
-        showNotif("Reminder Active!", "Mining Reminder Notification is ON.");
-      } else {
-        showNotif("Reminder Off", "Mining Reminder Notification is turned OFF.");
-      }
-    }
-
-    function sendPush(title, body) {
-      if (localStorage.getItem("p_notif") === "1" && "Notification" in window && Notification.permission === "granted") {
-        try { new Notification(title, { body: body, icon: "image_fa256936.png" }); } catch (err) {}
-      }
-    }
-
-    function openProf() { updNotifUI(); document.getElementById("profMdl").style.display = "flex"; }
-    function closeProf() { document.getElementById("profMdl").style.display = "none"; }
-
-    async function editAcc() {
-      let cur = localStorage.getItem("p_name") || "";
-      let nm = prompt("Enter new Miner Name:", cur);
-      if (nm && nm.trim().length >= 2) {
-        try {
-          let user = await sbRpc("rpc_update_profile", {
-            p_email: uEmail, p_password: uPassSaved, p_name: nm.trim()
-          });
-          loadUserData(user);
-          showNotif("Profile Updated", "Your Miner Name and Referral Link have been updated!");
-        } catch (err) {
-          showNotif("Error", err.message);
-        }
-      }
-    }
-
-    function sw(id, el) {
-      document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
-      let target = document.getElementById("p-" + id);
-      if (target) target.classList.add("show");
-      if (el) {
-        document.querySelectorAll(".nit").forEach(n => n.classList.remove("on"));
-        el.classList.add("on");
-      }
-            }
-            function clkM() {
-      if (e > Date.now()) return showNotif("Mining Active", "Your 12-hour mining session is already running (+0.0025 $PAPUA/sec)!");
-      document.getElementById("adMdl").style.display = "flex";
-    }
-
-    async function startMineNow() {
-      document.getElementById("adMdl").style.display = "none";
-      if (uEmail !== ADMIN_EMAIL) { try { window.open(AD_LINK, "_blank"); } catch (err) {} }
-      try {
-        let user = await sbRpc("rpc_sync_mine", {
-          p_email: uEmail, p_password: uPassSaved, p_start_new: true
-        });
-        localStorage.removeItem("p_rSent");
-        loadUserData(user);
-      } catch (err) {
-        showNotif("Mining Info", err.message);
-      }
-    }
-
-    function syncLocalOnly() {
-      localStorage.setItem("pb", b);
-      localStorage.setItem("p_pmine", pendingMine);
-      localStorage.setItem("pe", e);
-      localStorage.setItem("ps", st);
-      localStorage.setItem("plt", lt);
-      localStorage.setItem("pw", myWl);
-      localStorage.setItem("kycSt", kycStatus);
-      localStorage.setItem("p_rcnt", refCnt);
-      localStorage.setItem("p_stkA", stkAmt);
-      localStorage.setItem("p_stkE", stkEnd);
-      localStorage.setItem("p_spin", lastSpin);
-    }
-
-    function upd() {
-      let now = Date.now();
-      let diff = e - now;
-      if (diff > 0) {
-        lastTick = now;
-        let h = Math.floor(diff / 3600000);
-        let m = Math.floor((diff % 3600000) / 60000);
-        let s = Math.floor((diff % 60000) / 1000);
-        document.getElementById("mTag").innerText = "MINING";
-        document.getElementById("mTag").style.background = "#059669";
-        document.getElementById("mIco").classList.add("act");
-        document.getElementById("mLbl").innerText = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-        let elapsedSec = Math.max(0, 43200 - (diff / 1000));
-        let minedNow = Math.min(pendingMine, elapsedSec * MINE_RATE);
-        document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA (+0.0025/s)";
-        document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
-        document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA (Available)";
-      } else {
-        lastTick = now;
-        document.getElementById("mTag").innerText = "OFFLINE";
-        document.getElementById("mTag").style.background = "#0c4a6e";
-        document.getElementById("mIco").classList.remove("act");
-        document.getElementById("mLbl").innerText = "Start Mine";
-        document.getElementById("rt").innerText = "Tap Mining icon to start (12 Hours)";
-        if (pendingMine > 0 && e > 0) {
-          b = parseFloat((b + pendingMine).toFixed(4));
-          pendingMine = 0;
-          syncLocalOnly();
-          if (uEmail && uPassSaved) {
-            sbRpc("rpc_sync_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: false }).then(u => loadUserData(u)).catch(() => {});
-          }
-        }
-        document.getElementById("bal").innerText = b.toFixed(4);
-        document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA";
-        if (e > 0 && !localStorage.getItem("p_rSent")) {
-          localStorage.setItem("p_rSent", "1");
-          sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
-        }
-      }
-            }
-                function updStakeUI() {
-      document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
-      if (stkAmt > 0) {
-        let now = Date.now();
-        document.getElementById("stkIn").style.display = "none";
-        document.getElementById("stkBtn").style.display = "none";
-        document.getElementById("unstkBtn").style.display = "block";
-        if (now >= stkEnd) {
-          document.getElementById("stkStatus").innerText = "Matured! Ready to claim " + (stkAmt * 1.05).toFixed(4) + " $PAPUA";
-          document.getElementById("unstkBtn").disabled = false;
-        } else {
-          let daysLeft = Math.ceil((stkEnd - now) / 86400000);
-          document.getElementById("stkStatus").innerText = "Locked • Unlocks in " + daysLeft + " day(s) (+5% reward)";
-          document.getElementById("unstkBtn").disabled = true;
-        }
-      } else {
-        document.getElementById("stkIn").style.display = "block";
-        document.getElementById("stkBtn").style.display = "block";
-        document.getElementById("unstkBtn").style.display = "none";
-        document.getElementById("stkStatus").innerText = "No active stake. Lock min 50 $PAPUA for 7 days!";
-      }
-    }
-
-    async function doStake() {
-      let amt = parseFloat(document.getElementById("stkIn").value);
-      if (isNaN(amt) || amt < 50) return showNotif("Minimum 50 $PAPUA", "Please enter at least 50.0000 $PAPUA to stake.");
-      try {
-        let user = await sbRpc("rpc_stake", {
-          p_email: uEmail, p_password: uPassSaved, p_amount: amt
-        });
-        document.getElementById("stkIn").value = "";
-        loadUserData(user);
-        showNotif("Staking Active!", "Successfully staked " + amt.toFixed(4) + " $PAPUA for 7 days (+5% reward)!");
-      } catch (err) {
-        showNotif("Staking Failed", err.message);
-      }
-    }
-
-    async function claimStake() {
-      try {
-        let user = await sbRpc("rpc_claim_stake", {
-          p_email: uEmail, p_password: uPassSaved
-        });
-        loadUserData(user);
-        showNotif("Staking Claimed!", "Principal + 5% Profit has been added to your balance!");
-      } catch (err) {
-        showNotif("Claim Failed", err.message);
-      }
-            }
-            function updSpinUI() {
-      let now = Date.now();
-      let cd = (lastSpin + 86400000) - now;
-      let freeBtn = document.getElementById("spinFreeBtn");
-      let txt = document.getElementById("spinCd");
-      if (cd > 0) {
-        freeBtn.disabled = true;
-        let hrs = Math.ceil(cd / 3600000);
-        txt.innerText = "Next free spin available in ~" + hrs + " hour(s) (or use Extra Spin)";
-      } else {
-        freeBtn.disabled = false;
-        txt.innerText = "Free Daily Spin is ready!";
-      }
-    }
-
-    async function doSpin(isAdSpin) {
-      if (isSpinning) return;
-      if (!isAdSpin && Date.now() < (lastSpin + 86400000)) return updSpinUI();
-      if (isAdSpin && uEmail !== ADMIN_EMAIL) {
-      try { window.open(AD_LINK, "_blank"); } catch (err) {}
-      }
-      }
-      isSpinning = true;
-      let freeBtn = document.getElementById("spinFreeBtn");
-      let adBtn = document.getElementById("spinAdBtn");
-      freeBtn.disabled = true;
-      adBtn.disabled = true;
-      document.getElementById("spinCd").innerText = "Spinning the wheel...";
-      try {
-        let res = await sbRpc("rpc_spin_wheel", {
-          p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin
-        });
-        let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
-        let currentMod = wheelDeg % 360;
-        let delta = (targetAngle - currentMod + 360) % 360;
-        wheelDeg += 1800 + delta;
-        document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
-        setTimeout(() => {
-          isSpinning = false;
-          adBtn.disabled = false;
-          loadUserData(res.user);
-          showNotif("🎉 Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
-        }, 3200);
-      } catch (err) {
-        isSpinning = false;
-        adBtn.disabled = false;
-        updSpinUI();
-        showNotif("Spin Info", err.message);
-      }
-            }
-              function rChk() {
-      let g = document.getElementById("gd");
-      g.innerHTML = "";
-      let cycleDay = st % 7 === 0 && st > 0 ? 7 : st % 7;
-      for (let i = 1; i <= 7; i++) {
-        g.innerHTML += `<div class="dbox ${i <= cycleDay ? 'ok' : ''}">Day ${i}<br><b>+15</b></div>`;
-      }
-      document.getElementById("dayCnt").innerText = st + " / 30 Days";
-      let canClaim = (Date.now() - lt) >= 86400000;
-      document.getElementById("cBtn").disabled = !canClaim;
-      document.getElementById("cBtn").innerText = canClaim ? "Claim Daily Check-in (+15.0000 $PAPUA)" : "Come back tomorrow!";
-    }
-
-    async function claim() {
-      if ((Date.now() - lt) < 86400000) return;
-      document.getElementById("cBtn").disabled = true;
-      try {
-        let user = await sbRpc("rpc_claim_checkin", {
-          p_email: uEmail, p_password: uPassSaved
-        });
-        loadUserData(user);
-        showNotif("Check-in Success!", "Day " + st + " completed! +15.0000 $PAPUA added to your balance.");
-      } catch (err) {
-        rChk();
-        showNotif("Check-in Info", err.message);
-      }
-    }
-
-    async function saveWl() {
-      let val = document.getElementById("wl").value.trim();
-      if (!val.startsWith("0x") || val.length < 40) return showNotif("Invalid Address", "Please enter a valid BSC (BEP-20) wallet address starting with 0x...");
-      try {
-        let user = await sbRpc("rpc_update_profile", {
-          p_email: uEmail, p_password: uPassSaved, p_wallet: val
-        });
-        loadUserData(user);
-        showNotif("Wallet Saved", "Your BSC (BEP-20) wallet address has been saved to Cloud!");
-      } catch (err) {
-        showNotif("Error", err.message);
-      }
-    }
-
-    function cpRcv() {
-      navigator.clipboard.writeText(document.getElementById("rcvId").value);
-      showNotif("ID Copied", "Your Receive ID has been copied! Share it with another user to receive $PAPUA.");
-            }
-             async function loadTxHistory() {
-      let myId = document.getElementById("rcvId").value;
-      if (!myId) return;
-      try {
-        let q = "tx_history?or=(sender_id.eq." + encodeURIComponent(myId) + ",receiver_id.eq." + encodeURIComponent(myId) + ")&order=id.desc&limit=10";
-        let txs = await sbFetch(q);
-        let html = "";
-        if (Array.isArray(txs) && txs.length > 0) {
-          txs.forEach(function(t) {
-            let isIn = t.receiver_id === myId;
-            let peer = isIn ? t.sender_id : t.receiver_id;
-            let color = isIn ? "#059669" : "#dc2626";
-            let sign = isIn ? "+" : "-";
-            let label = isIn ? "Received from" : "Sent to";
-            html += '<div class="txrow"><div><b>' + label + '</b><br><span style="font-size:10px;color:#64748b">' + peer + '</span></div><b style="color:' + color + '">' + sign + parseFloat(t.amount).toFixed(4) + ' $PAPUA</b></div>';
-          });
-        } else {
-          html = '<p style="font-size:11px;color:#64748b">No P2P transactions yet.</p>';
-        }
-        document.getElementById("txList1").innerHTML = html;
-        document.getElementById("txList2").innerHTML = html;
-      } catch (err) {}
-    }
-
-    async function refreshBal() {
-      if (!uEmail || !uPassSaved) return;
-      try {
-        let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
-        loadUserData(user);
-        loadTxHistory();
-        showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
-      } catch (err) {
-        showNotif("Sync Failed", err.message);
-      }
-    }
-
-    async function sendP2P() {
-      let toId = document.getElementById("sndTo").value.trim().toUpperCase();
-      let amt = parseFloat(document.getElementById("sndAmt").value);
-      let btn = document.getElementById("sndBtn");
-      if (!toId.startsWith("PE-ID-")) return showNotif("Invalid Receive ID", "Recipient ID must start with PE-ID-.");
-      if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Please enter a valid $PAPUA amount greater than 0.");
-      btn.disabled = true;
-      btn.innerText = "Sending $PAPUA...";
-      try {
-        let user = await sbRpc("rpc_send_p2p", {
-          p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt
-        });
-        loadUserData(user);
-        loadTxHistory();
-        document.getElementById("sndTo").value = "";
-        document.getElementById("sndAmt").value = "";
-        showNotif("Transfer Success!", "Sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
-      } catch (err) {
-        showNotif("Transfer Failed", err.message);
-      }
-      btn.disabled = false;
-      btn.innerText = "Send $PAPUA Now";
-            }
-                async function loadRank() {
-      let box = document.getElementById("rankList");
-      try {
-        let top = await sbFetch("miners?select=name,balance&order=balance.desc&limit=10");
-        if (Array.isArray(top) && top.length > 0) {
-          let html = "";
-          top.forEach(function(u, i) {
-            let cls = i === 0 ? "r1" : (i === 1 ? "r2" : (i === 2 ? "r3" : ""));
-            html += '<div class="lrow"><div><span class="lrank ' + cls + '">' + (i + 1) + '</span><b>' + (u.name || 'Miner') + '</b></div><b style="color:#0369a1">' + parseFloat(u.balance || 0).toFixed(4) + ' $PAPUA</b></div>';
-          });
-          box.innerHTML = html;
-        }
-      } catch (err) {
-        box.innerHTML = '<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>';
-      }
-    }
-
-    async function loadAdmin() {
-      try {
-        let all = await sbRpc("rpc_admin_get_data", {
-          p_admin_email: uEmail,
-          p_admin_password: uPassSaved
-        });
-        if (Array.isArray(all)) {
-          let total = all.reduce(function(sum, u) { return sum + (parseFloat(u.balance) || 0); }, 0);
-          document.getElementById("admUsers").innerText = all.length + " Miners";
-          document.getElementById("admSupply").innerText = total.toFixed(4) + " $PAPUA";
-          let pending = all.filter(function(u) { return u.kyc_status === "pending"; });
-          let kBox = document.getElementById("admKycList");
-          if (pending.length === 0) {
-            kBox.innerHTML = '<p style="font-size:11px;color:#64748b">No pending KYC requests.</p>';
-          } else {
-            let h = "";
-            pending.forEach(function(u) {
-              h += '<div class="kyc-card"><b>' + u.name + '</b> (' + u.email + ')<br><span style="font-size:10px;color:#475569">Days: ' + (u.total_days || 0) + ' | Refs: ' + (u.ref_count || 0) + ' | Wallet: ' + (u.wallet || '').slice(0, 10) + '...</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser(\'' + u.email + '\',\'approved\')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">✓ Approve</button><button onclick="setKycUser(\'' + u.email + '\',\'none\')" style="flex:1;padding:6px;border:none;border-radius:8px;background:#dc2626;color:#fff;font-weight:700;font-size:11px;cursor:pointer">✗ Reject</button></div></div>';
-            });
-            kBox.innerHTML = h;
-          }
-        }
-      } catch (err) {
-        showNotif("Admin Error", err.message);
-      }
-    }
-
-    async function setKycUser(targetEmail, status) {
-      try {
-        await sbRpc("rpc_admin_action", {
-          p_admin_email: uEmail, p_admin_password: uPassSaved,
-          p_action: "kyc", p_target_email: targetEmail, p_status: status
-        });
-        showNotif("KYC Updated", "User " + targetEmail + " status set to: " + status.toUpperCase());
-        loadAdmin();
-      } catch (err) {
-        showNotif("Error", err.message);
-      }
-    }
-
-    async function postNews() {
-      let t = document.getElementById("admTitle").value.trim();
-      let msg = document.getElementById("admBody").value.trim();
-      if (!t || !msg) return showNotif("Incomplete", "Please enter both announcement title and message.");
-      try {
-        await sbRpc("rpc_admin_action", {
-          p_admin_email: uEmail, p_admin_password: uPassSaved,
-          p_action: "news", p_title: t, p_body: msg
-        });
-        document.getElementById("admTitle").value = "";
-        document.getElementById("admBody").value = "";
-        showNotif("Published!", "Announcement is now live for all miners!");
-      } catch (err) {
-        showNotif("Error", err.message);
-      }
-            }
-                function chkKyc() {
-      document.getElementById("kWl").innerHTML = myWl ? "<span style='color:#059669'>✓ Bound</span>" : "<span style='color:#dc2626'>✗ Required</span>";
-      document.getElementById("kSt").innerHTML = st >= 30 ? "<span style='color:#059669'>✓ " + st + " / 30 Days</span>" : "<span style='color:#dc2626'>" + st + " / 30 Days</span>";
-      document.getElementById("kRf").innerHTML = refCnt >= 3 ? "<span style='color:#059669'>✓ " + refCnt + " Friends</span>" : "<span style='color:#dc2626'>" + refCnt + " / 3 Friends</span>";
-      if (kycStatus === "approved") {
-        document.getElementById("kBadge").innerHTML = "<span style='color:#059669'>✓ APPROVED BY ADMIN</span>";
-        document.getElementById("kycBtn").disabled = true;
-        document.getElementById("kycBtn").innerText = "KYC Approved";
-      } else if (kycStatus === "pending") {
-        document.getElementById("kBadge").innerHTML = "<span style='color:#d97706'>⏳ Waiting Admin Approval</span>";
-        document.getElementById("kycBtn").disabled = true;
-        document.getElementById("kycBtn").innerText = "Under Admin Review";
-      } else {
-        document.getElementById("kBadge").innerHTML = "<span style='color:#d97706'>In Progress</span>";
-        document.getElementById("kycBtn").disabled = false;
-        document.getElementById("kycBtn").innerText = "Submit KYC for Admin Approval";
-      }
-    }
-
-    async function subKyc() {
-      if (!myWl) return showNotif("Wallet Required", "Please bind your BSC Wallet in the Wallet menu first!");
-      if (st < 30) return showNotif("30-Day Check-in Required", "You have completed " + st + "/30 days. Keep checking in daily until 30 days!");
-      if (refCnt < 3) return showNotif("Referral Required", "You have invited " + refCnt + " friend(s). Invite at least 3–5 friends using your referral link!");
-      try {
-        let user = await sbRpc("rpc_update_profile", {
-          p_email: uEmail, p_password: uPassSaved, p_kyc_status: "pending"
-        });
-        loadUserData(user);
-        showNotif("KYC Submitted!", "Your KYC application is now awaiting manual approval from Admin.");
-      } catch (err) {
-        showNotif("Error", err.message);
-      }
-    }
-
-    function cpRef() {
-      navigator.clipboard.writeText(document.getElementById("refIn").value);
-      showNotif("Link Copied", "Your Referral Link has been copied! Invite 3–5 friends to unlock KYC & earn +100 $PAPUA each.");
-    }
-
-    function swapUsdt() {
-      showNotif("Swap Coming Soon", "Swap $PAPUA to USDT liquidity pool will open automatically at Mainnet TGE!");
-    }
-
-    (async function initApp() {
-      if (refFromUrl && !uEmail) setMode("up");
       if (uEmail && uPassSaved) {
-        enterDash(localStorage.getItem("p_name"), localStorage.getItem("p_rc"));
-        try {
-          let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
-          loadUserData(user);
-        } catch (err) {}
+        sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: false }).then(u => loadUserData(u)).catch(() => {});
       }
-    })();
-
-    setInterval(upd, 1000);
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function(regs) {
-        for (let r of regs) { r.unregister(); }
-      });
     }
-  </script>
+    document.getElementById("bal").innerText = b.toFixed(4);
+    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA";
+    if (e > 0 && !localStorage.getItem("p_rSent")) {
+      localStorage.setItem("p_rSent", "1");
+      sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
+    }
+  }
+  }
+  function updStakeUI() {
+  document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
+  if (stkAmt > 0) {
+    let now = Date.now();
+    document.getElementById("stkIn").style.display = "none";
+    document.getElementById("stkBtn").style.display = "none";
+    document.getElementById("unstkBtn").style.display = "block";
+    if (now >= stkEnd) {
+      document.getElementById("stkStatus").innerText = "Matured! Ready to claim " + (stkAmt * 1.05).toFixed(4) + " $PAPUA";
+      document.getElementById("unstkBtn").disabled = false;
+    } else {
+      let daysLeft = Math.ceil((stkEnd - now) / 86400000);
+      document.getElementById("stkStatus").innerText = "Locked • Unlocks in ~" + daysLeft + " day(s) (+5% reward)";
+      document.getElementById("unstkBtn").disabled = true;
+    }
+  } else {
+    document.getElementById("stkIn").style.display = "block";
+    document.getElementById("stkBtn").style.display = "block";
+    document.getElementById("unstkBtn").style.display = "none";
+    document.getElementById("stkStatus").innerText = "No active stake. Lock min 50 $PAPUA for 7 days!";
+  }
+}
+
+async function doStake() {
+  let amt = parseFloat(document.getElementById("stkIn").value);
+  if (isNaN(amt) || amt < 50) return showNotif("Minimum 50 $PAPUA", "Please enter at least 50.0000 $PAPUA to stake.");
+  try {
+    let user = await sbRpc("rpc_stake", { p_email: uEmail, p_password: uPassSaved, p_amount: amt });
+    document.getElementById("stkIn").value = "";
+    loadUserData(user);
+    showNotif("Staking Active!", "Successfully staked " + amt.toFixed(4) + " $PAPUA for 7 days (+5% reward)!");
+  } catch (err) { showNotif("Staking Failed", err.message); }
+}
+
+async function claimStake() {
+  try {
+    let user = await sbRpc("rpc_claim_stake", { p_email: uEmail, p_password: uPassSaved });
+    loadUserData(user);
+    showNotif("Staking Claimed!", "Principal + 5% Profit has been added to your balance!");
+  } catch (err) { showNotif("Claim Failed", err.message); }
+}
+
+function updSpinUI() {
+  let now = Date.now();
+  let cd = (lastSpin + 86400000) - now;
+  let freeBtn = document.getElementById("spinFreeBtn");
+  let txt = document.getElementById("spinCd");
+  if (cd > 0) {
+    freeBtn.disabled = true;
+    let hrs = Math.ceil(cd / 3600000);
+    txt.innerText = "Next free spin available in ~" + hrs + " hour(s) (or use Extra Spin)";
+  } else {
+    freeBtn.disabled = false;
+    txt.innerText = "Free Daily Spin is ready!";
+  }
+}
+
+async function doSpin(isAdSpin) {
+  if (isSpinning) return;
+  if (!isAdSpin && Date.now() < (lastSpin + 86400000)) return updSpinUI();
+  if (isAdSpin && uEmail !== ADMIN_EMAIL) { try { window.open(AD_LINK, "_blank"); } catch (err) {} }
+  try {
+    isSpinning = true;
+    let freeBtn = document.getElementById("spinFreeBtn");
+    let adBtn = document.getElementById("spinAdBtn");
+    freeBtn.disabled = true; adBtn.disabled = true;
+    document.getElementById("spinCd").innerText = "Spinning the wheel...";
+    let res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
+    let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+    let currentMod = wheelDeg % 360;
+    let delta = (targetAngle - currentMod + 360) % 360;
+    wheelDeg += 1800 + delta;
+    document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+    setTimeout(() => {
+      isSpinning = false; adBtn.disabled = false;
+      loadUserData(res.user);
+      showNotif("Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
+    }, 3200);
+  } catch (err) {
+    isSpinning = false;
+    document.getElementById("spinAdBtn").disabled = false;
+    updSpinUI();
+    showNotif("Spin Info", err.message);
+  }
+}
+
+function chk() {
+  let g = document.getElementById("gd");
+  g.innerHTML = "";
+  let cycleDay = st % 7 === 0 && st > 0 ? 7 : st % 7;
+  for (let i = 1; i <= 7; i++) {
+    g.innerHTML += `<div class="dbox ${i <= cycleDay ? 'ok' : ''}">Day ${i}<br><b>+15</b></div>`;
+  }
+  document.getElementById("dayCnt").innerText = st + " / 30 Days";
+  let canClaim = (Date.now() - lt) >= 86400000;
+  document.getElementById("cBtn").disabled = !canClaim;
+  document.getElementById("cBtn").innerText = canClaim ? "Claim Daily Check-in (+15.0000 $PAPUA)" : "Come back tomorrow!";
+}
+
+async function claim() {
+  if ((Date.now() - lt) < 86400000) return;
+  document.getElementById("cBtn").disabled = true;
+  try {
+    let user = await sbRpc("rpc_claim_checkin", { p_email: uEmail, p_password: uPassSaved });
+    loadUserData(user);
+    showNotif("Check-in Success!", "Day #" + st + " completed! +15.0000 $PAPUA added to your balance.");
+  } catch (err) {
+    document.getElementById("cBtn").disabled = false;
+    showNotif("Check-in Info", err.message);
+  }
+}
+
+async function saveWl() {
+  let val = document.getElementById("wl").value.trim();
+  if (!val.startsWith("0x") || val.length < 40) return showNotif("Invalid Address", "Please enter a valid BSC (BEP-20) wallet address starting with 0x...");
+  try {
+    let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_wallet: val });
+    loadUserData(user);
+    showNotif("Wallet Saved", "Your BSC (BEP-20) wallet address has been saved to Cloud!");
+  } catch (err) { showNotif("Error", err.message); }
+}
+
+function cpRcv() {
+  navigator.clipboard.writeText(document.getElementById("rcvId").value);
+  showNotif("ID Copied", "Your Receive ID has been copied! Share it with another user to receive $PAPUA.");
+  }
+  async function loadTxHistory() {
+  let myId = document.getElementById("rcvId").value;
+  if (!myId) return;
+  try {
+    let q = "tx_history?or=(sender_id.eq." + encodeURIComponent(myId) + ",receiver_id.eq." + encodeURIComponent(myId) + ")&order=id.desc&limit=10";
+    let txs = await sbFetch(q);
+    let html = "";
+    if (Array.isArray(txs) && txs.length > 0) {
+      txs.forEach(function(t) {
+        let isIn = t.receiver_id === myId;
+        let peer = isIn ? t.sender_id : t.receiver_id;
+        let color = isIn ? "#059669" : "#dc2626";
+        let sign = isIn ? "+" : "-";
+        let label = isIn ? "Received from" : "Sent to";
+        html += `<div class="txrow"><div><b>${label}</b><br><span style="font-size:10px;color:#64748b">${peer}</span></div><div style="color:${color}"><b>${sign}${parseFloat(t.amount).toFixed(4)} $PAPUA</b></div></div>`;
+      });
+    } else {
+      html = `<p style="font-size:11px;color:#64748b">No P2P transactions yet.</p>`;
+    }
+    document.getElementById("txList1").innerHTML = html;
+    document.getElementById("txList2").innerHTML = html;
+  } catch (err) {}
+}
+
+async function refreshBal() {
+  if (!uEmail || !uPassSaved) return;
+  try {
+    let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
+    loadUserData(user);
+    loadTxHistory();
+    showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
+  } catch (err) { showNotif("Sync Failed", err.message); }
+}
+
+async function sendP2P() {
+  let toId = document.getElementById("sndTo").value.trim().toUpperCase();
+  let amt = parseFloat(document.getElementById("sndAmt").value);
+  let btn = document.getElementById("sndBtn");
+  if (!toId.startsWith("PE-ID-")) return showNotif("Invalid Receive ID", "Recipient ID must start with PE-ID-");
+  if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Please enter a valid $PAPUA amount greater than 0.");
+  btn.disabled = true;
+  btn.innerText = "Sending $PAPUA...";
+  try {
+    let user = await sbRpc("rpc_send_p2p", { p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt });
+    loadUserData(user);
+    loadTxHistory();
+    document.getElementById("sndTo").value = "";
+    document.getElementById("sndAmt").value = "";
+    showNotif("Transfer Complete!", "Successfully sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
+  } catch (err) { showNotif("Transfer Failed", err.message); }
+  btn.disabled = false;
+  btn.innerText = "Send $PAPUA Now";
+}
+
+async function loadRank() {
+  let box = document.getElementById("rankList");
+  try {
+    let top = await sbFetch("miners?select=name,balance&order=balance.desc&limit=10");
+    if (Array.isArray(top) && top.length > 0) {
+      let html = "";
+      top.forEach(function(u, i) {
+        let cls = i === 0 ? "r1" : (i === 1 ? "r2" : (i === 2 ? "r3" : ""));
+        html += `<div class="lrow"><div><span class="lrank ${cls}">#${i + 1}</span><b>${u.name || "Miner"}</b></div><div style="color:#0369a1"><b>${parseFloat(u.balance || 0).toFixed(4)} $PAPUA</b></div></div>`;
+      });
+      box.innerHTML = html;
+    }
+  } catch (err) { box.innerHTML = `<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>`; }
+}
+
+async function loadAdmin() {
+  try {
+    let all = await sbRpc("rpc_admin_get_data", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+    if (Array.isArray(all)) {
+      let total = all.reduce(function(sum, u) { return sum + (parseFloat(u.balance) || 0); }, 0);
+      document.getElementById("admUsers").innerText = all.length + " Miners";
+      document.getElementById("admSupply").innerText = total.toFixed(4) + " $PAPUA";
+      let pending = all.filter(function(u) { return u.kyc_status === "pending"; });
+      let kBox = document.getElementById("admKycList");
+      if (pending.length === 0) {
+        kBox.innerHTML = `<p style="font-size:11px;color:#64748b">No pending KYC requests.</p>`;
+      } else {
+        let h = "";
+        pending.forEach(function(u) {
+          h += `<div class="kyc-card"><b>${u.name}</b> (${u.email})<br><span style="font-size:10px;color:#475569">Days: ${u.total_days || 0} | Refs: ${u.ref_count || 0} | Wallet: ${(u.wallet || "").slice(0, 10)}...</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser('${u.email}','approved')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Approve</button><button onclick="setKycUser('${u.email}','none')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Reject</button></div></div>`;
+        });
+        kBox.innerHTML = h;
+      }
+    }
+  } catch (err) { showNotif("Admin Error", err.message); }
+}
+
+async function setKycUser(targetEmail, status) {
+  try {
+    await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_status: status });
+    showNotif("KYC Updated", "User " + targetEmail + " status set to " + status.toUpperCase());
+    loadAdmin();
+  } catch (err) { showNotif("Error", err.message); }
+}
+
+async function postNews() {
+  let t = document.getElementById("admTitle").value.trim();
+  let msg = document.getElementById("admBody").value.trim();
+  if (!t || !msg) return showNotif("Incomplete", "Please enter both announcement title and message.");
+  try {
+    await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "news", p_title: t, p_body: msg });
+    document.getElementById("admTitle").value = "";
+    document.getElementById("admBody").value = "";
+    showNotif("Published!", "Announcement is now live for all miners!");
+  } catch (err) { showNotif("Error", err.message); }
+}
+
+function chkKyc() {
+  document.getElementById("kWl").innerHTML = myWl ? `<span style="color:#059669">✓ Bound</span>` : `<span style="color:#dc2626">✗ Required</span>`;
+  document.getElementById("kSt").innerHTML = st >= 30 ? `<span style="color:#059669">✓ ${st} / 30 Days</span>` : `<span style="color:#dc2626">✗ ${st} / 30 Days</span>`;
+  document.getElementById("kRf").innerHTML = refCnt >= 3 ? `<span style="color:#059669">✓ ${refCnt} / 3 Friends</span>` : `<span style="color:#dc2626">✗ ${refCnt} / 3 Friends</span>`;
+  if (kycStatus === "approved") {
+    document.getElementById("kBadge").innerHTML = `<span style="color:#059669">✓ APPROVED BY ADMIN</span>`;
+    document.getElementById("kycBtn").disabled = true;
+    document.getElementById("kycBtn").innerText = "KYC Approved";
+  } else if (kycStatus === "pending") {
+    document.getElementById("kBadge").innerHTML = `<span style="color:#d97706">⏳ Waiting Admin Approval</span>`;
+    document.getElementById("kycBtn").disabled = true;
+    document.getElementById("kycBtn").innerText = "Under Admin Review";
+  } else {
+    document.getElementById("kBadge").innerHTML = `<span style="color:#d97706">In Progress</span>`;
+    document.getElementById("kycBtn").disabled = false;
+    document.getElementById("kycBtn").innerText = "Submit KYC for Admin Approval";
+  }
+}
+
+async function subKyc() {
+  if (!myWl) return showNotif("Wallet Required", "Please bind your BSC Wallet in the Wallet menu first!");
+  if (st < 30) return showNotif("30-Day Check-in Required", "You have completed " + st + "/30 days. Keep checking in daily until 30 days!");
+  if (refCnt < 3) return showNotif("Referral Required", "You have invited " + refCnt + " friend(s). Invite at least 3-5 friends using your referral link!");
+  try {
+    let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_kyc_status: "pending" });
+    loadUserData(user);
+    showNotif("KYC Submitted!", "Your KYC application is now awaiting manual approval from Admin.");
+  } catch (err) { showNotif("Error", err.message); }
+}
+
+function cpRef() {
+  navigator.clipboard.writeText(document.getElementById("refIn").value);
+  showNotif("Link Copied", "Your Referral Link has been copied! Invite 3-5 friends to unlock KYC & earn +100 $PAPUA each.");
+}
+
+function swapUsdt() {
+  showNotif("Swap Coming Soon", "Swap $PAPUA to USDT liquidity pool will open automatically at Mainnet TGE!");
+}
+
+(async function initApp() {
+  if (refFromUrl && !uEmail) setMode("up");
+  if (uEmail && uPassSaved) {
+    enterDash(localStorage.getItem("p_name"), localStorage.getItem("p_rc"));
+    try {
+      let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
+      loadUserData(user);
+    } catch (err) {}
+  }
+})();
+
+setInterval(upd, 1000);
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
 </body>
 </html>
+
+
+  
