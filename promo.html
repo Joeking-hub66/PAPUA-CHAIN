@@ -3,159 +3,206 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PAPUA-CHAIN 3D Promo</title>
+<title>PAPUA-CHAIN Live 3D Promo</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    background: radial-gradient(circle at center, #0c2d48 0%, #02080d 100%);
+    background: #01060c;
     height: 100vh;
+    width: 100vw;
+    overflow: hidden;
     display: flex;
-    flex-direction: column;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
     font-family: 'Segoe UI', sans-serif;
-    perspective: 1200px;
+    perspective: 1000px;
   }
 
+  /* Wadah Kamera Sinematik (Gerak Zoom In & Parallax Halus) */
+  .camera-rig {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: cinematicMove 10s ease-in-out infinite alternate;
+  }
+
+  /* Lapisan 1: Gambar Asli Utuh dengan Kontras & Ketajaman Logam */
+  .base-art {
+    position: absolute;
+    top: -4%; left: -4%;
+    width: 108%; height: 108%;
+    background-image: url('promo-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    filter: contrast(1.1) saturate(1.15) brightness(0.95);
+    z-index: 1;
+  }
+
+  /* Lapisan 2: Efek Denyut Cahaya Biru Hologram pada Peta & Kubus */
+  .holo-glow {
+    position: absolute;
+    top: -4%; left: -4%;
+    width: 108%; height: 108%;
+    background-image: url('promo-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    mix-blend-mode: screen;
+    filter: brightness(1.6) contrast(1.4) hue-rotate(-5deg);
+    opacity: 0.25;
+    z-index: 2;
+    animation: energyPulse 3s ease-in-out infinite alternate;
+  }
+
+  /* Lapisan 3: Sapuan Kilau Logam Emas Menyapu Koin */
+  .coin-glint-area {
+    position: absolute;
+    top: 44.5%; left: 49.5%;
+    transform: translate(-50%, -50%);
+    width: 245px;
+    height: 245px;
+    border-radius: 50%;
+    overflow: hidden;
+    z-index: 3;
+    pointer-events: none;
+    box-shadow: 0 0 50px rgba(255, 210, 60, 0.35);
+  }
+
+  .metallic-sweep {
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: linear-gradient(
+      115deg,
+      transparent 35%,
+      rgba(255, 245, 190, 0.2) 45%,
+      rgba(255, 255, 255, 0.9) 50%,
+      rgba(255, 220, 100, 0.3) 55%,
+      transparent 65%
+    );
+    animation: lightSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    mix-blend-mode: screen;
+  }
+
+  /* Lapisan 4: Kilatan Bintang Tajam (Lens Flare) di Tepi Koin */
+  .lens-flare {
+    position: absolute;
+    top: 31%; left: 36%;
+    width: 80px; height: 80px;
+    z-index: 4;
+    pointer-events: none;
+    animation: flareSparkle 3.2s ease-in-out infinite;
+  }
+  .lens-flare::before, .lens-flare::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    background: radial-gradient(circle, #ffffff 0%, rgba(255, 235, 150, 0.8) 20%, transparent 70%);
+    transform: translate(-50%, -50%);
+  }
+  .lens-flare::before { width: 80px; height: 3px; }
+  .lens-flare::after { width: 3px; height: 80px; }
+
+  /* Lapisan 5: Partikel Cahaya Halus Melayang */
   #particles {
     position: fixed;
     top: 0; left: 0;
     width: 100%; height: 100%;
-    z-index: 1;
+    z-index: 5;
     pointer-events: none;
   }
 
-  .scene {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    animation: zoomIn 6s ease-in-out infinite alternate;
-  }
-
-  .coin-3d {
-    position: relative;
-    width: 260px;
-    height: 260px;
-    transform-style: preserve-3d;
-    animation: spin3D 5s linear infinite;
-  }
-
-  .face {
-    position: absolute;
+  /* Teks Promosi Minimalis & Elegan */
+  .ui-top {
+    position: fixed;
+    top: 7%;
     width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    backface-visibility: hidden;
-    overflow: hidden;
-    border: 4px solid #ffd700;
-    box-shadow: 0 0 45px rgba(255, 200, 50, 0.8);
-    background-color: #0d1117;
-  }
-
-  .face img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1.04);
-  }
-
-  .front { transform: translateZ(7px); }
-  .back { transform: rotateY(180deg) translateZ(7px); }
-
-  .edge {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    background: linear-gradient(90deg, #b8860b, #ffd700, #daa520, #ffd700, #b8860b);
-  }
-
-  .shine {
-    position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.85) 50%, transparent 75%);
-    background-size: 200% 200%;
-    animation: glint 2.5s infinite;
-    pointer-events: none;
-  }
-
-  .title {
-    margin-top: 34px;
-    color: #ffd700;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-shadow: 0 0 18px rgba(255, 215, 0, 0.85);
     text-align: center;
+    z-index: 6;
+    padding: 0 16px;
   }
-
+  .title {
+    color: #ffd700;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    text-shadow: 0 2px 15px rgba(0, 0, 0, 0.95), 0 0 25px rgba(255, 200, 0, 0.85);
+  }
   .subtitle {
-    margin-top: 8px;
-    color: #38bdf8;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 1.5px;
-  }
-
-  .badge {
-    margin-top: 16px;
-    padding: 8px 18px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.15);
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    color: #e0f2fe;
+    margin-top: 6px;
+    color: #7dd3fc;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
   }
 
-  @keyframes spin3D {
-    0% { transform: rotateY(0deg) rotateX(6deg); }
-    50% { transform: rotateY(180deg) rotateX(-6deg); }
-    100% { transform: rotateY(360deg) rotateX(6deg); }
+  .ui-bottom {
+    position: fixed;
+    bottom: 6%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    z-index: 6;
+  }
+  .badge {
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: rgba(2, 12, 24, 0.8);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 25px rgba(0, 190, 255, 0.4);
+    color: #f0f9ff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
   }
 
-  @keyframes zoomIn {
-    0% { transform: scale(0.88); }
-    100% { transform: scale(1.12); }
+  @keyframes cinematicMove {
+    0% { transform: scale(1) rotateX(0deg) rotateY(0deg); }
+    50% { transform: scale(1.06) rotateX(1.5deg) rotateY(-1.5deg); }
+    100% { transform: scale(1.11) rotateX(-1deg) rotateY(1.5deg); }
   }
 
-  @keyframes glint {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+  @keyframes energyPulse {
+    0% { opacity: 0.1; }
+    100% { opacity: 0.45; }
+  }
+
+  @keyframes lightSweep {
+    0% { transform: translate(-60%, -60%); }
+    55%, 100% { transform: translate(60%, 60%); }
+  }
+
+  @keyframes flareSparkle {
+    0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+    45% { transform: scale(1.2) rotate(45deg); opacity: 1; }
+    70% { transform: scale(0.4) rotate(90deg); opacity: 0.2; }
   }
 </style>
 </head>
 <body>
+  <div class="camera-rig">
+    <div class="base-art"></div>
+    <div class="holo-glow"></div>
+    <div class="coin-glint-area">
+      <div class="metallic-sweep"></div>
+    </div>
+    <div class="lens-flare"></div>
+  </div>
+
   <canvas id="particles"></canvas>
 
-  <div class="scene">
-    <div class="coin-3d" id="coin">
-      <div class="face front">
-        <img src="image_fa256936.png" alt="">
-        <div class="shine"></div>
-      </div>
-      <div class="face back">
-        <img src="image_fa256936.png" alt="">
-        <div class="shine"></div>
-      </div>
-    </div>
+  <div class="ui-top">
     <div class="title">PAPUA-CHAIN ($PAPUA)</div>
     <div class="subtitle">FREE MOBILE MINING • BEP-20</div>
+  </div>
+
+  <div class="ui-bottom">
     <div class="badge">Telegram: @PAPUA_AIRDROP</div>
   </div>
 
   <script>
-    const coin = document.getElementById('coin');
-    for (let z = -6; z <= 6; z += 2) {
-      const layer = document.createElement('div');
-      layer.className = 'edge';
-      layer.style.transform = `translateZ(${z}px)`;
-      coin.appendChild(layer);
-    }
-
     const canvas = document.getElementById('particles');
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
@@ -164,19 +211,20 @@
     const particles = Array.from({ length: 45 }, () => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      r: Math.random() * 2.5 + 1,
-      speedY: Math.random() * 0.8 + 0.3,
-      color: Math.random() > 0.5 ? 'rgba(255, 215, 0, 0.75)' : 'rgba(56, 189, 248, 0.75)'
+      r: Math.random() * 2 + 0.6,
+      speedY: Math.random() * 0.7 + 0.2,
+      alpha: Math.random() * 0.8 + 0.2,
+      color: Math.random() > 0.35 ? '125, 211, 252' : '255, 225, 110'
     }));
 
-    function animateParticles() {
+    function animate() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       particles.forEach(p => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
+        ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
         ctx.shadowBlur = 10;
-        ctx.shadowColor = p.color;
+        ctx.shadowColor = `rgba(${p.color}, 1)`;
         ctx.fill();
         p.y -= p.speedY;
         if (p.y < 0) {
@@ -184,9 +232,9 @@
           p.x = Math.random() * canvas.width;
         }
       });
-      requestAnimationFrame(animateParticles);
+      requestAnimationFrame(animate);
     }
-    animateParticles();
+    animate();
   </script>
 </body>
 </html>
