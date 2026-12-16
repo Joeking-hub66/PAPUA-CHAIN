@@ -18,7 +18,6 @@
     perspective: 1200px;
   }
 
-  /* Kanvas Partikel Cahaya */
   #particles {
     position: fixed;
     top: 0; left: 0;
@@ -27,7 +26,6 @@
     pointer-events: none;
   }
 
-  /* Adegan Utama dengan Efek Zoom In */
   .scene {
     position: relative;
     z-index: 2;
@@ -37,7 +35,6 @@
     animation: zoomIn 6s ease-in-out infinite alternate;
   }
 
-  /* Wadah Koin 3D Tebal */
   .coin-3d {
     position: relative;
     width: 260px;
@@ -53,37 +50,29 @@
     border-radius: 50%;
     backface-visibility: hidden;
     overflow: hidden;
-    border: 5px solid #ffd700;
-    box-shadow: 0 0 45px rgba(255, 200, 50, 0.75);
+    border: 4px solid #ffd700;
+    box-shadow: 0 0 45px rgba(255, 200, 50, 0.8);
+    background-color: #0d1117;
   }
 
   .face img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transform: scale(1.04);
   }
 
-  /* Sisi Depan */
-  .front {
-    transform: translateZ(8px);
-  }
+  .front { transform: translateZ(7px); }
+  .back { transform: rotateY(180deg) translateZ(7px); }
 
-  /* Sisi Belakang */
-  .back {
-    transform: rotateY(180deg) translateZ(8px);
-  }
-
-  /* Lapisan Ketebalan Pinggiran Emas */
   .edge {
     position: absolute;
     width: 100%;
     height: 100%;
     border-radius: 50%;
     background: linear-gradient(90deg, #b8860b, #ffd700, #daa520, #ffd700, #b8860b);
-    border: 3px solid #ffec8b;
   }
 
-  /* Efek Kilau Cahaya Melintas */
   .shine {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -96,7 +85,7 @@
   .title {
     margin-top: 34px;
     color: #ffd700;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
     letter-spacing: 2px;
     text-shadow: 0 0 18px rgba(255, 215, 0, 0.85);
@@ -109,19 +98,17 @@
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 1.5px;
-    text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
   }
 
   .badge {
-    margin-top: 18px;
+    margin-top: 16px;
     padding: 8px 18px;
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.5);
     color: #e0f2fe;
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.8px;
   }
 
   @keyframes spin3D {
@@ -131,8 +118,8 @@
   }
 
   @keyframes zoomIn {
-    0% { transform: scale(0.85); }
-    100% { transform: scale(1.15); }
+    0% { transform: scale(0.88); }
+    100% { transform: scale(1.12); }
   }
 
   @keyframes glint {
@@ -146,14 +133,12 @@
 
   <div class="scene">
     <div class="coin-3d" id="coin">
-      <!-- Sisi Depan -->
       <div class="face front">
-        <img src="1000237300.jpg" alt="PAPUA Coin Front">
+        <img src="image_fa256936.png" alt="">
         <div class="shine"></div>
       </div>
-      <!-- Sisi Belakang -->
       <div class="face back">
-        <img src="1000237300.jpg" alt="PAPUA Coin Back">
+        <img src="image_fa256936.png" alt="">
         <div class="shine"></div>
       </div>
     </div>
@@ -163,16 +148,14 @@
   </div>
 
   <script>
-    // Membuat lapisan ketebalan koin 3D secara otomatis
     const coin = document.getElementById('coin');
-    for (let z = -7; z <= 7; z += 2) {
+    for (let z = -6; z <= 6; z += 2) {
       const layer = document.createElement('div');
       layer.className = 'edge';
       layer.style.transform = `translateZ(${z}px)`;
       coin.appendChild(layer);
     }
 
-    // Membuat animasi partikel cahaya emas dan biru melayang
     const canvas = document.getElementById('particles');
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
