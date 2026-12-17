@@ -1,4 +1,4 @@
-const CACHE_NAME = 'papua-chain-v4';
+const CACHE_NAME = 'papua-chain-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
