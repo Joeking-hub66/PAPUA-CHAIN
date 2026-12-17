@@ -27,13 +27,13 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SHOW_NOTIF') {
     const { title, body, tag, url } = event.data;
     event.waitUntil(
-      self.registration.showNotification(title, {
+      self.registration.showNotification("$PAPUA-CHAIN • " + title, {
         body: body,
         icon: 'image_fa256936.png',
         badge: 'image_fa256936.png',
         tag: tag || 'papua-notif',
         renotify: true,
-        vibrate:,
+        vibrate: [200, 100, 200]
         data: { url: url || './' }
       })
     );
