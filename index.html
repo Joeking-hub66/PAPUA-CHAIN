@@ -44,7 +44,7 @@ body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_
 .bdg{background:rgba(15,23,42,.55);border:1px solid #fde047;padding:5px 9px;border-radius:12px;text-align:right;backdrop-filter:blur(4px)}
 .bal{position:relative;z-index:2;text-align:center}
 .bnum{font-size:38px;font-weight:900;letter-spacing:-1px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-.card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:18px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);border:1px solid #fde047}
+  .card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:18px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);border:1px solid #fde047}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;text-align:center}
 .it{cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative}
 .tag{position:absolute;top:-6px;background:#dc2626;color:#fff;font-size:8px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #fff;z-index:2}
@@ -53,13 +53,13 @@ body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_
 .lbl{font-size:11px;font-weight:700;color:#0c4a6e;line-height:1.2}
 .svg-ic{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .svg-sm{width:17px;height:17px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-  .pnl{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.3);display:none;color:#0f172a}
+.pnl{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.3);display:none;color:#0f172a}
 .pnl.show{display:block}
 .pnl.subpage{position:fixed;inset:0;z-index:250;margin:0;border-radius:0;overflow-y:auto;padding:16px 16px 105px;background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 100%);animation:slidePage .22s ease}
 @keyframes slidePage{from{opacity:.6;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .sub-hdr{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1.5px solid #e0f2fe;position:sticky;top:-16px;background:rgba(240,249,255,.96);backdrop-filter:blur(6px);z-index:10;padding-top:4px}
 .back-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:11px;border:1px solid #bae6fd;background:#fff;color:#0369a1;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-.abox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
+  .abox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
 .w3-box{background:linear-gradient(145deg,#0f172a,#1e293b);color:#f8fafc;border:1.5px solid #fde047;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 20px rgba(15,23,42,.25)}
 .seed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 .seed-word{background:rgba(255,255,255,.08);border:1px solid rgba(253,224,71,.35);border-radius:8px;padding:5px 7px;font-size:11px;font-weight:700;color:#fde047;text-align:left;user-select:text}
@@ -68,17 +68,21 @@ body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0;text-align:center}
 .dbox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px;color:#0369a1}
 .dbox.ok{background:#0284c7;color:#fff;border-color:#0284c7}
-  .btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;margin-top:8px}
+.btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;margin-top:8px}
 .btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
 .mitem{width:100%;padding:12px;border:1px solid #e0f2fe;border-radius:12px;background:#f8fafc;color:#0369a1;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
 .mitem-l{display:flex;align-items:center;gap:8px}
 .mbadge{background:#dbeafe;color:#475569;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:800}
 .mbadge.on{background:#10b981;color:#fff}
 input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text;font-family:sans-serif;color:#0f172a;background:#fff}
+.inp-wrap{position:relative;display:flex;align-items:center;margin:6px 0}
+.inp-wrap input{margin:0;padding-right:64px}
+.max-btn{position:absolute;right:8px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.max-btn:active{transform:scale(.95)}
 .nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(12,74,110,.95));backdrop-filter:blur(12px);border-radius:24px;padding:8px 4px;display:flex;justify-content:space-around;z-index:300;box-shadow:0 10px 25px rgba(0,0,0,.45);border:1px solid rgba(253,224,71,.35)}
 .nit{color:#bae6fd;font-size:10px;font-weight:700;text-align:center;cursor:pointer;padding:6px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .nit.on{background:#fde047;color:#0f172a}
-.mdl{display:none;position:fixed;inset:0;background:rgba(6,24,44,.75);backdrop-filter:blur(4px);justify-content:center;align-items:center;z-index:999;padding:20px}
+  .mdl{display:none;position:fixed;inset:0;background:rgba(6,24,44,.75);backdrop-filter:blur(4px);justify-content:center;align-items:center;z-index:999;padding:20px}
 .mcard{background:#fff;color:#0f172a;border-radius:24px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);border:2px solid #fde047;max-height:85vh;overflow-y:auto}
 .ntf-ico{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;border:2.5px solid #f59e0b;box-shadow:0 4px 15px rgba(245,158,11,.35);object-fit:cover;background:#0f172a}
 .news-item{background:#f0f9ff;border-left:4px solid #0284c7;padding:10px;border-radius:10px;text-align:left;margin-bottom:8px}
@@ -161,8 +165,8 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <div class="bnum" id="bal">0.0000</div>
     <div style="font-size:11px;color:#fef08a;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8)" id="rt">Tap Mining icon to start (12 Hours)</div>
   </div>
-</div>
-<div style="position:relative;z-index:4;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);margin:-34px 16px 46px;border-radius:16px;padding:10px 14px;border:1px solid rgba(253,224,71,.5);display:flex;justify-content:space-around;align-items:center;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35)">
+          </div>
+     <div style="position:relative;z-index:4;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);margin:-34px 16px 46px;border-radius:16px;padding:10px 14px;border:1px solid rgba(253,224,71,.5);display:flex;justify-content:space-around;align-items:center;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.35)">
   <div>
     <div style="font-size:9px;color:#bae6fd;text-transform:uppercase;letter-spacing:.5px" id="tActMiners">🟢 Active Miners</div>
     <div style="font-size:14px;font-weight:900;color:#fde047;margin-top:2px" id="netMiners">Loading...</div>
@@ -218,7 +222,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <div class="dgrid" id="gd"></div>
   <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+15.0000 $PAPUA Point)</button>
 </div>
-<div class="pnl subpage" id="p-wallet">
+  <div class="pnl subpage" id="p-wallet">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
     <b style="font-size:14px;color:#0369a1" id="tMyWl">💼 My Crypto Wallet (BEP-20)</b>
@@ -265,8 +269,8 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <input id="wl" placeholder="Paste BSC Address (0x...)">
   <button class="btn" id="bSaveWl" onclick="saveWl()">Save Wallet Address</button>
   <button class="btn" id="bBuyFlap" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="openLink('flap.sh/bnb/0xb8c666b0bb9c9f360b562b05c909d158aa147777')">💎 Buy $PAPUA on flap.sh</button>
-</div>
-<div class="pnl subpage" id="p-receive">
+  </div>
+  <div class="pnl subpage" id="p-receive">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
     <b style="font-size:14px;color:#0369a1" id="tRcvTitle">📥 Receive $PAPUA Point (P2P Instant Transfer)</b>
@@ -286,7 +290,10 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   </div>
   <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tSndDesc">Transfer $PAPUA Point instantly using the recipient's Receive ID:</p>
   <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
-  <input id="sndAmt" type="number" step="0.0001" placeholder="Amount $PAPUA Point (e.g. 10.0000)">
+  <div class="inp-wrap">
+    <input id="sndAmt" type="number" step="0.0001" placeholder="Amount $PAPUA Point (e.g. 10.5000)">
+    <button type="button" class="max-btn" onclick="setMaxSend()">MAX</button>
+  </div>
   <button class="btn" id="sndBtn" onclick="sendP2P()">Send $PAPUA Point Now</button>
   <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
   <b style="font-size:13px;color:#0369a1" id="tTxHist2">📜 Recent P2P Transaction History</b>
@@ -302,7 +309,10 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <div style="font-size:20px;font-weight:800;margin:4px 0" id="stkAmtDisplay">0.0000 $PAPUA</div>
     <div style="font-size:10px;color:#fde047" id="stkStatus">No active stake. Lock min 50 $PAPUA for 7 days!</div>
   </div>
-  <input id="stkIn" type="number" placeholder="Enter Amount to Stake (Min 50 $PAPUA)">
+  <div class="inp-wrap" id="stkInWrap">
+    <input id="stkIn" type="number" step="0.0001" placeholder="Enter Amount to Stake (Min 50.0000 $PAPUA)">
+    <button type="button" class="max-btn" onclick="setMaxStake()">MAX</button>
+  </div>
   <button class="btn" id="stkBtn" onclick="doStake()">🔒 Lock & Stake (+5% Bonus)</button>
   <button class="btn" id="unstkBtn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="claimStake()" disabled>Claim Principal + 5% Reward</button>
 </div>
@@ -378,15 +388,18 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
       Rate: <b>500 $PAPUA Point = 1 $PAPUA Token</b>
     </div>
   </div>
-  <input id="swPtIn" type="number" step="100" placeholder="Enter $PAPUA Point (Min 500)" oninput="calcSwapPt()">
+  <div class="inp-wrap">
+    <input id="swPtIn" type="number" step="0.0001" placeholder="Enter $PAPUA Point (Min 500.0000)" oninput="calcSwapPt()">
+    <button type="button" class="max-btn" onclick="setMaxSwap()">MAX</button>
+  </div>
   <div id="swPreview" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">You will receive: 0.0000 $PAPUA Token</div>
   <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
   <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
   <b style="font-size:13px;color:#0369a1">💵 Swap $PAPUA Token to USDT</b>
   <p style="font-size:11px;color:#64748b;margin:4px 0">USDT liquidity pool will open automatically at Mainnet Token Generation Event (TGE).</p>
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bSwap" onclick="swapUsdt()">Swap $PAPUA Token to USDT</button>
-  </div>
-  <div class="pnl subpage" id="p-admin">
+</div>
+<div class="pnl subpage" id="p-admin">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
     <b style="font-size:14px;color:#b45309">👑 PAPUA-CHAIN Admin Control</b>
@@ -403,7 +416,10 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <b style="font-size:12.5px;color:#fde047">🚀 Kirim Token $PAPUA On-Chain (BSC Mainnet)</b>
     <p style="font-size:10.5px;color:#cbd5e1;margin:3px 0 6px">Kirim token asli $PAPUA langsung dari dompet Web3 Admin ke alamat BEP-20 pengguna:</p>
     <input id="admTxTo" placeholder="Alamat BSC Penerima (0x...)">
-    <input id="admTxAmt" type="number" step="0.01" placeholder="Jumlah Token $PAPUA (misal: 100)">
+    <div class="inp-wrap">
+      <input id="admTxAmt" type="number" step="0.0001" placeholder="Jumlah Token $PAPUA (misal: 100.5000)">
+      <button type="button" class="max-btn" onclick="setMaxAdminOnChain()">MAX</button>
+    </div>
     <button class="btn" id="admSendOnChainBtn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="adminSendOnChain()">💸 Kirim Token On-Chain Sekarang</button>
     <div id="admTxStatus" style="font-size:10.5px;color:#fde047;margin-top:6px;word-break:break-all"></div>
   </div>
@@ -469,6 +485,209 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" style="background:linear-gradient(135deg,#0284c7,#0369a1);font-size:13px" id="bGotIt" onclick="closeNotif()">OK, Got It</button>
   </div>
 </div>
+<!-- BAGIAN 13 / 26 -->
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tSndDesc">Transfer $PAPUA Point instantly using the recipient's Receive ID:</p>
+  <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
+  <div style="position:relative;display:flex;align-items:center">
+    <input id="sndAmt" type="number" step="any" placeholder="Amount $PAPUA Point (e.g. 10.2500)" style="padding-right:58px">
+    <button type="button" onclick="setMaxP2P()" style="position:absolute;right:8px;padding:5px 10px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;cursor:pointer">MAX</button>
+  </div>
+  <button class="btn" id="sndBtn" onclick="sendP2P()">Send $PAPUA Point Now</button>
+  <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
+  <b style="font-size:13px;color:#0369a1" id="tTxHist2">📜 Recent P2P Transaction History</b>
+  <div id="txList2" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
+</div>
+<div class="pnl subpage" id="p-stake">
+  <div class="sub-hdr">
+    <button class="back-btn" onclick="goHome()">← Kembali</button>
+    <b style="font-size:14px;color:#0369a1" id="tStkTitle">🏦 $PAPUA Staking Vault (+5% APY / 7 Days)</b>
+  </div>
+  <div class="abox">
+    <div style="font-size:11px;color:#bae6fd" id="tStkCur">Currently Staked Balance</div>
+    <div style="font-size:20px;font-weight:800;margin:4px 0" id="stkAmtDisplay">0.0000 $PAPUA</div>
+    <div style="font-size:10px;color:#fde047" id="stkStatus">No active stake. Lock min 50 $PAPUA for 7 days!</div>
+  </div>
+  <div id="stkInWrap" style="position:relative;display:flex;align-items:center">
+    <input id="stkIn" type="number" step="any" placeholder="Enter Amount to Stake (Min 50 $PAPUA)" style="padding-right:58px">
+    <button type="button" id="stkMaxBtn" onclick="setMaxStake()" style="position:absolute;right:8px;padding:5px 10px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;cursor:pointer">MAX</button>
+  </div>
+  <button class="btn" id="stkBtn" onclick="doStake()">🔒 Lock & Stake (+5% Bonus)</button>
+  <button class="btn" id="unstkBtn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="claimStake()" disabled>Claim Principal + 5% Reward</button>
+</div>
+<!-- BAGIAN 14 / 26 -->
+<div class="pnl subpage" id="p-spin" style="text-align:center">
+  <div class="sub-hdr" style="text-align:left">
+    <button class="back-btn" onclick="goHome()">← Kembali</button>
+    <b style="font-size:14px;color:#0369a1" id="tSpinTitle">🎡 Lucky Wheel (Max 3x per 12 Hours!)</b>
+  </div>
+  <p style="font-size:11px;color:#64748b;margin:4px 0" id="tSpinSub">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point! (3 Spins / 12h)</p>
+  <div id="spinQuota" style="font-size:11.5px;font-weight:800;color:#0284c7;margin-bottom:2px">Remaining Spins (12h): 3 / 3</div>
+  <div id="spinCd" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">Free Spin is ready!</div>
+  <div style="font-size:15px;color:#dc2626;font-weight:900">▼</div>
+  <div class="wheel-box" id="wheelEl">
+    <span class="w-num" style="--i:0">5</span>
+    <span class="w-num" style="--i:1">15</span>
+    <span class="w-num" style="--i:2">25</span>
+    <span class="w-num" style="--i:3">50</span>
+    <span class="w-num" style="--i:4">100</span>
+    <span class="w-num" style="--i:5">250</span>
+    <div class="wheel-in">PAPUA</div>
+  </div>
+  <button class="btn" id="spinFreeBtn" onclick="doSpin(false)">🎡 Free Spin (1x / 12h)</button>
+  <button class="btn" id="spinAdBtn" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="doSpin(true)">⚡ Extra Spin (Watch Ad • Max 3x/12h)</button>
+</div>
+<div class="pnl subpage" id="p-kyc">
+  <div class="sub-hdr">
+    <button class="back-btn" onclick="goHome()">← Kembali</button>
+    <b style="font-size:14px;color:#0369a1" id="tKycTitle">🛡️ KYC Eligibility Verification</b>
+  </div>
+  <!-- BAGIAN 15 / 26 -->
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tKycDesc">Complete all requirements below to apply for Mainnet KYC:</p>
+  <div class="krow"><span id="tKyc1">1. Active Miner Account</span><span style="color:#059669"><b id="tComp">Completed</b></span></div>
+  <div class="krow"><span id="tKyc2">2. BSC Wallet Bound</span><b id="kWl" style="color:#dc2626">Required</b></div>
+  <div class="krow"><span id="tKyc3">3. Check-in 30 Days</span><b id="kSt" style="color:#dc2626">0 / 30 Days</b></div>
+  <div class="krow"><span id="tKyc4">4. Invite 3-5 Referrals</span><b id="kRf" style="color:#dc2626">0 / 3 Friends</b></div>
+  <div class="krow" style="border:none"><span id="tKyc5">KYC Status</span><b id="kBadge" style="color:#d97706">In Progress</b></div>
+  <button class="btn" id="kycBtn" style="margin-top:10px" onclick="subKyc()">Submit KYC Application</button>
+</div>
+<div class="pnl subpage" id="p-rank">
+  <div class="sub-hdr" style="justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="back-btn" onclick="goHome()">← Kembali</button>
+      <b style="font-size:14px;color:#0369a1" id="tRankTitle">🏆 Top 10 Miners</b>
+    </div>
+    <button onclick="loadRank()" id="bRefRank" style="border:none;background:#e0f2fe;color:#0369a1;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">Refresh</button>
+  </div>
+  <div id="rankList"><p style="font-size:11px;color:#64748b">Loading leaderboard...</p></div>
+</div>
+<div class="pnl subpage" id="p-team">
+  <div class="sub-hdr" style="justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="back-btn" onclick="goHome()">← Kembali</button>
+      <b style="font-size:14px;color:#0369a1" id="tTeamTitle">👥 Invite Friends</b>
+    </div>
+    <span id="refCntBadge" style="font-size:11px;font-weight:800;color:#0284c7">Invited: 0 / 5</span>
+  </div>
+  <p style="font-size:11px;color:#64748b;margin:4px 0" id="tTeamDesc">Invite 3-5 friends to unlock KYC eligibility & earn +100 $PAPUA per friend:</p>
+  <input id="refIn" readonly style="font-size:12px;color:#0369a1;background:#f0f9ff">
+  <button class="btn" id="bCpRef" onclick="cpRef()">Copy Referral Link</button>
+</div>
+<div class="pnl subpage" id="p-swap">
+  <div class="sub-hdr">
+    <button class="back-btn" onclick="goHome()">← Kembali</button>
+    <b style="font-size:14px;color:#0369a1" id="tSwapTitle">🔄 Swap $PAPUA Point to Token</b>
+  </div>
+  <div class="abox">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:#bae6fd">
+      <span>Available $PAPUA Point:</span><b id="swPtBal" style="color:#fde047">0.0000 Point</b>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+      <span>Converted $PAPUA Token:</span><b id="swTkBal" style="color:#10b981;font-size:14px">0.0000 $PAPUA</b>
+    </div>
+    <div style="font-size:10px;color:#e0f2fe;margin-top:6px;border-top:1px solid rgba(255,255,255,.15);padding-top:4px">
+      Rate: <b>500 $PAPUA Point = 1 $PAPUA Token</b>
+    </div>
+  </div>
+  <div style="position:relative;display:flex;align-items:center">
+    <input id="swPtIn" type="number" step="any" placeholder="Enter $PAPUA Point (Min 500)" oninput="calcSwapPt()" style="padding-right:58px">
+    <button type="button" onclick="setMaxSwap()" style="position:absolute;right:8px;padding:5px 10px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;cursor:pointer">MAX</button>
+  </div>
+  <div id="swPreview" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">You will receive: 0.0000 $PAPUA Token</div>
+  <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
+  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
+  <b style="font-size:13px;color:#0369a1">💵 Swap $PAPUA Token to USDT</b>
+  <p style="font-size:11px;color:#64748b;margin:4px 0">USDT liquidity pool will open automatically at Mainnet Token Generation Event (TGE).</p>
+  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bSwap" onclick="swapUsdt()">Swap $PAPUA Token to USDT</button>
+</div>
+<!-- BAGIAN 16 / 26 -->
+<div class="pnl subpage" id="p-admin">
+  <div class="sub-hdr">
+    <button class="back-btn" onclick="goHome()">← Kembali</button>
+    <b style="font-size:14px;color:#b45309">👑 PAPUA-CHAIN Admin Control</b>
+  </div>
+  <div class="abox" style="background:linear-gradient(135deg,#78350f,#b45309)">
+    <div style="display:flex;justify-content:space-between;font-size:12px">
+      <span>Total Registered Miners:</span><b id="admUsers">0</b>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+      <span>Total Mined Supply:</span><b id="admSupply">0.0000 $PAPUA</b>
+    </div>
+  </div>
+  <div class="w3-box" style="margin-bottom:12px">
+    <b style="font-size:12.5px;color:#fde047">🚀 Kirim Token $PAPUA On-Chain (BSC Mainnet)</b>
+    <p style="font-size:10.5px;color:#cbd5e1;margin:3px 0 6px">Kirim token asli $PAPUA langsung dari dompet Web3 Admin ke alamat BEP-20 pengguna:</p>
+    <input id="admTxTo" placeholder="Alamat BSC Penerima (0x...)">
+    <div style="position:relative;display:flex;align-items:center">
+      <input id="admTxAmt" type="number" step="any" placeholder="Jumlah Token $PAPUA (misal: 100.5)" style="padding-right:58px">
+      <button type="button" onclick="setMaxAdminOnChain()" style="position:absolute;right:8px;padding:5px 10px;border:none;border-radius:8px;background:#f59e0b;color:#0f172a;font-size:11px;font-weight:800;cursor:pointer">MAX</button>
+    </div>
+    <button class="btn" id="admSendOnChainBtn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="adminSendOnChain()">💸 Kirim Token On-Chain Sekarang</button>
+    <div id="admTxStatus" style="font-size:10.5px;color:#fde047;margin-top:6px;word-break:break-all"></div>
+  </div>
+  <b style="font-size:12px;color:#0369a1">📢 Post New Announcement</b>
+  <input id="admTitle" placeholder="Announcement Title">
+  <textarea id="admBody" rows="2" placeholder="Write announcement message..."></textarea>
+  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="postNews()">Publish Announcement</button>
+  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <b style="font-size:12px;color:#0369a1">🛡️ Pending KYC Approvals</b>
+    <button onclick="loadAdmin()" style="border:none;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer">Reload</button>
+  </div>
+  <div id="admKycList"><p style="font-size:11px;color:#64748b">No pending KYC applications.</p></div>
+</div>
+<div class="ad-slot" id="bannerAdBox">
+  <div class="ad-lbl">Sponsored</div>
+  <div id="adContainer" style="width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden"></div>
+</div>
+<div class="ad-slot" id="bannerAdBox2" style="margin-top:10px">
+  <div class="ad-lbl">Sponsored Partner</div>
+  <div id="adContainer2" style="width:320px;max-width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:10px;color:#94a3b8"></div>
+</div>
+<!-- BAGIAN 17 / 26 -->
+<div class="nav">
+  <div class="nit on" onclick="sw('airdrop',this)">
+    <svg class="svg-sm" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <div id="nHome">HOME</div>
+  </div>
+  <div class="nit" onclick="sw('wallet',this)">
+    <svg class="svg-sm" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+    <div id="nWallet">WALLET</div>
+  </div>
+  <div class="nit" onclick="sw('rank',this);loadRank()">
+    <svg class="svg-sm" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    <div id="nRank">TOP 10</div>
+  </div>
+  <div class="nit" onclick="sw('team',this)">
+    <svg class="svg-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <div id="nTeam">TEAM</div>
+  </div>
+  <div class="nit" onclick="sw('swap',this)">
+    <svg class="svg-sm" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+    <div id="nSwap">SWAP</div>
+  </div>
+</div>
+<div class="mdl" id="newsMdl">
+  <div class="mcard">
+    <img src="image_fa256936.png" class="ntf-ico">
+    <h3 style="color:#0369a1;font-size:16px;margin-bottom:10px" id="tNewsTitle">📢 PAPUA-CHAIN News</h3>
+    <div id="newsBox">
+      <div class="news-item">
+        <b style="font-size:12px;color:#0369a1">🎉 Staking & Lucky Spin Live!</b>
+        <p style="font-size:11px;color:#334155;margin-top:2px">Stake $PAPUA for +5% bonus or spin to win up to 250 $PAPUA.</p>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:8px" id="bCloseNews" onclick="closeNews()">Close Announcements</button>
+  </div>
+</div>
+<div class="mdl" id="ntfMdl">
+  <div class="mcard">
+    <img src="image_fa256936.png" class="ntf-ico">
+    <h3 style="color:#0369a1;font-size:16px;margin-bottom:6px" id="ntfTitle">PAPUA-CHAIN</h3>
+    <p style="font-size:12.5px;color:#334155;line-height:1.5;margin-bottom:14px" id="ntfBody"></p>
+    <button class="btn" style="background:linear-gradient(135deg,#0284c7,#0369a1);font-size:13px" id="bGotIt" onclick="closeNotif()">OK, Got It</button>
+  </div>
+</div>
+<!-- BAGIAN 18 / 26 -->
 <div class="mdl" id="profMdl">
   <div class="mcard">
     <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:8px">
@@ -530,6 +749,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bReopenAd" onclick="window.open(AD_LINK,'_blank')">🔗 Re-open Sponsor Page</button>
   </div>
 </div>
+<!-- BAGIAN 19 / 26 -->
 <script>
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
@@ -543,10 +763,14 @@ const ERC20_ABI = [
   "function decimals() view returns (uint8)",
   "function transfer(address to, uint256 amount) returns (bool)"
 ];
+
 let mode = "in";
 let curLang = localStorage.getItem("p_lang") || "en";
 let uEmail = localStorage.getItem("p_em") || "";
-let uPassSaved = localStorage.getItem("p_pw") || "";
+let uPassSaved = sessionStorage.getItem("p_sess_k") || "";
+let isAdminUser = false;
+let decryptedSeedCache = "";
+
 let b = parseFloat(localStorage.getItem("pb")) || 0;
 let pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
 let e = parseInt(localStorage.getItem("pe")) || 0;
@@ -570,6 +794,62 @@ let wheelDeg = 0;
 let isSpinning = false;
 const urlParams = new URLSearchParams(window.location.search);
 const refFromUrl = urlParams.get("ref") || "";
+
+localStorage.removeItem("p_pw");
+
+async function deriveCryptoKey(secret, salt) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret || "PAPUA_FALLBACK_KEY"),
+    { name: "PBKDF2" },
+    false,
+    ["deriveKey"]
+  );
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+async function encryptSeedPhrase(plainSeed, secret) {
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveCryptoKey(secret, salt);
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, enc.encode(plainSeed));
+  const combined = new Uint8Array(salt.length + iv.length + cipher.byteLength);
+  combined.set(salt, 0);
+  combined.set(iv, salt.length);
+  combined.set(new Uint8Array(cipher), salt.length + iv.length);
+  return btoa(String.fromCharCode(...combined));
+}
+
+async function decryptSeedPhrase(storedData, secret) {
+  if (!storedData) return "";
+  if (storedData.trim().split(/\s+/).length >= 12 && !storedData.includes("=")) {
+    if (secret) {
+      const encrypted = await encryptSeedPhrase(storedData, secret);
+      localStorage.setItem(getW3StorageKey(), encrypted);
+    }
+    return storedData;
+  }
+  try {
+    const raw = Uint8Array.from(atob(storedData), c => c.charCodeAt(0));
+    const salt = raw.slice(0, 16);
+    const iv = raw.slice(16, 28);
+    const data = raw.slice(28);
+    const key = await deriveCryptoKey(secret, salt);
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, data);
+    return new TextDecoder().decode(plainBuf);
+  } catch (err) {
+    return "";
+  }
+}
+  <!-- BAGIAN 20 / 26 -->
 function getDeviceFingerprint() {
   let saved = localStorage.getItem("p_dev_fp");
   if (saved && saved.length >= 12) return saved;
@@ -608,30 +888,54 @@ function getDeviceFingerprint() {
   }
 }
 
-async function checkNetworkIntegrity() {
-  if (uEmail === ADMIN_EMAIL) return true;
+async function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    await fetch("https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6", { mode: "no-cors", cache: "no-store" });
-  } catch (err) {
-    showNotif("AdBlock / DNS Pribadi Terdeteksi", "Nonaktifkan AdBlock atau Private DNS (dns.adguard / nextdns) agar server iklan dapat diverifikasi.");
-    return false;
-  }
-  try {
-    let ctrl = new AbortController();
-    let tid = setTimeout(() => ctrl.abort(), 3500);
-    let r = await fetch("https://worldtimeapi.org" + "/api/ip", { signal: ctrl.signal });
+    const res = await fetch(url, { ...options, signal: ctrl.signal });
     clearTimeout(tid);
-    if (r.ok) {
-      let d = await r.json();
-      let devTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      if (d.timezone && devTz && d.timezone.split("/")[0] !== devTz.split("/")[0]) {
-        showNotif("VPN / Proxy Terdeteksi", "Zona waktu IP (" + d.timezone + ") tidak cocok dengan perangkat (" + devTz + "). Matikan VPN terlebih dahulu.");
-        return false;
-      }
+    return res;
+  } catch (err) {
+    clearTimeout(tid);
+    throw err;
+  }
+}
+
+async function checkNetworkIntegrity() {
+  if (isAdminUser) return true;
+  try {
+    await fetchWithTimeout("https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6", { mode: "no-cors", cache: "no-store" }, 3500);
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      showNotif("AdBlock / DNS Pribadi Terdeteksi", "Nonaktifkan AdBlock atau Private DNS (dns.adguard / nextdns) agar server iklan dapat diverifikasi.");
+      return false;
     }
-  } catch (err) {}
+  }
+  const devTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  if (!devTz) return true;
+  const geoApis = [
+    { url: "https://ipapi.co", parse: d => d.timezone },
+    { url: "https://worldtimeapi.org", parse: d => d.timezone }
+  ];
+  for (let api of geoApis) {
+    try {
+      let r = await fetchWithTimeout(api.url, { cache: "no-store" }, 3000);
+      if (r.ok) {
+        let d = await r.json();
+        let ipTz = api.parse(d);
+        if (ipTz && ipTz.includes("/") && devTz.includes("/")) {
+          if (ipTz.split("/")[0] !== devTz.split("/")[0]) {
+            showNotif("VPN / Proxy Terdeteksi", "Zona waktu IP (" + ipTz + ") tidak cocok dengan perangkat (" + devTz + "). Matikan VPN terlebih dahulu.");
+            return false;
+          }
+        }
+        break;
+      }
+    } catch (err) {}
+  }
   return true;
 }
+
 const I18N = {
   en: {
     sub:"The Black Pearl Cloud Mining", splash:"The Black Pearl of Raja Ampat • Papua",
@@ -715,6 +1019,7 @@ const I18N = {
     adTask:"Manood ng Ad Task (+25 $PAPUA)", logout:"Mag-log Out", home:"TAHANAN", top10:"TOP 10", team:"KOPONAN", swap:"PALITAN"
   }
 };
+  <!-- BAGIAN 21 / 26 -->
 function setLang(l) {
   curLang = I18N[l] ? l : "en";
   localStorage.setItem("p_lang", curLang);
@@ -744,16 +1049,19 @@ function setLang(l) {
   document.getElementById("nSwap").innerText = t.swap;
   upd(); chk(); updAdTaskUI();
 }
+
 setTimeout(() => {
   let sp = document.getElementById("splashScr");
   if (sp) sp.classList.add("hide");
 }, 3400);
+
 function showNotif(title, text) {
   document.getElementById("ntfTitle").innerText = title;
   document.getElementById("ntfBody").innerText = text;
   document.getElementById("ntfMdl").style.display = "flex";
 }
 function closeNotif() { document.getElementById("ntfMdl").style.display = "none"; }
+
 async function openNews() {
   document.getElementById("newsDot").style.display = "none";
   document.getElementById("newsMdl").style.display = "flex";
@@ -774,6 +1082,7 @@ function openTg() {
   window.location.href = "tg://resolve?domain=PAPUA_AIRDROP";
   setTimeout(function() { window.open("https://t.me" + "/PAPUA_AIRDROP", "_blank"); }, 400);
 }
+
 async function sbFetch(path, opt = {}) {
   opt.headers = Object.assign({
     "apikey": SB_KEY,
@@ -784,6 +1093,7 @@ async function sbFetch(path, opt = {}) {
   if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
   return txt ? JSON.parse(txt) : [];
 }
+
 async function sbRpc(fnName, params = {}) {
   let res = await fetch(SB_URL + "/rest/v1/rpc/" + fnName, {
     method: "POST",
@@ -797,7 +1107,8 @@ async function sbRpc(fnName, params = {}) {
   let data = txt ? JSON.parse(txt) : {};
   if (!res.ok) throw new Error(data.message || data.hint || "Server rejected request");
   return data;
-}
+  }
+  <!-- BAGIAN 22 / 26 -->
 function setMode(m) {
   mode = m;
   let t = I18N[curLang] || I18N.en;
@@ -811,6 +1122,7 @@ function setMode(m) {
   document.getElementById("aBtn").innerText = m === "in" ? t.btnIn : t.btnUp;
   document.getElementById("aMsg").innerText = "";
 }
+
 async function doAuth() {
   let em = document.getElementById("uMail").value.trim().toLowerCase();
   let pw = document.getElementById("uPass").value;
@@ -837,18 +1149,22 @@ async function doAuth() {
       let rc = "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
       let devId = getDeviceFingerprint();
       let user = await sbRpc("rpc_register", { p_email: em, p_password: pw, p_name: nm, p_ref_code: rc, p_inviter: rf, p_device_id: devId });
+      uPassSaved = pw;
+      sessionStorage.setItem("p_sess_k", pw);
       msg.style.color = "#059669";
       msg.innerText = t.regOk;
-      setTimeout(() => {
-        loadUserData(user);
+      setTimeout(async () => {
+        await loadUserData(user);
         showNotif("PAPUA-CHAIN", t.regOk);
       }, 900);
     } else {
       let user = await sbRpc("rpc_login", { p_email: em, p_password: pw });
+      uPassSaved = pw;
+      sessionStorage.setItem("p_sess_k", pw);
       msg.style.color = "#059669";
       msg.innerText = t.loginOk;
-      setTimeout(() => {
-        loadUserData(user);
+      setTimeout(async () => {
+        await loadUserData(user);
         showNotif("PAPUA-CHAIN", t.loginOk);
       }, 700);
     }
@@ -859,10 +1175,15 @@ async function doAuth() {
   btn.disabled = false;
   btn.innerText = mode === "in" ? t.btnIn : t.btnUp;
 }
-function loadUserData(u) {
+
+async function loadUserData(u) {
   if (!u || !u.email) return;
   uEmail = u.email;
-  uPassSaved = u.password || uPassSaved;
+  if (u.password) {
+    uPassSaved = u.password;
+    sessionStorage.setItem("p_sess_k", uPassSaved);
+  }
+  isAdminUser = Boolean(u.is_admin) || (uEmail === ADMIN_EMAIL);
   b = parseFloat(u.balance) || 0;
   tokBal = parseFloat(u.token_bal) || 0;
   localStorage.setItem("p_tok", tokBal);
@@ -882,13 +1203,13 @@ function loadUserData(u) {
   srvSpinAdCnt = parseInt(u.spin_ad_count) || 0;
   srvSpinReset = parseInt(u.spin_reset) || 0;
   localStorage.setItem("p_em", uEmail);
-  localStorage.setItem("p_pw", uPassSaved);
   localStorage.setItem("p_name", u.name || uEmail.split("@")[0]);
   localStorage.setItem("p_rc", u.ref_code || "PAPUA-MINER");
   syncLocalOnly();
-  enterDash(u.name, u.ref_code);
+  await enterDash(u.name, u.ref_code);
 }
-function enterDash(nm, rc) {
+
+async function enterDash(nm, rc) {
   let savedName = nm || localStorage.getItem("p_name") || "Miner Account";
   let refCode = rc || localStorage.getItem("p_rc") || "PAPUA-MINER";
   let cleanUser = (nm || savedName).replace(/[^a-zA-Z0-9]/g, "");
@@ -898,13 +1219,13 @@ function enterDash(nm, rc) {
   document.getElementById("refIn").value = BASE_URL + (cleanUser || refCode);
   document.getElementById("rcvId").value = "PE-ID-" + refCode;
   document.getElementById("refCntBadge").innerText = "Invited: " + refCnt + " / 5";
-  document.getElementById("admMenuBtn").style.display = (uEmail === ADMIN_EMAIL) ? "flex" : "none";
+  document.getElementById("admMenuBtn").style.display = isAdminUser ? "flex" : "none";
   let adBox = document.getElementById("bannerAdBox");
   let adBox2 = document.getElementById("bannerAdBox2");
-  if (adBox2) adBox2.style.display = (uEmail === ADMIN_EMAIL) ? "none" : "flex";
+  if (adBox2) adBox2.style.display = isAdminUser ? "none" : "flex";
   if (adBox) {
-    adBox.style.display = (uEmail === ADMIN_EMAIL) ? "none" : "flex";
-    if (uEmail !== ADMIN_EMAIL && !window.adLoaded) {
+    adBox.style.display = isAdminUser ? "none" : "flex";
+    if (!isAdminUser && !window.adLoaded) {
       window.adLoaded = true;
       window.atOptions = {
         'key' : 'c97700f9973a2bf8ee8803d1c5892fc6',
@@ -927,24 +1248,28 @@ function enterDash(nm, rc) {
     document.getElementById("wSaved").innerText = "Registered Wallet: Not set yet";
   }
   document.getElementById("authScr").style.display = "none";
-  initWeb3WalletUI();
+  await initWeb3WalletUI();
   updNotifUI(); upd(); chk(); chkKyc(); updStakeUI(); updSpinUI(); updAdTaskUI();
-}
+  }
+  <!-- BAGIAN 23 / 26 -->
 function doLogout() {
   localStorage.removeItem("p_em");
   localStorage.removeItem("p_pw");
-  uEmail = ""; uPassSaved = "";
+  sessionStorage.removeItem("p_sess_k");
+  uEmail = ""; uPassSaved = ""; isAdminUser = false; decryptedSeedCache = "";
   document.getElementById("uPass").value = "";
   document.getElementById("aMsg").innerText = "";
   closeProf();
   document.getElementById("authScr").style.display = "flex";
 }
+
 function updNotifUI() {
   let el = document.getElementById("nBadge");
   let isOn = localStorage.getItem("p_notif") === "1";
   el.innerText = isOn ? "ON" : "OFF";
   el.className = isOn ? "mbadge on" : "mbadge";
 }
+
 function togNotif() {
   let isOn = localStorage.getItem("p_notif") === "1";
   let nextState = !isOn;
@@ -954,17 +1279,21 @@ function togNotif() {
     Notification.requestPermission();
   }
 }
+
 function sendPush(title, body) {
   if (localStorage.getItem("p_notif") === "1" && "Notification" in window && Notification.permission === "granted") {
     try { new Notification(title, { body: body, icon: "image_fa256936.png" }); } catch (err) {}
   }
 }
+
 function openProf() { updNotifUI(); updAdTaskUI(); document.getElementById("profMdl").style.display = "flex"; }
 function closeProf() { document.getElementById("profMdl").style.display = "none"; }
+
 function getAdTaskCountNow() {
   if (Date.now() - srvAdReset >= 86400000) return 0;
   return srvAdCnt;
 }
+
 function updAdTaskUI() {
   let cnt = getAdTaskCountNow();
   let bdg = document.getElementById("adTaskBadge");
@@ -979,6 +1308,7 @@ function updAdTaskUI() {
     btn.style.opacity = "1";
   }
 }
+
 async function doAdTask() {
   let cnt = getAdTaskCountNow();
   if (cnt >= 10) return showNotif("Daily Task Completed", "Batas harian tercapai! Anda sudah menyelesaikan 10/10 tugas iklan hari ini (+250 $PAPUA).");
@@ -988,7 +1318,7 @@ async function doAdTask() {
   playAd10Sec(async () => {
     try {
       let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 25 });
-      loadUserData(user);
+      await loadUserData(user);
       updAdTaskUI();
       showNotif("Ad Reward Claimed!", "Task " + srvAdCnt + "/10 completed! +25.0000 $PAPUA Point added to your balance!");
     } catch (err) {
@@ -996,17 +1326,19 @@ async function doAdTask() {
     }
   });
 }
+
 async function editAcc() {
   let cur = localStorage.getItem("p_name") || "";
   let nm = prompt("Enter New Miner Name:", cur);
   if (nm && nm.trim().length >= 2) {
     try {
       let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_name: nm.trim() });
-      loadUserData(user);
+      await loadUserData(user);
       showNotif("Profile Updated", "Your Miner Name and Referral Link have been updated!");
     } catch (err) { showNotif("Error", err.message); }
   }
 }
+
 function sw(id, el) {
   document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
   let target = document.getElementById("p-" + id);
@@ -1017,6 +1349,7 @@ function sw(id, el) {
   }
   if (id === "wallet") loadOnChainBalances();
 }
+
 function goHome() {
   document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
   let homePnl = document.getElementById("p-airdrop");
@@ -1025,12 +1358,14 @@ function goHome() {
     n.classList.toggle("on", idx === 0);
   });
 }
+
 function clkM() {
   if (e > Date.now()) return showNotif("Mining Active", "Your 12-hour mining session is already running (+0.0025 $PAPUA/sec)!");
   document.getElementById("adMdl").style.display = "flex";
 }
+
 function playAd10Sec(onFinishCallback) {
-  if (uEmail === ADMIN_EMAIL) {
+  if (isAdminUser) {
     onFinishCallback();
     return;
   }
@@ -1075,6 +1410,7 @@ function playAd10Sec(onFinishCallback) {
     }
   }, 1000);
 }
+
 async function startMineNow() {
   document.getElementById("adMdl").style.display = "none";
   let okNet = await checkNetworkIntegrity();
@@ -1083,13 +1419,14 @@ async function startMineNow() {
     try {
       let user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
       localStorage.removeItem("p_sent");
-      loadUserData(user);
+      await loadUserData(user);
       showNotif("Mining Started!", "12-Hour Cloud Mining is now active (+0.0025 $PAPUA/sec)!");
     } catch (err) {
       showNotif("Mining Info", err.message);
     }
   });
 }
+
 function syncLocalOnly() {
   localStorage.setItem("pb", b);
   localStorage.setItem("p_mine", pendingMine);
@@ -1103,6 +1440,7 @@ function syncLocalOnly() {
   localStorage.setItem("p_stkE", stkEnd);
   localStorage.setItem("p_spin", lastSpin);
 }
+
 function upd() {
   let now = Date.now();
   let diff = e - now;
@@ -1146,11 +1484,14 @@ function upd() {
       sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
     }
   }
-}
+  }
+  <!-- BAGIAN 24 / 26 -->
 function updStakeUI() {
   document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
+  let inWrap = document.getElementById("stkInWrap");
   if (stkAmt > 0) {
     let now = Date.now();
+    if (inWrap) inWrap.style.display = "none";
     document.getElementById("stkIn").style.display = "none";
     document.getElementById("stkBtn").style.display = "none";
     document.getElementById("unstkBtn").style.display = "block";
@@ -1163,35 +1504,45 @@ function updStakeUI() {
       document.getElementById("unstkBtn").disabled = true;
     }
   } else {
+    if (inWrap) inWrap.style.display = "flex";
     document.getElementById("stkIn").style.display = "block";
     document.getElementById("stkBtn").style.display = "block";
     document.getElementById("unstkBtn").style.display = "none";
     document.getElementById("stkStatus").innerText = "No active stake. Lock min 50 $PAPUA for 7 days!";
   }
 }
+
+function setMaxStake() {
+  let maxVal = Math.floor(b * 10000) / 10000;
+  document.getElementById("stkIn").value = maxVal > 0 ? maxVal.toFixed(4) : "";
+}
+
 async function doStake() {
   let amt = parseFloat(document.getElementById("stkIn").value);
   if (isNaN(amt) || amt < 50) return showNotif("Minimum 50 $PAPUA", "Please enter at least 50.0000 $PAPUA to stake.");
   try {
     let user = await sbRpc("rpc_stake", { p_email: uEmail, p_password: uPassSaved, p_amount: amt });
     document.getElementById("stkIn").value = "";
-    loadUserData(user);
+    await loadUserData(user);
     showNotif("Staking Active!", "Successfully staked " + amt.toFixed(4) + " $PAPUA for 7 days (+5% reward)!");
   } catch (err) { showNotif("Staking Failed", err.message); }
 }
+
 async function claimStake() {
   try {
     let user = await sbRpc("rpc_claim_stake", { p_email: uEmail, p_password: uPassSaved });
-    loadUserData(user);
+    await loadUserData(user);
     showNotif("Staking Claimed!", "Principal + 5% Profit has been added to your balance!");
   } catch (err) { showNotif("Claim Failed", err.message); }
 }
+
 function getSpinStateNow() {
   if (Date.now() - srvSpinReset >= 43200000) {
     return { cnt: 0, adCnt: 0, ts: Date.now() };
   }
   return { cnt: srvSpinCnt, adCnt: srvSpinAdCnt, ts: srvSpinReset };
 }
+
 function updSpinUI() {
   let cyc = getSpinStateNow();
   let rem = Math.max(0, 3 - cyc.cnt);
@@ -1218,6 +1569,7 @@ function updSpinUI() {
   }
   adBtn.disabled = (adRem <= 0 || rem <= 0);
 }
+
 async function doSpin(isAdSpin) {
   if (isSpinning) return;
   let cyc = getSpinStateNow();
@@ -1237,9 +1589,9 @@ async function doSpin(isAdSpin) {
       let delta = (targetAngle - currentMod + 360) % 360;
       wheelDeg += 1800 + delta;
       document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
-      setTimeout(() => {
+      setTimeout(async () => {
         isSpinning = false;
-        loadUserData(res.user);
+        await loadUserData(res.user);
         updSpinUI();
         showNotif("Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
       }, 3200);
@@ -1257,6 +1609,7 @@ async function doSpin(isAdSpin) {
     runWheel();
   }
 }
+
 function chk() {
   let g = document.getElementById("gd");
   g.innerHTML = "";
@@ -1270,27 +1623,50 @@ function chk() {
   document.getElementById("cBtn").disabled = !canClaim;
   document.getElementById("cBtn").innerText = canClaim ? t.claimBtn : "Come back tomorrow!";
 }
+
 async function claim() {
   if ((Date.now() - lt) < 86400000) return;
   document.getElementById("cBtn").disabled = true;
   try {
     let user = await sbRpc("rpc_claim_checkin", { p_email: uEmail, p_password: uPassSaved });
-    loadUserData(user);
+    await loadUserData(user);
     showNotif("Check-in Success!", "Day #" + st + " completed! +15.0000 $PAPUA Point added to your balance.");
   } catch (err) {
     document.getElementById("cBtn").disabled = false;
     showNotif("Check-in Info", err.message);
   }
 }
+
 function getW3StorageKey() {
-  return "p_w3_seed_" + (uEmail || "default");
+  return "p_w3_enc_" + (uEmail || "default");
 }
-function initWeb3WalletUI() {
-  let seed = localStorage.getItem(getW3StorageKey()) || "";
+
+async function getDecryptedSeed() {
+  if (decryptedSeedCache) return decryptedSeedCache;
+  let stored = localStorage.getItem(getW3StorageKey()) || localStorage.getItem("p_w3_seed_" + (uEmail || "default")) || "";
+  if (!stored) return "";
+  let secret = uPassSaved || prompt("Masukkan kata sandi akun untuk membuka dompet Web3 Anda:");
+  if (!secret) return "";
+  let plain = await decryptSeedPhrase(stored, secret);
+  if (plain) {
+    decryptedSeedCache = plain;
+    localStorage.removeItem("p_w3_seed_" + (uEmail || "default"));
+  }
+  return plain;
+}
+
+async function initWeb3WalletUI() {
   let noBox = document.getElementById("w3NoWallet");
   let hasBox = document.getElementById("w3HasWallet");
   if (!noBox || !hasBox) return;
-  if (seed && typeof ethers !== "undefined") {
+  let stored = localStorage.getItem(getW3StorageKey()) || localStorage.getItem("p_w3_seed_" + (uEmail || "default")) || "";
+  if (!stored || typeof ethers === "undefined") {
+    noBox.style.display = "block";
+    hasBox.style.display = "none";
+    return;
+  }
+  let seed = await getDecryptedSeed();
+  if (seed) {
     try {
       let wallet = ethers.Wallet.fromPhrase(seed);
       noBox.style.display = "none";
@@ -1309,35 +1685,46 @@ function initWeb3WalletUI() {
     hasBox.style.display = "none";
   }
 }
+
+  <!-- BAGIAN 25 / 26 -->
 function toggleImportBox() {
   let box = document.getElementById("w3ImportBox");
   box.style.display = box.style.display === "none" ? "block" : "none";
 }
+
 function toggleSeedView() {
   let box = document.getElementById("w3SeedView");
   box.style.display = box.style.display === "none" ? "block" : "none";
 }
+
 function copyWeb3Addr() {
   let addr = document.getElementById("w3AddrTxt").innerText;
   navigator.clipboard.writeText(addr);
   showNotif("Alamat Disalin", "Alamat dompet BEP-20 (" + addr.slice(0, 8) + "..." + addr.slice(-6) + ") berhasil disalin!");
 }
+
 async function bindWeb3AddressToDB(addr) {
   try {
     let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_wallet: addr });
-    loadUserData(user);
+    await loadUserData(user);
   } catch (err) {}
 }
+
 async function createWeb3Wallet() {
   if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Pustaka Web3 sedang dimuat, silakan coba beberapa detik lagi.");
+  let secret = uPassSaved || prompt("Masukkan kata sandi akun untuk mengenkripsi dompet baru Anda:");
+  if (!secret) return;
   let wallet = ethers.Wallet.createRandom();
   let phrase = wallet.mnemonic.phrase;
-  localStorage.setItem(getW3StorageKey(), phrase);
-  initWeb3WalletUI();
+  decryptedSeedCache = phrase;
+  let encrypted = await encryptSeedPhrase(phrase, secret);
+  localStorage.setItem(getW3StorageKey(), encrypted);
+  await initWeb3WalletUI();
   document.getElementById("w3SeedView").style.display = "block";
   await bindWeb3AddressToDB(wallet.address);
-  showNotif("Dompet Web3 Dibuat!", "Dompet BEP-20 baru berhasil dibuat & otomatis terikat ke akun KYC Anda! Segera catat 12 kata pemulihan Anda.");
+  showNotif("Dompet Web3 Dibuat!", "Dompet BEP-20 baru berhasil dibuat, dienkripsi, & otomatis terikat ke akun KYC Anda!");
 }
+
 async function importWeb3Wallet() {
   if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Pustaka Web3 sedang dimuat...");
   let raw = document.getElementById("w3SeedIn").value.trim().toLowerCase().replace(/\s+/g, " ");
@@ -1347,17 +1734,23 @@ async function importWeb3Wallet() {
   }
   try {
     let wallet = ethers.Wallet.fromPhrase(raw);
-    localStorage.setItem(getW3StorageKey(), raw);
+    let secret = uPassSaved || prompt("Masukkan kata sandi akun untuk mengenkripsi dompet Anda:");
+    if (!secret) return;
+    decryptedSeedCache = raw;
+    let encrypted = await encryptSeedPhrase(raw, secret);
+    localStorage.setItem(getW3StorageKey(), encrypted);
     document.getElementById("w3SeedIn").value = "";
-    initWeb3WalletUI();
+    await initWeb3WalletUI();
     await bindWeb3AddressToDB(wallet.address);
     showNotif("Dompet Dipulihkan!", "Dompet " + wallet.address.slice(0, 8) + "... berhasil dipulihkan & terikat otomatis untuk syarat KYC!");
   } catch (err) {
     showNotif("Gagal Impor", "12 kata frasa pemulihan tidak valid. Periksa kembali ejaan setiap kata.");
   }
 }
+
+let cachedOnChainPapua = "0";
 async function loadOnChainBalances() {
-  let seed = localStorage.getItem(getW3StorageKey()) || "";
+  let seed = await getDecryptedSeed();
   let targetAddr = "";
   if (seed && typeof ethers !== "undefined") {
     try { targetAddr = ethers.Wallet.fromPhrase(seed).address; } catch (err) {}
@@ -1369,27 +1762,39 @@ async function loadOnChainBalances() {
     let provider = new ethers.JsonRpcProvider(BSC_RPC);
     let bnbWei = await provider.getBalance(targetAddr);
     let bnbVal = parseFloat(ethers.formatEther(bnbWei));
-    document.getElementById("onChainBnb").innerText = bnbVal.toFixed(4) + " BNB";
+    document.getElementById("onChainBnb").innerText = bnbVal.toFixed(6) + " BNB";
     let contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, provider);
     let dec = await contract.decimals();
     let rawBal = await contract.balanceOf(targetAddr);
-    let papuaVal = parseFloat(ethers.formatUnits(rawBal, dec));
+    let fullStr = ethers.formatUnits(rawBal, dec);
+    cachedOnChainPapua = fullStr;
+    let papuaVal = parseFloat(fullStr);
     document.getElementById("onChainPapua").innerText = papuaVal.toFixed(4) + " $PAPUA";
   } catch (err) {}
 }
+
+function setMaxAdminOnChain() {
+  let val = parseFloat(cachedOnChainPapua) || 0;
+  if (val <= 0) return showNotif("Saldo Kosong", "Saldo token $PAPUA on-chain di dompet Web3 Admin adalah 0.");
+  let formatted = (Math.floor(val * 10000) / 10000).toString();
+  document.getElementById("admTxAmt").value = formatted;
+}
+
 async function saveWl() {
   let val = document.getElementById("wl").value.trim();
   if (!val.startsWith("0x") || val.length < 40) return showNotif("Invalid Address", "Please enter a valid BSC (BEP-20) wallet address starting with 0x...");
   try {
     let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_wallet: val });
-    loadUserData(user);
+    await loadUserData(user);
     showNotif("Wallet Saved", "Your BSC (BEP-20) wallet address has been saved to Cloud!");
   } catch (err) { showNotif("Error", err.message); }
 }
+
 function cpRcv() {
   navigator.clipboard.writeText(document.getElementById("rcvId").value);
   showNotif("ID Copied", "Your Receive ID has been copied! Share it with another user to receive $PAPUA.");
 }
+
 async function loadTxHistory() {
   let myId = document.getElementById("rcvId").value;
   if (!myId) return;
@@ -1413,15 +1818,22 @@ async function loadTxHistory() {
     document.getElementById("txList2").innerHTML = html;
   } catch (err) {}
 }
+
 async function refreshBal() {
   if (!uEmail || !uPassSaved) return;
   try {
     let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
-    loadUserData(user);
+    await loadUserData(user);
     loadTxHistory();
     showNotif("Balance Synced", "Your latest cloud balance is " + b.toFixed(4) + " $PAPUA.");
   } catch (err) { showNotif("Sync Failed", err.message); }
 }
+
+function setMaxP2P() {
+  let maxVal = Math.floor(b * 10000) / 10000;
+  document.getElementById("sndAmt").value = maxVal > 0 ? maxVal.toFixed(4) : "";
+}
+
 async function sendP2P() {
   let toId = document.getElementById("sndTo").value.trim().toUpperCase();
   let amt = parseFloat(document.getElementById("sndAmt").value);
@@ -1432,7 +1844,7 @@ async function sendP2P() {
   btn.innerText = "Sending $PAPUA...";
   try {
     let user = await sbRpc("rpc_send_p2p", { p_email: uEmail, p_password: uPassSaved, p_to_id: toId, p_amount: amt });
-    loadUserData(user);
+    await loadUserData(user);
     loadTxHistory();
     document.getElementById("sndTo").value = "";
     document.getElementById("sndAmt").value = "";
@@ -1441,6 +1853,7 @@ async function sendP2P() {
   btn.disabled = false;
   btn.innerText = "Send $PAPUA Point Now";
 }
+
 async function loadRank() {
   let box = document.getElementById("rankList");
   try {
@@ -1454,9 +1867,10 @@ async function loadRank() {
       box.innerHTML = html;
     }
   } catch (err) { box.innerHTML = `<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>`; }
-}
+  }
+  <!-- BAGIAN 26A (PARUH PERTAMA) -->
 async function adminSendOnChain() {
-  if (uEmail !== ADMIN_EMAIL) return;
+  if (!isAdminUser) return;
   let toAddr = document.getElementById("admTxTo").value.trim();
   let amtStr = document.getElementById("admTxAmt").value.trim();
   let stEl = document.getElementById("admTxStatus");
@@ -1467,7 +1881,7 @@ async function adminSendOnChain() {
   if (!amtStr || parseFloat(amtStr) <= 0) {
     return showNotif("Jumlah Tidak Valid", "Masukkan jumlah token $PAPUA lebih dari 0.");
   }
-  let seed = localStorage.getItem(getW3StorageKey()) || "";
+  let seed = await getDecryptedSeed();
   if (!seed) {
     return showNotif("Dompet Admin Belum Siap", "Buka menu Wallet terlebih dahulu lalu buat atau impor 12 kata dompet Web3 Admin yang memiliki saldo $PAPUA & BNB (gas fee).");
   }
@@ -1496,6 +1910,7 @@ async function adminSendOnChain() {
   btn.disabled = false;
   btn.innerText = "💸 Kirim Token On-Chain Sekarang";
 }
+
 async function loadAdmin() {
   try {
     let all = await sbRpc("rpc_admin_get_data", { p_admin_email: uEmail, p_admin_password: uPassSaved });
@@ -1517,6 +1932,7 @@ async function loadAdmin() {
     }
   } catch (err) { showNotif("Admin Error", err.message); }
 }
+
 async function setKycUser(targetEmail, status) {
   try {
     await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_kyc_status: status });
@@ -1524,6 +1940,7 @@ async function setKycUser(targetEmail, status) {
     loadAdmin();
   } catch (err) { showNotif("Error", err.message); }
 }
+
 async function postNews() {
   let title = document.getElementById("admTitle").value.trim();
   let msg = document.getElementById("admBody").value.trim();
@@ -1534,7 +1951,8 @@ async function postNews() {
     document.getElementById("admBody").value = "";
     showNotif("Published!", "Announcement is now live for all miners!");
   } catch (err) { showNotif("Error", err.message); }
-}
+  }
+  <!-- BAGIAN 26B (PENUTUP TERAKHIR) -->
 function chkKyc() {
   document.getElementById("kWl").innerHTML = myWl ? `<span style="color:#059669">Bound</span>` : `<span style="color:#dc2626">Required</span>`;
   document.getElementById("kSt").innerHTML = st >= 30 ? `<span style="color:#059669">${st} / 30 Days</span>` : `<span style="color:#dc2626">${st} / 30 Days</span>`;
@@ -1553,57 +1971,73 @@ function chkKyc() {
     document.getElementById("kycBtn").innerText = "Submit KYC Application";
   }
 }
+
 async function subKyc() {
   if (!myWl) return showNotif("Wallet Required", "Please bind your BSC Wallet in the Wallet menu first!");
   if (st < 30) return showNotif("30-Day Check-in Required", "You have completed " + st + "/30 days. Keep checking in daily until 30 days!");
   if (refCnt < 3) return showNotif("Referral Required", "You have invited " + refCnt + " friend(s). Invite at least 3-5 friends using your referral link!");
   try {
     let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_kyc_status: "pending" });
-    loadUserData(user);
+    await loadUserData(user);
     showNotif("KYC Submitted!", "Your KYC application is now awaiting manual approval from Admin.");
   } catch (err) { showNotif("Error", err.message); }
 }
+
 function cpRef() {
   navigator.clipboard.writeText(document.getElementById("refIn").value);
   showNotif("Link Copied", "Your Referral Link has been copied! Invite 3-5 friends to unlock KYC & earn +100 $PAPUA each.");
 }
+
 function swapUsdt() {
   showNotif("Swap Coming Soon", "Swap $PAPUA to USDT liquidity pool will open automatically at Mainnet TGE!");
 }
+
+function setMaxSwap() {
+  let maxPts = Math.floor(b * 10000) / 10000;
+  document.getElementById("swPtIn").value = maxPts > 0 ? maxPts.toFixed(4) : "";
+  calcSwapPt();
+}
+
 function calcSwapPt() {
   let pts = parseFloat(document.getElementById("swPtIn").value) || 0;
   let est = pts / 500;
   document.getElementById("swPreview").innerText = "You will receive: " + est.toFixed(4) + " $PAPUA Token";
 }
+
 async function doSwapPoint() {
   let pts = parseFloat(document.getElementById("swPtIn").value);
   let btn = document.getElementById("bSwapPt");
-  if (isNaN(pts) || pts < 500) return showNotif("Minimum 500 Point", "Please enter at least 500 $PAPUA Point (= 1 $PAPUA Token).");
+  if (isNaN(pts) || pts < 500) return showNotif("Minimum 500 Point", "Please enter at least 500 $PAPUA Point (= 1.0000 $PAPUA Token).");
   btn.disabled = true;
   btn.innerText = "Converting to Token...";
   try {
     let user = await sbRpc("rpc_swap_point", { p_email: uEmail, p_password: uPassSaved, p_points: pts });
     document.getElementById("swPtIn").value = "";
     calcSwapPt();
-    loadUserData(user);
-    showNotif("Swap Successful!", "Converted " + pts.toFixed(0) + " $PAPUA Point into +" + (pts / 500).toFixed(4) + " $PAPUA Token!");
+    await loadUserData(user);
+    showNotif("Swap Successful!", "Converted " + pts.toFixed(4) + " $PAPUA Point into +" + (pts / 500).toFixed(4) + " $PAPUA Token!");
   } catch (err) {
     showNotif("Swap Failed", err.message);
   }
   btn.disabled = false;
   btn.innerText = "🔄 Swap Point to $PAPUA Token";
 }
+
 (async function initApp() {
   setLang(curLang);
   if (refFromUrl && !uEmail) setMode("up");
   if (uEmail && uPassSaved) {
-    enterDash(localStorage.getItem("p_name"), localStorage.getItem("p_rc"));
+    isAdminUser = (uEmail === ADMIN_EMAIL);
+    await enterDash(localStorage.getItem("p_name"), localStorage.getItem("p_rc"));
     try {
       let user = await sbRpc("rpc_login", { p_email: uEmail, p_password: uPassSaved });
-      loadUserData(user);
+      await loadUserData(user);
     } catch (err) {}
+  } else if (uEmail && !uPassSaved) {
+    document.getElementById("uMail").value = uEmail;
   }
 })();
+
 async function loadNetStats() {
   try {
     let st = await sbRpc("rpc_network_stats");
@@ -1616,11 +2050,13 @@ async function loadNetStats() {
 loadNetStats();
 setInterval(loadNetStats, 30000);
 setInterval(upd, 1000);
+
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then(regs => {
     regs.forEach(r => r.unregister());
   });
 }
+
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -1628,6 +2064,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   let btn = document.getElementById('instBtn');
   if (btn) btn.style.display = 'block';
 });
+
 async function installPWA() {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
@@ -1640,24 +2077,3 @@ async function installPWA() {
 </script>
 </body>
 </html>
-
-
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-  
-  
-  
-  
-  
-  
-  
-  
