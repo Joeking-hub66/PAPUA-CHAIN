@@ -1280,9 +1280,22 @@ function togNotif() {
   }
 }
 
-function sendPush(title, body) {
-  if (localStorage.getItem("p_notif") === "1" && "Notification" in window && Notification.permission === "granted") {
-    try { new Notification(title, { body: body, icon: "image_fa256936.png" }); } catch (err) {}
+function sendPush(title, body, tag = "papua-notif") {
+  if (localStorage.getItem("p_notif") !== "1") return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({
+      type: "SHOW_NOTIF",
+      title: title,
+      body: body,
+      tag: tag,
+      url: "./"
+    });
+  } else {
+    try {
+      new Notification(title, { body: body, icon: "image_fa256936.png", tag: tag });
+    } catch (err) {}
   }
 }
 
@@ -2053,7 +2066,56 @@ setInterval(upd, 1000);
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.unregister());
+    regs.forEach(r => r.async function checkSmartReminders() {
+  if (!uEmail || localStorage.getItem("p_notif") !== "1") return;
+  const now = Date.now();
+
+  // 1. Peringatan Daily Check-in Siap Diklaim (1x per 12 jam)
+  const lastCheckinRemind = parseInt(localStorage.getItem("p_rem_chk")) || 0;
+  if ((now - lt) >= 86400000 && (now - lastCheckinRemind) >= 43200000) {
+    localStorage.setItem("p_rem_chk", now);
+    sendPush(
+      "📅 Daily Check-in Siap!",
+      "Klaim +15.0000 $PAPUA Point hari ini agar streak 30 hari KYC Anda tidak terputus!",
+      "papua-checkin"
+    );
+  }
+
+  // 2. Peringatan Tugas Iklan & Spin Menganggur (1x per 6 jam)
+  const lastTaskRemind = parseInt(localStorage.getItem("p_rem_tsk")) || 0;
+  const adDone = getAdTaskCountNow();
+  if (adDone < 10 && (now - lastTaskRemind) >= 21600000) {
+    localStorage.setItem("p_rem_tsk", now);
+    sendPush(
+      "⚡ Tugas Harian Masih Tersedia (" + adDone + "/10)",
+      "Selesaikan Watch Ad Task (+25 $PAPUA/iklan) & Lucky Spin gratis Anda sekarang!",
+      "papua-tasks"
+    );
+  }
+
+  // 3. Cek Announcement Baru dari Admin di Supabase
+  try {
+    let latest = await sbFetch("announcements?select=id,title,body&order=id.desc&limit=1");
+    if (Array.isArray(latest) && latest.length > 0) {
+      let ann = latest[0];
+      let seenId = parseInt(localStorage.getItem("p_last_ann_id")) || 0;
+      if (ann.id > seenId) {
+        localStorage.setItem("p_last_ann_id", ann.id);
+        document.getElementById("newsDot").style.display = "block";
+        if (seenId > 0) {
+          sendPush("📢 " + ann.title, ann.body, "papua-news-" + ann.id);
+        }
+      }
+    }
+  } catch (err) {}
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+setTimeout(checkSmartReminders, 5000);
+setInterval(checkSmartReminders, 60000);
+);
   });
 }
 
