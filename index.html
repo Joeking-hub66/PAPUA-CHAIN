@@ -1747,7 +1747,6 @@ async function importWeb3Wallet() {
   }
 }
 
-let cachedOnChainPapua = "0";
 async function loadOnChainBalances() {
   let seed = await getDecryptedSeed();
   let targetAddr = "";
@@ -1852,7 +1851,6 @@ async function sendP2P() {
   btn.disabled = false;
   btn.innerText = "Send $PAPUA Point Now";
 }
-
 async function loadRank() {
   let box = document.getElementById("rankList");
   try {
@@ -1908,7 +1906,6 @@ async function adminSendOnChain() {
   btn.disabled = false;
   btn.innerText = "💸 Kirim Token On-Chain Sekarang";
 }
-
 async function loadAdmin() {
   try {
     let all = await sbRpc("rpc_admin_get_data", { p_admin_email: uEmail, p_admin_password: uPassSaved });
@@ -1930,7 +1927,6 @@ async function loadAdmin() {
     }
   } catch (err) { showNotif("Admin Error", err.message); }
 }
-
 async function setKycUser(targetEmail, status) {
   try {
     await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_kyc_status: status });
@@ -1938,7 +1934,6 @@ async function setKycUser(targetEmail, status) {
     loadAdmin();
   } catch (err) { showNotif("Error", err.message); }
 }
-
 async function postNews() {
   let title = document.getElementById("admTitle").value.trim();
   let msg = document.getElementById("admBody").value.trim();
@@ -1968,7 +1963,6 @@ function chkKyc() {
     document.getElementById("kycBtn").innerText = "Submit KYC Application";
   }
 }
-
 async function subKyc() {
   if (!myWl) return showNotif("Wallet Required", "Please bind your BSC Wallet in the Wallet menu first!");
   if (st < 30) return showNotif("30-Day Check-in Required", "You have completed " + st + "/30 days. Keep checking in daily until 30 days!");
@@ -1979,28 +1973,23 @@ async function subKyc() {
     showNotif("KYC Submitted!", "Your KYC application is now awaiting manual approval from Admin.");
   } catch (err) { showNotif("Error", err.message); }
 }
-
 function cpRef() {
   navigator.clipboard.writeText(document.getElementById("refIn").value);
   showNotif("Link Copied", "Your Referral Link has been copied! Invite 3-5 friends to unlock KYC & earn +100 $PAPUA each.");
 }
-
 function swapUsdt() {
   showNotif("Swap Coming Soon", "Swap $PAPUA to USDT liquidity pool will open automatically at Mainnet TGE!");
 }
-
 function setMaxSwap() {
   let maxPts = Math.floor(b * 10000) / 10000;
   document.getElementById("swPtIn").value = maxPts > 0 ? maxPts.toFixed(4) : "";
   calcSwapPt();
 }
-
 function calcSwapPt() {
   let pts = parseFloat(document.getElementById("swPtIn").value) || 0;
   let est = pts / 500;
   document.getElementById("swPreview").innerText = "You will receive: " + est.toFixed(4) + " $PAPUA Token";
 }
-
 async function doSwapPoint() {
   let pts = parseFloat(document.getElementById("swPtIn").value);
   let btn = document.getElementById("bSwapPt");
@@ -2034,7 +2023,7 @@ async function doSwapPoint() {
     document.getElementById("uMail").value = uEmail;
   }
 })();
-
+let cachedOnChainPapua = "0";
 async function loadNetStats() {
   try {
     let st = await sbRpc("rpc_network_stats");
@@ -2047,14 +2036,11 @@ async function loadNetStats() {
 loadNetStats();
 setInterval(loadNetStats, 30000);
 setInterval(upd, 1000);
-
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.getRegistrations().then(regs => {
     regs.forEach(r => r.async function checkSmartReminders() {
   if (!uEmail || localStorage.getItem("p_notif") !== "1") return;
   const now = Date.now();
-
-  // 1. Peringatan Daily Check-in Siap Diklaim (1x per 12 jam)
   const lastCheckinRemind = parseInt(localStorage.getItem("p_rem_chk")) || 0;
   if ((now - lt) >= 86400000 && (now - lastCheckinRemind) >= 43200000) {
     localStorage.setItem("p_rem_chk", now);
@@ -2064,8 +2050,6 @@ if ("serviceWorker" in navigator) {
       "papua-checkin"
     );
   }
-
-  // 2. Peringatan Tugas Iklan & Spin Menganggur (1x per 6 jam)
   const lastTaskRemind = parseInt(localStorage.getItem("p_rem_tsk")) || 0;
   const adDone = getAdTaskCountNow();
   if (adDone < 10 && (now - lastTaskRemind) >= 21600000) {
@@ -2076,8 +2060,6 @@ if ("serviceWorker" in navigator) {
       "papua-tasks"
     );
   }
-
-  // 3. Cek Announcement Baru dari Admin di Supabase
   try {
     let latest = await sbFetch("announcements?select=id,title,body&order=id.desc&limit=1");
     if (Array.isArray(latest) && latest.length > 0) {
