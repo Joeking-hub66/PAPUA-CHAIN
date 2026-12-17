@@ -230,7 +230,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   </div>
   <div class="w3-box">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <b style="font-size:13px;color:#fde047">🔐 Papua Web3 Wallet (Non-Custodial)</b>
+      <b style="font-size:13px;color:#fde047">🔐 $PAPUA Web3 Wallet (Non-Custodial)</b>
       <button onclick="loadOnChainBalances()" style="border:1px solid #fde047;background:rgba(253,224,71,.15);color:#fde047;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:700;cursor:pointer">🔄 Refresh BSC</button>
     </div>
     <div id="w3NoWallet" style="margin-top:8px">
@@ -269,9 +269,9 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 <div class="pnl subpage" id="p-receive">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tRcvTitle">📥 Receive $PAPUA (P2P Instant Transfer)</b>
+    <b style="font-size:14px;color:#0369a1" id="tRcvTitle">📥 Receive $PAPUA Point (P2P Instant Transfer)</b>
   </div>
-  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tRcvDesc">Share your Papua Receive ID below to receive $PAPUA directly:</p>
+  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tRcvDesc">Share your $PAPUA Point Receive ID below to receive $PAPUA Point directly:</p>
   <input id="rcvId" readonly style="font-weight:800;text-align:center;color:#0369a1;background:#f0f9ff;font-size:14px">
   <button class="btn" id="bCpRcv" onclick="cpRcv()">Copy Receive ID</button>
   <button class="btn" id="bRefBal" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="refreshBal()">🔄 Refresh Balance & History</button>
@@ -478,7 +478,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Admin Control & KYC Panel</span><span>›</span>
     </button>
     <button class="mitem" id="adTaskBtn" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857" onclick="doAdTask()">
-      <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> <span id="tAdTask">Watch Ad Task (+25 $PAPUA)</span></span><span class="mbadge on" id="adTaskBadge">0 / 10</span>
+      <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> <span id="tAdTask">Watch Ad Task (+25 $PAPUA Point)</span></span><span class="mbadge on" id="adTaskBadge">0 / 10</span>
     </button>
     <button class="mitem" onclick="togNotif()">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> <span id="tMineRem">Mining Reminder (+0.3 $PAPUA)</span></span><span class="mbadge" id="nBadge">OFF</span>
@@ -490,7 +490,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <span id="tProfStk">$PAPUA Staking Vault</span></span><span>›</span>
     </button>
     <button class="mitem" onclick="closeProf();sw('send');loadTxHistory()">
-      <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> <span id="tProfSnd">Send $PAPUA (P2P)</span></span><span>›</span>
+      <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> <span id="tProfSnd">Send $PAPUA Point (P2P)</span></span><span>›</span>
     </button>
     <div class="mitem" style="cursor:default">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> <span id="tLangMenu">Language</span></span>
@@ -516,7 +516,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <div class="mcard">
     <img src="image_fa256936.png" class="ntf-ico">
     <h3 style="color:#0369a1;margin-bottom:6px" id="tMineSpon">⛏️ Mining Sponsor</h3>
-    <p style="font-size:12px;color:#334155;margin-bottom:12px" id="tMineSponDesc">Watch sponsor to boost your 12-hour mining session (+0.0025 $PAPUA/sec)!</p>
+    <p style="font-size:12px;color:#334155;margin-bottom:12px" id="tMineSponDesc">Watch sponsor to boost your 12-hour mining session (+0.0025 $PAPUA Point/sec)!</p>
     <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669)" id="bActMine" onclick="startMineNow()">Activate Mining Now</button>
     <button class="btn" style="background:#64748b;margin-top:6px" id="bCancelMine" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
   </div>
@@ -990,7 +990,7 @@ async function doAdTask() {
       let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 25 });
       loadUserData(user);
       updAdTaskUI();
-      showNotif("Ad Reward Claimed!", "Task " + srvAdCnt + "/10 completed! +25.0000 $PAPUA added to your balance!");
+      showNotif("Ad Reward Claimed!", "Task " + srvAdCnt + "/10 completed! +25.0000 $PAPUA Point added to your balance!");
     } catch (err) {
       showNotif("Ad Task Info", err.message);
     }
@@ -1121,7 +1121,7 @@ function upd() {
     document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA Point (+0.0025/s)";
     document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
     document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Point | " + tokBal.toFixed(4) + " $PAPUA Token";
-    if (document.getElementById("swPtBal")) document.getElementById("swPtBal").innerText = b.toFixed(4) + " Point";
+    if (document.getElementById("swPtBal")) document.getElementById("swPtBal").innerText = b.toFixed(4) + " PAPUA Point";
     if (document.getElementById("swTkBal")) document.getElementById("swTkBal").innerText = tokBal.toFixed(4) + " $PAPUA";
   } else {
     document.getElementById("mTag").innerText = "OFFLINE";
@@ -1276,7 +1276,7 @@ async function claim() {
   try {
     let user = await sbRpc("rpc_claim_checkin", { p_email: uEmail, p_password: uPassSaved });
     loadUserData(user);
-    showNotif("Check-in Success!", "Day #" + st + " completed! +15.0000 $PAPUA added to your balance.");
+    showNotif("Check-in Success!", "Day #" + st + " completed! +15.0000 $PAPUA Point added to your balance.");
   } catch (err) {
     document.getElementById("cBtn").disabled = false;
     showNotif("Check-in Info", err.message);
