@@ -552,78 +552,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <div class="sub-hdr" style="justify-content:space-between">
     <div style="display:flex;align-items:center;gap:8px">
       <button class="back-btn" onclick="goHome()">← Kembali</button>
-      <b style="font-size:14px;color:#0369a1" id="tRankTitle">🏆 Top 10 Miners</b>
-    </div>
-    <button onclick="loadRank()" id="bRefRank" style="border:none;background:#e0f2fe;color:#0369a1;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">Refresh</button>
-  </div>
-  <div id="rankList"><p style="font-size:11px;color:#64748b">Loading leaderboard...</p></div>
-</div>
-<div class="pnl subpage" id="p-team">
-  <div class="sub-hdr" style="justify-content:space-between">
-    <div style="display:flex;align-items:center;gap:8px">
-      <button class="back-btn" onclick="goHome()">← Kembali</button>
-      <b style="font-size:14px;color:#0369a1" id="tTeamTitle">👥 Invite Friends</b>
-    </div>
-    <span id="refCntBadge" style="font-size:11px;font-weight:800;color:#0284c7">Invited: 0 / 5</span>
-  </div>
-  <p style="font-size:11px;color:#64748b;margin:4px 0" id="tTeamDesc">Invite 3-5 friends to unlock KYC eligibility & earn +100 $PAPUA per friend:</p>
-  <input id="refIn" readonly style="font-size:12px;color:#0369a1;background:#f0f9ff">
-  <button class="btn" id="bCpRef" onclick="cpRef()">Copy Referral Link</button>
-</div>
-<div class="pnl subpage" id="p-swap">
-  <div class="sub-hdr">
-    <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tSwapTitle">🔄 Swap $PAPUA Point to Token</b>
-  </div>
-  <div class="abox">
-    <div style="display:flex;justify-content:space-between;font-size:11px;color:#bae6fd">
-      <span>Available $PAPUA Point:</span><b id="swPtBal" style="color:#fde047">0.0000 Point</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
-      <span>Converted $PAPUA Token:</span><b id="swTkBal" style="color:#10b981;font-size:14px">0.0000 $PAPUA</b>
-    </div>
-    <div style="font-size:10px;color:#e0f2fe;margin-top:6px;border-top:1px solid rgba(255,255,255,.15);padding-top:4px">
-      Rate: <b>500 $PAPUA Point = 1 $PAPUA Token</b>
-    </div>
-  </div>
-  <div style="position:relative;display:flex;align-items:center">
-    <input id="swPtIn" type="number" step="any" placeholder="Enter $PAPUA Point (Min 500)" oninput="calcSwapPt()" style="padding-right:58px">
-    <button type="button" onclick="setMaxSwap()" style="position:absolute;right:8px;padding:5px 10px;border:none;border-radius:8px;background:#0284c7;color:#fff;font-size:11px;font-weight:800;cursor:pointer">MAX</button>
-  </div>
-  <div id="swPreview" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">You will receive: 0.0000 $PAPUA Token</div>
-  <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
-  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
-  <b style="font-size:13px;color:#0369a1">💵 Swap $PAPUA Token to USDT</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0">USDT liquidity pool will open automatically at Mainnet Token Generation Event (TGE).</p>
-  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bSwap" onclick="swapUsdt()">Swap $PAPUA Token to USDT</button>
-</div>
-<div class="pnl subpage" id="p-admin">
-  <div class="sub-hdr">
-    <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#b45309">👑 PAPUA-CHAIN Admin Control</b>
-  </div>
-  <div class="abox" style="background:linear-gradient(135deg,#78350f,#b45309)">
-    <div style="display:flex;justify-content:space-between;font-size:12px">
-      <span>Total Registered Miners:</span><b id="admUsers">0</b>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
-      <span>Total Mined Supply:</span><b id="admSupply">0.0000 $PAPUA</b>
-    </div>
-  </div>
-  <div class="w3-box" style="margin-bottom:12px">
-    <b style="font-size:12.5px;color:#fde047">🚀 Kirim Token $PAPUA On-Chain (BSC Mainnet)</b>
-    <p style="font-size:10.5px;color:#cbd5e1;margin:3px 0 6px">Kirim token asli $PAPUA langsung dari dompet Web3 Admin ke alamat BEP-20 pengguna:</p>
-    <input id="admTxTo" placeholder="Alamat BSC Penerima (0x...)">
-    <div style="position:relative;display:flex;align-items:center">
-      <input id="admTxAmt" type="number" step="any" placeholder="Jumlah Token $PAPUA (misal: 100.5)" style="padding-right:58px">
-      <button type="button" onclick="setMaxAdminOnChain()" style="position:absolute;right:8px;padding:5px 10px;border:none;border-radius:8px;background:#f59e0b;color:#0f172a;font-size:11px;font-weight:800;cursor:pointer">MAX</button>
-    </div>
-    <button class="btn" id="admSendOnChainBtn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="adminSendOnChain()">💸 Kirim Token On-Chain Sekarang</button>
-    <div id="admTxStatus" style="font-size:10.5px;color:#fde047;margin-top:6px;word-break:break-all"></div>
-  </div>
-  <b style="font-size:12px;color:#0369a1">📢 Post New Announcement</b>
-  <input id="admTitle" placeholder="Announcement Title">
-  <textarea id="admBody" rows="2" placeholder="Write announcement message..."></textarea>
+      <b style="font-size:14px;color:#0369a1" id="tRankTitle">🏆 T
 <div class="mdl" id="profMdl">
   <div class="mcard">
     <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:8px">
