@@ -1746,7 +1746,6 @@ async function importWeb3Wallet() {
     showNotif("Gagal Impor", "12 kata frasa pemulihan tidak valid. Periksa kembali ejaan setiap kata.");
   }
 }
-
 async function loadOnChainBalances() {
   let seed = await getDecryptedSeed();
   let targetAddr = "";
@@ -2036,11 +2035,15 @@ async function loadNetStats() {
 loadNetStats();
 setInterval(loadNetStats, 30000);
 setInterval(upd, 1000);
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.async function checkSmartReminders() {
+
+function setMaxSend() {
+  setMaxP2P();
+}
+
+async function checkSmartReminders() {
   if (!uEmail || localStorage.getItem("p_notif") !== "1") return;
   const now = Date.now();
+
   const lastCheckinRemind = parseInt(localStorage.getItem("p_rem_chk")) || 0;
   if ((now - lt) >= 86400000 && (now - lastCheckinRemind) >= 43200000) {
     localStorage.setItem("p_rem_chk", now);
@@ -2050,6 +2053,7 @@ if ("serviceWorker" in navigator) {
       "papua-checkin"
     );
   }
+
   const lastTaskRemind = parseInt(localStorage.getItem("p_rem_tsk")) || 0;
   const adDone = getAdTaskCountNow();
   if (adDone < 10 && (now - lastTaskRemind) >= 21600000) {
@@ -2060,6 +2064,7 @@ if ("serviceWorker" in navigator) {
       "papua-tasks"
     );
   }
+
   try {
     let latest = await sbFetch("announcements?select=id,title,body&order=id.desc&limit=1");
     if (Array.isArray(latest) && latest.length > 0) {
@@ -2081,9 +2086,6 @@ if ("serviceWorker" in navigator) {
 }
 setTimeout(checkSmartReminders, 5000);
 setInterval(checkSmartReminders, 60000);
-);
-  });
-}
 
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
