@@ -20,7 +20,8 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;user-select:none}
 body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_fa256936.png') center/cover no-repeat fixed;color:#f8fafc;min-height:100vh;padding-bottom:105px}
-.splash-scr{position:fixed;inset:0;z-index:20000;background:#031222;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .9s ease,visibility .9s ease}
+.splash-scr{position:fixed;inset:0;z-index:20000;background:#031222;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;animation:autoHideSplash 0.6s ease 3.4s forwards}
+@keyframes autoHideSplash{to{opacity:0;visibility:hidden;pointer-events:none}}
 .splash-scr.hide{opacity:0;visibility:hidden;pointer-events:none}
 .raja-bg{position:absolute;inset:-8%;background:linear-gradient(180deg,rgba(3,18,34,.15),rgba(3,18,34,.55)),url('raja-ampat.jpg') center/cover no-repeat;animation:rajaPan 7s ease-in-out forwards}
 @keyframes rajaPan{0%{transform:scale(1) translate(0,0)}50%{transform:scale(1.12) translate(-2%,-1%)}100%{transform:scale(1.18) translate(1%,-2%)}}
