@@ -486,7 +486,6 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" style="background:linear-gradient(135deg,#0284c7,#0369a1);font-size:13px" id="bGotIt" onclick="closeNotif()">OK, Got It</button>
   </div>
 </div>
-<!-- BAGIAN 13 / 26 -->
   <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tSndDesc">Transfer $PAPUA Point instantly using the recipient's Receive ID:</p>
   <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
   <div style="position:relative;display:flex;align-items:center">
@@ -515,7 +514,6 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <button class="btn" id="stkBtn" onclick="doStake()">🔒 Lock & Stake (+5% Bonus)</button>
   <button class="btn" id="unstkBtn" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="claimStake()" disabled>Claim Principal + 5% Reward</button>
 </div>
-<!-- BAGIAN 14 / 26 -->
 <div class="pnl subpage" id="p-spin" style="text-align:center">
   <div class="sub-hdr" style="text-align:left">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
@@ -542,7 +540,6 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="back-btn" onclick="goHome()">← Kembali</button>
     <b style="font-size:14px;color:#0369a1" id="tKycTitle">🛡️ KYC Eligibility Verification</b>
   </div>
-  <!-- BAGIAN 15 / 26 -->
   <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tKycDesc">Complete all requirements below to apply for Mainnet KYC:</p>
   <div class="krow"><span id="tKyc1">1. Active Miner Account</span><span style="color:#059669"><b id="tComp">Completed</b></span></div>
   <div class="krow"><span id="tKyc2">2. BSC Wallet Bound</span><b id="kWl" style="color:#dc2626">Required</b></div>
@@ -600,7 +597,6 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <p style="font-size:11px;color:#64748b;margin:4px 0">USDT liquidity pool will open automatically at Mainnet Token Generation Event (TGE).</p>
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bSwap" onclick="swapUsdt()">Swap $PAPUA Token to USDT</button>
 </div>
-<!-- BAGIAN 16 / 26 -->
 <div class="pnl subpage" id="p-admin">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
@@ -644,7 +640,6 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
   <div class="ad-lbl">Sponsored Partner</div>
   <div id="adContainer2" style="width:320px;max-width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:10px;color:#94a3b8"></div>
 </div>
-<!-- BAGIAN 17 / 26 -->
 <div class="nav">
   <div class="nit on" onclick="sw('airdrop',this)">
     <svg class="svg-sm" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -688,7 +683,6 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" style="background:linear-gradient(135deg,#0284c7,#0369a1);font-size:13px" id="bGotIt" onclick="closeNotif()">OK, Got It</button>
   </div>
 </div>
-<!-- BAGIAN 18 / 26 -->
 <div class="mdl" id="profMdl">
   <div class="mcard">
     <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:8px">
@@ -750,7 +744,6 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bReopenAd" onclick="window.open(AD_LINK,'_blank')">🔗 Re-open Sponsor Page</button>
   </div>
 </div>
-<!-- BAGIAN 19 / 26 -->
 <script>
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
@@ -764,14 +757,12 @@ const ERC20_ABI = [
   "function decimals() view returns (uint8)",
   "function transfer(address to, uint256 amount) returns (bool)"
 ];
-
 let mode = "in";
 let curLang = localStorage.getItem("p_lang") || "en";
 let uEmail = localStorage.getItem("p_em") || "";
 let uPassSaved = sessionStorage.getItem("p_sess_k") || "";
 let isAdminUser = false;
 let decryptedSeedCache = "";
-
 let b = parseFloat(localStorage.getItem("pb")) || 0;
 let pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
 let e = parseInt(localStorage.getItem("pe")) || 0;
@@ -850,7 +841,6 @@ async function decryptSeedPhrase(storedData, secret) {
     return "";
   }
 }
-  <!-- BAGIAN 20 / 26 -->
 function getDeviceFingerprint() {
   let saved = localStorage.getItem("p_dev_fp");
   if (saved && saved.length >= 12) return saved;
@@ -1020,7 +1010,6 @@ const I18N = {
     adTask:"Manood ng Ad Task (+25 $PAPUA)", logout:"Mag-log Out", home:"TAHANAN", top10:"TOP 10", team:"KOPONAN", swap:"PALITAN"
   }
 };
-  <!-- BAGIAN 21 / 26 -->
 function setLang(l) {
   curLang = I18N[l] ? l : "en";
   localStorage.setItem("p_lang", curLang);
@@ -1109,7 +1098,6 @@ async function sbRpc(fnName, params = {}) {
   if (!res.ok) throw new Error(data.message || data.hint || "Server rejected request");
   return data;
   }
-  <!-- BAGIAN 22 / 26 -->
 function setMode(m) {
   mode = m;
   let t = I18N[curLang] || I18N.en;
@@ -1252,7 +1240,6 @@ async function enterDash(nm, rc) {
   await initWeb3WalletUI();
   updNotifUI(); upd(); chk(); chkKyc(); updStakeUI(); updSpinUI(); updAdTaskUI();
   }
-  <!-- BAGIAN 23 / 26 -->
 function doLogout() {
   localStorage.removeItem("p_em");
   localStorage.removeItem("p_pw");
@@ -1499,7 +1486,6 @@ function upd() {
     }
   }
   }
-  <!-- BAGIAN 24 / 26 -->
 function updStakeUI() {
   document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
   let inWrap = document.getElementById("stkInWrap");
@@ -1700,7 +1686,6 @@ async function initWeb3WalletUI() {
   }
 }
 
-  <!-- BAGIAN 25 / 26 -->
 function toggleImportBox() {
   let box = document.getElementById("w3ImportBox");
   box.style.display = box.style.display === "none" ? "block" : "none";
@@ -1882,7 +1867,6 @@ async function loadRank() {
     }
   } catch (err) { box.innerHTML = `<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>`; }
   }
-  <!-- BAGIAN 26A (PARUH PERTAMA) -->
 async function adminSendOnChain() {
   if (!isAdminUser) return;
   let toAddr = document.getElementById("admTxTo").value.trim();
@@ -1966,7 +1950,6 @@ async function postNews() {
     showNotif("Published!", "Announcement is now live for all miners!");
   } catch (err) { showNotif("Error", err.message); }
   }
-  <!-- BAGIAN 26B (PENUTUP TERAKHIR) -->
 function chkKyc() {
   document.getElementById("kWl").innerHTML = myWl ? `<span style="color:#059669">Bound</span>` : `<span style="color:#dc2626">Required</span>`;
   document.getElementById("kSt").innerHTML = st >= 30 ? `<span style="color:#059669">${st} / 30 Days</span>` : `<span style="color:#dc2626">${st} / 30 Days</span>`;
