@@ -1434,8 +1434,12 @@ async function doAdTask() {
   let cnt = getAdTaskCountNow();
   if (cnt >= 10) return showNotif("Daily Task Completed", "Daily limit reached! You have completed 10/10 ad tasks today (+100 $PAPUA).");
   closeProf();
+  let adWin = isAdminUser ? null : window.open(AD_LINK, "_blank");
   let okNet = await checkNetworkIntegrity();
-  if (!okNet) return;
+  if (!okNet) {
+    if (adWin && !adWin.closed) adWin.close();
+    return;
+  }
   playAd10Sec(async () => {
     try {
       let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 10 });
@@ -1445,7 +1449,7 @@ async function doAdTask() {
     } catch (err) {
       showNotif("Ad Task Info", err.message);
     }
-  });
+  }, adWin);
 }
 async function editAcc() {
   let cur = localStorage.getItem("p_name") || "";
@@ -1483,26 +1487,38 @@ function clkM() {
   document.getElementById("tMineSponDesc").innerText = "Watch sponsor to boost your 12-hour mining session (+" + curRate + " $PAPUA Point/sec)!";
   document.getElementById("adMdl").style.display = "flex";
 }
-function playAd10Sec(onFinishCallback) {
+function playAd10Sec(onFinishCallback, existingWin = null) {
   if (isAdminUser) {
     onFinishCallback();
     return;
   }
-  let adWin = null;
-  try { adWin = window.open(AD_LINK, "_blank"); } catch (err) {}
+  let adWin = existingWin;
+  if (!adWin) {
+    try { adWin = window.open(AD_LINK, "_blank"); } catch (err) {}
+  }
   let mdl = document.getElementById("watchAdMdl");
   let timerEl = document.getElementById("adTimerTxt");
   let subEl = document.getElementById("adSubTxt");
   let sec = 10;
   let wasHidden = false;
+  let popBlocked = (!adWin || adWin.closed);
   timerEl.innerText = sec + "s";
   timerEl.style.color = "#dc2626";
-  subEl.innerText = "Keep sponsor tab open for 10 full seconds. Do not close the ad window early!";
+  subEl.innerText = popBlocked
+    ? "Pop-up diblokir browser! Tekan tombol oranye 'Re-open Sponsor Page' di bawah untuk memulai 10 detik."
+    : "Keep sponsor tab open for 10 full seconds. Do not close the ad window early!";
   mdl.style.display = "flex";
   let iv = setInterval(() => {
+    if (document.hidden) {
+      wasHidden = true;
+      popBlocked = false;
+    }
+    if (popBlocked && !wasHidden) {
+      timerEl.innerText = "10s (Paused)";
+      return;
+    }
     let tabOpen = document.hidden || (adWin && !adWin.closed);
-    if (document.hidden) wasHidden = true;
-    if (!tabOpen) {
+    if (!tabOpen && !wasHidden) {
       clearInterval(iv);
       mdl.style.display = "none";
       showNotif("Sponsor Closed Early", "Sponsor window was closed before 10 seconds finished. Reward canceled!");
@@ -1529,10 +1545,15 @@ function playAd10Sec(onFinishCallback) {
     }
   }, 1000);
 }
+
 async function startMineNow() {
   document.getElementById("adMdl").style.display = "none";
+  let adWin = isAdminUser ? null : window.open(AD_LINK, "_blank");
   let okNet = await checkNetworkIntegrity();
-  if (!okNet) return;
+  if (!okNet) {
+    if (adWin && !adWin.closed) adWin.close();
+    return;
+  }
   playAd10Sec(async () => {
     try {
       let user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
@@ -1543,8 +1564,8 @@ async function startMineNow() {
     } catch (err) {
       showNotif("Mining Info", err.message);
     }
-  });
-  }
+  }, adWin);
+}
   function syncLocalOnly() {
   localStorage.setItem("pb", b);
   localStorage.setItem("p_mine", pendingMine);
@@ -1778,9 +1799,13 @@ async function doSpin(isAdSpin) {
     }
   };
   if (isAdSpin) {
+    let adWin = isAdminUser ? null : window.open(AD_LINK, "_blank");
     let okNet = await checkNetworkIntegrity();
-    if (!okNet) return;
-    playAd10Sec(runWheel);
+    if (!okNet) {
+      if (adWin && !adWin.closed) adWin.close();
+      return;
+    }
+    playAd10Sec(runWheel, adWin);
   } else {
     runWheel();
   }
