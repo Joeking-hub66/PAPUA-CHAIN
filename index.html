@@ -803,7 +803,7 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
 async function checkNetworkIntegrity() {
   if (isAdminUser) return true;
   try {
-    await fetchWithTimeout("https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6", { mode: "no-cors", cache: "no-store" }, 3500);
+    await fetchWithTimeout("https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6/invoke.js", { mode: "no-cors", cache: "no-store" }, 3500);
   } catch (err) {
     if (err.name !== "AbortError") {
       showNotif("AdBlock / Private DNS Detected", "Please disable AdBlock or Private DNS (AdGuard / NextDNS) so sponsor ads can be verified.");
@@ -1358,7 +1358,7 @@ async function enterDash(nm, rc) {
       };
       let s = document.createElement("script");
       s.setAttribute("data-cfasync", "false");
-      s.src = "https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6";
+      s.src = "https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6/invoke.js";
       document.getElementById("adContainer").appendChild(s);
     }
   }
