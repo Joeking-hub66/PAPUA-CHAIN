@@ -542,6 +542,9 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="mitem" onclick="closeProf();sw('send');loadTxHistory()">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> <span id="tProfSnd">Send $PAPUA Point (P2P)</span></span><span>›</span>
     </button>
+        <button class="mitem" style="background:#f0f9ff;border-color:#bae6fd;color:#0369a1" onclick="closeProf();document.getElementById('roadMdl').style.display='flex'">
+      <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> <span>Tokenomics & Roadmap</span></span><span>›</span>
+        </button>
     <div class="mitem" style="cursor:default">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> <span id="tLangMenu">Language</span></span>
       <select id="langProf" onchange="setLang(this.value)" style="border:none;background:#e0f2fe;color:#0369a1;font-weight:800;font-size:11px;padding:4px 8px;border-radius:8px;cursor:pointer;outline:none">
@@ -580,6 +583,37 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bReopenAd" onclick="window.open(AD_LINK,'_blank')">🔗 Re-open Sponsor Page</button>
   </div>
 </div>
+  <div class="mdl" id="roadMdl">
+  <div class="mcard" style="text-align:left">
+    <div style="text-align:center">
+      <img src="image_fa256936.png" class="ntf-ico">
+      <h3 style="color:#0369a1;font-size:16px;margin-bottom:4px">💎 $PAPUA Tokenomics & Roadmap</h3>
+      <p style="font-size:10.5px;color:#64748b;margin-bottom:10px">BNB Smart Chain (BEP-20) • Max Supply: 1,000,000,000</p>
+    </div>
+    <div class="news-item">
+      <b style="font-size:11.5px;color:#0369a1">📊 Tokenomics & Allocation (1B Supply)</b>
+      <p style="font-size:10.5px;color:#334155;margin-top:3px;line-height:1.45">
+        • <b>45% Miner & KYC Rewards:</b> 450,000,000 $PAPUA<br>
+        • <b>35% DEX Liquidity Pool:</b> 350,000,000 $PAPUA<br>
+        • <b>10% Ecosystem & Marketing:</b> 100,000,000 $PAPUA<br>
+        • <b>10% Strategic Burn Reserve:</b> 100,000,000 $PAPUA<br>
+        • <b>Swap & Vesting:</b> 1,000 Point = 1 $PAPUA (30% Unlocked + 70% Vested 30 Days).<br>
+        • <b>Auto-Burn:</b> 10 $PAPUA burned to Dead Wallet per 2x Booster activation.
+      </p>
+      <button onclick="navigator.clipboard.writeText(PAPUA_CA);showNotif('Contract Copied','BSC BEP-20 Contract Address copied!')" style="margin-top:6px;border:none;background:#0284c7;color:#fff;padding:5px 9px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer">📋 Copy Contract (0xb8C6...7777)</button>
+    </div>
+    <div class="news-item" style="border-left-color:#10b981;background:#ecfdf5">
+      <b style="font-size:11.5px;color:#047857">🗺️ Official Roadmap (2026 – 2027)</b>
+      <p style="font-size:10.5px;color:#334155;margin-top:3px;line-height:1.45">
+        • <b>Phase 1 (Nov – Dec 2026 • Completed):</b> BSC Smart Contract deployment, flap.sh launch, Cloud Mining App, & Non-Custodial Web3 Wallet.<br>
+        • <b>Phase 2 (Dec 2026 – Jan 2027 • Active):</b> On-Chain Burn 2x Booster, Referral Speed Boost (+10%/friend), & 30-Day KYC Streak tracking.<br>
+        • <b>Phase 3 (Feb – Mar 2027):</b> First Batch KYC Mainnet Payouts, PancakeSwap Liquidity Expansion (PAPUA/BNB), & Global Community Campaign.<br>
+        • <b>Phase 4 (Apr – Jun 2027):</b> CoinGecko & CoinMarketCap Listing, On-Chain Staking Pools, & CEX Listing Applications.
+      </p>
+    </div>
+    <button class="btn" style="margin-top:8px;background:#64748b" onclick="document.getElementById('roadMdl').style.display='none'">Close</button>
+  </div>
+  </div>
 <script>
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
