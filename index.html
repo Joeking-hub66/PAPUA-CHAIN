@@ -1169,6 +1169,134 @@ function setLang(l) {
   let seedWarn = document.querySelector("#w3SeedView > div:first-child");
   if (seedWarn) seedWarn.innerText = t.w3SeedWarn;
   setTxt("wSaved", t.w3RegLbl + (myWl || t.w3NotSet));
+    const EXT_TR = {
+    "Tokenomics & Roadmap": { id:"Tokenomics & Peta Jalan", fr:"Tokenomics & Feuille de route", zh:"代币经济与路线图", ja:"トケノミクスとロードマップ", th:"โทเคโนมิกส์และแผนงาน", vi:"Tokenomics & Lộ trình", sg:"Tokenomics & Roadmap", tl:"Tokenomics at Roadmap" },
+    "$PAPUA Staking Vault": { id:"Brankas Staking $PAPUA", fr:"Coffre Staking $PAPUA", zh:"$PAPUA 质押金库", ja:"$PAPUA ステーキング金庫", th:"ตู้นิรภัย Staking $PAPUA", vi:"Kho Staking $PAPUA", sg:"$PAPUA Staking Vault", tl:"$PAPUA Staking Vault" },
+    "Send $PAPUA Point (P2P)": { id:"Kirim $PAPUA Point (P2P)", fr:"Envoyer $PAPUA Point (P2P)", zh:"发送 $PAPUA 积分 (P2P)", ja:"$PAPUA ポイント送金 (P2P)", th:"ส่ง $PAPUA Point (P2P)", vi:"Gửi $PAPUA Point (P2P)", sg:"Send $PAPUA Point (P2P)", tl:"Magpadala ng $PAPUA (P2P)" },
+    "🔥 2x Mining Speed Booster (Burn)": { id:"🔥 Booster Kecepatan Mining 2x (Burn)", fr:"🔥 Booster Minage 2x (Burn)", zh:"🔥 2倍挖矿速度加速器 (销毁)", ja:"🔥 マイニング速度2倍ブースター", th:"🔥 ตัวเร่งความเร็วขุด 2 เท่า (เผาเหรียญ)", vi:"🔥 Tăng Tốc Đào 2x (Đốt Token)", sg:"🔥 2x Mining Speed Booster (Burn)", tl:"🔥 2x Mining Speed Booster (Burn)" },
+    "🔥 Burn 10 $PAPUA & Aktifkan 2x Speed (7 Hari)": { en:"🔥 Burn 10 $PAPUA & Activate 2x Speed (7 Days)", id:"🔥 Burn 10 $PAPUA & Aktifkan 2x Speed (7 Hari)", fr:"🔥 Brûler 10 $PAPUA & Activer 2x (7 Jours)", zh:"🔥 销毁 10 $PAPUA 激活2倍速 (7天)", ja:"🔥 10 $PAPUA をバーンして2倍速有効化 (7日間)", th:"🔥 เผา 10 $PAPUA เพื่อเปิดความเร็ว 2x (7 วัน)", vi:"🔥 Đốt 10 $PAPUA & Kích hoạt 2x (7 Ngày)", sg:"🔥 Burn 10 $PAPUA & Activate 2x Speed (7 Days)", tl:"🔥 Sunugin ang 10 $PAPUA para sa 2x Speed (7 Araw)" },
+    "🚀 Referral Mining Speed Bonus": { id:"🚀 Bonus Kecepatan Mining Referral", fr:"🚀 Bonus Vitesse Minage Parrainage", zh:"🚀 推荐挖矿速度奖励", ja:"🚀 紹介マイニング速度ボーナス", th:"🚀 โบนัสความเร็วการขุดจากการแนะนำ", vi:"🚀 Thưởng Tốc Độ Đào Giới Thiệu", sg:"🚀 Referral Mining Speed Bonus", tl:"🚀 Bonus sa Bilis ng Pagmimina sa Referral" },
+    "💬 Share WhatsApp": { id:"💬 Bagikan ke WhatsApp", fr:"💬 Partager WhatsApp", zh:"💬 分享至 WhatsApp", ja:"💬 WhatsAppで共有", th:"💬 แชร์ไปยัง WhatsApp", vi:"💬 Chia sẻ WhatsApp", sg:"💬 Share WhatsApp", tl:"💬 I-share sa WhatsApp" },
+    "✈️ Share Telegram": { id:"✈️ Bagikan ke Telegram", fr:"✈️ Partager Telegram", zh:"✈️ 分享至 Telegram", ja:"✈️ Telegramで共有", th:"✈️ แชร์ไปยัง Telegram", vi:"✈️ Chia sẻ Telegram", sg:"✈️ Share Telegram", tl:"✈️ I-share sa Telegram" },
+    "Available $PAPUA Point:": { id:"Saldo $PAPUA Point Tersedia:", fr:"Points $PAPUA Disponibles :", zh:"可用 $PAPUA 积分：", ja:"利用可能な $PAPUA ポイント：", th:"คะแนน $PAPUA ที่ใช้ได้:", vi:"Điểm $PAPUA Khả Dụng:", sg:"Available $PAPUA Point:", tl:"Available na $PAPUA Point:" },
+    "Unlocked $PAPUA Token (30%):": { id:"Token $PAPUA Cair (30%):", fr:"Jetons $PAPUA Débloqués (30%) :", zh:"已解锁 $PAPUA 代币 (30%)：", ja:"ロック解除済みトークン (30%)：", th:"โทเคน $PAPUA ที่ปลดล็อก (30%):", vi:"Token $PAPUA Mở Khóa (30%):", sg:"Unlocked $PAPUA Token (30%):", tl:"Naka-unlock na Token (30%):" },
+    "Vesting Locked (70% • 30 Days):": { id:"Terkunci Vesting (70% • 30 Hari):", fr:"Verrouillé Vesting (70% • 30 Jours) :", zh:"锁仓释放中 (70% • 30天)：", ja:"ベスティングロック中 (70% • 30日)：", th:"ล็อก Vesting (70% • 30 วัน):", vi:"Khóa Vesting (70% • 30 Ngày):", sg:"Vesting Locked (70% • 30 Days):", tl:"Naka-lock na Vesting (70% • 30 Araw):" },
+    "💵 Trade $PAPUA Token on DEX (BSC)": { id:"💵 Trading Token $PAPUA di DEX (BSC)", fr:"💵 Trader le Jeton $PAPUA sur DEX (BSC)", zh:"💵 在 DEX (BSC) 交易 $PAPUA 代币", ja:"💵 DEX (BSC) で $PAPUA を取引", th:"💵 เทรดโทเคน $PAPUA บน DEX (BSC)", vi:"💵 Giao dịch Token $PAPUA trên DEX (BSC)", sg:"💵 Trade $PAPUA Token on DEX (BSC)", tl:"💵 I-trade ang $PAPUA Token sa DEX (BSC)" },
+    "⛓️ Live On-Chain BSC Activity": { id:"⛓️ Aktivitas On-Chain BSC Langsung", fr:"⛓️ Activité On-Chain BSC en Direct", zh:"⛓️ BSC 链上实时动态", ja:"⛓️ BSC オンチェーンリアルタイム活動", th:"⛓️ กิจกรรม On-Chain BSC สด", vi:"⛓️ Hoạt Động On-Chain BSC Trực Tiếp", sg:"⛓️ Live On-Chain BSC Activity", tl:"⛓️ Live na Aktibidad sa BSC On-Chain" },
+    "Official Ecosystem": { id:"Ekosistem Resmi", fr:"Écosystème Officiel", zh:"官方生态", ja:"公式エコシステム", th:"ระบบนิเวศอย่างเป็นทางการ", vi:"Hệ Sinh Thái Chính Thức", sg:"Official Ecosystem", tl:"Opisyal na Ecosystem" },
+    "💎 $PAPUA Token Live on BSC!": { id:"💎 Token $PAPUA Aktif di BSC!", fr:"💎 Jeton $PAPUA en Direct sur BSC !", zh:"💎 $PAPUA 代币已上线 BSC！", ja:"💎 $PAPUA トークン BSC で稼働中！", th:"💎 โทเคน $PAPUA เปิดใช้งานบน BSC แล้ว!", vi:"💎 Token $PAPUA Đã Lên Sàn BSC!", sg:"💎 $PAPUA Token Live on BSC!", tl:"💎 Live na ang $PAPUA Token sa BSC!" },
+    "Beli atau burn untuk 2x Mining Speed": { en:"Buy or burn for 2x Mining Speed", id:"Beli atau burn untuk 2x Mining Speed", fr:"Achetez ou brûlez pour vitesse 2x", zh:"购买或销毁以获得2倍挖矿速度", ja:"購入またはバーンで採掘速度2倍", th:"ซื้อหรือเผาเพื่อรับความเร็วขุด 2x", vi:"Mua hoặc đốt để nhận tốc độ đào 2x", sg:"Buy or burn for 2x Mining Speed", tl:"Bumili o mag-burn para sa 2x Mining Speed" }
+  };
+  document.querySelectorAll("b, span, button, div").forEach(el => {
+    if (el.children.length === 0) {
+      let raw = el.getAttribute("data-orig-txt") || el.innerText.trim();
+      if (EXT_TR[raw]) {
+        if (!el.getAttribute("data-orig-txt")) el.setAttribute("data-orig-txt", raw);
+        el.innerText = EXT_TR[raw][curLang] || EXT_TR[raw].en || raw;
+      }
+    }
+  });
+    const ROAD_TR = {
+    en: {
+      title: "💎 $PAPUA Tokenomics & Roadmap",
+      sub: "BNB Smart Chain (BEP-20) • Max Supply: 1,000,000,000",
+      t1: "📊 Tokenomics & Allocation (1B Supply)",
+      b1: "• <b>45% Miner & KYC Rewards:</b> 450,000,000 $PAPUA<br>• <b>35% DEX Liquidity Pool:</b> 350,000,000 $PAPUA<br>• <b>10% Ecosystem & Marketing:</b> 100,000,000 $PAPUA<br>• <b>10% Strategic Burn Reserve:</b> 100,000,000 $PAPUA<br>• <b>Swap & Vesting:</b> 1,000 Point = 1 $PAPUA (30% Unlocked + 70% Vested 30 Days).<br>• <b>Auto-Burn:</b> 10 $PAPUA burned to Dead Wallet per 2x Booster activation.",
+      cp: "📋 Copy Contract (0xb8C6...7777)",
+      t2: "🗺️ Official Roadmap (2026 – 2027)",
+      b2: "• <b>Phase 1 (Nov – Dec 2026 • Completed):</b> BSC Smart Contract deployment, flap.sh launch, Cloud Mining App, & Non-Custodial Web3 Wallet.<br>• <b>Phase 2 (Dec 2026 – Jan 2027 • Active):</b> On-Chain Burn 2x Booster, Referral Speed Boost (+10%/friend), & 30-Day KYC Streak tracking.<br>• <b>Phase 3 (Feb – Mar 2027):</b> First Batch KYC Mainnet Payouts, PancakeSwap Liquidity Expansion (PAPUA/BNB), & Global Community Campaign.<br>• <b>Phase 4 (Apr – Jun 2027):</b> CoinGecko & CoinMarketCap Listing, On-Chain Staking Pools, & CEX Listing Applications."
+    },
+    id: {
+      title: "💎 Tokenomics & Peta Jalan $PAPUA",
+      sub: "BNB Smart Chain (BEP-20) • Total Suplai: 1.000.000.000",
+      t1: "📊 Tokenomics & Alokasi (1 Miliar Suplai)",
+      b1: "• <b>45% Hadiah Miner & KYC:</b> 450.000.000 $PAPUA<br>• <b>35% Likuiditas DEX Pool:</b> 350.000.000 $PAPUA<br>• <b>10% Ekosistem & Pemasaran:</b> 100.000.000 $PAPUA<br>• <b>10% Cadangan Burn Strategis:</b> 100.000.000 $PAPUA<br>• <b>Swap & Vesting:</b> 1.000 Point = 1 $PAPUA (30% Cair + 70% Vesting 30 Hari).<br>• <b>Auto-Burn:</b> 10 $PAPUA dibakar ke Dead Wallet setiap aktivasi 2x Booster.",
+      cp: "📋 Salin Kontrak (0xb8C6...7777)",
+      t2: "🗺️ Peta Jalan Resmi (2026 – 2027)",
+      b2: "• <b>Fase 1 (Nov – Des 2026 • Selesai):</b> Peluncuran Smart Contract BSC, rilis di flap.sh, Aplikasi Cloud Mining, & Dompet Web3 Non-Custodial.<br>• <b>Fase 2 (Des 2026 – Jan 2027 • Aktif):</b> Burn On-Chain 2x Booster, Bonus Kecepatan Referral (+10%/teman), & Pelacakan KYC 30 Hari.<br>• <b>Fase 3 (Feb – Mar 2027):</b> Distribusi Mainnet KYC Tahap Pertama, Perluasan Likuiditas PancakeSwap (PAPUA/BNB), & Kampanye Komunitas Global.<br>• <b>Fase 4 (Apr – Jun 2027):</b> Listing CoinGecko & CoinMarketCap, Pool Staking On-Chain, & Pengajuan Listing CEX."
+    },
+    fr: {
+      title: "💎 Tokenomics & Feuille de route $PAPUA",
+      sub: "BNB Smart Chain (BEP-20) • Offre Max : 1 000 000 000",
+      t1: "📊 Tokenomics & Répartition (1 Mrd)",
+      b1: "• <b>45% Récompenses Mineurs & KYC :</b> 450 000 000 $PAPUA<br>• <b>35% Pool de Liquidité DEX :</b> 350 000 000 $PAPUA<br>• <b>10% Écosystème & Marketing :</b> 100 000 000 $PAPUA<br>• <b>10% Réserve de Burn :</b> 100 000 000 $PAPUA<br>• <b>Échange & Vesting :</b> 1 000 Points = 1 $PAPUA (30% Débloqué + 70% Vesting 30 Jours).<br>• <b>Auto-Burn :</b> 10 $PAPUA brûlés par activation Booster 2x.",
+      cp: "📋 Copier le Contrat (0xb8C6...7777)",
+      t2: "🗺️ Feuille de route Officielle (2026 – 2027)",
+      b2: "• <b>Phase 1 (Nov – Déc 2026 • Terminé) :</b> Déploiement contrat BSC, lancement flap.sh, App Cloud Mining & Portefeuille Web3.<br>• <b>Phase 2 (Déc 2026 – Jan 2027 • Actif) :</b> Burn On-Chain Booster 2x, Bonus Parrainage (+10%/ami) & Suivi KYC 30 Jours.<br>• <b>Phase 3 (Fév – Mar 2027) :</b> Premiers paiements Mainnet KYC, Liquidité PancakeSwap (PAPUA/BNB) & Campagne Mondiale.<br>• <b>Phase 4 (Avr – Juin 2027) :</b> Listing CoinGecko & CoinMarketCap, Staking On-Chain & Demandes CEX."
+    },
+    zh: {
+      title: "💎 $PAPUA 代币经济学与路线图",
+      sub: "BNB 智能链 (BEP-20) • 最大供应量：1,000,000,000",
+      t1: "📊 代币分配比例 (10亿总量)",
+      b1: "• <b>45% 矿工与 KYC 奖励：</b> 450,000,000 $PAPUA<br>• <b>35% DEX 流动性池：</b> 350,000,000 $PAPUA<br>• <b>10% 生态与市场推广：</b> 100,000,000 $PAPUA<br>• <b>10% 战略销毁储备：</b> 100,000,000 $PAPUA<br>• <b>兑换与锁仓：</b> 1,000 积分 = 1 $PAPUA (30% 立即解锁 + 70% 30天线性释放)。<br>• <b>自动销毁：</b> 每次激活2倍加速器销毁 10 $PAPUA。",
+      cp: "📋 复制合约地址 (0xb8C6...7777)",
+      t2: "🗺️ 官方路线图 (2026 – 2027)",
+      b2: "• <b>第一阶段 (2026年11-12月 • 已完成)：</b> 部署 BSC 智能合约、上线 flap.sh、云挖矿应用及非托管 Web3 钱包。<br>• <b>第二阶段 (2026年12月-2027年1月 • 进行中)：</b> 链上销毁2倍加速器、推荐加速 (+10%/人) 及 30天 KYC 打卡追踪。<br>• <b>第三阶段 (2027年2-3月)：</b> 首批 KYC 主网代币发放、PancakeSwap 流动性扩展及全球社区推广。<br>• <b>第四阶段 (2027年4-6月)：</b> 上线 CoinGecko 与 CoinMarketCap、链上质押池及申请中心化交易所 (CEX)。"
+    },
+    ja: {
+      title: "💎 $PAPUA トケノミクスとロードマップ",
+      sub: "BNB Smart Chain (BEP-20) • 最大供給量: 1,000,000,000",
+      t1: "📊 トケノミクスと配分 (10億枚)",
+      b1: "• <b>45% マイナー＆KYC報酬:</b> 450,000,000 $PAPUA<br>• <b>35% DEX 流動性プール:</b> 350,000,000 $PAPUA<br>• <b>10% エコシステム＆マーケティング:</b> 100,000,000 $PAPUA<br>• <b>10% 戦略的バーン準備金:</b> 100,000,000 $PAPUA<br>• <b>交換＆ベスティング:</b> 1,000ポイント = 1 $PAPUA (30%即時解除 + 70%30日間ロック)。<br>• <b>自動バーン:</b> 2倍ブースター有効化ごとに10 $PAPUAを焼却。",
+      cp: "📋 コントラクトをコピー (0xb8C6...7777)",
+      t2: "🗺️ 公式ロードマップ (2026 – 2027)",
+      b2: "• <b>フェーズ1 (2026年11-12月 • 完了):</b> BSCコントラクト展開、flap.sh公開、クラウドマイニング＆Web3ウォレット実装。<br>• <b>フェーズ2 (2026年12月-2027年1月 • 進行中):</b> オンチェーンバーン2倍ブースター、紹介速度ボーナス(+10%/人)、30日KYC追跡。<br>• <b>フェーズ3 (2027年2-3月):</b> 第1期KYCメインネット配布、PancakeSwap流動性拡大、グローバルキャンペーン。<br>• <b>フェーズ4 (2027年4-6月):</b> CoinGecko・CMC上場、オンチェーンステーキング、CEX上場申請。"
+    },
+    th: {
+      title: "💎 โทเคโนมิกส์และแผนงาน $PAPUA",
+      sub: "BNB Smart Chain (BEP-20) • อุปทานสูงสุด: 1,000,000,000",
+      t1: "📊 การจัดสรรโทเคน (1 พันล้านเหรียญ)",
+      b1: "• <b>45% รางวัลนักขุดและ KYC:</b> 450,000,000 $PAPUA<br>• <b>35% สภาพคล่อง DEX Pool:</b> 350,000,000 $PAPUA<br>• <b>10% ระบบนิเวศและการตลาด:</b> 100,000,000 $PAPUA<br>• <b>10% สำรองการเผาเหรียญ:</b> 100,000,000 $PAPUA<br>• <b>การแลกและ Vesting:</b> 1,000 Point = 1 $PAPUA (ปลดล็อก 30% + ล็อก 70% 30 วัน)<br>• <b>เผาอัตโนมัติ:</b> เผา 10 $PAPUA ทุกครั้งที่เปิดใช้งานตัวเร่ง 2x",
+      cp: "📋 คัดลอกสัญญา (0xb8C6...7777)",
+      t2: "🗺️ แผนงานอย่างเป็นทางการ (2026 – 2027)",
+      b2: "• <b>เฟส 1 (พ.ย. – ธ.ค. 2026 • เสร็จสิ้น):</b> เปิดตัวสัญญา BSC, เปิดขายบน flap.sh, แอปขุดคลาวด์ และกระเป๋า Web3<br>• <b>เฟส 2 (ธ.ค. 2026 – ม.ค. 2027 • ดำเนินการอยู่):</b> เผาเหรียญเร่งความเร็ว 2x, โบนัสเชิญเพื่อน (+10%/คน) และเช็คอิน KYC 30 วัน<br>• <b>เฟส 3 (ก.พ. – มี.ค. 2027):</b> จ่ายเหรียญ Mainnet รอบแรกสำหรับผู้ผ่าน KYC, ขยายสภาพคล่อง PancakeSwap<br>• <b>เฟส 4 (เม.ย. – มิ.ย. 2027):</b> ลิสต์บน CoinGecko & CoinMarketCap, ระบบ Staking และยื่นลิสต์กระดานเทรด CEX"
+    },
+    vi: {
+      title: "💎 Tokenomics & Lộ trình $PAPUA",
+      sub: "BNB Smart Chain (BEP-20) • Tổng cung tối đa: 1,000,000,000",
+      t1: "📊 Phân bổ Tokenomics (1 Tỷ Token)",
+      b1: "• <b>45% Thưởng Thợ đào & KYC:</b> 450,000,000 $PAPUA<br>• <b>35% Thanh khoản DEX Pool:</b> 350,000,000 $PAPUA<br>• <b>10% Hệ sinh thái & Tiếp thị:</b> 100,000,000 $PAPUA<br>• <b>10% Dự trữ Đốt chiến lược:</b> 100,000,000 $PAPUA<br>• <b>Đổi & Vesting:</b> 1,000 Điểm = 1 $PAPUA (30% Mở khóa + 70% Khóa 30 ngày).<br>• <b>Tự động đốt:</b> Đốt 10 $PAPUA mỗi lần kích hoạt Tăng tốc 2x.",
+      cp: "📋 Sao chép Hợp đồng (0xb8C6...7777)",
+      t2: "🗺️ Lộ trình Chính thức (2026 – 2027)",
+      b2: "• <b>Giai đoạn 1 (Th11 – Th12/2026 • Hoàn thành):</b> Triển khai hợp đồng BSC, ra mắt flap.sh, Ứng dụng đào & Ví Web3.<br>• <b>Giai đoạn 2 (Th12/2026 – Th1/2027 • Đang chạy):</b> Đốt On-Chain Tăng tốc 2x, Thưởng giới thiệu (+10%/bạn) & KYC 30 ngày.<br>• <b>Giai đoạn 3 (Th2 – Th3/2027):</b> Trả thưởng Mainnet đợt 1 cho KYC, Mở rộng thanh khoản PancakeSwap.<br>• <b>Giai đoạn 4 (Th4 – Th6/2027):</b> Niêm yết CoinGecko & CoinMarketCap, Staking On-Chain & Đăng ký sàn CEX."
+    },
+    sg: {
+      title: "💎 $PAPUA Tokenomics & Roadmap",
+      sub: "BNB Smart Chain (BEP-20) • Max Supply: 1,000,000,000",
+      t1: "📊 Tokenomics & Allocation (1B Supply)",
+      b1: "• <b>45% Miner & KYC Rewards:</b> 450,000,000 $PAPUA<br>• <b>35% DEX Liquidity Pool:</b> 350,000,000 $PAPUA<br>• <b>10% Ecosystem & Marketing:</b> 100,000,000 $PAPUA<br>• <b>10% Strategic Burn Reserve:</b> 100,000,000 $PAPUA<br>• <b>Swap & Vesting:</b> 1,000 Point = 1 $PAPUA (30% Unlocked + 70% Vested 30 Days).<br>• <b>Auto-Burn:</b> 10 $PAPUA burned to Dead Wallet per 2x Booster activation.",
+      cp: "📋 Copy Contract (0xb8C6...7777)",
+      t2: "🗺️ Official Roadmap (2026 – 2027)",
+      b2: "• <b>Phase 1 (Nov – Dec 2026 • Completed):</b> BSC Smart Contract deployment, flap.sh launch, Cloud Mining App, & Non-Custodial Web3 Wallet.<br>• <b>Phase 2 (Dec 2026 – Jan 2027 • Active):</b> On-Chain Burn 2x Booster, Referral Speed Boost (+10%/friend), & 30-Day KYC Streak tracking.<br>• <b>Phase 3 (Feb – Mar 2027):</b> First Batch KYC Mainnet Payouts, PancakeSwap Liquidity Expansion (PAPUA/BNB), & Global Community Campaign.<br>• <b>Phase 4 (Apr – Jun 2027):</b> CoinGecko & CoinMarketCap Listing, On-Chain Staking Pools, & CEX Listing Applications."
+    },
+        tl: {
+      title: "💎 $PAPUA Tokenomics at Roadmap",
+      sub: "BNB Smart Chain (BEP-20) • Max Supply: 1,000,000,000",
+      t1: "📊 Tokenomics at Alokasyon (1B Supply)",
+      b1: "• <b>45% Gantimpala sa Miner at KYC:</b> 450,000,000 $PAPUA<br>• <b>35% DEX Liquidity Pool:</b> 350,000,000 $PAPUA<br>• <b>10% Ecosystem at Marketing:</b> 100,000,000 $PAPUA<br>• <b>10% Strategic Burn Reserve:</b> 100,000,000 $PAPUA<br>• <b>Swap at Vesting:</b> 1,000 Point = 1 $PAPUA (30% Unlocked + 70% Vested 30 Araw).<br>• <b>Auto-Burn:</b> 10 $PAPUA sinusunog sa Dead Wallet bawat 2x Booster.",
+      cp: "📋 Kopyahin ang Contract (0xb8C6...7777)",
+      t2: "🗺️ Opisyal na Roadmap (2026 – 2027)",
+      b2: "• <b>Phase 1 (Nob – Dis 2026 • Tapos na):</b> BSC Smart Contract, paglunsad sa flap.sh, Cloud Mining App, at Web3 Wallet.<br>• <b>Phase 2 (Dis 2026 – Ene 2027 • Aktibo):</b> On-Chain Burn 2x Booster, Referral Speed Boost (+10%/kaibigan), at 30-Day KYC tracking.<br>• <b>Phase 3 (Peb – Mar 2027):</b> Unang Batch ng KYC Mainnet Payouts, PancakeSwap Liquidity, at Global Campaign.<br>• <b>Phase 4 (Abr – Hun 2027):</b> CoinGecko at CoinMarketCap Listing, On-Chain Staking, at CEX Applications."
+    }
+  };
+  let rd = ROAD_TR[curLang] || ROAD_TR.en;
+  let rBox = document.getElementById("roadMdl");
+  if (rBox) {
+    let rH3 = rBox.querySelector("h3");
+    let rSub = rBox.querySelector("p");
+    let rItems = rBox.querySelectorAll(".news-item");
+    if (rH3) rH3.innerText = rd.title;
+    if (rSub) rSub.innerText = rd.sub;
+    if (rItems[0]) {
+      rItems[0].querySelector("b").innerText = rd.t1;
+      rItems[0].querySelector("p").innerHTML = rd.b1;
+      rItems[0].querySelector("button").innerText = rd.cp;
+    }
+    if (rItems[1]) {
+      rItems[1].querySelector("b").innerText = rd.t2;
+      rItems[1].querySelector("p").innerHTML = rd.b2;
+    }
+  }
   upd(); chk(); updAdTaskUI(); updBoostUI();
 }
 setTimeout(() => {
