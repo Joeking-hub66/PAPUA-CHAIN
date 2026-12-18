@@ -31,11 +31,12 @@ body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_
 .splash-fill{height:100%;width:0%;background:linear-gradient(90deg,#fde047,#10b981);animation:loadFill 3.2s ease forwards}
 @keyframes loadFill{to{width:100%}}
 .auth-scr{position:fixed;inset:0;background:linear-gradient(rgba(3,18,34,.35),rgba(3,18,34,.65)),url('raja-ampat.jpg') center/cover no-repeat;display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
-.acard{position:relative;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-radius:24px;padding:24px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);border:1.5px solid #fde047}
-.acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;margin-bottom:10px;background:#0f172a}
+.acard{position:relative;background:linear-gradient(160deg,#0f172a,#1e293b);backdrop-filter:blur(10px);border-radius:24px;padding:24px 22px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.75);border:1.5px solid #fde047;color:#f8fafc}
+.acard h2{color:#fde047 !important}
+.acoin{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fde047;margin-bottom:10px;background:#0f172a}
 .lang-sel{padding:5px 8px;border-radius:10px;border:1.5px solid #fde047;background:#0f172a;color:#fde047;font-size:11px;font-weight:700;cursor:pointer;outline:none}
-.tabs{display:flex;background:#f0f2fe;border-radius:12px;padding:4px;margin:16px 0}
-.tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#0369a1}
+.tabs{display:flex;background:rgba(15,23,42,.8);border:1px solid rgba(253,224,71,.3);border-radius:12px;padding:4px;margin:16px 0}
+.tab{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;color:#bae6fd}
 .tab.on{background:#0284c7;color:#fff}
 .top{background:linear-gradient(180deg,rgba(15,23,42,.62),rgba(3,105,161,.72)),url('image_fa256936.png') center/cover no-repeat;padding:14px 16px 68px;border-radius:0 0 34px 34px;color:#fff;border-bottom:2px solid #fde047;box-shadow:0 10px 30px rgba(245,158,11,.25)}
 .hdr{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
@@ -45,62 +46,68 @@ body{background:linear-gradient(rgba(6,24,44,.72),rgba(6,24,44,.86)),url('image_
 .bdg{background:rgba(15,23,42,.55);border:1px solid #fde047;padding:5px 9px;border-radius:12px;text-align:right;backdrop-filter:blur(4px)}
 .bal{position:relative;z-index:2;text-align:center}
 .bnum{font-size:38px;font-weight:900;letter-spacing:-1px;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-.card{position:relative;z-index:3;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);margin:-44px 16px 16px;border-radius:24px;padding:18px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);border:1px solid #fde047}
+.card{position:relative;z-index:3;background:rgba(15,23,42,.92);backdrop-filter:blur(10px);margin:-44px 16px 16px;border-radius:24px;padding:18px 16px;box-shadow:0 12px 30px rgba(0,0,0,.5);border:1px solid rgba(253,224,71,.45)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;text-align:center}
 .it{cursor:pointer;display:flex;flex-direction:column;align-items:center;position:relative}
 .tag{position:absolute;top:-6px;background:#dc2626;color:#fff;font-size:8px;font-weight:800;padding:2px 6px;border-radius:99px;border:1.5px solid #fff;z-index:2}
-.ico{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#ffffff,#e0f2fe);color:#0284c7;display:flex;align-items:center;justify-content:center;margin-bottom:5px;border:1px solid #bae6fd;box-shadow:0 4px 10px rgba(2,132,199,.12)}
+.ico{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#1e293b,#0f172a);color:#38bdf8;display:flex;align-items:center;justify-content:center;margin-bottom:5px;border:1px solid rgba(56,189,248,.35);box-shadow:0 4px 10px rgba(0,0,0,.35)}
 .ico.act{background:linear-gradient(145deg,#10b981,#0284c7);color:#fff;border-color:#fde047}
-.lbl{font-size:11px;font-weight:700;color:#0c4a6e;line-height:1.2}
+.lbl{font-size:11px;font-weight:700;color:#e2e8f0;line-height:1.2}
 .svg-ic{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .svg-sm{width:17px;height:17px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.pnl{background:rgba(255,255,255,.96);backdrop-filter:blur(8px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.3);display:none;color:#0f172a}
+  .pnl{background:rgba(15,23,42,.95);backdrop-filter:blur(12px);margin:0 16px 16px;border-radius:20px;padding:16px;box-shadow:0 10px 25px rgba(0,0,0,.45);display:none;color:#f8fafc;border:1px solid rgba(253,224,71,.35)}
 .pnl.show{display:block}
-.pnl.subpage{position:fixed;inset:0;z-index:250;margin:0;border-radius:0;overflow-y:auto;padding:16px 16px 105px;background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 100%);animation:slidePage .22s ease}
+.pnl.subpage{position:fixed;inset:0;z-index:250;margin:0;border-radius:0;overflow-y:auto;padding:16px 16px 105px;background:linear-gradient(180deg,#061224 0%,#0f172a 100%);color:#f8fafc;animation:slidePage .22s ease}
 @keyframes slidePage{from{opacity:.6;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-.sub-hdr{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1.5px solid #e0f2fe;position:sticky;top:-16px;background:rgba(240,249,255,.96);backdrop-filter:blur(6px);z-index:10;padding-top:4px}
-.back-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:11px;border:1px solid #bae6fd;background:#fff;color:#0369a1;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-  .abox{background:linear-gradient(135deg,#0369a1,#0c4a6e);color:#fff;border-radius:14px;padding:14px;margin:10px 0}
-.w3-box{background:linear-gradient(145deg,#0f172a,#1e293b);color:#f8fafc;border:1.5px solid #fde047;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 20px rgba(15,23,42,.25)}
-.boost-box{background:linear-gradient(145deg,#451a03,#78350f);color:#fef3c7;border:1.5px solid #f59e0b;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 20px rgba(120,53,15,.25)}
+.sub-hdr{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(253,224,71,.25);position:sticky;top:-16px;background:rgba(6,18,36,.95);backdrop-filter:blur(8px);z-index:10;padding-top:4px}
+.sub-hdr b{color:#fde047 !important}
+.back-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:11px;border:1px solid rgba(253,224,71,.45);background:rgba(30,41,59,.9);color:#fde047;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.abox{background:linear-gradient(135deg,#0c4a6e,#0f172a);color:#fff;border:1px solid rgba(56,189,248,.35);border-radius:14px;padding:14px;margin:10px 0}
+.w3-box{background:linear-gradient(145deg,#09111e,#1e293b);color:#f8fafc;border:1.5px solid #fde047;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.boost-box{background:linear-gradient(145deg,#451a03,#78350f);color:#fef3c7;border:1.5px solid #f59e0b;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .seed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
 .seed-word{background:rgba(255,255,255,.08);border:1px solid rgba(253,224,71,.35);border-radius:8px;padding:5px 7px;font-size:11px;font-weight:700;color:#fde047;text-align:left;user-select:text}
-.krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e0f2fe;font-size:12px;color:#0f172a}
-.kyc-card{background:#f8fafc;border:1px solid #bae6fd;border-radius:12px;padding:10px;margin-bottom:8px;font-size:12px;color:#0f172a}
+.krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:12px;color:#e2e8f0}
+.kyc-card{background:rgba(30,41,59,.85);border:1px solid rgba(56,189,248,.3);border-radius:12px;padding:10px;margin-bottom:8px;font-size:12px;color:#f8fafc}
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0;text-align:center}
-.dbox{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:6px 1px;font-size:10px;color:#0369a1}
-.dbox.ok{background:#0284c7;color:#fff;border-color:#0284c7}
+.dbox{background:rgba(30,41,59,.85);border:1px solid rgba(56,189,248,.35);border-radius:8px;padding:6px 1px;font-size:10px;color:#bae6fd}
+.dbox.ok{background:linear-gradient(135deg,#0284c7,#10b981);color:#fff;border-color:#fde047}
 .btn{width:100%;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;margin-top:8px}
-.btn:disabled{background:#cbd5e1;color:#64748b;cursor:not-allowed}
-.mitem{width:100%;padding:12px;border:1px solid #e0f2fe;border-radius:12px;background:#f8fafc;color:#0369a1;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
+.btn:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
+.mitem{width:100%;padding:12px;border:1px solid rgba(253,224,71,.25);border-radius:12px;background:rgba(30,41,59,.9);color:#f8fafc;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
 .mitem-l{display:flex;align-items:center;gap:8px}
-.mbadge{background:#dbeafe;color:#475569;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:800}
+.mbadge{background:#334155;color:#cbd5e1;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:800}
 .mbadge.on{background:#10b981;color:#fff}
-input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6fd;margin:6px 0;font-size:13px;user-select:text;font-family:sans-serif;color:#0f172a;background:#fff}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(56,189,248,.4);margin:6px 0;font-size:13px;user-select:text;font-family:sans-serif;color:#f8fafc;background:rgba(15,23,42,.9)}
+input::placeholder,textarea::placeholder{color:#94a3b8}
 .inp-wrap{position:relative;display:flex;align-items:center;margin:6px 0}
 .inp-wrap input{margin:0;padding-right:64px}
-.max-btn{position:absolute;right:8px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.max-btn{position:absolute;right:8px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .max-btn:active{transform:scale(.95)}
 .nav{position:fixed;bottom:14px;left:14px;right:14px;background:linear-gradient(135deg,rgba(15,23,42,.95),rgba(12,74,110,.95));backdrop-filter:blur(12px);border-radius:24px;padding:8px 4px;display:flex;justify-content:space-around;z-index:300;box-shadow:0 10px 25px rgba(0,0,0,.45);border:1px solid rgba(253,224,71,.35)}
 .nit{color:#bae6fd;font-size:10px;font-weight:700;text-align:center;cursor:pointer;padding:6px 10px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .nit.on{background:#fde047;color:#0f172a}
-.mdl{display:none;position:fixed;inset:0;background:rgba(6,24,44,.75);backdrop-filter:blur(4px);justify-content:center;align-items:center;z-index:999;padding:20px}
-.mcard{background:#fff;color:#0f172a;border-radius:24px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);border:2px solid #fde047;max-height:85vh;overflow-y:auto}
-.ntf-ico{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;border:2.5px solid #f59e0b;box-shadow:0 4px 15px rgba(245,158,11,.35);object-fit:cover;background:#0f172a}
-.news-item{background:#f0f9ff;border-left:4px solid #0284c7;padding:10px;border-radius:10px;text-align:left;margin-bottom:8px}
-.rkrow{display:flex;align-items:center;justify-content:space-between;padding:9px;background:#f8fafc;border:1px solid #e0f2fe;border-radius:12px;margin-bottom:6px;font-size:12px;color:#0f172a}
+.mdl{display:none;position:fixed;inset:0;background:rgba(2,8,20,.82);backdrop-filter:blur(6px);justify-content:center;align-items:center;z-index:999;padding:20px}
+.mcard{background:linear-gradient(160deg,#0f172a,#1e293b);color:#f8fafc;border-radius:24px;padding:22px 20px;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.75);border:1.5px solid #fde047;max-height:85vh;overflow-y:auto}
+.mcard h3{color:#fde047 !important}
+.mcard p{color:#cbd5e1 !important}
+.ntf-ico{width:54px;height:54px;border-radius:50%;margin:0 auto 10px;border:2.5px solid #fde047;box-shadow:0 4px 15px rgba(253,224,71,.35);object-fit:cover;background:#0f172a}
+.news-item{background:rgba(15,23,42,.85);border-left:4px solid #fde047;padding:10px;border-radius:10px;text-align:left;margin-bottom:8px;color:#e2e8f0}
+.news-item b{color:#fde047 !important}
+.news-item p{color:#cbd5e1 !important}
+.rkrow{display:flex;align-items:center;justify-content:space-between;padding:9px;background:rgba(30,41,59,.85);border:1px solid rgba(56,189,248,.25);border-radius:12px;margin-bottom:6px;font-size:12px;color:#f8fafc}
 .lrank{width:24px;height:24px;border-radius:50%;background:#0284c7;color:#fff;font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;margin-right:8px}
 .lrank.r1{background:#f59e0b}.lrank.r2{background:#64748b}.lrank.r3{background:#b45309}
-.txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #e0f2fe;font-size:11px;color:#0f172a}
-.wheel-box{position:relative;width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);box-shadow:0 8px 25px rgba(0,0,0,.25);transition:transform 3s cubic-bezier(.17,.67,.12,.99);display:flex;align-items:center;justify-content:center}
-.wheel-in{width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#0369a1;position:relative;z-index:2}
+.txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);font-size:11px;color:#f8fafc}
+.wheel-box{position:relative;width:170px;height:170px;border-radius:50%;margin:10px auto;border:6px solid #f59e0b;background:conic-gradient(#0284c7 0deg 60deg,#f59e0b 60deg 120deg,#10b981 120deg 180deg,#0369a1 180deg 240deg,#eab308 240deg 300deg,#059669 300deg 360deg);box-shadow:0 8px 25px rgba(0,0,0,.45);transition:transform 3s cubic-bezier(.17,.67,.12,.99);display:flex;align-items:center;justify-content:center}
+.wheel-in{width:54px;height:54px;border-radius:50%;background:#0f172a;border:3px solid #fde047;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fde047;position:relative;z-index:2}
 .w-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:13px;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9);transform:rotate(calc(var(--i) * 60deg + 30deg))}
-.ad-slot{margin:14px 16px 0;background:rgba(15,23,42,.72);border:1.5px solid rgba(253,224,71,.65);border-radius:18px;padding:8px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(0,0,0,.35)}
+.ad-slot{margin:14px 16px 0;background:rgba(15,23,42,.85);border:1.5px solid rgba(253,224,71,.65);border-radius:18px;padding:8px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 25px rgba(0,0,0,.45)}
 .ad-lbl{font-size:9px;color:#fde047;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;opacity:.8}
 </style>
 </head>
 <body>
-<div class="splash-scr" id="splashScr">
+  <div class="splash-scr" id="splashScr">
   <div class="raja-bg"></div>
   <div class="splash-cnt">
     <img src="image_fa256936.png" style="width:88px;height:88px;border-radius:50%;border:3px solid #fde047;box-shadow:0 0 28px rgba(253,224,71,.7);margin-bottom:12px;background:#0f172a">
@@ -125,8 +132,8 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
       </select>
     </div>
     <img src="image_fa256936.png" class="acoin">
-    <h2 style="color:#0369a1;font-size:20px">PAPUA-CHAIN</h2>
-    <p style="font-size:11px;color:#64748b" id="tSub">The Black Pearl Cloud Mining</p>
+    <h2 style="font-size:20px">PAPUA-CHAIN</h2>
+    <p style="font-size:11px;color:#94a3b8" id="tSub">The Black Pearl Cloud Mining</p>
     <div class="tabs">
       <div class="tab on" id="tIn" onclick="setMode('in')">SIGN IN</div>
       <div class="tab" id="tUp" onclick="setMode('up')">REGISTER</div>
@@ -136,7 +143,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <input id="uPass" type="password" placeholder="Password (min 6 chars)">
     <input id="uRef" placeholder="Referral Code (Optional)" style="display:none">
     <button class="btn" id="aBtn" onclick="doAuth()">Sign In to Account</button>
-    <p id="aMsg" style="font-size:11px;color:#dc2626;margin-top:8px;font-weight:700"></p>
+    <p id="aMsg" style="font-size:11px;color:#f87171;margin-top:8px;font-weight:700"></p>
     <button class="btn" id="instBtn" style="display:none;background:linear-gradient(135deg,#10b981,#059669);margin-top:8px" onclick="installPWA()">📲 Install App (Full Screen)</button>
   </div>
 </div>
@@ -184,7 +191,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <div class="it" onclick="clkM()">
       <div class="tag" id="mTag">OFFLINE</div>
       <div class="ico" id="mIco"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M14.5 5.5 18.5 9.5"/><path d="m3 21 9-9"/><path d="M13 4c2.8 0 5.5 1.1 7.5 3.1-1.2 1.2-2.6 2.1-4.1 2.6L10.3 3.6c.8-.4 1.7-.6 2.7-.6z"/></svg></div>
-      <div class="lbl" id="mLbl" style="color:#0284c7">Start Mine</div>
+      <div class="lbl" id="mLbl" style="color:#38bdf8">Start Mine</div>
     </div>
     <div class="it" onclick="sw('wallet',this)">
       <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
@@ -218,16 +225,16 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 </div>
 <div class="pnl show" id="p-airdrop">
   <div style="display:flex;justify-content:space-between;align-items:center">
-    <b style="font-size:14px;color:#0369a1" id="tDaily">📅 Daily Check-in (+15.0000 $PAPUA Point)</b>
-    <span id="dayCnt" style="font-size:11px;font-weight:800;color:#059669">0 / 30 Days</span>
+    <b style="font-size:14px;color:#fde047" id="tDaily">📅 Daily Check-in (+15.0000 $PAPUA Point)</b>
+    <span id="dayCnt" style="font-size:11px;font-weight:800;color:#10b981">0 / 30 Days</span>
   </div>
   <div class="dgrid" id="gd"></div>
   <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+15.0000 $PAPUA Point)</button>
-      </div>
-      <div class="pnl subpage" id="p-wallet">
+</div>
+  <div class="pnl subpage" id="p-wallet">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tMyWl">💼 My Crypto Wallet (BEP-20)</b>
+    <b style="font-size:14px;color:#fde047" id="tMyWl">💼 My Crypto Wallet (BEP-20)</b>
   </div>
   <div class="abox">
     <div style="font-size:11px;color:#bae6fd" id="tAvailBal">Available Mined Balance</div>
@@ -276,44 +283,45 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
       </div>
     </div>
   </div>
-  <p style="font-size:11px;color:#64748b;margin-bottom:4px" id="tBindDesc">Atau tempel alamat BSC (BEP-20) eksternal secara manual:</p>
+  <p style="font-size:11px;color:#94a3b8;margin-bottom:4px" id="tBindDesc">Atau tempel alamat BSC (BEP-20) eksternal secara manual:</p>
   <input id="wl" placeholder="Paste BSC Address (0x...)">
   <button class="btn" id="bSaveWl" onclick="saveWl()">Save Wallet Address</button>
   <button class="btn" id="bBuyFlap" style="background:linear-gradient(135deg,#f59e0b,#d97706);margin-top:6px" onclick="openLink('flap.sh/bnb/0xb8c666b0bb9c9f360b562b05c909d158aa147777')">💎 Buy $PAPUA on flap.sh</button>
-      </div>
-      <div class="pnl subpage" id="p-receive">
+</div>
+<div class="pnl subpage" id="p-receive">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tRcvTitle">📥 Receive $PAPUA Point (P2P Instant Transfer)</b>
+    <b style="font-size:14px;color:#fde047" id="tRcvTitle">📥 Receive $PAPUA Point (P2P Instant Transfer)</b>
   </div>
-  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tRcvDesc">Share your $PAPUA Point Receive ID below to receive $PAPUA Point directly:</p>
-  <input id="rcvId" readonly style="font-weight:800;text-align:center;color:#0369a1;background:#f0f9ff;font-size:14px">
+  <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px" id="tRcvDesc">Share your $PAPUA Point Receive ID below to receive $PAPUA Point directly:</p>
+  <input id="rcvId" readonly style="font-weight:800;text-align:center;color:#fde047;background:#0f172a;font-size:14px">
   <button class="btn" id="bCpRcv" onclick="cpRcv()">Copy Receive ID</button>
   <button class="btn" id="bRefBal" style="background:linear-gradient(135deg,#10b981,#059669);margin-top:6px" onclick="refreshBal()">🔄 Refresh Balance & History</button>
-  <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
-  <b style="font-size:13px;color:#0369a1" id="tTxHist1">📜 Recent P2P Transaction History</b>
-  <div id="txList1" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
+  <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:12px 0">
+  <b style="font-size:13px;color:#fde047" id="tTxHist1">📜 Recent P2P Transaction History</b>
+  <div id="txList1" style="margin-top:6px"><p style="font-size:11px;color:#94a3b8">No P2P transactions yet.</p></div>
 </div>
 <div class="pnl subpage" id="p-send">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tSndTitle">📤 Send $PAPUA Point to Another Miner</b>
+    <b style="font-size:14px;color:#fde047" id="tSndTitle">📤 Send $PAPUA Point to Another Miner</b>
   </div>
-  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tSndDesc">Transfer $PAPUA Point instantly using the recipient's Receive ID:</p>
+  <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px" id="tSndDesc">Transfer $PAPUA Point instantly using the recipient's Receive ID:</p>
   <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
   <div class="inp-wrap">
     <input id="sndAmt" type="number" step="0.0001" placeholder="Amount $PAPUA Point (e.g. 10.5000)">
     <button type="button" class="max-btn" onclick="setMaxSend()">MAX</button>
   </div>
   <button class="btn" id="sndBtn" onclick="sendP2P()">Send $PAPUA Point Now</button>
-  <hr style="border:none;border-top:1px solid #e0f2fe;margin:12px 0">
-  <b style="font-size:13px;color:#0369a1" id="tTxHist2">📜 Recent P2P Transaction History</b>
-  <div id="txList2" style="margin-top:6px"><p style="font-size:11px;color:#64748b">No P2P transactions yet.</p></div>
+  <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:12px 0">
+  <b style="font-size:13px;color:#fde047" id="tTxHist2">📜 Recent P2P Transaction History</b>
+  <div id="txList2" style="margin-top:6px"><p style="font-size:11px;color:#94a3b8">No P2P transactions yet.</p></div>
 </div>
-<div class="pnl subpage" id="p-stake">
+  
+<script<div class="pnl subpage" id="p-stake">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tStkTitle">🏦 $PAPUA Staking Vault (+5% APY / 7 Days)</b>
+    <b style="font-size:14px;color:#fde047" id="tStkTitle">🏦 $PAPUA Staking Vault (+5% APY / 7 Days)</b>
   </div>
   <div class="abox">
     <div style="font-size:11px;color:#bae6fd" id="tStkCur">Currently Staked Balance</div>
@@ -330,12 +338,12 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 <div class="pnl subpage" id="p-spin" style="text-align:center">
   <div class="sub-hdr" style="text-align:left">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tSpinTitle">🎡 Lucky Wheel (Max 3x per 12 Hours!)</b>
+    <b style="font-size:14px;color:#fde047" id="tSpinTitle">🎡 Lucky Wheel (Max 3x per 12 Hours!)</b>
   </div>
-  <p style="font-size:11px;color:#64748b;margin:4px 0" id="tSpinSub">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point! (3 Spins / 12h)</p>
-  <div id="spinQuota" style="font-size:11.5px;font-weight:800;color:#0284c7;margin-bottom:2px">Remaining Spins (12h): 3 / 3</div>
-  <div id="spinCd" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">Free Spin is ready!</div>
-  <div style="font-size:15px;color:#dc2626;font-weight:900">▼</div>
+  <p style="font-size:11px;color:#94a3b8;margin:4px 0" id="tSpinSub">Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point! (3 Spins / 12h)</p>
+  <div id="spinQuota" style="font-size:11.5px;font-weight:800;color:#38bdf8;margin-bottom:2px">Remaining Spins (12h): 3 / 3</div>
+  <div id="spinCd" style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">Free Spin is ready!</div>
+  <div style="font-size:15px;color:#ef4444;font-weight:900">▼</div>
   <div class="wheel-box" id="wheelEl">
     <span class="w-num" style="--i:0">5</span>
     <span class="w-num" style="--i:1">15</span>
@@ -351,46 +359,46 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 <div class="pnl subpage" id="p-kyc">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tKycTitle">🛡️ KYC Eligibility Verification</b>
+    <b style="font-size:14px;color:#fde047" id="tKycTitle">🛡️ KYC Eligibility Verification</b>
   </div>
-  <p style="font-size:11px;color:#64748b;margin:4px 0 8px" id="tKycDesc">Complete all requirements below to apply for Mainnet KYC:</p>
-  <div class="krow"><span id="tKyc1">1. Active Miner Account</span><span style="color:#059669"><b id="tComp">Completed</b></span></div>
-  <div class="krow"><span id="tKyc2">2. BSC Wallet Bound</span><b id="kWl" style="color:#dc2626">Required</b></div>
-  <div class="krow"><span id="tKyc3">3. Check-in 30 Days</span><b id="kSt" style="color:#dc2626">0 / 30 Days</b></div>
-  <div class="krow"><span id="tKyc4">4. Invite 3-5 Referrals</span><b id="kRf" style="color:#dc2626">0 / 3 Friends</b></div>
-  <div class="krow" style="border:none"><span id="tKyc5">KYC Status</span><b id="kBadge" style="color:#d97706">In Progress</b></div>
+  <p style="font-size:11px;color:#94a3b8;margin:4px 0 8px" id="tKycDesc">Complete all requirements below to apply for Mainnet KYC:</p>
+  <div class="krow"><span id="tKyc1">1. Active Miner Account</span><span style="color:#10b981"><b id="tComp">Completed</b></span></div>
+  <div class="krow"><span id="tKyc2">2. BSC Wallet Bound</span><b id="kWl" style="color:#f87171">Required</b></div>
+  <div class="krow"><span id="tKyc3">3. Check-in 30 Days</span><b id="kSt" style="color:#f87171">0 / 30 Days</b></div>
+  <div class="krow"><span id="tKyc4">4. Invite 3-5 Referrals</span><b id="kRf" style="color:#f87171">0 / 3 Friends</b></div>
+  <div class="krow" style="border:none"><span id="tKyc5">KYC Status</span><b id="kBadge" style="color:#fbbf24">In Progress</b></div>
   <button class="btn" id="kycBtn" style="margin-top:10px" onclick="subKyc()">Submit KYC Application</button>
 </div>
 <div class="pnl subpage" id="p-rank">
   <div class="sub-hdr" style="justify-content:space-between">
     <div style="display:flex;align-items:center;gap:8px">
       <button class="back-btn" onclick="goHome()">← Kembali</button>
-      <b style="font-size:14px;color:#0369a1" id="tRankTitle">🏆 Top 10 Miners & On-Chain Proof</b>
+      <b style="font-size:14px;color:#fde047" id="tRankTitle">🏆 Top 10 Miners & On-Chain Proof</b>
     </div>
-    <button onclick="loadRank();loadOnChainFeed()" id="bRefRank" style="border:none;background:#e0f2fe;color:#0369a1;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">Refresh</button>
+    <button onclick="loadRank();loadOnChainFeed()" id="bRefRank" style="border:1px solid #38bdf8;background:rgba(2,132,199,.25);color:#fde047;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer">Refresh</button>
   </div>
-  <div id="rankList"><p style="font-size:11px;color:#64748b">Loading leaderboard...</p></div>
-  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
+  <div id="rankList"><p style="font-size:11px;color:#94a3b8">Loading leaderboard...</p></div>
+  <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-    <b style="font-size:13px;color:#059669">⛓️ Live On-Chain BSC Activity</b>
-    <a href="https://bscscan.com" target="_blank" style="font-size:10px;color:#0284c7;font-weight:700;text-decoration:none">BscScan ↗</a>
+    <b style="font-size:13px;color:#10b981">⛓️ Live On-Chain BSC Activity</b>
+    <a href="https://bscscan.com" target="_blank" style="font-size:10px;color:#38bdf8;font-weight:700;text-decoration:none">BscScan ↗</a>
   </div>
-  <div id="onChainFeed"><p style="font-size:11px;color:#64748b">Checking BSC Mainnet contract...</p></div>
+  <div id="onChainFeed"><p style="font-size:11px;color:#94a3b8">Checking BSC Mainnet contract...</p></div>
 </div>
 <div class="pnl subpage" id="p-team">
   <div class="sub-hdr" style="justify-content:space-between">
     <div style="display:flex;align-items:center;gap:8px">
       <button class="back-btn" onclick="goHome()">← Kembali</button>
-      <b style="font-size:14px;color:#0369a1" id="tTeamTitle">👥 Invite Friends</b>
+      <b style="font-size:14px;color:#fde047" id="tTeamTitle">👥 Invite Friends</b>
     </div>
-    <span id="refCntBadge" style="font-size:11px;font-weight:800;color:#0284c7">Invited: 0 / 5</span>
+    <span id="refCntBadge" style="font-size:11px;font-weight:800;color:#38bdf8">Invited: 0 / 5</span>
   </div>
   <div class="abox" style="margin-top:4px">
     <div style="font-size:11px;color:#bae6fd">🚀 Referral Mining Speed Bonus</div>
     <div style="font-size:15px;font-weight:800;margin:3px 0;color:#fde047" id="teamBoostStat">+0% Mining Speed (+10% / Active Friend)</div>
     <div style="font-size:10px;color:#e0f2fe">Undang 3-5 teman untuk membuka KYC, dapat +100 Point/teman, dan percepat hasil tambang harian Anda!</div>
   </div>
-  <input id="refIn" readonly style="font-size:12px;color:#0369a1;background:#f0f9ff">
+  <input id="refIn" readonly style="font-size:12px;color:#fde047;background:#0f172a">
   <button class="btn" id="bCpRef" onclick="cpRef()">📋 Copy Referral Link</button>
   <div style="display:flex;gap:6px;margin-top:6px">
     <button class="btn" style="margin-top:0;background:linear-gradient(135deg,#25d366,#128c7e);font-size:12px" onclick="shareRef('wa')">💬 Share WhatsApp</button>
@@ -400,7 +408,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 <div class="pnl subpage" id="p-swap">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#0369a1" id="tSwapTitle">🔄 Swap $PAPUA Point to Token</b>
+    <b style="font-size:14px;color:#fde047" id="tSwapTitle">🔄 Swap $PAPUA Point to Token</b>
   </div>
   <div class="abox">
     <div style="display:flex;justify-content:space-between;font-size:11px;color:#bae6fd">
@@ -420,17 +428,17 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <input id="swPtIn" type="number" step="0.0001" placeholder="Enter $PAPUA Point (Min 1000.0000)" oninput="calcSwapPt()">
     <button type="button" class="max-btn" onclick="setMaxSwap()">MAX</button>
   </div>
-  <div id="swPreview" style="font-size:11px;font-weight:700;color:#059669;margin-bottom:4px">You will receive: 0.0000 $PAPUA (0.0000 Cair + 0.0000 Vesting)</div>
+  <div id="swPreview" style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">You will receive: 0.0000 $PAPUA (0.0000 Cair + 0.0000 Vesting)</div>
   <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
-  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
-  <b style="font-size:13px;color:#0369a1">💵 Trade $PAPUA Token on DEX (BSC)</b>
-  <p style="font-size:11px;color:#64748b;margin:4px 0">Beli atau tukar token $PAPUA secara langsung melalui PancakeSwap atau flap.sh menggunakan saldo BNB/USDT Web3 Anda:</p>
+  <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
+  <b style="font-size:13px;color:#fde047">💵 Trade $PAPUA Token on DEX (BSC)</b>
+  <p style="font-size:11px;color:#94a3b8;margin:4px 0">Beli atau tukar token $PAPUA secara langsung melalui PancakeSwap atau flap.sh menggunakan saldo BNB/USDT Web3 Anda:</p>
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bSwap" onclick="swapUsdt()">🥞 Trade $PAPUA / BNB on PancakeSwap</button>
-</div>
-<div class="pnl subpage" id="p-admin">
+    </div>
+    <div class="pnl subpage" id="p-admin">
   <div class="sub-hdr">
     <button class="back-btn" onclick="goHome()">← Kembali</button>
-    <b style="font-size:14px;color:#b45309">👑 PAPUA-CHAIN Admin Control</b>
+    <b style="font-size:14px;color:#fde047">👑 PAPUA-CHAIN Admin Control</b>
   </div>
   <div class="abox" style="background:linear-gradient(135deg,#78350f,#b45309)">
     <div style="display:flex;justify-content:space-between;font-size:12px">
@@ -451,16 +459,16 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="btn" id="admSendOnChainBtn" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="adminSendOnChain()">💸 Kirim Token On-Chain Sekarang</button>
     <div id="admTxStatus" style="font-size:10.5px;color:#fde047;margin-top:6px;word-break:break-all"></div>
   </div>
-  <b style="font-size:12px;color:#0369a1">📢 Post New Announcement</b>
+  <b style="font-size:12px;color:#fde047">📢 Post New Announcement</b>
   <input id="admTitle" placeholder="Announcement Title">
   <textarea id="admBody" rows="2" placeholder="Write announcement message..."></textarea>
   <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="postNews()">Publish Announcement</button>
-  <hr style="border:none;border-top:1px solid #e0f2fe;margin:14px 0">
+  <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-    <b style="font-size:12px;color:#0369a1">🛡️ Pending KYC Approvals</b>
-    <button onclick="loadAdmin()" style="border:none;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer">Reload</button>
+    <b style="font-size:12px;color:#fde047">🛡️ Pending KYC Approvals</b>
+    <button onclick="loadAdmin()" style="border:1px solid #38bdf8;background:rgba(2,132,199,.25);color:#fde047;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;cursor:pointer">Reload</button>
   </div>
-  <div id="admKycList"><p style="font-size:11px;color:#64748b">No pending KYC applications.</p></div>
+  <div id="admKycList"><p style="font-size:11px;color:#94a3b8">No pending KYC applications.</p></div>
 </div>
 <div class="ad-slot" id="bannerAdBox">
   <div class="ad-lbl">Sponsored</div>
@@ -501,11 +509,11 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 <div class="mdl" id="newsMdl">
   <div class="mcard">
     <img src="image_fa256936.png" class="ntf-ico">
-    <h3 style="color:#0369a1;font-size:16px;margin-bottom:10px" id="tNewsTitle">📢 PAPUA-CHAIN News</h3>
+    <h3 style="font-size:16px;margin-bottom:10px" id="tNewsTitle">📢 PAPUA-CHAIN News</h3>
     <div id="newsBox">
       <div class="news-item">
-        <b style="font-size:12px;color:#0369a1">🎉 Staking & Lucky Spin Live!</b>
-        <p style="font-size:11px;color:#334155;margin-top:2px">Stake $PAPUA for +5% bonus or spin to win up to 250 $PAPUA.</p>
+        <b style="font-size:12px">🎉 Staking & Lucky Spin Live!</b>
+        <p style="font-size:11px;margin-top:2px">Stake $PAPUA for +5% bonus or spin to win up to 250 $PAPUA.</p>
       </div>
     </div>
     <button class="btn" style="margin-top:8px" id="bCloseNews" onclick="closeNews()">Close Announcements</button>
@@ -514,20 +522,20 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
 <div class="mdl" id="ntfMdl">
   <div class="mcard">
     <img src="image_fa256936.png" class="ntf-ico">
-    <h3 style="color:#0369a1;font-size:16px;margin-bottom:6px" id="ntfTitle">PAPUA-CHAIN</h3>
-    <p style="font-size:12.5px;color:#334155;line-height:1.5;margin-bottom:14px" id="ntfBody"></p>
+    <h3 style="font-size:16px;margin-bottom:6px" id="ntfTitle">PAPUA-CHAIN</h3>
+    <p style="font-size:12.5px;line-height:1.5;margin-bottom:14px" id="ntfBody"></p>
     <button class="btn" style="background:linear-gradient(135deg,#0284c7,#0369a1);font-size:13px" id="bGotIt" onclick="closeNotif()">OK, Got It</button>
   </div>
 </div>
 <div class="mdl" id="profMdl">
   <div class="mcard">
-    <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #f59e0b;margin-bottom:8px">
-    <h3 style="color:#0369a1;margin-bottom:2px" id="pTitle">Miner Account</h3>
-    <p style="font-size:11px;color:#64748b;margin-bottom:12px" id="pMail">miner@papuachain.io</p>
-    <button class="mitem" id="admMenuBtn" style="display:none;background:#fef3c7;border-color:#fde047;color:#b45309" onclick="closeProf();sw('admin');loadAdmin()">
+    <img src="image_fa256936.png" style="width:60px;height:60px;border-radius:50%;border:2px solid #fde047;margin-bottom:8px">
+    <h3 style="margin-bottom:2px" id="pTitle">Miner Account</h3>
+    <p style="font-size:11px;margin-bottom:12px" id="pMail">miner@papuachain.io</p>
+    <button class="mitem" id="admMenuBtn" style="display:none;background:rgba(245,158,11,.2);border-color:#fde047;color:#fde047" onclick="closeProf();sw('admin');loadAdmin()">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg> Admin Control & KYC Panel</span><span>›</span>
     </button>
-    <button class="mitem" id="adTaskBtn" style="background:#ecfdf5;border-color:#6ee7b7;color:#047857" onclick="doAdTask()">
+    <button class="mitem" id="adTaskBtn" style="background:rgba(16,185,129,.2);border-color:#10b981;color:#6ee7b7" onclick="doAdTask()">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg> <span id="tAdTask">Watch Ad Task (+10 $PAPUA Point)</span></span><span class="mbadge on" id="adTaskBadge">0 / 10</span>
     </button>
     <button class="mitem" onclick="togNotif()">
@@ -542,12 +550,12 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <button class="mitem" onclick="closeProf();sw('send');loadTxHistory()">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg> <span id="tProfSnd">Send $PAPUA Point (P2P)</span></span><span>›</span>
     </button>
-        <button class="mitem" style="background:#f0f9ff;border-color:#bae6fd;color:#0369a1" onclick="closeProf();document.getElementById('roadMdl').style.display='flex'">
+    <button class="mitem" style="background:rgba(2,132,199,.25);border-color:#38bdf8;color:#fde047" onclick="closeProf();document.getElementById('roadMdl').style.display='flex'">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> <span>Tokenomics & Roadmap</span></span><span>›</span>
-        </button>
-    <div class="mitem" style="cursor:default">
+    </button>
+        <div class="mitem" style="cursor:default">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> <span id="tLangMenu">Language</span></span>
-      <select id="langProf" onchange="setLang(this.value)" style="border:none;background:#e0f2fe;color:#0369a1;font-weight:800;font-size:11px;padding:4px 8px;border-radius:8px;cursor:pointer;outline:none">
+      <select id="langProf" onchange="setLang(this.value)" style="border:1px solid #fde047;background:#0f172a;color:#fde047;font-weight:800;font-size:11px;padding:4px 8px;border-radius:8px;cursor:pointer;outline:none">
         <option value="en">🇬🇧 English</option>
         <option value="id">🇮🇩 Indonesia</option>
         <option value="fr">🇫🇷 Français</option>
@@ -559,40 +567,40 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
         <option value="tl">🇵🇭 Filipino</option>
       </select>
     </div>
-    <button class="mitem" style="background:#fef2f2;border-color:#fecaca;color:#dc2626" onclick="doLogout()">
+    <button class="mitem" style="background:rgba(220,38,38,.2);border-color:#f87171;color:#fca5a5" onclick="doLogout()">
       <span class="mitem-l"><svg class="svg-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> <span id="tLogout">Log Out</span></span><span>›</span>
     </button>
-    <button class="btn" style="margin-top:10px;background:#64748b" id="bCloseProf" onclick="closeProf()">Close</button>
+    <button class="btn" style="margin-top:10px;background:#334155" id="bCloseProf" onclick="closeProf()">Close</button>
   </div>
-  </div>
-      <div class="mdl" id="adMdl">
+</div>
+<div class="mdl" id="adMdl">
   <div class="mcard">
     <img src="image_fa256936.png" class="ntf-ico">
-    <h3 style="color:#0369a1;margin-bottom:6px" id="tMineSpon">⛏️ Mining Sponsor</h3>
-    <p style="font-size:12px;color:#334155;margin-bottom:12px" id="tMineSponDesc">Watch sponsor to boost your 12-hour mining session (+0.0025 $PAPUA Point/sec)!</p>
+    <h3 style="margin-bottom:6px" id="tMineSpon">⛏️ Mining Sponsor</h3>
+    <p style="font-size:12px;margin-bottom:12px" id="tMineSponDesc">Watch sponsor to boost your 12-hour mining session (+0.0025 $PAPUA Point/sec)!</p>
     <button class="btn" style="background:linear-gradient(135deg,#10b981,#059669)" id="bActMine" onclick="startMineNow()">Activate Mining Now</button>
-    <button class="btn" style="background:#64748b;margin-top:6px" id="bCancelMine" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
+    <button class="btn" style="background:#334155;margin-top:6px" id="bCancelMine" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
   </div>
 </div>
 <div class="mdl" id="watchAdMdl" style="z-index:10000">
   <div class="mcard">
     <img src="image_fa256936.png" class="ntf-ico">
-    <h3 style="color:#0369a1;font-size:16px;margin-bottom:6px" id="tSponVer">⏳ Sponsor Verification</h3>
-    <div id="adTimerTxt" style="font-size:34px;font-weight:900;color:#dc2626;margin:10px 0">10s</div>
-    <p style="font-size:12px;color:#334155;line-height:1.5;margin-bottom:12px" id="adSubTxt">Sponsor page opened. Keep sponsor tab open for 10 full seconds...</p>
+    <h3 style="font-size:16px;margin-bottom:6px" id="tSponVer">⏳ Sponsor Verification</h3>
+    <div id="adTimerTxt" style="font-size:34px;font-weight:900;color:#f87171;margin:10px 0">10s</div>
+    <p style="font-size:12px;line-height:1.5;margin-bottom:12px" id="adSubTxt">Sponsor page opened. Keep sponsor tab open for 10 full seconds...</p>
     <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bReopenAd" onclick="window.open(AD_LINK,'_blank')">🔗 Re-open Sponsor Page</button>
   </div>
 </div>
-  <div class="mdl" id="roadMdl">
+<div class="mdl" id="roadMdl">
   <div class="mcard" style="text-align:left">
     <div style="text-align:center">
       <img src="image_fa256936.png" class="ntf-ico">
-      <h3 style="color:#0369a1;font-size:16px;margin-bottom:4px">💎 $PAPUA Tokenomics & Roadmap</h3>
-      <p style="font-size:10.5px;color:#64748b;margin-bottom:10px">BNB Smart Chain (BEP-20) • Max Supply: 1,000,000,000</p>
+      <h3 style="font-size:16px;margin-bottom:4px">💎 $PAPUA Tokenomics & Roadmap</h3>
+      <p style="font-size:10.5px;margin-bottom:10px">BNB Smart Chain (BEP-20) • Max Supply: 1,000,000,000</p>
     </div>
     <div class="news-item">
-      <b style="font-size:11.5px;color:#0369a1">📊 Tokenomics & Allocation (1B Supply)</b>
-      <p style="font-size:10.5px;color:#334155;margin-top:3px;line-height:1.45">
+      <b style="font-size:11.5px">📊 Tokenomics & Allocation (1B Supply)</b>
+      <p style="font-size:10.5px;margin-top:3px;line-height:1.45">
         • <b>45% Miner & KYC Rewards:</b> 450,000,000 $PAPUA<br>
         • <b>35% DEX Liquidity Pool:</b> 350,000,000 $PAPUA<br>
         • <b>10% Ecosystem & Marketing:</b> 100,000,000 $PAPUA<br>
@@ -602,19 +610,19 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
       </p>
       <button onclick="navigator.clipboard.writeText(PAPUA_CA);showNotif('Contract Copied','BSC BEP-20 Contract Address copied!')" style="margin-top:6px;border:none;background:#0284c7;color:#fff;padding:5px 9px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer">📋 Copy Contract (0xb8C6...7777)</button>
     </div>
-    <div class="news-item" style="border-left-color:#10b981;background:#ecfdf5">
-      <b style="font-size:11.5px;color:#047857">🗺️ Official Roadmap (2026 – 2027)</b>
-      <p style="font-size:10.5px;color:#334155;margin-top:3px;line-height:1.45">
+    <div class="news-item" style="border-left-color:#10b981">
+      <b style="font-size:11.5px;color:#10b981 !important">🗺️ Official Roadmap (2026 – 2027)</b>
+      <p style="font-size:10.5px;margin-top:3px;line-height:1.45">
         • <b>Phase 1 (Nov – Dec 2026 • Completed):</b> BSC Smart Contract deployment, flap.sh launch, Cloud Mining App, & Non-Custodial Web3 Wallet.<br>
         • <b>Phase 2 (Dec 2026 – Jan 2027 • Active):</b> On-Chain Burn 2x Booster, Referral Speed Boost (+10%/friend), & 30-Day KYC Streak tracking.<br>
         • <b>Phase 3 (Feb – Mar 2027):</b> First Batch KYC Mainnet Payouts, PancakeSwap Liquidity Expansion (PAPUA/BNB), & Global Community Campaign.<br>
         • <b>Phase 4 (Apr – Jun 2027):</b> CoinGecko & CoinMarketCap Listing, On-Chain Staking Pools, & CEX Listing Applications.
       </p>
     </div>
-    <button class="btn" style="margin-top:8px;background:#64748b" onclick="document.getElementById('roadMdl').style.display='none'">Close</button>
+    <button class="btn" style="margin-top:8px;background:#334155" onclick="document.getElementById('roadMdl').style.display='none'">Close</button>
   </div>
-  </div>
-<script>
+</div>
+   <script>
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
 const AD_LINK = "https://asiafilm.org" + "/4/31c3dd1043d73d6e8d26e3cde66d54c6";
