@@ -546,7 +546,7 @@ input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #bae6
     <p style="font-size:12px;color:#334155;line-height:1.5;margin-bottom:12px" id="adSubTxt">Sponsor page opened. Keep sponsor tab open for 10 full seconds...</p>
     <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bReopenAd" onclick="window.open(AD_LINK,'_blank')">🔗 Re-open Sponsor Page</button>
   </div>
-</div>
+</div>        
 <script>
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
@@ -560,12 +560,15 @@ const ERC20_ABI = [
   "function decimals() view returns (uint8)",
   "function transfer(address to, uint256 amount) returns (bool)"
 ];
+
 let mode = "in";
 let curLang = localStorage.getItem("p_lang") || "en";
 let uEmail = localStorage.getItem("p_em") || "";
 let uPassSaved = sessionStorage.getItem("p_sess_k") || "";
 let isAdminUser = false;
 let decryptedSeedCache = "";
+let cachedOnChainPapua = "0";
+
 let b = parseFloat(localStorage.getItem("pb")) || 0;
 let pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
 let e = parseInt(localStorage.getItem("pe")) || 0;
@@ -644,7 +647,7 @@ async function decryptSeedPhrase(storedData, secret) {
     return "";
   }
 }
-function getDeviceFingerprint() {
+  function getDeviceFingerprint() {
   let saved = localStorage.getItem("p_dev_fp");
   if (saved && saved.length >= 12) return saved;
   try {
@@ -701,7 +704,7 @@ async function checkNetworkIntegrity() {
     await fetchWithTimeout("https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6", { mode: "no-cors", cache: "no-store" }, 3500);
   } catch (err) {
     if (err.name !== "AbortError") {
-      showNotif("AdBlock / DNS Pribadi Terdeteksi", "Nonaktifkan AdBlock atau Private DNS (dns.adguard / nextdns) agar server iklan dapat diverifikasi.");
+      showNotif("AdBlock / Private DNS Detected", "Please disable AdBlock or Private DNS (AdGuard / NextDNS) so sponsor ads can be verified.");
       return false;
     }
   }
@@ -719,7 +722,7 @@ async function checkNetworkIntegrity() {
         let ipTz = api.parse(d);
         if (ipTz && ipTz.includes("/") && devTz.includes("/")) {
           if (ipTz.split("/")[0] !== devTz.split("/")[0]) {
-            showNotif("VPN / Proxy Terdeteksi", "Zona waktu IP (" + ipTz + ") tidak cocok dengan perangkat (" + devTz + "). Matikan VPN terlebih dahulu.");
+            showNotif("VPN / Proxy Detected", "IP timezone (" + ipTz + ") does not match device (" + devTz + "). Please turn off VPN first.");
             return false;
           }
         }
@@ -737,8 +740,27 @@ const I18N = {
     regOk:"✅ Registration successful! Welcome to PAPUA-CHAIN.", loginOk:"✅ Login successful! Welcome back.",
     totBal:"Total Balance", tapMine:"Tap Mining icon to start (12 Hours)", startMine:"Start Mine",
     wallet:"Wallet", receive:"Receive", send:"Send", stake:"Staking", spin:"Lucky Spin", kyc:"KYC", comm:"Community",
-    daily:"📅 Daily Check-in (+15.0000 $PAPUA)", claimBtn:"Claim Daily Check-in (+15.0000 $PAPUA)",
-    adTask:"Watch Ad Task (+25 $PAPUA)", logout:"Log Out", home:"HOME", top10:"TOP 10", team:"TEAM", swap:"SWAP"
+    daily:"📅 Daily Check-in (+15.0000 $PAPUA Point)", claimBtn:"Claim Daily Check-in (+15.0000 $PAPUA Point)",
+    adTask:"Watch Ad Task (+25 $PAPUA Point)", logout:"Log Out", home:"HOME", top10:"TOP 10", team:"TEAM", swap:"SWAP",
+    back:"← Back", myWl:"💼 My Crypto Wallet (BEP-20)", availBal:"Available Mined Balance",
+    bindDesc:"Or paste external BSC (BEP-20) wallet address manually:", saveWlBtn:"Save Wallet Address",
+    buyFlap:"💎 Buy $PAPUA on flap.sh", rcvTitle:"📥 Receive $PAPUA Point (P2P Instant Transfer)",
+    rcvDesc:"Share your $PAPUA Point Receive ID below to receive $PAPUA Point directly:",
+    cpRcvBtn:"Copy Receive ID", refBalBtn:"🔄 Refresh Balance & History", txHist:"📜 Recent P2P Transaction History",
+    sndTitle:"📤 Send $PAPUA Point to Another Miner", sndDesc:"Transfer $PAPUA Point instantly using the recipient's Receive ID:",
+    sndBtn:"Send $PAPUA Point Now", stkTitle:"🏦 $PAPUA Staking Vault (+5% APY / 7 Days)",
+    stkCur:"Currently Staked Balance", stkBtn:"🔒 Lock & Stake (+5% Bonus)",
+    spinTitle:"🎡 Lucky Wheel (Max 3x per 12 Hours!)", spinSub:"Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point! (3 Spins / 12h)",
+    kycTitle:"🛡️ KYC Eligibility Verification", kycDesc:"Complete all requirements below to apply for Mainnet KYC:",
+    rankTitle:"🏆 Top 10 Miners", teamTitle:"👥 Invite Friends",
+    teamDesc:"Invite 3-5 friends to unlock KYC eligibility & earn +100 $PAPUA per friend:",
+    cpRefBtn:"Copy Referral Link", swapTitle:"🔄 Swap $PAPUA Point to Token",
+    swapPtBtn:"🔄 Swap Point to $PAPUA Token", swapUsdtBtn:"Swap $PAPUA Token to USDT",
+    mineRem:"Mining Reminder", editAcc:"Account Settings (Edit Name)", langMenu:"Language", closeBtn:"Close",
+    w3Intro:"Create a new internal BSC BEP-20 wallet (12 recovery words) or import your existing wallet. Automatically bound for KYC.",
+    w3Create:"+ Create New Wallet", w3Import:"📥 Import 12 Words", w3Restore:"Restore & Bind Wallet",
+    w3AddrLbl:"Your Web3 Wallet Address (BSC BEP-20):", w3Copy:"📋 Copy Address", w3ShowSeed:"👁️ View 12 Words",
+    w3SeedWarn:"⚠️ Save these 12 words secretly! Never share them with anyone:", w3RegLbl:"Registered Wallet: ", w3NotSet:"Not set yet"
   },
   id: {
     sub:"Cloud Mining Mutiara Hitam Papua", splash:"Mutiara Hitam Raja Ampat • Papua",
@@ -746,9 +768,30 @@ const I18N = {
     regOk:"✅ Pendaftaran berhasil! Selamat datang di PAPUA-CHAIN.", loginOk:"✅ Login berhasil! Selamat datang kembali.",
     totBal:"Total Saldo", tapMine:"Ketuk ikon Mining untuk mulai (12 Jam)", startMine:"Mulai Tambang",
     wallet:"Dompet", receive:"Terima", send:"Kirim", stake:"Staking", spin:"Roda Hoki", kyc:"KYC", comm:"Komunitas",
-    daily:"📅 Absen Harian (+15.0000 $PAPUA)", claimBtn:"Klaim Absen Harian (+15.0000 $PAPUA)",
-    adTask:"Tugas Nonton Iklan (+25 $PAPUA)", logout:"Keluar Akun", home:"BERANDA", top10:"TOP 10", team:"TIM", swap:"TUKAR"
-  },
+    daily:"📅 Absen Harian (+15.0000 $PAPUA Point)", claimBtn:"Klaim Absen Harian (+15.0000 $PAPUA Point)",
+    adTask:"Tugas Nonton Iklan (+25 $PAPUA Point)", logout:"Keluar Akun", home:"BERANDA", top10:"TOP 10", team:"TIM", swap:"TUKAR",
+    back:"← Kembali", myWl:"💼 Dompet Kripto Saya (BEP-20)", availBal:"Saldo Hasil Tambang Tersedia",
+    bindDesc:"Atau tempel alamat dompet BSC (BEP-20) eksternal secara manual:", saveWlBtn:"Simpan Alamat Dompet",
+    buyFlap:"💎 Beli $PAPUA di flap.sh", rcvTitle:"📥 Terima $PAPUA Point (Transfer P2P Instan)",
+    rcvDesc:"Bagikan ID Penerima $PAPUA Point di bawah ini untuk menerima kiriman:",
+    cpRcvBtn:"Salin ID Penerima", refBalBtn:"🔄 Segarkan Saldo & Riwayat", txHist:"📜 Riwayat Transaksi P2P Terbaru",
+    sndTitle:"📤 Kirim $PAPUA Point ke Miner Lain", sndDesc:"Transfer $PAPUA Point secara instan menggunakan ID Penerima tujuan:",
+    sndBtn:"Kirim $PAPUA Point Sekarang", stkTitle:"🏦 Brankas Staking $PAPUA (+5% / 7 Hari)",
+    stkCur:"Saldo Sedang Di-Stake", stkBtn:"🔒 Kunci & Stake (+5% Bonus)",
+    spinTitle:"🎡 Roda Keberuntungan (Maks 3x per 12 Jam!)", spinSub:"Hadiah: 5, 15, 25, 50, 100, atau 250 $PAPUA Point! (3x / 12 Jam)",
+    kycTitle:"🛡️ Verifikasi Kelayakan KYC", kycDesc:"Lengkapi semua syarat di bawah ini untuk mengajukan KYC Mainnet:",
+    rankTitle:"🏆 Top 10 Penambang", teamTitle:"👥 Undang Teman",
+    teamDesc:"Undang 3-5 teman untuk membuka syarat KYC & dapatkan +100 $PAPUA per teman:",
+    cpRefBtn:"Salin Tautan Referral", swapTitle:"🔄 Tukar $PAPUA Point ke Token",
+    swapPtBtn:"🔄 Tukar Point ke Token $PAPUA", swapUsdtBtn:"Tukar Token $PAPUA ke USDT",
+    mineRem:"Pengingat Mining", editAcc:"Pengaturan Akun (Ubah Nama)", langMenu:"Bahasa", closeBtn:"Tutup",
+    w3Intro:"Buat dompet BSC BEP-20 internal baru (12 kata frasa pemulihan) atau impor dompet lama Anda. Otomatis terikat untuk syarat KYC.",
+    w3Create:"+ Buat Dompet Baru", w3Import:"📥 Import 12 Kata", w3Restore:"Pulihkan & Ikat Dompet",
+    w3AddrLbl:"Alamat Dompet Web3 Anda (BSC BEP-20):", w3Copy:"📋 Salin Alamat", w3ShowSeed:"👁️ Lihat 12 Kata",
+    w3SeedWarn:"⚠️ Simpan 12 kata ini secara rahasia! Jangan bagikan ke siapa pun:", w3RegLbl:"Dompet Terdaftar: ", w3NotSet:"Belum diatur"
+  }
+};
+  Object.assign(I18N, {
   fr: {
     sub:"Minage Cloud Perle Noire", splash:"La Perle Noire de Raja Ampat • Papouasie",
     signIn:"CONNEXION", register:"S'INSCRIRE", btnIn:"Se connecter", btnUp:"Créer un compte",
@@ -756,7 +799,26 @@ const I18N = {
     totBal:"Solde Total", tapMine:"Appuyez sur Miner pour démarrer (12h)", startMine:"Miner",
     wallet:"Portefeuille", receive:"Recevoir", send:"Envoyer", stake:"Staking", spin:"Roue Chance", kyc:"KYC", comm:"Communauté",
     daily:"📅 Présence Quotidienne (+15.0000 $PAPUA)", claimBtn:"Réclamer (+15.0000 $PAPUA)",
-    adTask:"Tâche Pub (+25 $PAPUA)", logout:"Déconnexion", home:"ACCUEIL", top10:"TOP 10", team:"ÉQUIPE", swap:"ÉCHANGE"
+    adTask:"Tâche Pub (+25 $PAPUA)", logout:"Déconnexion", home:"ACCUEIL", top10:"TOP 10", team:"ÉQUIPE", swap:"ÉCHANGE",
+    back:"← Retour", myWl:"💼 Mon Portefeuille Crypto (BEP-20)", availBal:"Solde Miné Disponible",
+    bindDesc:"Ou collez manuellement votre adresse BSC (BEP-20) :", saveWlBtn:"Enregistrer l'adresse",
+    buyFlap:"💎 Acheter $PAPUA sur flap.sh", rcvTitle:"📥 Recevoir $PAPUA Point (Transfert P2P)",
+    rcvDesc:"Partagez votre ID de réception ci-dessous :",
+    cpRcvBtn:"Copier l'ID", refBalBtn:"🔄 Actualiser le solde", txHist:"📜 Historique P2P récent",
+    sndTitle:"📤 Envoyer $PAPUA Point", sndDesc:"Transférez instantanément via l'ID du destinataire :",
+    sndBtn:"Envoyer maintenant", stkTitle:"🏦 Coffre Staking $PAPUA (+5% / 7 Jours)",
+    stkCur:"Solde en Staking", stkBtn:"🔒 Verrouiller & Staker (+5%)",
+    spinTitle:"🎡 Roue de la Chance (Max 3x / 12h)", spinSub:"Prix : 5, 15, 25, 50, 100 ou 250 $PAPUA Point !",
+    kycTitle:"🛡️ Vérification KYC", kycDesc:"Complétez les conditions ci-dessous pour le KYC Mainnet :",
+    rankTitle:"🏆 Top 10 Mineurs", teamTitle:"👥 Inviter des Amis",
+    teamDesc:"Invitez 3 à 5 amis pour débloquer le KYC & gagner +100 $PAPUA :",
+    cpRefBtn:"Copier le lien", swapTitle:"🔄 Échanger Point en Token",
+    swapPtBtn:"🔄 Échanger en Token $PAPUA", swapUsdtBtn:"Échanger $PAPUA en USDT",
+    mineRem:"Rappel Minage", editAcc:"Modifier le nom", langMenu:"Langue", closeBtn:"Fermer",
+    w3Intro:"Créez un portefeuille BSC BEP-20 (12 mots) ou importez le vôtre. Lié automatiquement au KYC.",
+    w3Create:"+ Créer un Portefeuille", w3Import:"📥 Importer 12 Mots", w3Restore:"Restaurer & Lier",
+    w3AddrLbl:"Votre Adresse Web3 (BSC BEP-20) :", w3Copy:"📋 Copier l'Adresse", w3ShowSeed:"👁️ Voir 12 Mots",
+    w3SeedWarn:"⚠️ Gardez ces 12 mots secrets ! Ne les partagez jamais :", w3RegLbl:"Portefeuille enregistré : ", w3NotSet:"Non défini"
   },
   zh: {
     sub:"黑珍珠云端挖矿", splash:"巴布亚四王群岛黑珍珠",
@@ -765,7 +827,26 @@ const I18N = {
     totBal:"总余额", tapMine:"点击挖矿图标开始（12小时）", startMine:"开始挖矿",
     wallet:"钱包", receive:"接收", send:"发送", stake:"质押", spin:"幸运转盘", kyc:"实名认证", comm:"社区",
     daily:"📅 每日签到 (+15.0000 $PAPUA)", claimBtn:"领取每日签到 (+15.0000 $PAPUA)",
-    adTask:"观看广告任务 (+25 $PAPUA)", logout:"退出登录", home:"首页", top10:"排行榜", team:"团队", swap:"兑换"
+    adTask:"观看广告任务 (+25 $PAPUA)", logout:"退出登录", home:"首页", top10:"排行榜", team:"团队", swap:"兑换",
+    back:"← 返回", myWl:"💼 我的加密钱包 (BEP-20)", availBal:"可用挖矿余额",
+    bindDesc:"或手动粘贴外部 BSC (BEP-20) 钱包地址：", saveWlBtn:"保存钱包地址",
+    buyFlap:"💎 在 flap.sh 购买 $PAPUA", rcvTitle:"📥 接收 $PAPUA 积分 (P2P即时转账)",
+    rcvDesc:"分享您的接收 ID 以直接接收 $PAPUA 积分：",
+    cpRcvBtn:"复制接收 ID", refBalBtn:"🔄 刷新余额与记录", txHist:"📜 最近 P2P 交易记录",
+    sndTitle:"📤 发送 $PAPUA 积分给其他矿工", sndDesc:"使用接收方 ID 即时转账：",
+    sndBtn:"立即发送 $PAPUA 积分", stkTitle:"🏦 $PAPUA 质押金库 (7天 +5% 收益)",
+    stkCur:"当前质押余额", stkBtn:"🔒 锁定并质押 (+5% 奖励)",
+    spinTitle:"🎡 幸运转盘 (每12小时最多3次)", spinSub:"奖品：5, 15, 25, 50, 100 或 250 $PAPUA 积分！",
+    kycTitle:"🛡️ KYC 资格验证", kycDesc:"完成以下所有要求即可申请主网 KYC：",
+    rankTitle:"🏆 矿工排行榜前10名", teamTitle:"👥 邀请好友",
+    teamDesc:"邀请 3-5 位好友解锁 KYC 资格，每位奖励 +100 $PAPUA：",
+    cpRefBtn:"复制推荐链接", swapTitle:"🔄 积分兑换代币",
+    swapPtBtn:"🔄 兑换为 $PAPUA 代币", swapUsdtBtn:"将 $PAPUA 代币兑换为 USDT",
+    mineRem:"挖矿提醒", editAcc:"账户设置（修改名称）", langMenu:"语言", closeBtn:"关闭",
+    w3Intro:"创建新的 BSC BEP-20 钱包（12个助记词）或导入现有钱包，自动绑定 KYC。",
+    w3Create:"+ 创建新钱包", w3Import:"📥 导入12个助记词", w3Restore:"恢复并绑定钱包",
+    w3AddrLbl:"您的 Web3 钱包地址 (BSC BEP-20)：", w3Copy:"📋 复制地址", w3ShowSeed:"👁️ 查看助记词",
+    w3SeedWarn:"⚠️ 请妥善保管这12个助记词，切勿泄露给任何人：", w3RegLbl:"已绑定钱包：", w3NotSet:"尚未设置"
   },
   ja: {
     sub:"ブラックパール・クラウドマイニング", splash:"パプア・ラジャアンパットの黒真珠",
@@ -774,7 +855,26 @@ const I18N = {
     totBal:"合計残高", tapMine:"マイニングをタップして開始（12時間）", startMine:"採掘開始",
     wallet:"ウォレット", receive:"受取", send:"送金", stake:"ステーキング", spin:"ラッキースピン", kyc:"KYC認証", comm:"コミュニティ",
     daily:"📅 デイリーチェックイン (+15.0000 $PAPUA)", claimBtn:"報酬を受け取る (+15.0000 $PAPUA)",
-    adTask:"広告視聴タスク (+25 $PAPUA)", logout:"ログアウト", home:"ホーム", top10:"ランキング", team:"チーム", swap:"交換"
+    adTask:"広告視聴タスク (+25 $PAPUA)", logout:"ログアウト", home:"ホーム", top10:"ランキング", team:"チーム", swap:"交換",
+    back:"← 戻る", myWl:"💼 マイ暗号ウォレット (BEP-20)", availBal:"利用可能な採掘残高",
+    bindDesc:"または外部のBSC (BEP-20) アドレスを手動で貼り付け：", saveWlBtn:"ウォレットアドレスを保存",
+    buyFlap:"💎 flap.sh で $PAPUA を購入", rcvTitle:"📥 $PAPUA ポイントを受け取る (P2P)",
+    rcvDesc:"以下の受取IDを共有してポイントを受け取ります：",
+    cpRcvBtn:"受取IDをコピー", refBalBtn:"🔄 残高と履歴を更新", txHist:"📜 最近のP2P取引履歴",
+    sndTitle:"📤 他のマイナーへ $PAPUA を送金", sndDesc:"受取IDを使用して即座に送金します：",
+    sndBtn:"今すぐ送金する", stkTitle:"🏦 $PAPUA ステーキング (7日間 +5%)",
+    stkCur:"現在のステーク残高", stkBtn:"🔒 ロック＆ステーク (+5%)",
+    spinTitle:"🎡 ラッキーホイール (12時間ごとに最大3回)", spinSub:"賞品：5, 15, 25, 50, 100, または 250 $PAPUA！",
+    kycTitle:"🛡️ KYC 資格確認", kycDesc:"メインネットKYCを申請するには以下の条件を満たしてください：",
+    rankTitle:"🏆 トップ10マイナー", teamTitle:"👥 友達を招待",
+    teamDesc:"3〜5人の友達を招待してKYCを解除（1人につき+100 $PAPUA）：",
+    cpRefBtn:"招待リンクをコピー", swapTitle:"🔄 ポイントをトークンに交換",
+    swapPtBtn:"🔄 $PAPUA トークンに交換", swapUsdtBtn:"$PAPUA トークンを USDT に交換",
+    mineRem:"マイニング通知", editAcc:"アカウント設定（名前変更）", langMenu:"言語", closeBtn:"閉じる",
+    w3Intro:"新しいBSC BEP-20ウォレット（12単語）を作成するか既存のウォレットをインポートします。",
+    w3Create:"+ 新規ウォレット作成", w3Import:"📥 12単語をインポート", w3Restore:"復元して連携",
+    w3AddrLbl:"Web3ウォレットアドレス (BSC BEP-20)：", w3Copy:"📋 アドレスコピー", w3ShowSeed:"👁️ 12単語を表示",
+    w3SeedWarn:"⚠️ この12単語は厳重に保管し、絶対に他人に教えないでください：", w3RegLbl:"登録済みウォレット：", w3NotSet:"未設定"
   },
   th: {
     sub:"การขุดคลาวด์ไข่มุกดำ", splash:"ไข่มุกดำแห่งราชาอัมพัต • ปาปัว",
@@ -783,8 +883,29 @@ const I18N = {
     totBal:"ยอดคงเหลือทั้งหมด", tapMine:"แตะไอคอนขุดเพื่อเริ่ม (12 ชั่วโมง)", startMine:"เริ่มขุด",
     wallet:"กระเป๋าเงิน", receive:"รับ", send:"ส่ง", stake:"สเตกกิ้ง", spin:"วงล้อนำโชค", kyc:"ยืนยันตัวตน", comm:"ชุมชน",
     daily:"📅 เช็คอินรายวัน (+15.0000 $PAPUA)", claimBtn:"รับรางวัลรายวัน (+15.0000 $PAPUA)",
-    adTask:"ภารกิจดูโฆษณา (+25 $PAPUA)", logout:"ออกจากระบบ", home:"หน้าหลัก", top10:"10 อันดับ", team:"ทีม", swap:"แลกเปลี่ยน"
-  },
+    adTask:"ภารกิจดูโฆษณา (+25 $PAPUA)", logout:"ออกจากระบบ", home:"หน้าหลัก", top10:"10 อันดับ", team:"ทีม", swap:"แลกเปลี่ยน",
+    back:"← กลับ", myWl:"💼 กระเป๋าคริปโตของฉัน (BEP-20)", availBal:"ยอดขุดที่ใช้ได้",
+    bindDesc:"หรือวางที่อยู่กระเป๋า BSC (BEP-20) ด้วยตนเอง:", saveWlBtn:"บันทึกที่อยู่กระเป๋า",
+    buyFlap:"💎 ซื้อ $PAPUA บน flap.sh", rcvTitle:"📥 รับ $PAPUA Point (โอน P2P ทันที)",
+    rcvDesc:"แชร์รหัสผู้รับของคุณด้านล่างเพื่อรับ $PAPUA Point:",
+    cpRcvBtn:"คัดลอกรหัสผู้รับ", refBalBtn:"🔄 รีเฟรชยอดและประวัติ", txHist:"📜 ประวัติธุรกรรม P2P ล่าสุด",
+    sndTitle:"📤 ส่ง $PAPUA Point ให้ผู้ขุดอื่น", sndDesc:"โอนทันทีโดยใช้รหัสผู้รับ:",
+    sndBtn:"ส่ง $PAPUA Point ทันที", stkTitle:"🏦 ตู้นิรภัย Staking (+5% / 7 วัน)",
+    stkCur:"ยอดที่ Stake อยู่", stkBtn:"🔒 ล็อกและ Stake (+5%)",
+    spinTitle:"🎡 วงล้อนำโชค (สูงสุด 3 ครั้ง / 12 ชม.)", spinSub:"รางวัล: 5, 15, 25, 50, 100 หรือ 250 $PAPUA Point!",
+    kycTitle:"🛡️ การตรวจสอบสิทธิ์ KYC", kycDesc:"ทำตามเงื่อนไขด้านล่างให้ครบเพื่อขออนุมัติ KYC:",
+    rankTitle:"🏆 10 อันดับนักขุดสูงสุด", teamTitle:"👥 เชิญเพื่อน",
+    teamDesc:"เชิญเพื่อน 3-5 คนเพื่อปลดล็อก KYC และรับ +100 $PAPUA ต่อคน:",
+    cpRefBtn:"คัดลอกลิงก์แนะนำ", swapTitle:"🔄 แลก Point เป็นโทเคน",
+    swapPtBtn:"🔄 แลก Point เป็นโทเคน $PAPUA", swapUsdtBtn:"แลกโทเคน $PAPUA เป็น USDT",
+    mineRem:"แจ้งเตือนการขุด", editAcc:"ตั้งค่าบัญชี (แก้ไขชื่อ)", langMenu:"ภาษา", closeBtn:"ปิด",
+    w3Intro:"สร้างกระเป๋า BSC BEP-20 ใหม่ (12 คำกู้คืน) หรือนำเข้ากระเป๋าเดิมของคุณ ผูกกับ KYC อัตโนมัติ",
+    w3Create:"+ สร้างกระเป๋าใหม่", w3Import:"📥 นำเข้า 12 คำ", w3Restore:"กู้คืนและผูกกระเป๋า",
+    w3AddrLbl:"ที่อยู่กระเป๋า Web3 ของคุณ (BSC BEP-20):", w3Copy:"📋 คัดลอกที่อยู่", w3ShowSeed:"👁️ ดู 12 คำกู้คืน",
+    w3SeedWarn:"⚠️ เก็บ 12 คำนี้ไว้เป็นความลับ อย่าแชร์ให้ใครเด็ดขาด:", w3RegLbl:"กระเป๋าที่ลงทะเบียน: ", w3NotSet:"ยังไม่ตั้งค่า"
+  }
+});
+  Object.assign(I18N, {
   vi: {
     sub:"Đào Đám Mây Ngọc Trai Đen", splash:"Ngọc Trai Đen Raja Ampat • Papua",
     signIn:"ĐĂNG NHẬP", register:"ĐĂNG KÝ", btnIn:"Đăng nhập tài khoản", btnUp:"Tạo tài khoản thợ đào",
@@ -792,7 +913,26 @@ const I18N = {
     totBal:"Tổng Số Dư", tapMine:"Nhấn biểu tượng Đào để bắt đầu (12 Giờ)", startMine:"Bắt đầu đào",
     wallet:"Ví", receive:"Nhận", send:"Gửi", stake:"Staking", spin:"Vòng Quay", kyc:"KYC", comm:"Cộng đồng",
     daily:"📅 Điểm Danh Hàng Ngày (+15.0000 $PAPUA)", claimBtn:"Nhận Điểm Danh (+15.0000 $PAPUA)",
-    adTask:"Nhiệm Vụ Xem Quảng Cáo (+25 $PAPUA)", logout:"Đăng xuất", home:"TRANG CHỦ", top10:"TOP 10", team:"ĐỘI NHÓM", swap:"HOÁN ĐỔI"
+    adTask:"Nhiệm Vụ Xem Quảng Cáo (+25 $PAPUA)", logout:"Đăng xuất", home:"TRANG CHỦ", top10:"TOP 10", team:"ĐỘI NHÓM", swap:"HOÁN ĐỔI",
+    back:"← Quay lại", myWl:"💼 Ví Tiền Điện Tử Của Tôi (BEP-20)", availBal:"Số dư khai thác khả dụng",
+    bindDesc:"Hoặc dán địa chỉ ví BSC (BEP-20) bên ngoài theo cách thủ công:", saveWlBtn:"Lưu địa chỉ ví",
+    buyFlap:"💎 Mua $PAPUA trên flap.sh", rcvTitle:"📥 Nhận $PAPUA Point (Chuyển P2P)",
+    rcvDesc:"Chia sẻ ID nhận của bạn bên dưới để nhận $PAPUA Point:",
+    cpRcvBtn:"Sao chép ID nhận", refBalBtn:"🔄 Làm mới số dư & lịch sử", txHist:"📜 Lịch sử giao dịch P2P gần đây",
+    sndTitle:"📤 Gửi $PAPUA Point cho thợ đào khác", sndDesc:"Chuyển ngay lập tức bằng ID nhận của người nhận:",
+    sndBtn:"Gửi $PAPUA Point ngay", stkTitle:"🏦 Kho Staking $PAPUA (+5% / 7 Ngày)",
+    stkCur:"Số dư đang Stake", stkBtn:"🔒 Khóa & Stake (+5% thưởng)",
+    spinTitle:"🎡 Vòng Quay May Mắn (Tối đa 3 lần / 12h)", spinSub:"Giải thưởng: 5, 15, 25, 50, 100 hoặc 250 $PAPUA Point!",
+    kycTitle:"🛡️ Xác Minh Điều Kiện KYC", kycDesc:"Hoàn thành tất cả yêu cầu bên dưới để đăng ký KYC Mainnet:",
+    rankTitle:"🏆 Top 10 Thợ Đào", teamTitle:"👥 Mời Bạn Bè",
+    teamDesc:"Mời 3-5 bạn bè để mở khóa KYC & nhận +100 $PAPUA mỗi người:",
+    cpRefBtn:"Sao chép liên kết giới thiệu", swapTitle:"🔄 Đổi Point sang Token",
+    swapPtBtn:"🔄 Đổi Point sang Token $PAPUA", swapUsdtBtn:"Đổi Token $PAPUA sang USDT",
+    mineRem:"Nhắc nhở khai thác", editAcc:"Cài đặt tài khoản (Đổi tên)", langMenu:"Ngôn ngữ", closeBtn:"Đóng",
+    w3Intro:"Tạo ví BSC BEP-20 mới (12 từ khôi phục) hoặc nhập ví hiện có của bạn. Tự động liên kết KYC.",
+    w3Create:"+ Tạo Ví Mới", w3Import:"📥 Nhập 12 Từ", w3Restore:"Khôi Phục & Liên Kết",
+    w3AddrLbl:"Địa Chỉ Ví Web3 Của Bạn (BSC BEP-20):", w3Copy:"📋 Sao Chép Địa Chỉ", w3ShowSeed:"👁️ Xem 12 Từ",
+    w3SeedWarn:"⚠️ Giữ bí mật 12 từ này! Không chia sẻ cho bất kỳ ai:", w3RegLbl:"Ví đã đăng ký: ", w3NotSet:"Chưa thiết lập"
   },
   sg: {
     sub:"The Black Pearl Cloud Mining (SG)", splash:"The Black Pearl of Raja Ampat • Papua",
@@ -801,7 +941,26 @@ const I18N = {
     totBal:"Total Balance", tapMine:"Tap Mining icon to start (12 Hours)", startMine:"Start Mine",
     wallet:"Wallet", receive:"Receive", send:"Send", stake:"Staking", spin:"Lucky Spin", kyc:"KYC", comm:"Community",
     daily:"📅 Daily Check-in (+15.0000 $PAPUA)", claimBtn:"Claim Daily Check-in (+15.0000 $PAPUA)",
-    adTask:"Watch Ad Task (+25 $PAPUA)", logout:"Log Out", home:"HOME", top10:"TOP 10", team:"TEAM", swap:"SWAP"
+    adTask:"Watch Ad Task (+25 $PAPUA)", logout:"Log Out", home:"HOME", top10:"TOP 10", team:"TEAM", swap:"SWAP",
+    back:"← Back", myWl:"💼 My Crypto Wallet (BEP-20)", availBal:"Available Mined Balance",
+    bindDesc:"Or paste external BSC (BEP-20) wallet address manually:", saveWlBtn:"Save Wallet Address",
+    buyFlap:"💎 Buy $PAPUA on flap.sh", rcvTitle:"📥 Receive $PAPUA Point (P2P Transfer)",
+    rcvDesc:"Share your $PAPUA Point Receive ID below:",
+    cpRcvBtn:"Copy Receive ID", refBalBtn:"🔄 Refresh Balance & History", txHist:"📜 Recent P2P Transaction History",
+    sndTitle:"📤 Send $PAPUA Point to Another Miner", sndDesc:"Transfer $PAPUA Point instantly using Receive ID:",
+    sndBtn:"Send $PAPUA Point Now", stkTitle:"🏦 $PAPUA Staking Vault (+5% / 7 Days)",
+    stkCur:"Currently Staked Balance", stkBtn:"🔒 Lock & Stake (+5% Bonus)",
+    spinTitle:"🎡 Lucky Wheel (Max 3x per 12 Hours!)", spinSub:"Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point!",
+    kycTitle:"🛡️ KYC Eligibility Verification", kycDesc:"Complete all requirements below for Mainnet KYC:",
+    rankTitle:"🏆 Top 10 Miners", teamTitle:"👥 Invite Friends",
+    teamDesc:"Invite 3-5 friends to unlock KYC & earn +100 $PAPUA each:",
+    cpRefBtn:"Copy Referral Link", swapTitle:"🔄 Swap $PAPUA Point to Token",
+    swapPtBtn:"🔄 Swap Point to $PAPUA Token", swapUsdtBtn:"Swap $PAPUA Token to USDT",
+    mineRem:"Mining Reminder", editAcc:"Account Settings (Edit Name)", langMenu:"Language", closeBtn:"Close",
+    w3Intro:"Create a new internal BSC BEP-20 wallet (12 recovery words) or import your existing wallet. Auto-bound for KYC.",
+    w3Create:"+ Create New Wallet", w3Import:"📥 Import 12 Words", w3Restore:"Restore & Bind Wallet",
+    w3AddrLbl:"Your Web3 Wallet Address (BSC BEP-20):", w3Copy:"📋 Copy Address", w3ShowSeed:"👁️ View 12 Words",
+    w3SeedWarn:"⚠️ Keep these 12 words secret! Never share with anyone:", w3RegLbl:"Registered Wallet: ", w3NotSet:"Not set yet"
   },
   tl: {
     sub:"The Black Pearl Cloud Mining", splash:"Ang Itim na Perlas ng Raja Ampat • Papua",
@@ -810,40 +969,113 @@ const I18N = {
     totBal:"Kabuuang Balanse", tapMine:"Pindutin ang Mining icon (12 Oras)", startMine:"Mag-mina",
     wallet:"Pitaka", receive:"Tumanggap", send:"Magpadala", stake:"Staking", spin:"Lucky Spin", kyc:"KYC", comm:"Komunidad",
     daily:"📅 Araw-araw na Check-in (+15.0000 $PAPUA)", claimBtn:"Kunin ang Check-in (+15.0000 $PAPUA)",
-    adTask:"Manood ng Ad Task (+25 $PAPUA)", logout:"Mag-log Out", home:"TAHANAN", top10:"TOP 10", team:"KOPONAN", swap:"PALITAN"
+    adTask:"Manood ng Ad Task (+25 $PAPUA)", logout:"Mag-log Out", home:"TAHANAN", top10:"TOP 10", team:"KOPONAN", swap:"PALITAN",
+    back:"← Bumalik", myWl:"💼 Aking Crypto Wallet (BEP-20)", availBal:"Available na Balanse",
+    bindDesc:"O i-paste nang manu-mano ang iyong BSC (BEP-20) wallet address:", saveWlBtn:"I-save ang Wallet Address",
+    buyFlap:"💎 Bumili ng $PAPUA sa flap.sh", rcvTitle:"📥 Tumanggap ng $PAPUA Point (P2P)",
+    rcvDesc:"Ibahagi ang iyong Receive ID sa ibaba upang makatanggap:",
+    cpRcvBtn:"Kopyahin ang Receive ID", refBalBtn:"🔄 I-refresh ang Balanse", txHist:"📜 Kamakailang Kasaysayan ng P2P",
+    sndTitle:"📤 Magpadala ng $PAPUA Point", sndDesc:"Maglipat agad gamit ang Receive ID ng tatanggap:",
+    sndBtn:"Magpadala Ngayon", stkTitle:"🏦 $PAPUA Staking Vault (+5% / 7 Araw)",
+    stkCur:"Kasalukuyang Naka-stake", stkBtn:"🔒 I-lock at I-stake (+5%)",
+    spinTitle:"🎡 Lucky Wheel (Max 3x bawat 12 Oras)", spinSub:"Mga Premyo: 5, 15, 25, 50, 100, o 250 $PAPUA Point!",
+    kycTitle:"🛡️ Pagpapatunay ng KYC", kycDesc:"Kumpletuhin ang lahat ng kinakailangan sa ibaba para sa Mainnet KYC:",
+    rankTitle:"🏆 Nangungunang 10 Miner", teamTitle:"👥 Mag-imbita ng Kaibigan",
+    teamDesc:"Mag-imbita ng 3-5 kaibigan para sa KYC at kumita ng +100 $PAPUA bawat isa:",
+    cpRefBtn:"Kopyahin ang Referral Link", swapTitle:"🔄 Palitan ang Point sa Token",
+    swapPtBtn:"🔄 Palitan sa $PAPUA Token", swapUsdtBtn:"Palitan ang $PAPUA sa USDT",
+    mineRem:"Paalala sa Pagmimina", editAcc:"I-edit ang Pangalan", langMenu:"Wika", closeBtn:"Isara",
+    w3Intro:"Gumawa ng bagong BSC BEP-20 wallet (12 recovery words) o mag-import ng iyong wallet. Awtomatikong naka-bind sa KYC.",
+    w3Create:"+ Gumawa ng Wallet", w3Import:"📥 I-import ang 12 Salita", w3Restore:"Ibalik at I-bind ang Wallet",
+    w3AddrLbl:"Iyong Web3 Wallet Address (BSC BEP-20):", w3Copy:"📋 Kopyahin ang Address", w3ShowSeed:"👁️ Tingnan ang 12 Salita",
+    w3SeedWarn:"⚠️ Itago nang lihim ang 12 salitang ito! Huwag ibahagi kanino man:", w3RegLbl:"Nakarehistrong Wallet: ", w3NotSet:"Hindi pa nakatakda"
   }
-};
+});
+  function setTxt(id, val) {
+  let el = document.getElementById(id);
+  if (el && val) el.innerText = val;
+}
+
 function setLang(l) {
   curLang = I18N[l] ? l : "en";
   localStorage.setItem("p_lang", curLang);
   let t = I18N[curLang];
   if (document.getElementById("langAuth")) document.getElementById("langAuth").value = curLang;
   if (document.getElementById("langProf")) document.getElementById("langProf").value = curLang;
-  document.getElementById("tSub").innerText = t.sub;
-  document.getElementById("tSplashSub").innerText = t.splash;
-  document.getElementById("tIn").innerText = t.signIn;
-  document.getElementById("tUp").innerText = t.register;
-  document.getElementById("aBtn").innerText = mode === "in" ? t.btnIn : t.btnUp;
-  document.getElementById("tTotBal").innerText = t.totBal;
-  document.getElementById("gWallet").innerText = t.wallet;
-  document.getElementById("gReceive").innerText = t.receive;
-  document.getElementById("gSend").innerText = t.send;
-  document.getElementById("gStake").innerText = t.stake;
-  document.getElementById("gSpin").innerText = t.spin;
-  document.getElementById("gKyc").innerText = t.kyc;
-  document.getElementById("gComm").innerText = t.comm;
-  document.getElementById("tDaily").innerText = t.daily;
-  document.getElementById("tAdTask").innerText = t.adTask;
-  document.getElementById("tLogout").innerText = t.logout;
-  document.getElementById("nHome").innerText = t.home;
-  document.getElementById("nWallet").innerText = t.wallet.toUpperCase();
-  document.getElementById("nRank").innerText = t.top10;
-  document.getElementById("nTeam").innerText = t.team;
-  document.getElementById("nSwap").innerText = t.swap;
-  upd(); chk(); updAdTaskUI();
-}
+  setTxt("tSub", t.sub);
+  setTxt("tSplashSub", t.splash);
+  setTxt("tIn", t.signIn);
+  setTxt("tUp", t.register);
+  setTxt("aBtn", mode === "in" ? t.btnIn : t.btnUp);
+  setTxt("tTotBal", t.totBal);
+  setTxt("gWallet", t.wallet);
+  setTxt("gReceive", t.receive);
+  setTxt("gSend", t.send);
+  setTxt("gStake", t.stake);
+  setTxt("gSpin", t.spin);
+  setTxt("gKyc", t.kyc);
+  setTxt("gComm", t.comm);
+  setTxt("tDaily", t.daily);
+  setTxt("tAdTask", t.adTask);
+  setTxt("tLogout", t.logout);
+  setTxt("nHome", t.home);
+  setTxt("nWallet", t.wallet.toUpperCase());
+  setTxt("nRank", t.top10);
+  setTxt("nTeam", t.team);
+  setTxt("nSwap", t.swap);
+  document.querySelectorAll(".back-btn").forEach(btn => { btn.innerText = t.back; });
+  setTxt("tMyWl", t.myWl);
+  setTxt("tAvailBal", t.availBal);
+  setTxt("tBindDesc", t.bindDesc);
+  setTxt("bSaveWl", t.saveWlBtn);
+  setTxt("bBuyFlap", t.buyFlap);
+  setTxt("tRcvTitle", t.rcvTitle);
+  setTxt("tRcvDesc", t.rcvDesc);
+  setTxt("bCpRcv", t.cpRcvBtn);
+  setTxt("bRefBal", t.refBalBtn);
+  setTxt("tTxHist1", t.txHist);
+  setTxt("tSndTitle", t.sndTitle);
+  setTxt("tSndDesc", t.sndDesc);
+  setTxt("sndBtn", t.sndBtn);
+  setTxt("tTxHist2", t.txHist);
+  setTxt("tStkTitle", t.stkTitle);
+  setTxt("tStkCur", t.stkCur);
+  setTxt("stkBtn", t.stkBtn);
+  setTxt("tSpinTitle", t.spinTitle);
+  setTxt("tSpinSub", t.spinSub);
+  setTxt("tKycTitle", t.kycTitle);
+  setTxt("tKycDesc", t.kycDesc);
+  setTxt("tRankTitle", t.rankTitle);
+  setTxt("tTeamTitle", t.teamTitle);
+  setTxt("tTeamDesc", t.teamDesc);
+  setTxt("bCpRef", t.cpRefBtn);
+  setTxt("tSwapTitle", t.swapTitle);
+  setTxt("bSwapPt", t.swapPtBtn);
+  setTxt("bSwap", t.swapUsdtBtn);
+  setTxt("tMineRem", t.mineRem);
+  setTxt("tEditAcc", t.editAcc);
+  setTxt("tLangMenu", t.langMenu);
+  setTxt("bCloseProf", t.closeBtn);
 
-setTimeout(() => {
+  let noW3P = document.querySelector("#w3NoWallet p");
+  if (noW3P) noW3P.innerText = t.w3Intro;
+  let noW3Btns = document.querySelectorAll("#w3NoWallet > div:first-of-type button");
+  if (noW3Btns[0]) noW3Btns[0].innerText = t.w3Create;
+  if (noW3Btns[1]) noW3Btns[1].innerText = t.w3Import;
+  let impBtn = document.querySelector("#w3ImportBox button");
+  if (impBtn) impBtn.innerText = t.w3Restore;
+  let hasW3Divs = document.querySelectorAll("#w3HasWallet > div");
+  if (hasW3Divs[0]) hasW3Divs[0].innerText = t.w3AddrLbl;
+  let hasW3Btns = document.querySelectorAll("#w3HasWallet > div:nth-of-type(4) button");
+  if (hasW3Btns[0]) hasW3Btns[0].innerText = t.w3Copy;
+  if (hasW3Btns[1]) hasW3Btns[1].innerText = t.w3ShowSeed;
+  let seedWarn = document.querySelector("#w3SeedView > div:first-child");
+  if (seedWarn) seedWarn.innerText = t.w3SeedWarn;
+  setTxt("wSaved", t.w3RegLbl + (myWl || t.w3NotSet));
+
+  upd(); chk(); updAdTaskUI();
+  }
+  setTimeout(() => {
   let sp = document.getElementById("splashScr");
   if (sp) sp.classList.add("hide");
 }, 3400);
@@ -900,7 +1132,8 @@ async function sbRpc(fnName, params = {}) {
   let data = txt ? JSON.parse(txt) : {};
   if (!res.ok) throw new Error(data.message || data.hint || "Server rejected request");
   return data;
-  }
+}
+
 function setMode(m) {
   mode = m;
   let t = I18N[curLang] || I18N.en;
@@ -1005,6 +1238,7 @@ async function enterDash(nm, rc) {
   let savedName = nm || localStorage.getItem("p_name") || "Miner Account";
   let refCode = rc || localStorage.getItem("p_rc") || "PAPUA-MINER";
   let cleanUser = (nm || savedName).replace(/[^a-zA-Z0-9]/g, "");
+  let t = I18N[curLang] || I18N.en;
   document.getElementById("mName").innerText = savedName;
   document.getElementById("pTitle").innerText = savedName;
   document.getElementById("pMail").innerText = uEmail;
@@ -1032,18 +1266,13 @@ async function enterDash(nm, rc) {
       document.getElementById("adContainer").appendChild(s);
     }
   }
-  if (myWl) {
-    document.getElementById("wl").value = myWl;
-    document.getElementById("wSaved").innerText = "Registered Wallet: " + myWl;
-  } else {
-    document.getElementById("wl").value = "";
-    document.getElementById("wSaved").innerText = "Registered Wallet: Not set yet";
-  }
+  document.getElementById("wl").value = myWl || "";
+  document.getElementById("wSaved").innerText = t.w3RegLbl + (myWl || t.w3NotSet);
   document.getElementById("authScr").style.display = "none";
   await initWeb3WalletUI();
   updNotifUI(); upd(); chk(); chkKyc(); updStakeUI(); updSpinUI(); updAdTaskUI();
   }
-function doLogout() {
+  function doLogout() {
   localStorage.removeItem("p_em");
   localStorage.removeItem("p_pw");
   sessionStorage.removeItem("p_sess_k");
@@ -1074,7 +1303,6 @@ function togNotif() {
 function sendPush(title, body, tag = "papua-notif") {
   if (localStorage.getItem("p_notif") !== "1") return;
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-
   if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
     navigator.serviceWorker.controller.postMessage({
       type: "SHOW_NOTIF",
@@ -1115,7 +1343,7 @@ function updAdTaskUI() {
 
 async function doAdTask() {
   let cnt = getAdTaskCountNow();
-  if (cnt >= 10) return showNotif("Daily Task Completed", "Batas harian tercapai! Anda sudah menyelesaikan 10/10 tugas iklan hari ini (+250 $PAPUA).");
+  if (cnt >= 10) return showNotif("Daily Task Completed", "Daily limit reached! You have completed 10/10 ad tasks today (+250 $PAPUA).");
   closeProf();
   let okNet = await checkNetworkIntegrity();
   if (!okNet) return;
@@ -1161,9 +1389,8 @@ function goHome() {
   document.querySelectorAll(".nit").forEach((n, idx) => {
     n.classList.toggle("on", idx === 0);
   });
-}
-
-function clkM() {
+  }
+  function clkM() {
   if (e > Date.now()) return showNotif("Mining Active", "Your 12-hour mining session is already running (+0.0025 $PAPUA/sec)!");
   document.getElementById("adMdl").style.display = "flex";
 }
@@ -1182,7 +1409,7 @@ function playAd10Sec(onFinishCallback) {
   let wasHidden = false;
   timerEl.innerText = sec + "s";
   timerEl.style.color = "#dc2626";
-  subEl.innerText = "Buka & tahan tab iklan selama 10 detik penuh. Jangan tutup jendela iklan sebelum waktu habis!";
+  subEl.innerText = "Keep sponsor tab open for 10 full seconds. Do not close the ad window early!";
   mdl.style.display = "flex";
   let iv = setInterval(() => {
     let tabOpen = document.hidden || (adWin && !adWin.closed);
@@ -1190,23 +1417,23 @@ function playAd10Sec(onFinishCallback) {
     if (!tabOpen) {
       clearInterval(iv);
       mdl.style.display = "none";
-      showNotif("Iklan Ditutup Terlalu Cepat", "Jendela iklan ditutup sebelum 10 detik selesai. Reward otomatis dibatalkan!");
+      showNotif("Sponsor Closed Early", "Sponsor window was closed before 10 seconds finished. Reward canceled!");
       return;
     }
     if (!wasHidden && sec < 8) {
-      timerEl.innerText = sec + "s (Jeda)";
-      subEl.innerText = "Silakan beralih ke tab iklan agar hitungan 10 detik berjalan...";
+      timerEl.innerText = sec + "s (Paused)";
+      subEl.innerText = "Please switch to the sponsor tab so the 10-second timer continues...";
       return;
     }
     sec--;
     if (sec > 0) {
       timerEl.innerText = sec + "s";
-      subEl.innerText = "Menghitung tayangan sponsor (" + sec + " detik tersisa)...";
+      subEl.innerText = "Verifying sponsor view (" + sec + "s remaining)...";
     } else {
       clearInterval(iv);
       timerEl.innerText = "DONE ✓";
       timerEl.style.color = "#059669";
-      subEl.innerText = "Verifikasi iklan 10 detik berhasil! Memproses reward...";
+      subEl.innerText = "10-second sponsor verification complete! Processing reward...";
       setTimeout(() => {
         mdl.style.display = "none";
         onFinishCallback();
@@ -1260,10 +1487,11 @@ function upd() {
     document.getElementById("mLbl").innerText = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
     let elapsedSec = Math.max(0, 43200 - (diff / 1000));
     let minedNow = Math.min(pendingMine, elapsedSec * MINE_RATE);
+    let liveBal = b + minedNow;
     document.getElementById("rt").innerText = "Mining: +" + minedNow.toFixed(4) + " $PAPUA Point (+0.0025/s)";
-    document.getElementById("bal").innerText = (b + minedNow).toFixed(4);
-    document.getElementById("wBal").innerText = b.toFixed(4) + " $PAPUA Point | " + tokBal.toFixed(4) + " $PAPUA Token";
-    if (document.getElementById("swPtBal")) document.getElementById("swPtBal").innerText = b.toFixed(4) + " PAPUA Point";
+    document.getElementById("bal").innerText = liveBal.toFixed(4);
+    document.getElementById("wBal").innerText = liveBal.toFixed(4) + " $PAPUA Point | " + tokBal.toFixed(4) + " $PAPUA Token";
+    if (document.getElementById("swPtBal")) document.getElementById("swPtBal").innerText = liveBal.toFixed(4) + " Point";
     if (document.getElementById("swTkBal")) document.getElementById("swTkBal").innerText = tokBal.toFixed(4) + " $PAPUA";
   } else {
     document.getElementById("mTag").innerText = "OFFLINE";
@@ -1285,11 +1513,11 @@ function upd() {
     if (document.getElementById("swTkBal")) document.getElementById("swTkBal").innerText = tokBal.toFixed(4) + " $PAPUA";
     if (e > 0 && !localStorage.getItem("p_sent")) {
       localStorage.setItem("p_sent", "1");
-      sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!");
+      sendPush("PAPUA Mining Finished!", "Your 12-hour session ended. Tap to mine again!", "papua-mine-done");
     }
   }
   }
-function updStakeUI() {
+  function updStakeUI() {
   document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA";
   let inWrap = document.getElementById("stkInWrap");
   if (stkAmt > 0) {
@@ -1438,9 +1666,8 @@ async function claim() {
     document.getElementById("cBtn").disabled = false;
     showNotif("Check-in Info", err.message);
   }
-}
-
-function getW3StorageKey() {
+  }
+  function getW3StorageKey() {
   return "p_w3_enc_" + (uEmail || "default");
 }
 
@@ -1448,7 +1675,7 @@ async function getDecryptedSeed() {
   if (decryptedSeedCache) return decryptedSeedCache;
   let stored = localStorage.getItem(getW3StorageKey()) || localStorage.getItem("p_w3_seed_" + (uEmail || "default")) || "";
   if (!stored) return "";
-  let secret = uPassSaved || prompt("Masukkan kata sandi akun untuk membuka dompet Web3 Anda:");
+  let secret = uPassSaved || prompt("Enter your account password to unlock your Web3 Wallet:");
   if (!secret) return "";
   let plain = await decryptSeedPhrase(stored, secret);
   if (plain) {
@@ -1502,7 +1729,7 @@ function toggleSeedView() {
 function copyWeb3Addr() {
   let addr = document.getElementById("w3AddrTxt").innerText;
   navigator.clipboard.writeText(addr);
-  showNotif("Alamat Disalin", "Alamat dompet BEP-20 (" + addr.slice(0, 8) + "..." + addr.slice(-6) + ") berhasil disalin!");
+  showNotif("Address Copied", "BEP-20 wallet address (" + addr.slice(0, 8) + "..." + addr.slice(-6) + ") copied!");
 }
 
 async function bindWeb3AddressToDB(addr) {
@@ -1513,8 +1740,8 @@ async function bindWeb3AddressToDB(addr) {
 }
 
 async function createWeb3Wallet() {
-  if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Pustaka Web3 sedang dimuat, silakan coba beberapa detik lagi.");
-  let secret = uPassSaved || prompt("Masukkan kata sandi akun untuk mengenkripsi dompet baru Anda:");
+  if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Web3 library is loading, please try again in a moment.");
+  let secret = uPassSaved || prompt("Enter your account password to encrypt your new Web3 wallet:");
   if (!secret) return;
   let wallet = ethers.Wallet.createRandom();
   let phrase = wallet.mnemonic.phrase;
@@ -1524,19 +1751,19 @@ async function createWeb3Wallet() {
   await initWeb3WalletUI();
   document.getElementById("w3SeedView").style.display = "block";
   await bindWeb3AddressToDB(wallet.address);
-  showNotif("Dompet Web3 Dibuat!", "Dompet BEP-20 baru berhasil dibuat, dienkripsi, & otomatis terikat ke akun KYC Anda!");
+  showNotif("Web3 Wallet Created!", "New BEP-20 wallet created, encrypted, & automatically bound to your KYC!");
 }
 
 async function importWeb3Wallet() {
-  if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Pustaka Web3 sedang dimuat...");
+  if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Web3 library is loading...");
   let raw = document.getElementById("w3SeedIn").value.trim().toLowerCase().replace(/\s+/g, " ");
   let words = raw.split(" ");
   if (words.length !== 12 && words.length !== 24) {
-    return showNotif("Frasa Tidak Valid", "Masukkan tepat 12 kata frasa pemulihan yang dipisahkan spasi.");
+    return showNotif("Invalid Seed Phrase", "Please enter 12 recovery words separated by spaces.");
   }
   try {
     let wallet = ethers.Wallet.fromPhrase(raw);
-    let secret = uPassSaved || prompt("Masukkan kata sandi akun untuk mengenkripsi dompet Anda:");
+    let secret = uPassSaved || prompt("Enter your account password to encrypt your wallet:");
     if (!secret) return;
     decryptedSeedCache = raw;
     let encrypted = await encryptSeedPhrase(raw, secret);
@@ -1544,11 +1771,12 @@ async function importWeb3Wallet() {
     document.getElementById("w3SeedIn").value = "";
     await initWeb3WalletUI();
     await bindWeb3AddressToDB(wallet.address);
-    showNotif("Dompet Dipulihkan!", "Dompet " + wallet.address.slice(0, 8) + "... berhasil dipulihkan & terikat otomatis untuk syarat KYC!");
+    showNotif("Wallet Restored!", "Wallet " + wallet.address.slice(0, 8) + "... restored & bound automatically for KYC!");
   } catch (err) {
-    showNotif("Gagal Impor", "12 kata frasa pemulihan tidak valid. Periksa kembali ejaan setiap kata.");
+    showNotif("Import Failed", "Invalid 12-word recovery phrase. Please check spelling.");
   }
 }
+
 async function loadOnChainBalances() {
   let seed = await getDecryptedSeed();
   let targetAddr = "";
@@ -1575,7 +1803,7 @@ async function loadOnChainBalances() {
 
 function setMaxAdminOnChain() {
   let val = parseFloat(cachedOnChainPapua) || 0;
-  if (val <= 0) return showNotif("Saldo Kosong", "Saldo token $PAPUA on-chain di dompet Web3 Admin adalah 0.");
+  if (val <= 0) return showNotif("Empty Balance", "On-chain $PAPUA token balance in Admin Web3 wallet is 0.");
   let formatted = (Math.floor(val * 10000) / 10000).toString();
   document.getElementById("admTxAmt").value = formatted;
 }
@@ -1629,7 +1857,7 @@ async function refreshBal() {
   } catch (err) { showNotif("Sync Failed", err.message); }
 }
 
-function setMaxP2P() {
+function setMaxSend() {
   let maxVal = Math.floor(b * 10000) / 10000;
   document.getElementById("sndAmt").value = maxVal > 0 ? maxVal.toFixed(4) : "";
 }
@@ -1651,8 +1879,9 @@ async function sendP2P() {
     showNotif("Transfer Complete!", "Successfully sent " + amt.toFixed(4) + " $PAPUA to " + toId + "!");
   } catch (err) { showNotif("Transfer Failed", err.message); }
   btn.disabled = false;
-  btn.innerText = "Send $PAPUA Point Now";
+  btn.innerText = (I18N[curLang] || I18N.en).sndBtn;
 }
+
 async function loadRank() {
   let box = document.getElementById("rankList");
   try {
@@ -1667,25 +1896,25 @@ async function loadRank() {
     }
   } catch (err) { box.innerHTML = `<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>`; }
   }
-async function adminSendOnChain() {
+  async function adminSendOnChain() {
   if (!isAdminUser) return;
   let toAddr = document.getElementById("admTxTo").value.trim();
   let amtStr = document.getElementById("admTxAmt").value.trim();
   let stEl = document.getElementById("admTxStatus");
   let btn = document.getElementById("admSendOnChainBtn");
   if (!toAddr.startsWith("0x") || toAddr.length !== 42) {
-    return showNotif("Alamat Tidak Valid", "Masukkan alamat BSC BEP-20 penerima yang valid (42 karakter diawali 0x).");
+    return showNotif("Invalid Address", "Please enter a valid BSC BEP-20 recipient address (42 chars starting with 0x).");
   }
   if (!amtStr || parseFloat(amtStr) <= 0) {
-    return showNotif("Jumlah Tidak Valid", "Masukkan jumlah token $PAPUA lebih dari 0.");
+    return showNotif("Invalid Amount", "Please enter a $PAPUA token amount greater than 0.");
   }
   let seed = await getDecryptedSeed();
   if (!seed) {
-    return showNotif("Dompet Admin Belum Siap", "Buka menu Wallet terlebih dahulu lalu buat atau impor 12 kata dompet Web3 Admin yang memiliki saldo $PAPUA & BNB (gas fee).");
+    return showNotif("Admin Wallet Not Ready", "Open the Wallet menu first and create or import the 12-word Admin Web3 wallet with $PAPUA & BNB balance.");
   }
   btn.disabled = true;
-  btn.innerText = "Mengirim ke BSC Mainnet...";
-  stEl.innerText = "Menghubungkan ke jaringan BNB Smart Chain...";
+  btn.innerText = "Sending to BSC Mainnet...";
+  stEl.innerText = "Connecting to BNB Smart Chain...";
   try {
     let provider = new ethers.JsonRpcProvider(BSC_RPC);
     let wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
@@ -1693,21 +1922,22 @@ async function adminSendOnChain() {
     let dec = await contract.decimals();
     let parsedAmt = ethers.parseUnits(amtStr, dec);
     let tx = await contract.transfer(toAddr, parsedAmt);
-    stEl.innerText = "Transaksi terkirim! Menunggu konfirmasi blok... TX: " + tx.hash;
+    stEl.innerText = "Transaction sent! Waiting for block confirmation... TX: " + tx.hash;
     await tx.wait();
     let scanUrl = "https://bscscan.com" + "/tx/" + tx.hash;
-    stEl.innerHTML = '✅ Berhasil terkirim! <a href="' + scanUrl + '" target="_blank" style="color:#10b981;text-decoration:underline">Lihat di BscScan</a>';
+    stEl.innerHTML = '✅ Sent successfully! <a href="' + scanUrl + '" target="_blank" style="color:#10b981;text-decoration:underline">View on BscScan</a>';
     document.getElementById("admTxTo").value = "";
     document.getElementById("admTxAmt").value = "";
     loadOnChainBalances();
-    showNotif("Transfer On-Chain Sukses!", "Berhasil mengirim " + amtStr + " $PAPUA ke " + toAddr.slice(0, 8) + "... di BSC Mainnet!");
+    showNotif("On-Chain Transfer Success!", "Successfully sent " + amtStr + " $PAPUA to " + toAddr.slice(0, 8) + "... on BSC Mainnet!");
   } catch (err) {
-    stEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
-    showNotif("Transaksi Gagal", err.shortMessage || err.message);
+    stEl.innerText = "❌ Failed: " + (err.shortMessage || err.message);
+    showNotif("Transaction Failed", err.shortMessage || err.message);
   }
   btn.disabled = false;
   btn.innerText = "💸 Kirim Token On-Chain Sekarang";
 }
+
 async function loadAdmin() {
   try {
     let all = await sbRpc("rpc_admin_get_data", { p_admin_email: uEmail, p_admin_password: uPassSaved });
@@ -1729,6 +1959,7 @@ async function loadAdmin() {
     }
   } catch (err) { showNotif("Admin Error", err.message); }
 }
+
 async function setKycUser(targetEmail, status) {
   try {
     await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_kyc_status: status });
@@ -1736,6 +1967,7 @@ async function setKycUser(targetEmail, status) {
     loadAdmin();
   } catch (err) { showNotif("Error", err.message); }
 }
+
 async function postNews() {
   let title = document.getElementById("admTitle").value.trim();
   let msg = document.getElementById("admBody").value.trim();
@@ -1747,7 +1979,7 @@ async function postNews() {
     showNotif("Published!", "Announcement is now live for all miners!");
   } catch (err) { showNotif("Error", err.message); }
   }
-function chkKyc() {
+  function chkKyc() {
   document.getElementById("kWl").innerHTML = myWl ? `<span style="color:#059669">Bound</span>` : `<span style="color:#dc2626">Required</span>`;
   document.getElementById("kSt").innerHTML = st >= 30 ? `<span style="color:#059669">${st} / 30 Days</span>` : `<span style="color:#dc2626">${st} / 30 Days</span>`;
   document.getElementById("kRf").innerHTML = refCnt >= 3 ? `<span style="color:#059669">${refCnt} / 3 Friends</span>` : `<span style="color:#dc2626">${refCnt} / 3 Friends</span>`;
@@ -1765,6 +1997,7 @@ function chkKyc() {
     document.getElementById("kycBtn").innerText = "Submit KYC Application";
   }
 }
+
 async function subKyc() {
   if (!myWl) return showNotif("Wallet Required", "Please bind your BSC Wallet in the Wallet menu first!");
   if (st < 30) return showNotif("30-Day Check-in Required", "You have completed " + st + "/30 days. Keep checking in daily until 30 days!");
@@ -1775,23 +2008,28 @@ async function subKyc() {
     showNotif("KYC Submitted!", "Your KYC application is now awaiting manual approval from Admin.");
   } catch (err) { showNotif("Error", err.message); }
 }
+
 function cpRef() {
   navigator.clipboard.writeText(document.getElementById("refIn").value);
   showNotif("Link Copied", "Your Referral Link has been copied! Invite 3-5 friends to unlock KYC & earn +100 $PAPUA each.");
 }
+
 function swapUsdt() {
   showNotif("Swap Coming Soon", "Swap $PAPUA to USDT liquidity pool will open automatically at Mainnet TGE!");
 }
+
 function setMaxSwap() {
   let maxPts = Math.floor(b * 10000) / 10000;
   document.getElementById("swPtIn").value = maxPts > 0 ? maxPts.toFixed(4) : "";
   calcSwapPt();
 }
+
 function calcSwapPt() {
   let pts = parseFloat(document.getElementById("swPtIn").value) || 0;
   let est = pts / 500;
   document.getElementById("swPreview").innerText = "You will receive: " + est.toFixed(4) + " $PAPUA Token";
 }
+
 async function doSwapPoint() {
   let pts = parseFloat(document.getElementById("swPtIn").value);
   let btn = document.getElementById("bSwapPt");
@@ -1808,7 +2046,7 @@ async function doSwapPoint() {
     showNotif("Swap Failed", err.message);
   }
   btn.disabled = false;
-  btn.innerText = "🔄 Swap Point to $PAPUA Token";
+  btn.innerText = (I18N[curLang] || I18N.en).swapPtBtn;
 }
 
 (async function initApp() {
@@ -1825,7 +2063,7 @@ async function doSwapPoint() {
     document.getElementById("uMail").value = uEmail;
   }
 })();
-let cachedOnChainPapua = "0";
+
 async function loadNetStats() {
   try {
     let st = await sbRpc("rpc_network_stats");
@@ -1839,35 +2077,28 @@ loadNetStats();
 setInterval(loadNetStats, 30000);
 setInterval(upd, 1000);
 
-function setMaxSend() {
-  setMaxP2P();
-}
-
 async function checkSmartReminders() {
   if (!uEmail || localStorage.getItem("p_notif") !== "1") return;
   const now = Date.now();
-
   const lastCheckinRemind = parseInt(localStorage.getItem("p_rem_chk")) || 0;
   if ((now - lt) >= 86400000 && (now - lastCheckinRemind) >= 43200000) {
     localStorage.setItem("p_rem_chk", now);
     sendPush(
-      "📅 Daily Check-in Siap!",
-      "Klaim +15.0000 $PAPUA Point hari ini agar streak 30 hari KYC Anda tidak terputus!",
+      "📅 Daily Check-in Ready!",
+      "Claim +15.0000 $PAPUA Point today to keep your 30-day KYC streak!",
       "papua-checkin"
     );
   }
-
   const lastTaskRemind = parseInt(localStorage.getItem("p_rem_tsk")) || 0;
   const adDone = getAdTaskCountNow();
   if (adDone < 10 && (now - lastTaskRemind) >= 21600000) {
     localStorage.setItem("p_rem_tsk", now);
     sendPush(
-      "⚡ Tugas Harian Masih Tersedia (" + adDone + "/10)",
-      "Selesaikan Watch Ad Task (+25 $PAPUA/iklan) & Lucky Spin gratis Anda sekarang!",
+      "⚡ Daily Tasks Available (" + adDone + "/10)",
+      "Complete Watch Ad Task (+25 $PAPUA/ad) & your free Lucky Spin now!",
       "papua-tasks"
     );
   }
-
   try {
     let latest = await sbFetch("announcements?select=id,title,body&order=id.desc&limit=1");
     if (Array.isArray(latest) && latest.length > 0) {
