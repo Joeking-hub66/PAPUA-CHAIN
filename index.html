@@ -2469,7 +2469,6 @@ async function setKycUser(targetEmail, status) {
     await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_kyc_status: status });
     showNotif("KYC Updated", "User " + targetEmail + " status set to " + status.toUpperCase());
     loadAdmin();
-  }
   } catch (err) { showNotif("Error", err.message); }
 }
 async function postNews() {
