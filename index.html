@@ -4527,8 +4527,9 @@ async function connectViaWalletApp(type) {
     window.connectWithWalletConnect();
   }
 }
+  </script>
   <script type="module">
-  import { EthereumProvider } from "https://esm.sh";
+  import { EthereumProvider } from "https://esm.sh/@walletconnect/ethereum-provider@2.17.0";
 
   const WC_PROJECT_ID = "7b910300836f975f064159502b891e8b";
 
@@ -4544,7 +4545,7 @@ async function connectViaWalletApp(type) {
       showTopCornerToast("⏳ Menyiapkan sesi WalletConnect...", true);
       const wcProvider = await EthereumProvider.init({
         projectId: WC_PROJECT_ID,
-        chains:,
+        chains:[56],
         optionalChains:[56],
         showQrModal: true,
         qrModalOptions: {
@@ -4574,6 +4575,5 @@ async function connectViaWalletApp(type) {
       }
     } catch (err) {
       showNotif("WalletConnect Info", err.message || "Sesi WalletConnect dibatalkan."); </script>
-  </script>
 </body>
 </html>
