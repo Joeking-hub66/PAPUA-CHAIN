@@ -277,9 +277,10 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <button class="btn" style="margin-top:0;padding:8px;font-size:11px" onclick="copyWeb3Addr()">📋 Salin Alamat</button>
         <button class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#334155" onclick="toggleSeedView()">👁️ Lihat 12 Kata</button>
       </div>
-      <div id="w3SeedView" style="display:none;margin-top:8px">
-        <div style="font-size:10px;color:#fca5a5;margin-bottom:4px">⚠️ Simpan 12 kata ini secara rahasia! Jangan bagikan ke siapa pun:</div>
+        <div id="w3SeedView" style="display:none;margin-top:8px;background:rgba(127,29,29,.25);border:1px solid #f87171;border-radius:10px;padding:8px">
+        <div style="font-size:10px;color:#fca5a5;margin-bottom:4px;font-weight:700">⚠️ Simpan 12 kata ini secara rahasia! Jika lupa/hapus aplikasi, aset tidak bisa dipulihkan:</div>
         <div class="seed-grid" id="w3SeedGrid"></div>
+        <button type="button" class="btn" style="margin-top:6px;padding:7px;font-size:11px;background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="copyWeb3Seed()">📋 Salin 12 Kata Pemulihan</button>
       </div>
     </div>
   </div>
@@ -429,6 +430,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   </div>
   <div id="swPreview" style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">You will receive: 0.0000 $PAPUA (0.0000 Cair + 0.0000 Vesting)</div>
   <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
+  <button class="btn" id="bClaimVest" style="background:linear-gradient(135deg,#0284c7,#0369a1);margin-top:6px" onclick="claimVestedTokens()">🔓 Claim Unlocked Vesting ($PAPUA)</button>
     <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
   <b style="font-size:13px;color:#fde047">💵 Trade $PAPUA Token on DEX (BSC)</b>
   <p style="font-size:11px;color:#94a3b8;margin:4px 0">Trading $PAPUA / BNB di PancakeSwap akan dibuka setelah tahap KYC & TGE selesai:</p>
@@ -662,6 +664,10 @@ let srvSpinAdCnt = 0;
 let srvSpinReset = 0;
 const BASE_MINE_RATE = 0.0025;
 let lastTick = Date.now();
+let serverOffset = 0;
+function nowSrv() {
+  return Date.now() + serverOffset;
+}
 let wheelDeg = 0;
 let isSpinning = false;
 const urlParams = new URLSearchParams(window.location.search);
@@ -669,7 +675,7 @@ const refFromUrl = urlParams.get("ref") || "";
 localStorage.removeItem("p_pw");
 
 function getCurrentMineRate() {
-  let mult = (boostEnd > Date.now()) ? 2 : 1;
+  let mult = (boostEnd > nowSrv()) ? 2 : 1;
   let refBonus = 1 + (Math.min(refCnt, 10) * 0.10);
   return BASE_MINE_RATE * mult * refBonus;
 }
@@ -1693,7 +1699,7 @@ function updBoostUI() {
   let btn = document.getElementById("buyBoostBtn");
   if (!bdg || !info || !btn) return;
   let curRate = getCurrentMineRate().toFixed(4);
-  if (boostEnd > Date.now()) {
+  if (boostEnd > Date.nowSrv()) {
     let days = Math.max(1, Math.ceil((boostEnd - Date.now()) / 86400000));
     bdg.innerText = "2x BOOST ACTIVE";
     bdg.style.background = "#10b981";
@@ -1747,7 +1753,7 @@ async function buyMiningBooster() {
   }
 }
 function upd() {
-  let now = Date.now();
+  let now = Date.nowSrv();
   let diff = e - now;
   let t = I18N[curLang] || I18N.en;
   let curRate = getCurrentMineRate();
@@ -1999,6 +2005,12 @@ function copyWeb3Addr() {
   let addr = document.getElementById("w3AddrTxt").innerText;
   navigator.clipboard.writeText(addr);
   showNotif("Address Copied", "BEP-20 wallet address (" + addr.slice(0, 8) + "..." + addr.slice(-6) + ") copied!");
+}
+async function copyWeb3Seed() {
+  let seed = await getDecryptedSeed();
+  if (!seed) return showNotif("Gagal", "Dompet belum terbuka atau frasa pemulihan tidak ditemukan.");
+  navigator.clipboard.writeText(seed);
+  showNotif("12 Kata Disalin!", "Frasa pemulihan 12 kata berhasil disalin! Segera catat di kertas atau tempat aman dan jangan bagikan ke siapa pun.");
 }
 async function bindWeb3AddressToDB(addr) {
   try {
@@ -2269,21 +2281,39 @@ async function postNews() {
   } catch (err) { showNotif("Error", err.message); }
   }
   function chkKyc() {
-  document.getElementById("kWl").innerHTML = myWl ? `<span style="color:#059669">Bound</span>` : `<span style="color:#dc2626">Required</span>`;
-  document.getElementById("kSt").innerHTML = st >= 30 ? `<span style="color:#059669">${st} / 30 Days</span>` : `<span style="color:#dc2626">${st} / 30 Days</span>`;
-  document.getElementById("kRf").innerHTML = refCnt >= 3 ? `<span style="color:#059669">${refCnt} / 3 Friends</span>` : `<span style="color:#dc2626">${refCnt} / 3 Friends</span>`;
+  function chkKyc() {
+  let hasWl = Boolean(myWl && myWl.startsWith("0x"));
+  let hasDays = st >= 30;
+  let hasRefs = refCnt >= 3;
+  let ready = hasWl && hasDays && hasRefs;
+  let doneCount = (hasWl ? 1 : 0) + (hasDays ? 1 : 0) + (hasRefs ? 1 : 0);
+
+  document.getElementById("kWl").innerHTML = hasWl ? `<span style="color:#10b981">Bound ✓</span>` : `<span style="color:#f87171">Required</span>`;
+  document.getElementById("kSt").innerHTML = hasDays ? `<span style="color:#10b981">${st} / 30 Days ✓</span>` : `<span style="color:#f87171">${st} / 30 Days</span>`;
+  document.getElementById("kRf").innerHTML = hasRefs ? `<span style="color:#10b981">${refCnt} / 3 Friends ✓</span>` : `<span style="color:#f87171">${refCnt} / 3 Friends</span>`;
+
+  let btn = document.getElementById("kycBtn");
   if (kycStatus === "approved") {
-    document.getElementById("kBadge").innerHTML = `<span style="color:#059669">APPROVED BY ADMIN</span>`;
-    document.getElementById("kycBtn").disabled = true;
-    document.getElementById("kycBtn").innerText = "KYC Approved";
+    document.getElementById("kBadge").innerHTML = `<span style="color:#10b981">APPROVED BY ADMIN ✓</span>`;
+    btn.disabled = true;
+    btn.style.background = "#059669";
+    btn.style.color = "#fff";
+    btn.innerText = "✅ KYC Approved";
   } else if (kycStatus === "pending") {
-    document.getElementById("kBadge").innerHTML = `<span style="color:#d97706">Waiting Admin Approval</span>`;
-    document.getElementById("kycBtn").disabled = true;
-    document.getElementById("kycBtn").innerText = "Under Admin Review";
+    document.getElementById("kBadge").innerHTML = `<span style="color:#fbbf24">Waiting Admin Approval</span>`;
+    btn.disabled = true;
+    btn.style.background = "#334155";
+    btn.innerText = "⏳ Under Admin Review";
+  } else if (ready) {
+    document.getElementById("kBadge").innerHTML = `<span style="color:#10b981">Eligible (3/3 Ready)</span>`;
+    btn.disabled = false;
+    btn.style.background = "linear-gradient(135deg,#10b981,#059669)";
+    btn.innerText = "🚀 Submit KYC Application Now";
   } else {
-    document.getElementById("kBadge").innerHTML = `<span style="color:#d97706">In Progress</span>`;
-    document.getElementById("kycBtn").disabled = false;
-    document.getElementById("kycBtn").innerText = "Submit KYC Application";
+    document.getElementById("kBadge").innerHTML = `<span style="color:#fbbf24">In Progress (${doneCount}/3)</span>`;
+    btn.disabled = true;
+    btn.style.background = "";
+    btn.innerText = `🔒 Complete Requirements (${doneCount}/3)`;
   }
 }
 async function subKyc() {
@@ -2348,6 +2378,16 @@ async function doSwapPoint() {
   btn.disabled = false;
   btn.innerText = (I18N[curLang] || I18N.en).swapPtBtn;
 }
+  async function claimVestedTokens() {
+  if (vestBal <= 0) return showNotif("No Vested Token", "You do not have any vesting $PAPUA tokens yet.");
+  try {
+    let user = await sbRpc("rpc_claim_vesting", { p_email: uEmail, p_password: uPassSaved });
+    await loadUserData(user);
+    showNotif("Vesting Claimed!", "Your unlocked $PAPUA tokens have been moved to your available token balance!");
+  } catch (err) {
+    showNotif("Vesting Info", err.message || "Your 30-day vesting period is still in progress.");
+  }
+  }
 (async function initApp() {
   setLang(curLang);
   if (refFromUrl && !uEmail) setMode("up");
@@ -2363,7 +2403,18 @@ async function doSwapPoint() {
 })();
 async function loadNetStats() {
   try {
-    let st = await sbRpc("rpc_network_stats");
+    let t0 = Date.now();
+    let res = await fetch(SB_URL + "/rest/v1/rpc/rpc_network_stats", {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: "{}"
+    });
+    let srvDate = res.headers.get("date");
+    if (srvDate) {
+      let srvMs = new Date(srvDate).getTime();
+      serverOffset = srvMs - Math.round((t0 + Date.now()) / 2);
+    }
+    let st = await res.json();
     if (st) {
       document.getElementById("netMiners").innerText = Number(st.total_miners || 0).toLocaleString("en-US") + " Miners";
       document.getElementById("netSupply").innerText = Number(st.total_mined || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $PAPUA Point";
