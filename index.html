@@ -144,6 +144,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     <input id="uRef" placeholder="Referral Code (Optional)" style="display:none">
     <button class="btn" id="aBtn" onclick="doAuth()">Sign In to Account</button>
     <p id="aMsg" style="font-size:11px;color:#f87171;margin-top:8px;font-weight:700"></p>
+    <p style="font-size:11px;color:#94a3b8;margin-top:8px;cursor:pointer;text-decoration:underline" onclick="openTg('PAPUA_AIRDROP')">Lupa Password? Hubungi Admin Telegram</p>
     <button class="btn" id="instBtn" style="display:none;background:linear-gradient(135deg,#10b981,#059669);margin-top:8px" onclick="installPWA()">📲 Install App (Full Screen)</button>
   </div>
 </div>
@@ -644,7 +645,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         • <b>Swap & Vesting:</b> 1,000 Point = 1 $PAPUA (30% Unlocked + 70% Vested 30 Days).<br>
         • <b>Auto-Burn:</b> 10 $PAPUA burned to Dead Wallet per 2x Booster activation.
       </p>
-      <button onclick="navigator.clipboard.writeText(PAPUA_CA);showNotif('Contract Copied','BSC BEP-20 Contract Address copied!')" style="margin-top:6px;border:none;background:#0284c7;color:#fff;padding:5px 9px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer">📋 Copy Contract (0xb8C6...7777)</button>
+    <button onclick="copySafeText(PAPUA_CA);showNotif('Contract Copied','BSC BEP-20 Contract Address copied!')" style="margin-top:6px;border:none;background:#0284c7;color:#fff;padding:5px 9px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer">📋 Copy Contract (0xb8C6...7777)</button>
     </div>
     <div class="news-item" style="border-left-color:#10b981">
       <b style="font-size:11.5px;color:#10b981 !important">🗺️ Official Roadmap (2026 – 2027)</b>
@@ -1322,6 +1323,18 @@ setTimeout(() => {
   let sp = document.getElementById("splashScr");
   if (sp) sp.classList.add("hide");
 }, 3400);
+ function copySafeText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  } else {
+    let ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+     }
 function showNotif(title, text) {
   document.getElementById("ntfTitle").innerText = title;
   document.getElementById("ntfBody").innerText = text;
@@ -1346,9 +1359,8 @@ function closeNews() { document.getElementById("newsMdl").style.display = "none"
 function openLink(domainPath) { window.open("https://" + domainPath, "_blank"); }
 function openTg(channel = "PAPUA_AIRDROP") {
   window.location.href = "tg://resolve?domain=" + channel;
-  setTimeout(function() { window.open("https://t.me" + channel, "_blank"); }, 400);
+  setTimeout(function() { window.open("https://t" + ".me/" + channel, "_blank"); }, 400);
 }
-
 async function sbFetch(path, opt = {}) {
   opt.headers = Object.assign({
     "apikey": SB_KEY,
@@ -1766,6 +1778,12 @@ async function buyMiningBooster() {
     let contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, wallet);
     let dec = await contract.decimals();
     let burnAmt = ethers.parseUnits("10", dec);
+    let bnbWei = await provider.getBalance(wallet.address);
+if (bnbWei < ethers.parseEther("0.0003")) {
+  btn.disabled = false;
+  btn.innerText = "🔥 Burn 10 $PAPUA & Aktifkan 2x Speed (7 Hari)";
+  return showNotif("Saldo BNB Kurang", "Minimal butuh sekitar 0.0003 BNB di dompet Web3 untuk biaya gas transaksi BSC.");
+}
     let rawBal = await contract.balanceOf(wallet.address);
     if (rawBal < burnAmt) {
       btn.disabled = false;
@@ -2069,6 +2087,13 @@ async function userSendOnChain() {
   try {
     let provider = new ethers.JsonRpcProvider(BSC_RPC);
     let wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
+    let bnbWei = await provider.getBalance(wallet.address);
+if (bnbWei < ethers.parseEther("0.0003")) {
+  btn.disabled = false;
+  btn.innerText = "💸 Kirim Sekarang";
+  stEl.innerText = "❌ Saldo BNB tidak cukup untuk biaya gas.";
+  return showNotif("Saldo BNB Kurang", "Isi minimal 0.0003 BNB untuk biaya gas jaringan BSC Mainnet.");
+}
     let contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, wallet);
     let dec = await contract.decimals();
     let parsedAmt = ethers.parseUnits(amtStr, dec);
@@ -2123,7 +2148,8 @@ async function createWeb3Wallet() {
   localStorage.setItem(getW3StorageKey(), encrypted);
   await initWeb3WalletUI();
   await bindWeb3AddressToDB(wallet.address);
-  showNotif("Web3 Wallet Created!", "New BEP-20 wallet created, encrypted, & automatically bound to your KYC!");
+  document.getElementById("w3SeedView").style.display = "block";
+  showNotif("Web3 Wallet Created!", "Dompet BEP-20 baru berhasil dibuat! Segera catat dan simpan 12 kata pemulihan yang muncul di layar.");
 }
 async function importWeb3Wallet() {
   if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Web3 library is loading...");
@@ -2572,7 +2598,7 @@ async function checkSmartReminders() {
   if (!uEmail || localStorage.getItem("p_notif") !== "1") return;
   const now = Date.now();
   const lastCheckinRemind = parseInt(localStorage.getItem("p_rem_chk")) || 0;
-  if ((now - lt) >= 86400000 && (now - lastCheckinRemind) >= 43200000) {
+  if (lt > 0 && (now - lt) >= 86400000 && (now - lastCheckinRemind) >= 43200000) {
     localStorage.setItem("p_rem_chk", now);
     sendPush("📅 Daily Check-in Ready!", "Claim +15.0000 $PAPUA Point today to keep your 30-day KYC streak!", "papua-checkin");
   }
