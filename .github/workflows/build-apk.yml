@@ -32,10 +32,20 @@ jobs:
           cp sw.js www/ || true
           cp *.png www/ 2>/dev/null || true
 
-      - name: Install Capacitor & Add Android
+      - name: Install Capacitor & Configure HTTPS Scheme
         run: |
           npm install
-          npx cap init "PAPUA-CHAIN" "com.papuachain.app" --web-dir www
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.papuachain.app",
+            "appName": "PAPUA-CHAIN",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https",
+              "allowNavigation": ["*"]
+            }
+          }
+          EOF
           npx cap add android
 
       - name: Configure Android Permissions & Icon
