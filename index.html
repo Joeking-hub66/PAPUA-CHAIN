@@ -3376,7 +3376,527 @@ async function doSpin(isAdSpin) {
     runWheel();
   }
                       }
-    
+    const FULL_FEATURE_I18N = {
+  en: {
+    btnConn: "🔗 Connect External Wallet (Trust / MetaMask)",
+    btnSync: "🔄 Re-sync External Wallet",
+    btnDisc: "Disconnect",
+    badgeConn: "🟢 Connected",
+    mdlTitle: "🔗 Connect BSC Wallet (BEP-20)",
+    mdlDesc: "Choose your external Web3 wallet to connect to the $PAPUA Token network:",
+    optAuto: "⚡ Auto-Detect DApp Browser (Mises / Extension)",
+    optMm: "🦊 MetaMask Mobile (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX Wallet (Deep Link APK)",
+    btnClose: "Close",
+    toastConn: "🟢 Wallet Connected (BSC): ",
+    toastDisc: "🔴 External Wallet Disconnected",
+    notifTitle: "External Wallet Connected!",
+    notifBody: " connected to PAPUA-CHAIN (BSC BEP-20) & bound for KYC + Token payouts!",
+    notifOpenTitle: "Opening Wallet App...",
+    notifOpenBody: "Redirecting to your wallet app on BNB Smart Chain (BEP-20)...",
+    avaOk: "Profile photo updated!",
+    tgSecTitle: "📢 Community Tasks & Telegram Bot Promo",
+    tgGrpTitle: "Join Official Telegram Group (@PAPUA_AIRDROP)",
+    tgGrpDesc: "Join the community & claim +25.0000 $PAPUA Point bonus!",
+    tgGrpBtn: "Join & Claim +25",
+    tgBotTitle: "Launch & Share Telegram App (@PapuaChain_Bot)",
+    tgBotDesc: "Open PAPUA-CHAIN Bot on Telegram & share link (+25.0000 $PAPUA)!",
+    tgBotBtn: "Open Bot & Share +25",
+    tgClaimed: "Claimed ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nStart Cloud Mining now on Telegram & Web:\nhttps://t.me/PapuaChain_Bot"
+  },
+  id: {
+    btnConn: "🔗 Hubungkan Wallet Eksternal (Trust / MetaMask)",
+    btnSync: "🔄 Sinkronkan Ulang Wallet Eksternal",
+    btnDisc: "Putus",
+    badgeConn: "🟢 Terhubung",
+    mdlTitle: "🔗 Hubungkan Wallet BSC (BEP-20)",
+    mdlDesc: "Pilih aplikasi wallet Web3 eksternal Anda untuk terhubung ke jaringan Token $PAPUA:",
+    optAuto: "⚡ Auto-Detect DApp Browser (Mises / Ekstensi)",
+    optMm: "🦊 MetaMask Mobile (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX Wallet (Deep Link APK)",
+    btnClose: "Tutup",
+    toastConn: "🟢 Wallet Terhubung (BSC): ",
+    toastDisc: "🔴 Koneksi Wallet Eksternal Diputus",
+    notifTitle: "Wallet Eksternal Terhubung!",
+    notifBody: " berhasil terhubung ke PAPUA-CHAIN (BSC BEP-20) & otomatis terikat untuk KYC + Token!",
+    notifOpenTitle: "Membuka Aplikasi Wallet...",
+    notifOpenBody: "Mengarahkan ke aplikasi wallet Anda di jaringan BNB Smart Chain (BEP-20)...",
+    avaOk: "Foto profil berhasil diperbarui!",
+    tgSecTitle: "📢 Tugas Komunitas & Promosi Bot Telegram",
+    tgGrpTitle: "Gabung Grup Telegram Resmi (@PAPUA_AIRDROP)",
+    tgGrpDesc: "Gabung komunitas & klaim bonus +25.0000 $PAPUA Point!",
+    tgGrpBtn: "Gabung & Klaim +25",
+    tgBotTitle: "Buka & Promosikan Bot Telegram (@PapuaChain_Bot)",
+    tgBotDesc: "Buka aplikasi di Telegram & bagikan link (+25.0000 $PAPUA)!",
+    tgBotBtn: "Buka Bot & Share +25",
+    tgClaimed: "Diklaim ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nMulai Cloud Mining sekarang di Telegram & Web:\nhttps://t.me"
+  },
+  fr: {
+    btnConn: "🔗 Connecter Portefeuille Externe (Trust / MetaMask)",
+    btnSync: "🔄 Resynchroniser le Portefeuille",
+    btnDisc: "Déconnecter",
+    badgeConn: "🟢 Connecté",
+    mdlTitle: "🔗 Connecter Portefeuille BSC (BEP-20)",
+    mdlDesc: "Choisissez votre portefeuille Web3 externe pour le réseau Token $PAPUA :",
+    optAuto: "⚡ Navigateur DApp Auto (Mises / Extension)",
+    optMm: "🦊 MetaMask Mobile (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX Wallet (Deep Link APK)",
+    btnClose: "Fermer",
+    toastConn: "🟢 Portefeuille Connecté (BSC) : ",
+    toastDisc: "🔴 Portefeuille Externe Déconnecté",
+    notifTitle: "Portefeuille Connecté !",
+    notifBody: " connecté à PAPUA-CHAIN (BSC BEP-20) et lié pour le KYC + Token !",
+    notifOpenTitle: "Ouverture du Portefeuille...",
+    notifOpenBody: "Redirection vers votre application portefeuille sur BNB Smart Chain...",
+    avaOk: "Photo de profil mise à jour !",
+    tgSecTitle: "📢 Tâches Communautaires & Promo Bot Telegram",
+    tgGrpTitle: "Rejoindre le Groupe Telegram (@PAPUA_AIRDROP)",
+    tgGrpDesc: "Rejoignez la communauté & réclamez +25.0000 $PAPUA Point !",
+    tgGrpBtn: "Rejoindre +25",
+    tgBotTitle: "Ouvrir & Partager le Bot (@PapuaChain_Bot)",
+    tgBotDesc: "Ouvrez PAPUA-CHAIN sur Telegram & partagez (+25.0000 $PAPUA) !",
+    tgBotBtn: "Ouvrir & Partager +25",
+    tgClaimed: "Réclamé ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nhttps://t.me/PapuaChain_Bot"
+  },
+  zh: {
+    btnConn: "🔗 连接外部钱包 (Trust / MetaMask)",
+    btnSync: "🔄 重新同步外部钱包",
+    btnDisc: "断开",
+    badgeConn: "🟢 已连接",
+    mdlTitle: "🔗 连接 BSC 钱包 (BEP-20)",
+    mdlDesc: "选择您的外部 Web3 钱包以连接到 $PAPUA 代币网络：",
+    optAuto: "⚡ 自动检测 DApp 浏览器 (Mises / 插件)",
+    optMm: "🦊 MetaMask 手机端 (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX 钱包 (Deep Link APK)",
+    btnClose: "关闭",
+    toastConn: "🟢 钱包已连接 (BSC): ",
+    toastDisc: "🔴 外部钱包已断开连接",
+    notifTitle: "外部钱包已连接！",
+    notifBody: " 已成功连接至 PAPUA-CHAIN (BSC BEP-20) 并绑定 KYC 与代币接收！",
+    notifOpenTitle: "正在打开钱包应用...",
+    notifOpenBody: "正在跳转至您的 BNB 智能链 (BEP-20) 钱包应用...",
+    avaOk: "头像已更新！",
+    tgSecTitle: "📢 社区任务与 Telegram 机器人推广",
+    tgGrpTitle: "加入官方 Telegram 群组 (@PAPUA_AIRDROP)",
+    tgGrpDesc: "加入社区并领取 +25.0000 $PAPUA 积分奖励！",
+    tgGrpBtn: "加入并领取 +25",
+    tgBotTitle: "打开并分享 Telegram 应用 (@PapuaChain_Bot)",
+    tgBotDesc: "在 Telegram 启动 PAPUA-CHAIN 机器人并分享链接 (+25.0000)！",
+    tgBotBtn: "打开并分享 +25",
+    tgClaimed: "已领取 ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nhttps://t.me/PapuaChain_Bot"
+  },
+      ja: {
+    btnConn: "🔗 外部ウォレット接続 (Trust / MetaMask)",
+    btnSync: "🔄 外部ウォレット再同期",
+    btnDisc: "切断",
+    badgeConn: "🟢 接続済み",
+    mdlTitle: "🔗 BSCウォレット接続 (BEP-20)",
+    mdlDesc: "$PAPUAトークンネットワークに接続する外部Web3ウォレットを選択してください：",
+    optAuto: "⚡ DAppブラウザ自動検出 (Mises / 拡張機能)",
+    optMm: "🦊 MetaMask モバイル (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX ウォレット (Deep Link APK)",
+    btnClose: "閉じる",
+    toastConn: "🟢 ウォレット接続完了 (BSC): ",
+    toastDisc: "🔴 外部ウォレットを切断しました",
+    notifTitle: "外部ウォレット接続完了！",
+    notifBody: " が PAPUA-CHAIN (BSC BEP-20) に接続されました！",
+    notifOpenTitle: "ウォレット起動中...",
+    notifOpenBody: "BNB Smart Chain (BEP-20) のウォレットアプリへ移動しています...",
+    avaOk: "プロフィール写真を更新しました！",
+    tgSecTitle: "📢 コミュニティタスク＆Telegramボット宣伝",
+    tgGrpTitle: "公式Telegramグループに参加 (@PAPUA_AIRDROP)",
+    tgGrpDesc: "グループに参加して +25.0000 $PAPUA ポイントを獲得！",
+    tgGrpBtn: "参加して +25 獲得",
+    tgBotTitle: "Telegramアプリ起動＆シェア (@PapuaChain_Bot)",
+    tgBotDesc: "Telegramでボットを開いてリンクを共有 (+25.0000 $PAPUA)！",
+    tgBotBtn: "起動＆シェア +25",
+    tgClaimed: "受取済 ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nhttps://t.me/PapuaChain_Bot"
+  },
+  th: {
+    btnConn: "🔗 เชื่อมต่อกระเป๋าภายนอก (Trust / MetaMask)",
+    btnSync: "🔄 ซิงค์กระเป๋าภายนอกอีกครั้ง",
+    btnDisc: "ตัดการเชื่อมต่อ",
+    badgeConn: "🟢 เชื่อมต่อแล้ว",
+    mdlTitle: "🔗 เชื่อมต่อกระเป๋า BSC (BEP-20)",
+    mdlDesc: "เลือกกระเป๋า Web3 ภายนอกของคุณเพื่อเชื่อมต่อกับเครือข่ายโทเคน $PAPUA:",
+    optAuto: "⚡ ตรวจจับเบราว์เซอร์ DApp อัตโนมัติ (Mises)",
+    optMm: "🦊 MetaMask มือถือ (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX Wallet (Deep Link APK)",
+    btnClose: "ปิด",
+    toastConn: "🟢 เชื่อมต่อกระเป๋าแล้ว (BSC): ",
+    toastDisc: "🔴 ตัดการเชื่อมต่อกระเป๋าภายนอกแล้ว",
+    notifTitle: "เชื่อมต่อกระเป๋าภายนอกสำเร็จ!",
+    notifBody: " เชื่อมต่อกับ PAPUA-CHAIN (BSC BEP-20) เรียบร้อยแล้ว!",
+    notifOpenTitle: "กำลังเปิดแอปกระเป๋า...",
+    notifOpenBody: "กำลังนำทางไปยังแอปกระเป๋าของคุณบน BNB Smart Chain...",
+    avaOk: "อัปเดตรูปโปรไฟล์แล้ว!",
+    tgSecTitle: "📢 ภารกิจชุมชนและโปรโมตบอท Telegram",
+    tgGrpTitle: "เข้าร่วมกลุ่ม Telegram ทางการ (@PAPUA_AIRDROP)",
+    tgGrpDesc: "เข้าร่วมกลุ่มและรับโบนัส +25.0000 $PAPUA Point!",
+    tgGrpBtn: "เข้าร่วม & รับ +25",
+    tgBotTitle: "เปิดและแชร์แอป Telegram (@PapuaChain_Bot)",
+    tgBotDesc: "เปิด PAPUA-CHAIN ใน Telegram และแชร์ลิงก์ (+25.0000)!",
+    tgBotBtn: "เปิดบอท & แชร์ +25",
+    tgClaimed: "รับแล้ว ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nhttps://t.me/PapuaChain_Bot"
+  },
+  vi: {
+    btnConn: "🔗 Kết Nối Ví Ngoài (Trust / MetaMask)",
+    btnSync: "🔄 Đồng Bộ Lại Ví Ngoài",
+    btnDisc: "Ngắt kết nối",
+    badgeConn: "🟢 Đã kết nối",
+    mdlTitle: "🔗 Kết Nối Ví BSC (BEP-20)",
+    mdlDesc: "Chọn ví Web3 bên ngoài của bạn để kết nối với mạng Token $PAPUA:",
+    optAuto: "⚡ Tự Động Nhận Diện Trình Duyệt DApp (Mises)",
+    optMm: "🦊 MetaMask Di Động (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Ví Bitget / OKX (Deep Link APK)",
+    btnClose: "Đóng",
+    toastConn: "🟢 Đã Kết Nối Ví (BSC): ",
+    toastDisc: "🔴 Đã Ngắt Kết Nối Ví Ngoài",
+    notifTitle: "Đã Kết Nối Ví Ngoài!",
+    notifBody: " đã kết nối với PAPUA-CHAIN (BSC BEP-20)!",
+    notifOpenTitle: "Đang Mở Ứng Dụng Ví...",
+    notifOpenBody: "Đang chuyển hướng đến ứng dụng ví của bạn trên BNB Smart Chain...",
+    avaOk: "Đã cập nhật ảnh đại diện!",
+    tgSecTitle: "📢 Nhiệm Vụ Cộng Đồng & Quảng Bá Bot Telegram",
+    tgGrpTitle: "Tham Gia Nhóm Telegram Chính Thức (@PAPUA_AIRDROP)",
+    tgGrpDesc: "Tham gia cộng đồng & nhận thưởng +25.0000 $PAPUA Point!",
+    tgGrpBtn: "Tham Gia & Nhận +25",
+    tgBotTitle: "Mở & Chia Sẻ Ứng Dụng Telegram (@PapuaChain_Bot)",
+    tgBotDesc: "Mở Bot PAPUA-CHAIN trên Telegram & chia sẻ link (+25.0000)!",
+    tgBotBtn: "Mở Bot & Chia Sẻ +25",
+    tgClaimed: "Đã nhận ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nhttps://t.me/PapuaChain_Bot"
+  },
+  sg: {
+    btnConn: "🔗 Connect External Wallet (Trust / MetaMask)",
+    btnSync: "🔄 Re-sync External Wallet",
+    btnDisc: "Disconnect",
+    badgeConn: "🟢 Connected",
+    mdlTitle: "🔗 Connect BSC Wallet (BEP-20)",
+    mdlDesc: "Choose your external Web3 wallet to connect to the $PAPUA Token network:",
+    optAuto: "⚡ Auto-Detect DApp Browser (Mises / Extension)",
+    optMm: "🦊 MetaMask Mobile (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX Wallet (Deep Link APK)",
+    btnClose: "Close",
+    toastConn: "🟢 Wallet Connected (BSC): ",
+    toastDisc: "🔴 External Wallet Disconnected",
+    notifTitle: "External Wallet Connected!",
+    notifBody: " connected to PAPUA-CHAIN (BSC BEP-20) & bound for KYC + Token payouts!",
+    notifOpenTitle: "Opening Wallet App...",
+    notifOpenBody: "Redirecting to your wallet app on BNB Smart Chain (BEP-20)...",
+    avaOk: "Profile photo updated!",
+    tgSecTitle: "📢 Community Tasks & Telegram Bot Promo",
+    tgGrpTitle: "Join Official Telegram Group (@PAPUA_AIRDROP)",
+    tgGrpDesc: "Join the community & claim +25.0000 $PAPUA Point bonus!",
+    tgGrpBtn: "Join & Claim +25",
+    tgBotTitle: "Launch & Share Telegram App (@PapuaChain_Bot)",
+    tgBotDesc: "Open PAPUA-CHAIN Bot on Telegram & share link (+25.0000 $PAPUA)!",
+    tgBotBtn: "Open Bot & Share +25",
+    tgClaimed: "Claimed ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nStart Cloud Mining now on Telegram & Web:\nhttps://t.me"
+  },
+  tl: {
+    btnConn: "🔗 Ikonekta ang External Wallet (Trust / MetaMask)",
+    btnSync: "🔄 I-sync Muli ang External Wallet",
+    btnDisc: "Idiskonekta",
+    badgeConn: "🟢 Nakakonekta",
+    mdlTitle: "🔗 Ikonekta ang BSC Wallet (BEP-20)",
+    mdlDesc: "Piliin ang iyong external Web3 wallet upang kumonekta sa $PAPUA Token network:",
+    optAuto: "⚡ Auto-Detect DApp Browser (Mises / Extension)",
+    optMm: "🦊 MetaMask Mobile (Deep Link APK)",
+    optTrust: "🛡️ Trust Wallet (Deep Link APK)",
+    optBitget: "💎 Bitget / OKX Wallet (Deep Link APK)",
+    btnClose: "Isara",
+    toastConn: "🟢 Nakakonekta ang Wallet (BSC): ",
+    toastDisc: "🔴 Nadiskonekta ang External Wallet",
+    notifTitle: "Nakakonekta na ang Wallet!",
+    notifBody: " ay nakakonekta na sa PAPUA-CHAIN (BSC BEP-20) at naka-bind para sa KYC + Token!",
+    notifOpenTitle: "Binubuksan ang Wallet App...",
+    notifOpenBody: "Dinadala ka sa iyong wallet app sa BNB Smart Chain (BEP-20)...",
+    avaOk: "Na-update na ang profile photo!",
+    tgSecTitle: "📢 Mga Gawain sa Komunidad at Promo ng Telegram Bot",
+    tgGrpTitle: "Sumali sa Opisyal na Telegram Group (@PAPUA_AIRDROP)",
+    tgGrpDesc: "Sumali sa komunidad at kunin ang +25.0000 $PAPUA Point bonus!",
+    tgGrpBtn: "Sumali & Kunin +25",
+    tgBotTitle: "Buksan at I-share ang Telegram App (@PapuaChain_Bot)",
+    tgBotDesc: "Buksan ang PAPUA-CHAIN Bot sa Telegram at i-share ang link (+25.0000)!",
+    tgBotBtn: "Buksan & I-share +25",
+    tgClaimed: "Nakuha na ✓",
+    tgShareMsg: "$PAPUA-CHAIN The Black Pearl Of Indonesia\nStart Cloud Mining now on Telegram & Web:\nhttps://t.me/PapuaChain_Bot"
+  }
+};
+      function arrangeHeaderAndAvatar() {
+  var hdr = document.querySelector(".top .hdr");
+  if (!hdr) return;
+  hdr.style.alignItems = "flex-start";
+  var leftGroup = hdr.children[0];
+  var rightGroup = hdr.children[1];
+
+  if (leftGroup && !document.getElementById("leftIconCol")) {
+    var annBtn = leftGroup.querySelector(".ann-btn");
+    var coinWrap = leftGroup.children[1];
+    var titleWrap = leftGroup.children[2];
+    if (annBtn && coinWrap && titleWrap) {
+      var iconCol = document.createElement("div");
+      iconCol.id = "leftIconCol";
+      iconCol.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;";
+      iconCol.appendChild(coinWrap);
+      annBtn.style.width = "36px";
+      annBtn.style.height = "36px";
+      iconCol.appendChild(annBtn);
+      leftGroup.insertBefore(iconCol, titleWrap);
+      leftGroup.style.alignItems = "flex-start";
+
+      var avaWrap = document.createElement("div");
+      avaWrap.id = "hdrAvatarWrap";
+      avaWrap.title = "Upload Foto Profil";
+      avaWrap.onclick = function() { document.getElementById("avaFileIn").click(); };
+      avaWrap.style.cssText = "position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #fde047;background:#0f172a;cursor:pointer;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;";
+      avaWrap.innerHTML = `<img id="hdrAvatarImg" src="image_fa256936.png" style="width:100%;height:100%;object-fit:cover;"><span style="position:absolute;bottom:0;right:0;background:#fde047;color:#0f172a;font-size:9px;font-weight:900;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;">📷</span><input type="file" id="avaFileIn" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">`;
+      leftGroup.insertBefore(avaWrap, titleWrap);
+    }
+  }
+
+  if (rightGroup && !document.getElementById("topWalletPill")) {
+    rightGroup.style.flexDirection = "column";
+    rightGroup.style.alignItems = "flex-end";
+    rightGroup.style.gap = "5px";
+    var pill = document.createElement("div");
+    pill.id = "topWalletPill";
+    pill.onclick = function() { sw("wallet", document.querySelectorAll(".nit")); };
+    pill.style.cssText = "display:none;background:rgba(6,78,59,.94);border:1px solid #10b981;color:#6ee7b7;padding:3px 8px;border-radius:10px;font-size:9.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45);white-space:nowrap;";
+    rightGroup.insertBefore(pill, rightGroup.firstChild);
+  }
+  loadSavedAvatar();
+}
+
+function loadSavedAvatar() {
+  var savedAva = localStorage.getItem("p_avatar_" + (uEmail || "default"));
+  var img = document.getElementById("hdrAvatarImg");
+  if (img && savedAva) img.src = savedAva;
+}
+
+function handleAvatarUpload(input) {
+  if (!input.files || !input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var tempImg = new Image();
+    tempImg.onload = function() {
+      var canvas = document.createElement("canvas");
+      canvas.width = 140; canvas.height = 140;
+      var ctx = canvas.getContext("2d");
+      var minSide = Math.min(tempImg.width, tempImg.height);
+      ctx.drawImage(tempImg, (tempImg.width - minSide) / 2, (tempImg.height - minSide) / 2, minSide, minSide, 0, 0, 140, 140);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      localStorage.setItem("p_avatar_" + (uEmail || "default"), dataUrl);
+      var imgEl = document.getElementById("hdrAvatarImg");
+      if (imgEl) imgEl.src = dataUrl;
+      var t = FULL_FEATURE_I18N[curLang] || FULL_FEATURE_I18N.en;
+      showTopCornerToast("📷 " + t.avaOk, true);
+    };
+    tempImg.src = ev.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function showTopCornerToast(msg, isSuccess = true) {
+  var toast = document.getElementById("topCornerToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "topCornerToast";
+    toast.style.cssText = "position:fixed;top:12px;right:12px;z-index:10005;padding:9px 13px;border-radius:12px;font-size:11px;font-weight:800;box-shadow:0 8px 25px rgba(0,0,0,.65);transition:opacity .3s ease;max-width:260px;word-break:break-word;";
+    document.body.appendChild(toast);
+  }
+  toast.style.background = isSuccess ? "linear-gradient(135deg,#065f46,#047857)" : "linear-gradient(135deg,#7f1d1d,#b91c1c)";
+  toast.style.border = isSuccess ? "1.5px solid #34d399" : "1.5px solid #f87171";
+  toast.style.color = "#fff";
+  toast.innerText = msg;
+  toast.style.display = "block";
+  toast.style.opacity = "1";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(function() {
+    toast.style.opacity = "0";
+    setTimeout(function() { toast.style.display = "none"; }, 300);
+  }, 3800);
+}
+    function setupWalletAndTelegramTasks() {
+  arrangeHeaderAndAvatar();
+
+  var w3Box = document.querySelector("#p-wallet .w3-box");
+  if (w3Box && !document.getElementById("w3ExtBar")) {
+    var bar = document.createElement("div");
+    bar.id = "w3ExtBar";
+    bar.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px dashed rgba(253,224,71,.3);";
+    bar.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><button type="button" id="btnExtWeb3" class="btn" style="margin-top:0;padding:8px 10px;font-size:11px;background:linear-gradient(135deg,#0284c7,#1d4ed8)" onclick="openExtWalletSheet()"></button><button type="button" id="btnDiscExt" style="display:none;border:none;background:#dc2626;color:#fff;padding:8px 10px;border-radius:10px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap" onclick="disconnectExternalWallet()"></button></div><div id="extBadgeInfo" style="display:none;font-size:10px;color:#10b981;font-weight:700;margin-top:5px;word-break:break-all"></div>`;
+    w3Box.appendChild(bar);
+  }
+
+  if (!document.getElementById("extWlMdl")) {
+    var mdl = document.createElement("div");
+    mdl.id = "extWlMdl";
+    mdl.className = "mdl";
+    mdl.innerHTML = `<div class="mcard"><img src="image_fa256936.png" class="ntf-ico"><h3 id="extMdlTitle" style="font-size:15px;margin-bottom:4px"></h3><p id="extMdlDesc" style="font-size:11px;margin-bottom:10px"></p><button type="button" class="mitem" onclick="connectViaWalletApp('injected')"><span class="mitem-l" id="extOptAuto"></span><span>›</span></button><button type="button" class="mitem" onclick="connectViaWalletApp('metamask')"><span class="mitem-l" id="extOptMm"></span><span>›</span></button><button type="button" class="mitem" onclick="connectViaWalletApp('trust')"><span class="mitem-l" id="extOptTrust"></span><span>›</span></button><button type="button" class="mitem" onclick="connectViaWalletApp('bitget')"><span class="mitem-l" id="extOptBitget"></span><span>›</span></button><button type="button" id="extBtnClose" class="btn" style="margin-top:10px;background:#334155" onclick="document.getElementById('extWlMdl').style.display='none'"></button></div>`;
+    document.body.appendChild(mdl);
+  }
+
+  var refPanel = document.getElementById("p-ref");
+  if (refPanel && !document.getElementById("tgSocialTaskCard")) {
+    var tgCard = document.createElement("div");
+    tgCard.id = "tgSocialTaskCard";
+    tgCard.className = "card";
+    tgCard.style.marginTop = "12px";
+    tgCard.innerHTML = `<b id="tgSecTitle" style="font-size:13.5px;color:#38bdf8;display:block;margin-bottom:8px"></b><div style="background:rgba(15,23,42,.85);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px;margin-bottom:8px"><b id="tgGrpTitle" style="font-size:12px;color:#fde047;display:block"></b><p id="tgGrpDesc" style="font-size:10.5px;color:#cbd5e1;margin:3px 0 8px"></p><button type="button" id="btnTgGrpTask" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:linear-gradient(135deg,#0284c7,#0369a1)" onclick="claimTelegramPromoTask('grp')"></button></div><div style="background:rgba(15,23,42,.85);border:1px solid rgba(16,185,129,.4);border-radius:12px;padding:10px"><b id="tgBotTitle" style="font-size:12px;color:#34d399;display:block"></b><p id="tgBotDesc" style="font-size:10.5px;color:#cbd5e1;margin:3px 0 6px"></p><div style="background:#09111e;padding:7px 9px;border-radius:8px;font-size:10px;color:#fde047;margin-bottom:8px;word-break:break-all;border:1px dashed #fde047">$PAPUA-CHAIN The Black Pearl Of Indonesia<br>https://t.me/PapuaChain_Bot</div><button type="button" id="btnTgBotTask" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:linear-gradient(135deg,#059669,#047857)" onclick="claimTelegramPromoTask('bot')"></button></div>`;
+    refPanel.insertBefore(tgCard, refPanel.firstChild);
+  }
+  updAllExtraUI();
+    }
+    function updAllExtraUI() {
+  var t = FULL_FEATURE_I18N[curLang] || FULL_FEATURE_I18N.en;
+  var savedExt = localStorage.getItem("p_ext_wl_" + (uEmail || "default")) || "";
+  var activeAddr = (savedExt && savedExt.startsWith("0x")) ? savedExt : ((myWl && myWl.startsWith("0x")) ? myWl : "");
+
+  var pill = document.getElementById("topWalletPill");
+  if (pill) {
+    pill.style.display = activeAddr ? "block" : "none";
+    if (activeAddr) pill.innerText = t.badgeConn + " • " + activeAddr.slice(0, 5) + "..." + activeAddr.slice(-4);
+  }
+
+  var info = document.getElementById("extBadgeInfo");
+  var btn = document.getElementById("btnExtWeb3");
+  var disc = document.getElementById("btnDiscExt");
+  if (info && btn && disc) {
+    disc.innerText = t.btnDisc;
+    if (savedExt && savedExt.startsWith("0x")) {
+      info.style.display = "block";
+      info.innerText = t.badgeConn + " (BSC BEP-20): " + savedExt.slice(0, 8) + "..." + savedExt.slice(-6);
+      btn.innerText = t.btnSync;
+      disc.style.display = "block";
+    } else {
+      info.style.display = "none";
+      btn.innerText = t.btnConn;
+      disc.style.display = "none";
+    }
+  }
+
+  var ids = {
+    extMdlTitle: t.mdlTitle, extMdlDesc: t.mdlDesc, extOptAuto: t.optAuto,
+    extOptMm: t.optMm, extOptTrust: t.optTrust, extOptBitget: t.optBitget,
+    extBtnClose: t.btnClose, tgSecTitle: t.tgSecTitle, tgGrpTitle: t.tgGrpTitle,
+    tgGrpDesc: t.tgGrpDesc, tgBotTitle: t.tgBotTitle, tgBotDesc: t.tgBotDesc
+  };
+  for (var k in ids) { if (document.getElementById(k)) document.getElementById(k).innerText = ids[k]; }
+
+  var grpDone = localStorage.getItem("p_tg_grp_" + (uEmail || "default")) === "1";
+  var botDone = localStorage.getItem("p_tg_bot_" + (uEmail || "default")) === "1";
+  var bGrp = document.getElementById("btnTgGrpTask");
+  var bBot = document.getElementById("btnTgBotTask");
+  if (bGrp) { bGrp.innerText = grpDone ? t.tgClaimed : t.tgGrpBtn; bGrp.disabled = grpDone; }
+  if (bBot) { bBot.innerText = botDone ? t.tgClaimed : t.tgBotBtn; bBot.disabled = botDone; }
+}
+
+async function claimTelegramPromoTask(kind) {
+  var t = FULL_FEATURE_I18N[curLang] || FULL_FEATURE_I18N.en;
+  var key = (kind === "grp" ? "p_tg_grp_" : "p_tg_bot_") + (uEmail || "default");
+  if (localStorage.getItem(key) === "1") return;
+
+  if (kind === "grp") {
+    window.open("https://t.me" + "/PAPUA_AIRDROP", "_blank");
+  } else {
+    var shareText = encodeURIComponent(t.tgShareMsg);
+    window.open("https://t.me" + "/share/url?url=" + encodeURIComponent("https://t.me/PapuaChain_Bot") + "&text=" + shareText, "_blank");
+  }
+
+  localStorage.setItem(key, "1");
+  updAllExtraUI();
+  try {
+    let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 25 });
+    await loadUserData(user);
+    showNotif("Telegram Task Bonus!", "+25.0000 $PAPUA Point!");
+  } catch (err) {
+    showTopCornerToast("✅ +25.0000 $PAPUA Point!", true);
+  }
+}
+
+function openExtWalletSheet() {
+  if (typeof window.ethereum !== "undefined") connectViaWalletApp("injected");
+  else document.getElementById("extWlMdl").style.display = "flex";
+}
+
+async function connectViaWalletApp(type) {
+  var t = FULL_FEATURE_I18N[curLang] || FULL_FEATURE_I18N.en;
+  var mdl = document.getElementById("extWlMdl");
+  if (mdl) mdl.style.display = "none";
+
+  if (typeof window.ethereum !== "undefined") {
+    try {
+      var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      if (!accounts || !accounts[0]) return;
+      var addr = accounts[0];
+      try {
+        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] });
+      } catch (swErr) {
+        if (swErr.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: "0x38", chainName: "BNB Smart Chain Mainnet",
+              nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+              rpcUrls: ["https://bsc-dataseed" + ".binance.org/"],
+              blockExplorerUrls: ["https://bscscan" + ".com"]
+            }]
+          });
+        }
+      }
+      localStorage.setItem("p_ext_wl_" + (uEmail || "default"), addr);
+      if (document.getElementById("wl")) document.getElementById("wl").value = addr;
+      await bindWeb3AddressToDB(addr);
+      updAllExtraUI();
+      showTopCornerToast(t.toastConn + addr.slice(0, 6) + "..." + addr.slice(-4), true);
+      showNotif(t.notifTitle, addr.slice(0, 8) + "..." + addr.slice(-6) + t.notifBody);
+    } catch (err) {
+      showNotif("Info", err.message || "Canceled");
+    }
+    return;
+  }
+
+  var cleanUrl = window.location.href.replace(/^https?:\/\//, "");
+  var fullUrl = encodeURIComponent(window.location.href);
+  var deepLink = (type === "trust")
+    ? "https://link.trustwallet" + ".com/open_url?coin_id=20000714&url=" + fullUrl
+    : (type === "bitget" ? "https://bkcode" + ".vip?action=dapp&url=" + fullUrl : "https://metamask.app" + ".link/dapp/" + cleanUrl);
+
+  showNotif(t.notifOpenTitle, t.notifOpenBody);
+  setTimeout(function() { window.location.href = deepLink; }, 600);
+}
+
+function disconnectExternalWallet() {
+  var t = FULL_FEATURE_I18N[curLang] || FULL_FEATURE_I18N.en;
+  localStorage.removeItem("p_ext_wl_" + (uEmail || "default"));
+  updAllExtraUI();
+  showTopCornerToast(t.toastDisc, false);
+}
+
+const _prevSetLangAll = setLang;
+setLang = function(l) { _prevSetLangAll(l); updAllExtraUI(); };
+
+const _prevEnterDashAll = enterDash;
+enterDash = async function(nm, rc) { await _prevEnterDashAll(nm, rc); setupWalletAndTelegramTasks(); loadSavedAvatar(); };
+
+document.addEventListener("DOMContentLoaded", setupWalletAndTelegramTasks);
   </script>
 </body>
 </html>
