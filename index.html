@@ -2640,6 +2640,7 @@ async function markWithdrawPaid(wdId) {
   } catch (err) {
     showNotif("Error", err.message);
   }
+}
 (async function initApp() {
   setLang(curLang);
   if (refFromUrl && !uEmail) setMode("up");
