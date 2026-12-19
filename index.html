@@ -4537,5 +4537,125 @@ setInterval(function() {
   }
 }, 1500);
   </script>
+  <script>
+const STAKE_RULES_I18N = {
+  en: {
+    title: "🏦 $PAPUA Token Staking Vault Rules",
+    body: "• <b>Token-Only Staking:</b> Staking uses your <b>Unlocked $PAPUA Token</b> balance (not $PAPUA Points). Swap Points to Tokens first if needed.<br>• <b>Minimum & Lock Period:</b> Minimum stake is <b>1.0000 $PAPUA Token</b> with a fixed lock duration of <b>7 days (168 hours)</b>.<br>• <b>+5% Fixed Reward:</b> Upon maturity after 7 days, claim your principal + <b>5% Token profit</b> directly back to your Unlocked $PAPUA Token balance."
+  },
+  id: {
+    title: "🏦 Peraturan Staking Vault $PAPUA Token",
+    body: "• <b>Khusus Saldo Token:</b> Staking menggunakan saldo <b>Unlocked $PAPUA Token</b> (bukan $PAPUA Point). Lakukan Swap Point ke Token terlebih dahulu jika saldo kosong.<br>• <b>Minimal & Masa Kunci:</b> Minimal staking adalah <b>1.0000 $PAPUA Token</b> dengan masa penguncian tetap selama <b>7 hari (168 jam)</b>.<br>• <b>Reward Tetap +5%:</b> Setelah masa kunci 7 hari selesai, klik Klaim untuk mencairkan modal + <b>profit +5% Token</b> langsung ke saldo Unlocked $PAPUA Token Anda."
+  },
+  fr: {
+    title: "🏦 Règles du Coffre de Staking $PAPUA Token",
+    body: "• <b>Staking en Jetons Uniquement :</b> Utilise votre solde <b>Unlocked $PAPUA Token</b>.<br>• <b>Minimum & Blocage :</b> Minimum <b>1.0000 $PAPUA Token</b> bloqué pendant <b>7 jours</b>.<br>• <b>Récompense +5% :</b> Réclamez votre capital + <b>5% de profit</b> après 7 jours."
+  },
+  zh: {
+    title: "🏦 $PAPUA 代币质押金库规则",
+    body: "• <b>仅限代币质押：</b> 使用您的 <b>可用 $PAPUA 代币</b> 余额（非积分）。<br>• <b>最低限额与锁定期：</b> 最低质押 <b>1.0000 $PAPUA 代币</b>，固定锁定 <b>7天（168小时）</b>。<br>• <b>+5% 固定收益：</b> 7天到期后可一键领取本金 + <b>5% 代币收益</b>。"
+  },
+  ja: {
+    title: "🏦 $PAPUA トークンステーキング規約",
+    body: "• <b>トークン専用：</b> <b>利用可能 $PAPUA トークン</b> 残高を使用します。<br>• <b>最小額とロック期間：</b> 最小 <b>1.0000 $PAPUA トークン</b> を <b>7日間</b> ロックします。<br>• <b>+5% 固定報酬：</b> 7日後に元本＋<b>5%トークン報酬</b>を受け取れます。"
+  },
+  th: {
+    title: "🏦 กฎกติกา Staking Vault $PAPUA Token",
+    body: "• <b>ใช้โทเคนเท่านั้น:</b> ใช้ยอด <b>Unlocked $PAPUA Token</b> ในการ Stake<br>• <b>ขั้นต่ำและระยะเวลาล็อก:</b> ขั้นต่ำ <b>1.0000 $PAPUA Token</b> ล็อกนาน <b>7 วัน</b><br>• <b>ผลตอบแทน +5%:</b> รับเงินต้น + <b>กำไรโทเคน 5%</b> ทันทีเมื่อครบ 7 วัน"
+  },
+  vi: {
+    title: "🏦 Quy Định Kho Staking $PAPUA Token",
+    body: "• <b>Chỉ Dùng Token:</b> Sử dụng số dư <b>Unlocked $PAPUA Token</b>.<br>• <b>Tối Thiểu & Thời Gian Khóa:</b> Tối thiểu <b>1.0000 $PAPUA Token</b> khóa trong <b>7 ngày</b>.<br>• <b>Lãi Suất +5%:</b> Nhận lại gốc + <b>5% lợi nhuận Token</b> sau 7 ngày."
+  },
+  sg: {
+    title: "🏦 $PAPUA Token Staking Vault Rules",
+    body: "• <b>Token-Only Staking:</b> Staking uses your <b>Unlocked $PAPUA Token</b> balance (not $PAPUA Points).<br>• <b>Minimum & Lock Period:</b> Minimum stake is <b>1.0000 $PAPUA Token</b> locked for <b>7 days</b>.<br>• <b>+5% Fixed Reward:</b> Claim principal + <b>5% Token profit</b> after 7 days."
+  },
+  tl: {
+    title: "🏦 Mga Patakaran sa $PAPUA Token Staking",
+    body: "• <b>Token Lamang:</b> Gumagamit ng iyong <b>Unlocked $PAPUA Token</b> balance.<br>• <b>Minimum at Lock Period:</b> Minimum na <b>1.0000 $PAPUA Token</b> na naka-lock nang <b>7 araw</b>.<br>• <b>+5% Reward:</b> Kunin ang puhunan + <b>5% Token profit</b> pagkatapos ng 7 araw."
+  }
+};
+
+function openTelegramCommunitySafe() {
+  var tgUrl = "https://t.me" + "/PAPUA_AIRDROP";
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(tgUrl).catch(function() {});
+  }
+  var a = document.createElement("a");
+  a.href = tgUrl;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  if (typeof showTopCornerToast === "function") {
+    showTopCornerToast("📢 Membuka Grup Telegram @PAPUA_AIRDROP (Link tersalin)", true);
+  }
+}
+
+async function doAdTask() {
+  if (getAdTaskCountNow() >= 10) return showNotif("Tugas Selesai", "Batas harian 10/10 tugas iklan tercapai.");
+  closeProf();
+  window._curAdUrl = (typeof MONETAG_LINK !== "undefined" && Math.random() < 0.8) ? MONETAG_LINK : AD_LINK;
+  if (!isAdminUser) activeAdWin = window.open(window._curAdUrl, "_blank");
+  if (!(await checkNetworkIntegrity())) {
+    if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
+    return;
+  }
+  playAd10Sec(async () => {
+    try {
+      let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 20 });
+      await loadUserData(user);
+      updAdTaskUI();
+      showNotif("Hadiah Diklaim!", "Tugas " + srvAdCnt + "/10 selesai! +20.0000 $PAPUA Point ditambahkan!");
+    } catch (err) {
+      showNotif("Info Tugas", err.message);
+    }
+  });
+}
+
+function applyPatchUpdates() {
+  var adBtnSub = document.getElementById("adTaskSub");
+  if (adBtnSub) {
+    adBtnSub.innerText = adBtnSub.innerText.replace(/\+10(\.0000)?/g, "+20.0000");
+  }
+  var profItems = document.querySelectorAll("#profMdl .mitem, #p-home .btn, #p-ref .btn");
+  profItems.forEach(function(el) {
+    if (el.innerHTML && (el.innerHTML.indexOf("+10.0000") !== -1 || el.innerHTML.indexOf("+10 $PAPUA") !== -1)) {
+      el.innerHTML = el.innerHTML.replace(/\+10\.0000/g, "+20.0000").replace(/\+10 \$PAPUA/g, "+20 $PAPUA");
+    }
+  });
+
+  var allLinks = document.querySelectorAll("a[href*='t.me'], button[onclick*='t.me'], button[onclick*='comm'], #btnComm, .comm-btn");
+  allLinks.forEach(function(el) {
+    if (el.tagName === "A") {
+      el.href = "https://t.me" + "/PAPUA_AIRDROP";
+      el.target = "_blank";
+      el.rel = "noopener noreferrer";
+    }
+    el.onclick = function(e) {
+      if (e) e.preventDefault();
+      openTelegramCommunitySafe();
+    };
+  });
+
+  var stkPnl = document.getElementById("p-stake");
+  if (stkPnl) {
+    var r = STAKE_RULES_I18N[curLang] || STAKE_RULES_I18N.en;
+    var sBox = document.getElementById("ruleBoxStake");
+    if (!sBox) {
+      sBox = document.createElement("div");
+      sBox.id = "ruleBoxStake";
+      sBox.style.cssText = "background:rgba(15,23,42,.95);border:1.5px solid #fde047;border-radius:16px;padding:14px 15px;margin-top:14px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.55);";
+      stkPnl.appendChild(sBox);
+    }
+    sBox.innerHTML = '<div style="font-size:14.5px;font-weight:900;color:#fde047;margin-bottom:8px">' + r.title + '</div><div style="font-size:13px;line-height:1.65;color:#f1f5f9;font-weight:500">' + r.body + '</div>';
+  }
+}
+
+document.addEventListener("DOMContentLoaded", applyPatchUpdates);
+setInterval(applyPatchUpdates, 2000);
+  </script>
 </body>
 </html>
