@@ -4364,7 +4364,6 @@ async function connectViaWalletApp(type) {
   var mdl = document.getElementById("extWlMdl");
   if (mdl) mdl.style.display = "none";
 
-  // 1. Jika dibuka di DApp Browser (MetaMask / Trust / Bitget / Mises) -> langsung connect otomatis
   if (typeof window.ethereum !== "undefined") {
     try {
       var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -4397,7 +4396,6 @@ async function connectViaWalletApp(type) {
     return;
   }
 
-  // 2. Di APK Android WebView: Wajib pakai HTTPS Universal Link + target="_blank" agar tidak ERR_UNKNOWN_URL_SCHEME
   var appWebUrl = "https://github.io";
   var cleanUrl = "joeking-hub66.github.io/PAPUA-CHAIN/";
   var fullUrl = encodeURIComponent(appWebUrl);
@@ -4422,7 +4420,6 @@ async function connectViaWalletApp(type) {
   var mdl = document.getElementById("extWlMdl");
   if (mdl) mdl.style.display = "none";
 
-  // 1. Jika dibuka di DApp Browser (MetaMask / Trust / Bitget / Mises) -> langsung connect otomatis
   if (typeof window.ethereum !== "undefined") {
     try {
       var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -4455,7 +4452,6 @@ async function connectViaWalletApp(type) {
     return;
   }
 
-  // 2. Di APK Android: Panggil langsung aplikasi wallet yang terinstal via Android Intent URI
   var appWebUrl = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/";
   var cleanUrl = "joeking-hub66" + ".github.io/PAPUA-CHAIN/";
   var fullUrl = encodeURIComponent(appWebUrl);
@@ -4476,7 +4472,60 @@ async function connectViaWalletApp(type) {
   showTopCornerToast("🚀 " + t.notifOpenTitle, true);
   window.location.href = intentUrl;
     }
-    
+    <script type="module">
+  import { EthereumProvider } from "https://esm.sh";
+
+  const WC_PROJECT_ID = "7b910300836f975f064159502b891e8b";
+
+  window.connectWithWalletConnect = async function() {
+    var mdl = document.getElementById("extWlMdl");
+    if (mdl) mdl.style.display = "none";
+
+    if (typeof window.ethereum !== "undefined") {
+      return window.connectViaWalletApp("injected");
+    }
+
+    if (!WC_PROJECT_ID || WC_PROJECT_ID === "7b910300836f975f064159502b891e8b") {
+      return showNotif("Project ID Belum Diisi", "Masukkan Project ID gratis dari https://reown.com pada variabel WC_PROJECT_ID terlebih dahulu.");
+    }
+
+    try {
+      showTopCornerToast("⏳ Menyiapkan sesi WalletConnect...", true);
+      const wcProvider = await EthereumProvider.init({
+        projectId: WC_PROJECT_ID,
+        chains:, // BNB Smart Chain Mainnet (BEP-20)
+        optionalChains:,
+        showQrModal: true,
+        qrModalOptions: {
+          themeMode: "dark",
+          themeVariables: {
+            "--wcm-z-index": "10010",
+            "--wcm-accent-color": "#fde047"
+          }
+        },
+        metadata: {
+          name: "PAPUA-CHAIN",
+          description: "The Black Pearl Of Indonesia ($PAPUA BEP-20)",
+          url: "https://github.io",
+          icons: ["https://github.io"]
+        }
+      });
+
+      const accounts = await wcProvider.enable();
+      if (accounts && accounts[0]) {
+        const addr = accounts[0];
+        localStorage.setItem("p_ext_wl_" + (uEmail || "default"), addr);
+        if (document.getElementById("wl")) document.getElementById("wl").value = addr;
+        await bindWeb3AddressToDB(addr);
+        updAllExtraUI();
+        showTopCornerToast("🟢 WalletConnect Terhubung: " + addr.slice(0, 6) + "..." + addr.slice(-4), true);
+        showNotif("WalletConnect Berhasil!", "Alamat BSC (BEP-20) " + addr.slice(0, 8) + "..." + addr.slice(-6) + " berhasil terhubung ke PAPUA-CHAIN!");
+      }
+    } catch (err) {
+      showNotif("WalletConnect Info", err.message || "Sesi WalletConnect dibatalkan.");
+    }
+  };
+</script>
   </script>
 </body>
 </html>
