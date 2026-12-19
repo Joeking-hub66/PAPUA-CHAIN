@@ -1699,7 +1699,7 @@ function updBoostUI() {
   let btn = document.getElementById("buyBoostBtn");
   if (!bdg || !info || !btn) return;
   let curRate = getCurrentMineRate().toFixed(4);
-  if (boostEnd > Date.nowSrv()) {
+  if (boostEnd > nowSrv()) {
     let days = Math.max(1, Math.ceil((boostEnd - Date.now()) / 86400000));
     bdg.innerText = "2x BOOST ACTIVE";
     bdg.style.background = "#10b981";
@@ -1753,7 +1753,7 @@ async function buyMiningBooster() {
   }
 }
 function upd() {
-  let now = Date.nowSrv();
+  let now = nowSrv();
   let diff = e - now;
   let t = I18N[curLang] || I18N.en;
   let curRate = getCurrentMineRate();
@@ -2281,7 +2281,6 @@ async function postNews() {
   } catch (err) { showNotif("Error", err.message); }
   }
   function chkKyc() {
-  function chkKyc() {
   let hasWl = Boolean(myWl && myWl.startsWith("0x"));
   let hasDays = st >= 30;
   let hasRefs = refCnt >= 3;
@@ -2339,7 +2338,6 @@ function shareRef(platform) {
     window.open("https://t" + ".me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(msg), "_blank");
   }
 }
-function swapUsdt() {
   function swapUsdt() {
   showNotif("Segera Setelah KYC / TGE", "Trading $PAPUA / BNB di PancakeSwap akan dibuka setelah tahap verifikasi KYC & TGE selesai.");
 }
