@@ -3902,7 +3902,6 @@ document.addEventListener("DOMContentLoaded", setupWalletAndTelegramTasks);
   var mdl = document.getElementById("extWlMdl");
   if (mdl) mdl.style.display = "none";
 
-  // 1. Jika dibuka di DApp Browser (MetaMask / Trust / Bitget / Mises) -> langsung connect otomatis
   if (typeof window.ethereum !== "undefined") {
     try {
       var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
@@ -3934,12 +3933,9 @@ document.addEventListener("DOMContentLoaded", setupWalletAndTelegramTasks);
     }
     return;
   }
-
-  // 2. Jika dibuka dari APK Android / Chrome biasa -> Panggil Native App Scheme langsung (bukan link download)
   var cleanUrl = window.location.href.replace(/^https?:\/\//, "");
   var fullUrl = encodeURIComponent(window.location.href);
   var nativeScheme = "";
-
   if (type === "trust") {
     nativeScheme = "trust://open_url?coin_id=20000714&url=" + fullUrl;
   } else if (type === "bitget") {
@@ -3947,10 +3943,164 @@ document.addEventListener("DOMContentLoaded", setupWalletAndTelegramTasks);
   } else {
     nativeScheme = "metamask://dapp/" + cleanUrl;
   }
-
   showTopCornerToast("🚀 " + t.notifOpenTitle, true);
   window.location.href = nativeScheme;
  }
+    const PAGE_RULES_I18N = {
+  en: {
+    homeTitle: "📌 Cloud Mining & Fair-Play Rules",
+    homeBody: "• <b>12-Hour Mining Session:</b> Tap <i>Start Mine</i> & complete the 10s sponsor verification every 12 hours.<br>• <b>Anti-Cheat Policy:</b> Only 1 account per device/IP. Using VPN, Proxy, or AdBlock is strictly prohibited and may freeze rewards.<br>• <b>Speed Boosters:</b> Earn up to <b>+100% speed</b> from active referrals (10% each), <b>2x speed</b> via Token Burn, and <b>+50% permanent speed</b> after KYC approval.",
+    wlTitle: "⚠️ Critical Wallet & P2P Send Rules",
+    wlBody: "• <b>Internal P2P Send Only:</b> The Send feature (<code>PE-ID-PAPUA-...</code>) <b>ONLY accepts $PAPUA Point transfers between PAPUA-CHAIN users</b>.<br>• <b>NO External Deposits:</b> <b>NEVER send tokens or crypto from external wallets (MetaMask, Trust Wallet, Binance, etc.) to your internal P2P ID — funds sent from outside will be LOST FOREVER!</b><br>• <b>Web3 BSC (BEP-20):</b> Only bind your valid <code>0x...</code> BSC address for official TGE Token payouts.",
+    swapTitle: "🔄 Swap, 30/70 Vesting & Staking Rules",
+    swapBody: "• <b>Fixed Conversion Rate:</b> <b>1,000 $PAPUA Point = 1.0000 $PAPUA Token</b> (minimum swap 1,000 Points).<br>• <b>30% Unlocked / 70% Vesting:</b> Every swap releases <b>30% immediately</b> to Unlocked Token, while <b>70% enters Vesting</b> (unlocks 10% every 7 days over 7 weeks).<br>• <b>Token Staking & TGE:</b> Stake Unlocked $PAPUA Tokens for <b>+5% reward every 7 days</b>. On-chain external withdrawals remain locked until official TGE opens (requires KYC Approved + 30s ad verification).",
+    spinTitle: "🎡 Lucky Spin Wheel Rules",
+    spinBody: "• <b>12-Hour Cycle Limit:</b> Maximum <b>3 spins every 12 hours</b> (1 Free Spin + 2 Extra Spins via 10s sponsor ad).<br>• <b>Instant Credit:</b> All spin rewards are credited directly to your <b>$PAPUA Point</b> balance.",
+    refTitle: "🤝 Referral & Community Task Rules",
+    refBody: "• <b>Referral Speed & Bonus:</b> Earn <b>+50 $PAPUA Point</b> per valid friend plus <b>+10% mining speed</b> per active miner (up to +100% for 10 referrals).<br>• <b>Telegram Tasks:</b> Join <code>@PAPUA_AIRDROP</code> and share <code>@PapuaChain_Bot</code> to claim one-time Point bonuses."
+  },
+  id: {
+    homeTitle: "📌 Peraturan Mining & Anti-Kecurangan",
+    homeBody: "• <b>Sesi Mining 12 Jam:</b> Klik <i>Start Mine</i> & selesaikan verifikasi sponsor 10 detik setiap 12 jam agar poin terus berjalan.<br>• <b>Aturan Satu Akun:</b> Dilarang keras memakai VPN, Proxy, AdBlock, atau akun ganda dalam 1 HP/IP (akun bisa dibekukan otomatis).<br>• <b>Bonus Kecepatan:</b> Dapatkan hingga <b>+100% speed</b> dari referral aktif (+10%/teman), <b>2x speed</b> dari Burn Token, dan <b>+50% speed permanen</b> jika lolos KYC.",
+    wlTitle: "⚠️ Peringatan Keras Wallet & Kirim P2P",
+    wlBody: "• <b>Khusus Sesama User PAPUA-CHAIN:</b> Fitur Send (<code>PE-ID-PAPUA-...</code>) <b>HANYA bisa menerima & mengirim $PAPUA Point antar-pengguna PAPUA-CHAIN</b>.<br>• <b>DILARANG Kirim dari Dompet Eksternal:</b> <b>JANGAN PERNAH mengirim koin/token dari dompet eksternal (Trust Wallet, MetaMask, Exchange, dll.) ke ID P2P internal — saldo Anda akan HILANG TOTAL dan tidak bisa dikembalikan!</b><br>• <b>Jaringan Web3 BSC (BEP-20):</b> Pastikan alamat <code>0x...</code> yang diikat adalah jaringan BNB Smart Chain (BEP-20) untuk penerimaan Token saat TGE.",
+    swapTitle: "🔄 Peraturan Swap, Vesting 30/70 & Staking",
+    swapBody: "• <b>Kurs Tetap Swap:</b> <b>1.000 $PAPUA Point = 1.0000 $PAPUA Token</b> (minimal penukaran 1.000 Point).<br>• <b>Skema 30% Unlocked & 70% Vesting:</b> Setiap kali Swap, <b>30% langsung cair</b> ke saldo Unlocked Token, sedangkan <b>70% masuk Vesting</b> (cair otomatis 10% setiap 7 hari selama 7 minggu).<br>• <b>Staking Token & TGE:</b> Kunci Unlocked $PAPUA Token selama <b>7 hari untuk profit +5%</b>. Penarikan token keluar ke wallet Web3 tetap dikunci hingga TGE resmi dibuka (wajib KYC Approved + verifikasi iklan 30 detik).",
+    spinTitle: "🎡 Peraturan Lucky Spin",
+    spinBody: "• <b>Batas Siklus 12 Jam:</b> Maksimal <b>3x putaran setiap 12 jam</b> (1x Putaran Gratis + 2x Putaran Tambahan dengan iklan sponsor 10 detik).<br>• <b>Hadiah Langsung:</b> Semua hadiah roda keberuntungan langsung ditambahkan ke saldo <b>$PAPUA Point</b> Anda.",
+    refTitle: "🤝 Peraturan Referral & Tugas Telegram",
+    refBody: "• <b>Bonus Undang Teman:</b> Dapatkan <b>+50 $PAPUA Point</b> per teman valid serta tambahan <b>+10% kecepatan mining</b> per teman yang aktif menambang (maksimal +100% dari 10 teman).<br>• <b>Tugas Telegram:</b> Wajib gabung grup <code>@PAPUA_AIRDROP</code> dan promosikan <code>@PapuaChain_Bot</code> untuk klaim bonus poin."
+  },
+  fr: {
+    homeTitle: "📌 Règles de Minage & Équité",
+    homeBody: "• <b>Session de 12 Heures :</b> Cliquez sur <i>Start Mine</i> et validez l'annonce de 10s toutes les 12 heures.<br>• <b>Anti-Triche :</b> 1 seul compte par appareil. L'utilisation de VPN, Proxy ou AdBlock est strictement interdite.<br>• <b>Bonus de Vitesse :</b> Jusqu'à <b>+100%</b> via parrainage, <b>2x</b> via Burn Token, et <b>+50% permanent</b> après approbation KYC.",
+    wlTitle: "⚠️ Règles Critiques Portefeuille & Envoi P2P",
+    wlBody: "• <b>Envoi P2P Interne Uniquement :</b> La fonction Send (<code>PE-ID-PAPUA-...</code>) <b>accepte UNIQUEMENT les $PAPUA Points entre utilisateurs PAPUA-CHAIN</b>.<br>• <b>AUCUN Dépôt Externe :</b> <b>N'envoyez JAMAIS de fonds depuis un portefeuille externe (MetaMask, Trust Wallet, Exchange) vers votre ID interne — vos fonds seront DÉFINITIVEMENT PERDUS !</b><br>• <b>Réseau BSC (BEP-20) :</b> Liez uniquement une adresse <code>0x...</code> valide pour les retraits TGE.",
+    swapTitle: "🔄 Règles Swap, Vesting 30/70 & Staking",
+    swapBody: "• <b>Taux Fixe :</b> <b>1 000 $PAPUA Points = 1.0000 $PAPUA Token</b>.<br>• <b>30% Débloqué / 70% Vesting :</b> <b>30%</b> sont disponibles immédiatement et <b>70%</b> se débloquent à raison de 10% tous les 7 jours pendant 7 semaines.<br>• <b>Staking & TGE :</b> Verrouillez vos Tokens pour <b>+5% en 7 jours</b>. Les retraits on-chain ouvrent au TGE (KYC Approuvé + pub 30s requis).",
+    spinTitle: "🎡 Règles Lucky Spin",
+    spinBody: "• <b>Limite de 12 Heures :</b> Maximum <b>3 tours toutes les 12 heures</b> (1 Gratuit + 2 via pub de 10s).<br>• <b>Crédit Immédiat :</b> Tous les gains sont ajoutés à votre solde <b>$PAPUA Point</b>.",
+    refTitle: "🤝 Règles de Parrainage & Tâches Telegram",
+    refBody: "• <b>Bonus Parrainage :</b> Gagnez <b>+50 $PAPUA Points</b> et <b>+10% de vitesse</b> par ami actif (max +100%).<br>• <b>Tâches Telegram :</b> Rejoignez <code>@PAPUA_AIRDROP</code> et partagez <code>@PapuaChain_Bot</code>."
+  },
+  zh: {
+    homeTitle: "📌 挖矿与公平规则",
+    homeBody: "• <b>12小时挖矿周期：</b> 每12小时点击 <i>Start Mine</i> 并完成10秒广告验证。<br>• <b>防作弊规定：</b> 每台设备限注册1个账号，严禁使用 VPN、代理或广告拦截器。<br>• <b>算力加速：</b> 邀请好友最高获 <b>+100% 速度</b>，销毁代币获 <b>2倍速度</b>，通过 KYC 获 <b>永久 +50% 速度</b>。",
+    wlTitle: "⚠️ 钱包与内部转账重要警告",
+    wlBody: "• <b>仅限内部积分转账：</b> 转账功能 (<code>PE-ID-PAPUA-...</code>) <b>仅支持 PAPUA-CHAIN 用户之间的 $PAPUA Point 互转</b>。<br>• <b>严禁外部钱包转入：</b> <b>切勿从外部钱包（Trust Wallet、MetaMask、交易所等）向内部 ID 转账，否则资产将永久丢失且无法找回！</b><br>• <b>BSC 网络 (BEP-20)：</b> 请绑定正确的 <code>0x...</code> 地址以接收 TGE 代币。",
+    swapTitle: "🔄 兑换、30/70 锁仓释放与质押规则",
+    swapBody: "• <b>固定汇率：</b> <b>1,000 $PAPUA Point = 1.0000 $PAPUA Token</b>。<br>• <b>30% 解锁 / 70% 线性释放：</b> 每次兑换 <b>30% 立即到账</b>，<b>70% 进入锁仓</b>（分7周每周释放10%）。<br>• <b>代币质押与 TGE：</b> 质押代币 <b>7天享 +5% 收益</b>。链上提现将在 TGE 开启后开放（需通过 KYC + 30秒广告验证）。",
+    spinTitle: "🎡 幸运转盘规则",
+    spinBody: "• <b>12小时次数限制：</b> 每12小时最多 <b>3次抽奖</b>（1次免费 + 2次观看10秒广告）。<br>• <b>即时到账：</b> 所有转盘奖励直接计入您的 <b>$PAPUA Point</b> 余额。",
+    refTitle: "🤝 邀请与 Telegram 任务规则",
+    refBody: "• <b>邀请奖励：</b> 每邀请1位有效好友获 <b>+50 积分</b>及 <b>+10% 挖矿速度</b>（上限 +100%）。<br>• <b>Telegram 任务：</b> 加入 <code>@PAPUA_AIRDROP</code> 群组并分享 <code>@PapuaChain_Bot</code> 领取奖励。"
+  },
+  ja: {
+    homeTitle: "📌 マイニング＆公正利用ルール",
+    homeBody: "• <b>12時間セッション：</b> 12時間ごとに <i>Start Mine</i> を押し、10秒の広告認証を完了してください。<br>• <b>不正防止：</b> 1端末1アカウントのみ。VPN・プロキシ・AdBlockの使用は禁止です。<br>• <b>速度ブースト：</b> 紹介で最大 <b>+100%</b>、バーンで <b>2倍</b>、KYC承認で <b>永久 +50%</b> の採掘速度を獲得。",
+    wlTitle: "⚠️ ウォレット＆P2P送金の重要注意事項",
+    wlBody: "• <b>アプリ内P2P送金専用：</b> 送金機能 (<code>PE-ID-PAPUA-...</code>) は <b>PAPUA-CHAINユーザー間の $PAPUA Point 送受信のみ</b>に対応しています。<br>• <b>外部ウォレットからの送金厳禁：</b> <b>MetaMaskやTrust Wallet等の外部ウォレットから内部IDへ絶対に送金しないでください。資産は完全に失われ復元できません！</b><br>• <b>Web3 BSC (BEP-20)：</b> TGE受取用に有効な <code>0x...</code> アドレスを連携してください。",
+    swapTitle: "🔄 スワップ・30/70ベスティング・ステーキング規約",
+    swapBody: "• <b>交換レート：</b> <b>1,000 $PAPUA Point = 1.0000 $PAPUA Token</b>。<br>• <b>30%即時解除 / 70%ベスティング：</b> スワップ額の <b>30%は即時利用可能</b>、<b>70%は7週間かけて毎週10%ずつ解除</b>されます。<br>• <b>ステーキング＆TGE：</b> トークンを7日間ロックで <b>+5%報酬</b>。外部出金はTGE開始後に開放されます（KYC承認＋30秒広告認証が必要）。",
+    spinTitle: "🎡 ラッキースピン規約",
+    spinBody: "• <b>12時間制限：</b> 12時間ごとに最大 <b>3回まで</b>（無料1回＋10秒広告視聴2回）。<br>• <b>即時付与：</b> 当選報酬は <b>$PAPUA Point</b> 残高へ即座に加算されます。",
+    refTitle: "🤝 紹介＆Telegramタスク規約",
+    refBody: "• <b>紹介ボーナス：</b> 有効な友達1人につき <b>+50 Point</b> と <b>+10%採掘速度</b>（最大+100%）。<br>• <b>Telegramタスク：</b> <code>@PAPUA_AIRDROP</code> への参加と <code>@PapuaChain_Bot</code> の共有でボーナス獲得。"
+  },
+        th: {
+    homeTitle: "📌 กฎการขุดและข้อกำหนดการใช้งาน",
+    homeBody: "• <b>รอบการขุด 12 ชั่วโมง:</b> กด <i>Start Mine</i> และยืนยันโฆษณา 10 วินาทีทุกๆ 12 ชั่วโมง<br>• <b>ป้องกันการโกง:</b> จำกัด 1 บัญชีต่อ 1 อุปกรณ์ ห้ามใช้ VPN, Proxy หรือ AdBlock<br>• <b>โบนัสความเร็ว:</b> รับสูงสุด <b>+100%</b> จากการเชิญเพื่อน, <b>2x</b> จากการเผาโทเคน และ <b>+50% ถาวร</b> เมื่อผ่าน KYC",
+    wlTitle: "⚠️ คำเตือนสำคัญเกี่ยวกับกระเป๋าและการโอน P2P",
+    wlBody: "• <b>โอน P2P ภายในแอปเท่านั้น:</b> ระบบส่ง (<code>PE-ID-PAPUA-...</code>) <b>รองรับเฉพาะการโอน $PAPUA Point ระหว่างผู้ใช้ PAPUA-CHAIN เท่านั้น</b><br>• <b>ห้ามโอนจากกระเป๋าภายนอก:</b> <b>ห้ามโอนเหรียญจากกระเป๋าภายนอก (Trust Wallet, MetaMask, กระดานเทรด) มายัง ID ภายในโดยเด็ดขาด ยอดเงินจะสูญหายถาวร!</b><br>• <b>เครือข่าย BSC (BEP-20):</b> ผูกที่อยู่ <code>0x...</code> ที่ถูกต้องเพื่อรับโทเคนช่วง TGE",
+    swapTitle: "🔄 กฎการ Swap, Vesting 30/70 และ Staking",
+    swapBody: "• <b>อัตราแลกเปลี่ยนคงที่:</b> <b>1,000 $PAPUA Point = 1.0000 $PAPUA Token</b><br>• <b>ปลดล็อก 30% / ล็อก 70%:</b> ทุกการ Swap จะได้รับ <b>30% ทันที</b> และอีก <b>70% เข้าสู่ Vesting</b> (ปลดล็อก 10% ทุก 7 วัน นาน 7 สัปดาห์)<br>• <b>Staking และ TGE:</b> ล็อกโทเคน 7 วันรับกำไร <b>+5%</b> การถอนออกนอกระบบจะเปิดช่วง TGE (ต้องผ่าน KYC + ดูโฆษณา 30 วินาที)",
+    spinTitle: "🎡 กฎกติกา Lucky Spin",
+    spinBody: "• <b>จำกัดรอบ 12 ชั่วโมง:</b> หมุนได้สูงสุด <b>3 ครั้งต่อ 12 ชั่วโมง</b> (ฟรี 1 ครั้ง + ดูโฆษณา 10 วินาที 2 ครั้ง)<br>• <b>รับรางวัลทันที:</b> รางวัลทั้งหมดจะเข้าสู่ยอด <b>$PAPUA Point</b> ทันที",
+    refTitle: "🤝 กฎการแนะนำเพื่อนและภารกิจ Telegram",
+    refBody: "• <b>โบนัสเชิญเพื่อน:</b> รับ <b>+50 Point</b> และเพิ่มความเร็วขุด <b>+10%</b> ต่อเพื่อนที่ใช้งาน (สูงสุด +100%)<br>• <b>ภารกิจ Telegram:</b> เข้าร่วม <code>@PAPUA_AIRDROP</code> และแชร์ <code>@PapuaChain_Bot</code> เพื่อรับโบนัส"
+  },
+  vi: {
+    homeTitle: "📌 Quy Định Khai Thác & Chống Gian Lận",
+    homeBody: "• <b>Phiên Đào 12 Giờ:</b> Nhấn <i>Start Mine</i> & xác minh quảng cáo 10 giây mỗi 12 giờ.<br>• <b>Chống Gian Lận:</b> Mỗi thiết bị chỉ 1 tài khoản. Nghiêm cấm dùng VPN, Proxy hoặc AdBlock.<br>• <b>Tăng Tốc Độ:</b> Nhận tới <b>+100% tốc độ</b> từ bạn bè, <b>2x</b> khi Đốt Token, và <b>+50% vĩnh viễn</b> sau khi duyệt KYC.",
+    wlTitle: "⚠️ Cảnh Báo Quan Trọng Về Ví & Chuyển P2P",
+    wlBody: "• <b>Chỉ Chuyển P2P Nội Bộ:</b> Tính năng Gửi (<code>PE-ID-PAPUA-...</code>) <b>CHỈ nhận và gửi $PAPUA Point giữa các thành viên PAPUA-CHAIN</b>.<br>• <b>CẤM Nạp Từ Ví Ngoài:</b> <b>TUYỆT ĐỐI KHÔNG gửi coin/token từ ví ngoài (MetaMask, Trust Wallet, Sàn) vào ID nội bộ — số dư sẽ MẤT VĨNH VIỄN!</b><br>• <b>Mạng Web3 BSC (BEP-20):</b> Liên kết đúng địa chỉ <code>0x...</code> để nhận Token khi mở TGE.",
+    swapTitle: "🔄 Quy Định Swap, Vesting 30/70 & Staking",
+    swapBody: "• <b>Tỷ Giá Cố Định:</b> <b>1,000 $PAPUA Point = 1.0000 $PAPUA Token</b>.<br>• <b>30% Mở Khóa / 70% Vesting:</b> Mỗi lần Swap nhận ngay <b>30%</b>, còn <b>70% vào Vesting</b> (mở 10% mỗi 7 ngày trong 7 tuần).<br>• <b>Staking & TGE:</b> Khóa Token 7 ngày nhận lãi <b>+5%</b>. Rút token ra ví ngoài mở khi TGE (yêu cầu KYC Approved + quảng cáo 30 giây).",
+    spinTitle: "🎡 Quy Định Vòng Quay May Mắn",
+    spinBody: "• <b>Giới Hạn 12 Giờ:</b> Tối đa <b>3 lượt quay mỗi 12 giờ</b> (1 Miễn phí + 2 Xem quảng cáo 10 giây).<br>• <b>Cộng Điểm Ngay:</b> Toàn bộ phần thưởng được cộng trực tiếp vào <b>$PAPUA Point</b>.",
+    refTitle: "🤝 Quy Định Giới Thiệu & Nhiệm Vụ Telegram",
+    refBody: "• <b>Thưởng Mời Bạn:</b> Nhận <b>+50 Point</b> và <b>+10% tốc độ đào</b> mỗi bạn hoạt động (tối đa +100%).<br>• <b>Nhiệm Vụ Telegram:</b> Tham gia <code>@PAPUA_AIRDROP</code> và chia sẻ <code>@PapuaChain_Bot</code> để nhận thưởng."
+  },
+  sg: {
+    homeTitle: "📌 Cloud Mining & Fair-Play Rules",
+    homeBody: "• <b>12-Hour Mining Session:</b> Tap <i>Start Mine</i> & complete the 10s sponsor verification every 12 hours.<br>• <b>Anti-Cheat Policy:</b> Only 1 account per device/IP. Using VPN, Proxy, or AdBlock is strictly prohibited.<br>• <b>Speed Boosters:</b> Earn up to <b>+100% speed</b> from active referrals, <b>2x speed</b> via Token Burn, and <b>+50% permanent speed</b> after KYC approval.",
+    wlTitle: "⚠️ Critical Wallet & P2P Send Rules",
+    wlBody: "• <b>Internal P2P Send Only:</b> The Send feature (<code>PE-ID-PAPUA-...</code>) <b>ONLY accepts $PAPUA Point transfers between PAPUA-CHAIN users</b>.<br>• <b>NO External Deposits:</b> <b>NEVER send tokens from external wallets (MetaMask, Trust Wallet, Binance) to your internal P2P ID — funds sent from outside will be LOST FOREVER!</b><br>• <b>Web3 BSC (BEP-20):</b> Only bind your valid <code>0x...</code> BSC address for official TGE Token payouts.",
+    swapTitle: "🔄 Swap, 30/70 Vesting & Staking Rules",
+    swapBody: "• <b>Fixed Conversion Rate:</b> <b>1,000 $PAPUA Point = 1.0000 $PAPUA Token</b>.<br>• <b>30% Unlocked / 70% Vesting:</b> Every swap releases <b>30% immediately</b>, while <b>70% enters Vesting</b> (unlocks 10% every 7 days over 7 weeks).<br>• <b>Token Staking & TGE:</b> Stake Unlocked Tokens for <b>+5% reward every 7 days</b>. On-chain withdrawals unlock at TGE (requires KYC Approved + 30s ad verification).",
+    spinTitle: "🎡 Lucky Spin Wheel Rules",
+    spinBody: "• <b>12-Hour Cycle Limit:</b> Maximum <b>3 spins every 12 hours</b> (1 Free Spin + 2 Extra Spins via 10s ad).<br>• <b>Instant Credit:</b> All spin rewards go directly to your <b>$PAPUA Point</b> balance.",
+    refTitle: "🤝 Referral & Community Task Rules",
+    refBody: "• <b>Referral Speed & Bonus:</b> Earn <b>+50 $PAPUA Point</b> plus <b>+10% mining speed</b> per active miner (max +100%).<br>• <b>Telegram Tasks:</b> Join <code>@PAPUA_AIRDROP</code> and share <code>@PapuaChain_Bot</code> to claim bonuses."
+  },
+  tl: {
+    homeTitle: "📌 Mga Patakaran sa Mining at Fair-Play",
+    homeBody: "• <b>12-Oras na Sesyon:</b> Pindutin ang <i>Start Mine</i> at tapusin ang 10s sponsor verification kada 12 oras.<br>• <b>Anti-Cheat Policy:</b> 1 account lang bawat device/IP. Bawal ang VPN, Proxy, o AdBlock.<br>• <b>Speed Boosters:</b> Hanggang <b>+100% bilis</b> mula sa referrals, <b>2x bilis</b> sa Token Burn, at <b>+50% permanenteng bilis</b> kapag pasado sa KYC.",
+    wlTitle: "⚠️ Mahalagang Babala sa Wallet at P2P Send",
+    wlBody: "• <b>Internal P2P Send Lamang:</b> Ang Send feature (<code>PE-ID-PAPUA-...</code>) ay <b>TANGING para sa $PAPUA Point sa pagitan ng mga PAPUA-CHAIN users</b>.<br>• <b>BAWAL ang External Deposit:</b> <b>HUWAG magpadala mula sa external wallet (MetaMask, Trust Wallet, Exchange) papunta sa internal P2P ID — MAWAWALA NANG TULUYAN ang iyong balanse!</b><br>• <b>Web3 BSC (BEP-20):</b> I-bind lamang ang tamang <code>0x...</code> BSC address para sa TGE.",
+    swapTitle: "🔄 Mga Patakaran sa Swap, 30/70 Vesting at Staking",
+    swapBody: "• <b>Palitan:</b> <b>1,000 $PAPUA Point = 1.0000 $PAPUA Token</b>.<br>• <b>30% Unlocked / 70% Vesting:</b> Ang <b>30%</b> ay agad magagamit, at ang <b>70%</b> ay lalabas nang 10% kada 7 araw sa loob ng 7 linggo.<br>• <b>Staking at TGE:</b> I-stake ang Token para sa <b>+5% reward kada 7 araw</b>. Ang external withdrawal ay magbubukas sa TGE (kailangan ng KYC Approved + 30s ad).",
+    spinTitle: "🎡 Mga Patakaran sa Lucky Spin",
+    spinBody: "• <b>12-Oras na Limitasyon:</b> Hanggang <b>3 ikot kada 12 oras</b> (1 Libre + 2 gamit ang 10s sponsor ad).<br>• <b>Direktang Puntos:</b> Lahat ng premyo ay direktang mapupunta sa <b>$PAPUA Point</b>.",
+    refTitle: "🤝 Mga Patakaran sa Referral at Telegram Tasks",
+    refBody: "• <b>Referral Bonus:</b> Makakuha ng <b>+50 Point</b> at <b>+10% bilis</b> bawat aktibong kaibigan (max +100%).<br>• <b>Telegram Tasks:</b> Sumali sa <code>@PAPUA_AIRDROP</code> at i-share ang <code>@PapuaChain_Bot</code>."
+  }
+};
+    function renderAllMenuRules() {
+  var r = PAGE_RULES_I18N[curLang] || PAGE_RULES_I18N.en;
+  var targets = [
+    { panelId: "p-home", boxId: "ruleBoxHome", title: r.homeTitle, body: r.homeBody, border: "#38bdf8", titleColor: "#38bdf8" },
+    { panelId: "p-wallet", boxId: "ruleBoxWallet", title: r.wlTitle, body: r.wlBody, border: "#ef4444", titleColor: "#fca5a5" },
+    { panelId: "p-swap", boxId: "ruleBoxSwap", title: r.swapTitle, body: r.swapBody, border: "#10b981", titleColor: "#6ee7b7" },
+    { panelId: "p-spin", boxId: "ruleBoxSpin", title: r.spinTitle, body: r.spinBody, border: "#f59e0b", titleColor: "#fde047" },
+    { panelId: "p-ref", boxId: "ruleBoxRef", title: r.refTitle, body: r.refBody, border: "#a855f7", titleColor: "#d8b4fe" }
+  ];
+
+  targets.forEach(function(item) {
+    var pnl = document.getElementById(item.panelId);
+    if (!pnl) return;
+    var box = document.getElementById(item.boxId);
+    if (!box) {
+      box = document.createElement("div");
+      box.id = item.boxId;
+      box.style.cssText = "background:rgba(15,23,42,.95);border:1.5px solid " + item.border + ";border-radius:16px;padding:14px 15px;margin-top:14px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.55);";
+      pnl.appendChild(box);
+    }
+    box.innerHTML = `
+      <div style="font-size:14.5px;font-weight:900;color:${item.titleColor};margin-bottom:8px;letter-spacing:.2px">${item.title}</div>
+      <div style="font-size:13px;line-height:1.65;color:#f1f5f9;font-weight:500">${item.body}</div>
+    `;
+  });
+  var kycBox = document.getElementById("kycRulesBox");
+  if (kycBox) {
+    kycBox.style.fontSize = "13px";
+    kycBox.style.lineHeight = "1.65";
+    kycBox.style.padding = "14px 15px";
+    var kycTitle = kycBox.querySelector("b");
+    if (kycTitle) kycTitle.style.fontSize = "14.5px";
+  }
+}
+const _prevSetLangRules = setLang;
+setLang = function(l) {
+  _prevSetLangRules(l);
+  renderAllMenuRules();
+};
+const _prevEnterDashRules = enterDash;
+enterDash = async function(nm, rc) {
+  await _prevEnterDashRules(nm, rc);
+  renderAllMenuRules();
+};
+document.addEventListener("DOMContentLoaded", renderAllMenuRules);
   </script>
 </body>
 </html>
