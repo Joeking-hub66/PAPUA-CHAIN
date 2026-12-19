@@ -4417,6 +4417,66 @@ async function connectViaWalletApp(type) {
   );
   openExternalAppSafely(universalUrl, appWebUrl);
             }
+    async function connectViaWalletApp(type) {
+  var t = FULL_FEATURE_I18N[curLang] || FULL_FEATURE_I18N.en;
+  var mdl = document.getElementById("extWlMdl");
+  if (mdl) mdl.style.display = "none";
+
+  // 1. Jika dibuka di DApp Browser (MetaMask / Trust / Bitget / Mises) -> langsung connect otomatis
+  if (typeof window.ethereum !== "undefined") {
+    try {
+      var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      if (!accounts || !accounts[0]) return;
+      var addr = accounts[0];
+      try {
+        await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] });
+      } catch (swErr) {
+        if (swErr.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: "0x38", chainName: "BNB Smart Chain Mainnet",
+              nativeCurrency: { name: "BNB", symbol: "BNB", decimals: 18 },
+              rpcUrls: ["https://bsc-dataseed" + ".binance.org/"],
+              blockExplorerUrls: ["https://bscscan" + ".com"]
+            }]
+          });
+        }
+      }
+      localStorage.setItem("p_ext_wl_" + (uEmail || "default"), addr);
+      if (document.getElementById("wl")) document.getElementById("wl").value = addr;
+      await bindWeb3AddressToDB(addr);
+      updAllExtraUI();
+      showTopCornerToast(t.toastConn + addr.slice(0, 6) + "..." + addr.slice(-4), true);
+      showNotif(t.notifTitle, addr.slice(0, 8) + "..." + addr.slice(-6) + t.notifBody);
+    } catch (err) {
+      showNotif("Info", err.message || "Canceled");
+    }
+    return;
+  }
+
+  // 2. Di APK Android: Panggil langsung aplikasi wallet yang terinstal via Android Intent URI
+  var appWebUrl = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/";
+  var cleanUrl = "joeking-hub66" + ".github.io/PAPUA-CHAIN/";
+  var fullUrl = encodeURIComponent(appWebUrl);
+  var fallbackEnc = encodeURIComponent(appWebUrl);
+  var intentUrl = "";
+
+  if (type === "trust") {
+    intentUrl = "intent://open_url?coin_id=20000714&url=" + fullUrl + "#Intent;scheme=trust;package=com.wallet.crypto.trustapp;S.browser_fallback_url=" + fallbackEnc + ";end";
+  } else if (type === "bitget") {
+    intentUrl = "intent://bkconnect?action=dapp&url=" + fullUrl + "#Intent;scheme=bitkeep;package=com.bitkeep.wallet;S.browser_fallback_url=" + fallbackEnc + ";end";
+  } else {
+    intentUrl = "intent://dapp/" + cleanUrl + "#Intent;scheme=metamask;package=io.metamask;S.browser_fallback_url=" + fallbackEnc + ";end";
+  }
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(appWebUrl).catch(function() {});
+  }
+  showTopCornerToast("🚀 " + t.notifOpenTitle, true);
+  window.location.href = intentUrl;
+    }
+    
   </script>
 </body>
 </html>
