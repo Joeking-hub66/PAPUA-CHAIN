@@ -266,21 +266,56 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
         <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);font-size:12px" onclick="importWeb3Wallet()">Pulihkan & Ikat Dompet</button>
       </div>
     </div>
-    <div id="w3HasWallet" style="display:none;margin-top:8px">
-      <div style="font-size:10px;color:#94a3b8">Alamat Dompet Web3 Anda (BSC BEP-20):</div>
-      <div id="w3AddrTxt" style="font-size:11px;font-weight:800;color:#fde047;word-break:break-all;background:rgba(0,0,0,.35);padding:7px;border-radius:8px;margin:4px 0;user-select:text">0x...</div>
-      <div style="display:flex;justify-content:space-between;background:rgba(255,255,255,.06);padding:8px;border-radius:10px;margin:6px 0;font-size:11.5px">
-        <div><span style="color:#94a3b8;font-size:10px">Saldo BNB:</span><br><b id="onChainBnb" style="color:#fff">0.0000 BNB</b></div>
-        <div style="text-align:right"><span style="color:#94a3b8;font-size:10px">On-Chain $PAPUA:</span><br><b id="onChainPapua" style="color:#10b981">0.0000 $PAPUA</b></div>
+        <div id="w3HasWallet" style="display:none;margin-top:8px">
+      <div style="background:linear-gradient(135deg,#0284c7,#0f172a);border:1px solid rgba(253,224,71,.45);border-radius:14px;padding:12px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:10px;color:#bae6fd;font-weight:700">🟢 BSC BEP-20 Active Wallet</span>
+          <a id="w3ScanLink" href="https://bscscan.com" target="_blank" style="font-size:10px;color:#fde047;text-decoration:none;font-weight:700">BscScan ↗</a>
+        </div>
+        <div style="font-size:20px;font-weight:900;color:#10b981;margin:6px 0 2px" id="onChainPapua">0.0000 $PAPUA</div>
+        <div style="font-size:12px;font-weight:700;color:#f8fafc" id="onChainBnb">0.000000 BNB</div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span id="w3AddrTxt" style="font-size:10.5px;font-weight:700;color:#fde047;word-break:break-all;user-select:text">0x...</span>
+          <button type="button" onclick="copyWeb3Addr()" style="border:none;background:rgba(253,224,71,.2);color:#fde047;padding:4px 8px;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">📋 Salin</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px">
-        <button class="btn" style="margin-top:0;padding:8px;font-size:11px" onclick="copyWeb3Addr()">📋 Salin Alamat</button>
-        <button class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#334155" onclick="toggleSeedView()">👁️ Lihat 12 Kata</button>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">
+        <button type="button" class="btn" style="margin-top:0;padding:9px 4px;font-size:11px;background:linear-gradient(135deg,#10b981,#059669)" onclick="toggleW3Panel('rcv')">📥 Receive</button>
+        <button type="button" class="btn" style="margin-top:0;padding:9px 4px;font-size:11px;background:linear-gradient(135deg,#0284c7,#0369a1)" onclick="toggleW3Panel('snd')">📤 Send</button>
+        <button type="button" class="btn" style="margin-top:0;padding:9px 4px;font-size:11px;background:#334155" onclick="toggleW3Panel('sec')">🔑 Backup</button>
       </div>
-        <div id="w3SeedView" style="display:none;margin-top:8px;background:rgba(127,29,29,.25);border:1px solid #f87171;border-radius:10px;padding:8px">
-        <div style="font-size:10px;color:#fca5a5;margin-bottom:4px;font-weight:700">⚠️ Simpan 12 kata ini secara rahasia! Jika lupa/hapus aplikasi, aset tidak bisa dipulihkan:</div>
+
+      <div id="w3PanelRcv" style="display:none;background:rgba(15,23,42,.9);border:1px solid #10b981;border-radius:12px;padding:10px;margin-bottom:8px;text-align:center">
+        <div style="font-size:11px;font-weight:800;color:#10b981;margin-bottom:4px">📥 Terima BNB / Token BEP-20</div>
+        <p style="font-size:10px;color:#cbd5e1;margin-bottom:6px">Kirim hanya aset jaringan <b>BNB Smart Chain (BEP-20)</b> ke alamat ini:</p>
+        <div id="w3RcvAddrFull" style="font-size:10.5px;font-weight:800;color:#fde047;background:#09111e;padding:8px;border-radius:8px;word-break:break-all;user-select:text">0x...</div>
+        <button type="button" class="btn" style="margin-top:6px;padding:8px;font-size:11px;background:linear-gradient(135deg,#10b981,#059669)" onclick="copyWeb3Addr()">📋 Salin Alamat Receive</button>
+      </div>
+
+      <div id="w3PanelSnd" style="display:none;background:rgba(15,23,42,.9);border:1px solid #38bdf8;border-radius:12px;padding:10px;margin-bottom:8px">
+        <div style="font-size:11px;font-weight:800;color:#38bdf8;margin-bottom:4px">📤 Kirim $PAPUA On-Chain (BEP-20)</div>
+        <input id="uTxTo" placeholder="Alamat Tujuan BSC (0x...)" style="font-size:11.5px;padding:9px">
+        <div class="inp-wrap">
+          <input id="uTxAmt" type="number" step="0.0001" placeholder="Jumlah $PAPUA (misal: 50)" style="font-size:11.5px;padding:9px">
+          <button type="button" class="max-btn" onclick="setMaxUserOnChain()">MAX</button>
+        </div>
+        <button type="button" class="btn" id="uSendOnChainBtn" style="margin-top:4px;padding:9px;font-size:11.5px;background:linear-gradient(135deg,#0284c7,#0369a1)" onclick="userSendOnChain()">💸 Kirim Sekarang</button>
+        <div id="uTxStatus" style="font-size:10px;color:#fde047;margin-top:5px;word-break:break-all"></div>
+      </div>
+            <div id="w3SeedView" style="display:none;background:rgba(127,29,29,.25);border:1px solid #f87171;border-radius:12px;padding:10px;margin-bottom:8px">
+        <div style="font-size:10px;color:#fca5a5;margin-bottom:4px;font-weight:700">⚠️ Rahasia! Jangan bagikan 12 kata pemulihan ini kepada siapa pun:</div>
         <div class="seed-grid" id="w3SeedGrid"></div>
         <button type="button" class="btn" style="margin-top:6px;padding:7px;font-size:11px;background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="copyWeb3Seed()">📋 Salin 12 Kata Pemulihan</button>
+      </div>
+      <div style="margin-top:8px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <b style="font-size:11px;color:#fde047">📜 Riwayat Transaksi On-Chain</b>
+          <button type="button" onclick="loadUserOnChainHistory()" style="border:none;background:transparent;color:#38bdf8;font-size:10px;font-weight:700;cursor:pointer">🔄 Muat Ulang</button>
+        </div>
+        <div id="w3TxHistoryBox" style="max-height:140px;overflow-y:auto">
+          <p style="font-size:10px;color:#94a3b8">Memuat riwayat transaksi dompet...</p>
+        </div>
       </div>
     </div>
   </div>
@@ -1980,6 +2015,84 @@ async function getDecryptedSeed() {
       noBox.style.display = "none";
       hasBox.style.display = "block";
       document.getElementById("w3AddrTxt").innerText = wallet.address;
+      if (document.getElementById("w3RcvAddrFull")) document.getElementById("w3RcvAddrFull").innerText = wallet.address;
+      if (document.getElementById("w3ScanLink")) document.getElementById("w3ScanLink").href = "https://bscscan.com" + wallet.address;
+      let words = seed.trim().split(/\s+/);
+      let grid = document.getElementById("w3SeedGrid");
+      grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
+      loadOnChainBalances();
+    } catch (err) {
+      noBox.style.display = "block";
+      hasBox.style.display = "none";
+    }
+  } else {
+    noBox.style.display = "block";
+    hasBox.style.display = "none";
+  }
+}
+
+function toggleW3Panel(type) {
+  let pRcv = document.getElementById("w3PanelRcv");
+  let pSnd = document.getElementById("w3PanelSnd");
+  let pSec = document.getElementById("w3SeedView");
+  let showRcv = type === "rcv" && pRcv.style.display === "none";
+  let showSnd = type === "snd" && pSnd.style.display === "none";
+  let showSec = type === "sec" && pSec.style.display === "none";
+  pRcv.style.display = showRcv ? "block" : "none";
+  pSnd.style.display = showSnd ? "block" : "none";
+  pSec.style.display = showSec ? "block" : "none";
+}
+
+function setMaxUserOnChain() {
+  let val = parseFloat(cachedOnChainPapua) || 0;
+  if (val <= 0) return showNotif("Saldo Kosong", "Saldo token $PAPUA on-chain di dompet Web3 Anda masih 0.");
+  document.getElementById("uTxAmt").value = (Math.floor(val * 10000) / 10000).toString();
+}
+
+async function userSendOnChain() {
+  let toAddr = document.getElementById("uTxTo").value.trim();
+  let amtStr = document.getElementById("uTxAmt").value.trim();
+  let stEl = document.getElementById("uTxStatus");
+  let btn = document.getElementById("uSendOnChainBtn");
+  if (!toAddr.startsWith("0x") || toAddr.length !== 42) {
+    return showNotif("Alamat Tidak Valid", "Masukkan alamat penerima BSC BEP-20 yang benar (diawali 0x).");
+  }
+  if (!amtStr || parseFloat(amtStr) <= 0) {
+    return showNotif("Jumlah Tidak Valid", "Masukkan jumlah token $PAPUA lebih dari 0.");
+  }
+  let seed = await getDecryptedSeed();
+  if (!seed) return showNotif("Dompet Terkunci", "Buka kunci dompet Web3 Anda terlebih dahulu.");
+  btn.disabled = true;
+  btn.innerText = "Mengirim ke BSC Mainnet...";
+  stEl.innerText = "Menghubungkan ke BNB Smart Chain...";
+  try {
+    let provider = new ethers.JsonRpcProvider(BSC_RPC);
+    let wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
+    let contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, wallet);
+    let dec = await contract.decimals();
+    let parsedAmt = ethers.parseUnits(amtStr, dec);
+    let tx = await contract.transfer(toAddr, parsedAmt);
+    stEl.innerText = "Transaksi terkirim! Menunggu konfirmasi... TX: " + tx.hash;
+    await tx.wait();
+    stEl.innerHTML = '✅ Berhasil terkirim! <a href="https://bscscan.com' + tx.hash + '" target="_blank" style="color:#10b981;text-decoration:underline">Cek BscScan ↗</a>';
+    document.getElementById("uTxTo").value = "";
+    document.getElementById("uTxAmt").value = "";
+    loadOnChainBalances();
+    showNotif("Transfer Berhasil!", "Berhasil mengirim " + amtStr + " $PAPUA ke " + toAddr.slice(0, 8) + "... di BSC Mainnet!");
+  } catch (err) {
+    stEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+    showNotif("Transfer Gagal", err.shortMessage || err.message || "Pastikan saldo BNB cukup untuk biaya gas.");
+  }
+  btn.disabled = false;
+  btn.innerText = "💸 Kirim Sekarang";
+}
+  let seed = await getDecryptedSeed();
+  if (seed) {
+    try {
+      let wallet = ethers.Wallet.fromPhrase(seed);
+      noBox.style.display = "none";
+      hasBox.style.display = "block";
+      document.getElementById("w3AddrTxt").innerText = wallet.address;
       let words = seed.trim().split(/\s+/);
       let grid = document.getElementById("w3SeedGrid");
       grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
@@ -2028,7 +2141,6 @@ async function createWeb3Wallet() {
   let encrypted = await encryptSeedPhrase(phrase, secret);
   localStorage.setItem(getW3StorageKey(), encrypted);
   await initWeb3WalletUI();
-  document.getElementById("w3SeedView").style.display = "block";
   await bindWeb3AddressToDB(wallet.address);
   showNotif("Web3 Wallet Created!", "New BEP-20 wallet created, encrypted, & automatically bound to your KYC!");
 }
@@ -2075,8 +2187,63 @@ async function loadOnChainBalances() {
     cachedOnChainPapua = fullStr;
     let papuaVal = parseFloat(fullStr);
     document.getElementById("onChainPapua").innerText = papuaVal.toFixed(4) + " $PAPUA";
-  } catch (err) {}
+    } catch (err) {}
+  loadUserOnChainHistory(targetAddr);
 }
+ async function loadUserOnChainHistory(addrParam) {
+  let box = document.getElementById("w3TxHistoryBox");
+  if (!box || typeof ethers === "undefined") return;
+  let targetAddr = addrParam || document.getElementById("w3AddrTxt")?.innerText || "";
+  if (!targetAddr.startsWith("0x")) return;
+  try {
+    let provider = new ethers.JsonRpcProvider(BSC_RPC);
+    let contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, provider);
+    let dec = await contract.decimals();
+    let latestBlock = await provider.getBlockNumber();
+    let fromBlock = Math.max(0, latestBlock - 4000);
+    let topicTransfer = ethers.id("Transfer(address,address,uint256)");
+    let paddedAddr = ethers.zeroPadValue(targetAddr.toLowerCase(), 32);
+
+    let [logsIn, logsOut] = await Promise.all([
+      provider.getLogs({ address: PAPUA_CA, topics: [topicTransfer, null, paddedAddr], fromBlock, toBlock: latestBlock }),
+      provider.getLogs({ address: PAPUA_CA, topics: [topicTransfer, paddedAddr, null], fromBlock, toBlock: latestBlock })
+    ]);
+
+    let allLogs = [
+      ...logsIn.map(l => ({ ...l, dir: "IN" })),
+      ...logsOut.map(l => ({ ...l, dir: "OUT" }))
+    ].sort((a, b) => b.blockNumber - a.blockNumber).slice(0, 8);
+
+    let scanBase = "https://bscscan" + ".com";
+    if (allLogs.length === 0) {
+      box.innerHTML = `<p style="font-size:10px;color:#94a3b8">Belum ada transaksi terbaru. <a href="${scanBase}/address/${targetAddr}#tokentxns" target="_blank" style="color:#38bdf8;font-weight:700">Lihat Semua di BscScan ↗</a></p>`;
+      return;
+    }
+
+    let html = "";
+    allLogs.forEach(lg => {
+      let isIn = lg.dir === "IN";
+      let peerHex = isIn ? lg.topics[1] : lg.topics[2];
+      let peerAddr = "0x" + peerHex.slice(26);
+      let val = parseFloat(ethers.formatUnits(lg.data, dec));
+      let color = isIn ? "#10b981" : "#f87171";
+      let sign = isIn ? "+" : "-";
+      let label = isIn ? "📥 Terima dari" : "📤 Kirim ke";
+      html += `<div class="txrow" style="padding:6px 4px">
+        <div><b>${label}</b><br><span style="font-size:9.5px;color:#94a3b8">${peerAddr.slice(0, 7)}...${peerAddr.slice(-5)}</span></div>
+        <div style="text-align:right">
+          <b style="color:${color}">${sign}${val.toFixed(4)} $PAPUA</b><br>
+          <a href="${scanBase}/tx/${lg.transactionHash}" target="_blank" style="font-size:9.5px;color:#38bdf8;text-decoration:none">BscScan ↗</a>
+        </div>
+      </div>`;
+    });
+    box.innerHTML = html;
+  } catch (err) {
+    let scanBase = "https://bscscan" + ".com";
+    box.innerHTML = `<p style="font-size:10px;color:#94a3b8">Cek riwayat lengkap di <a href="${scanBase}/address/${targetAddr}#tokentxns" target="_blank" style="color:#38bdf8;font-weight:700">BscScan ↗</a></p>`;
+  }
+    }
+     
 function setMaxAdminOnChain() {
   let val = parseFloat(cachedOnChainPapua) || 0;
   if (val <= 0) return showNotif("Empty Balance", "On-chain $PAPUA token balance in Admin Web3 wallet is 0.");
