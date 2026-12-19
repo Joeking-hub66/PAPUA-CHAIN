@@ -4214,7 +4214,6 @@ document.addEventListener("DOMContentLoaded", renderAllMenuRules);
     window._wpTab = 1;
 
 function setupWhitepaperModal() {
-  // 1. Tambahkan tombol Whitepaper di halaman Home (#p-home)
   var homePnl = document.getElementById("p-home");
   if (homePnl && !document.getElementById("btnOpenWpHome")) {
     var btnHome = document.createElement("button");
@@ -4228,7 +4227,6 @@ function setupWhitepaperModal() {
     else homePnl.appendChild(btnHome);
   }
 
-  // 2. Tambahkan juga item menu Whitepaper di dalam Modal Profil (#profMdl)
   var profCard = document.querySelector("#profMdl .mcard");
   if (profCard && !document.getElementById("btnOpenWpProf")) {
     var mItem = document.createElement("button");
@@ -4243,7 +4241,6 @@ function setupWhitepaperModal() {
     else profCard.appendChild(mItem);
   }
 
-  // 3. Buat Modal Pop-up Whitepaper & About
   if (!document.getElementById("wpAboutMdl")) {
     var mdl = document.createElement("div");
     mdl.id = "wpAboutMdl";
@@ -4325,7 +4322,6 @@ document.addEventListener("DOMContentLoaded", setupWhitepaperModal);
   if (copyTextIfNeeded && navigator.clipboard) {
     navigator.clipboard.writeText(copyTextIfNeeded).catch(function() {});
   }
-  // Gunakan anchor target="_blank" rel="noopener" agar WebView Android menyerahkan URL HTTPS ke OS Android
   var a = document.createElement("a");
   a.href = httpsUrl;
   a.target = "_blank";
@@ -4525,7 +4521,59 @@ async function connectViaWalletApp(type) {
       showNotif("WalletConnect Info", err.message || "Sesi WalletConnect dibatalkan.");
     }
   };
-</script>
+<script>
+  function openExtWalletSheet() {
+  if (typeof window.connectWithWalletConnect === "function") {
+    window.connectWithWalletConnect();
+  }
+}
+  <script type="module">
+  import { EthereumProvider } from "https://esm.sh";
+
+  const WC_PROJECT_ID = "7b910300836f975f064159502b891e8b";
+
+  window.connectWithWalletConnect = async function() {
+    var mdl = document.getElementById("extWlMdl");
+    if (mdl) mdl.style.display = "none";
+
+    if (typeof window.ethereum !== "undefined") {
+      return window.connectViaWalletApp("injected");
+    }
+
+    try {
+      showTopCornerToast("⏳ Menyiapkan sesi WalletConnect...", true);
+      const wcProvider = await EthereumProvider.init({
+        projectId: WC_PROJECT_ID,
+        chains:,
+        optionalChains:[56],
+        showQrModal: true,
+        qrModalOptions: {
+          themeMode: "dark",
+          themeVariables: {
+            "--wcm-z-index": "10010",
+            "--wcm-accent-color": "#fde047"
+          }
+        },
+        metadata: {
+          name: "PAPUA-CHAIN",
+          description: "The Black Pearl Of Indonesia ($PAPUA BEP-20)",
+          url: "https://github.io",
+          icons: ["https://github.io"]
+        }
+      });
+
+      const accounts = await wcProvider.enable();
+      if (accounts && accounts[0]) {
+        const addr = accounts[0];
+        localStorage.setItem("p_ext_wl_" + (uEmail || "default"), addr);
+        if (document.getElementById("wl")) document.getElementById("wl").value = addr;
+        await bindWeb3AddressToDB(addr);
+        updAllExtraUI();
+        showTopCornerToast("🟢 WalletConnect Terhubung: " + addr.slice(0, 6) + "..." + addr.slice(-4), true);
+        showNotif("WalletConnect Berhasil!", "Alamat BSC (BEP-20) " + addr.slice(0, 8) + "..." + addr.slice(-6) + " berhasil terhubung ke PAPUA-CHAIN!");
+      }
+    } catch (err) {
+      showNotif("WalletConnect Info", err.message || "Sesi WalletConnect dibatalkan."); </script>
   </script>
 </body>
 </html>
