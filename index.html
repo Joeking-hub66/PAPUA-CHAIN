@@ -2432,35 +2432,37 @@ async function adminSendOnChain() {
   btn.innerText = "💸 Kirim Token On-Chain Sekarang";
 }
 async function loadAdmin() {
+  if (!isAdminUser) return;
   try {
     let all = await sbRpc("rpc_admin_get_data", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+    let uBox = document.getElementById("admUsers");
+    let kBox = document.getElementById("admKycList");
     if (Array.isArray(all)) {
-      let total = all.reduce(function(sum, u) { return sum + (parseFloat(u.balance) || 0); }, 0);
-      document.getElementById("admUsers").innerText = all.length + " Miners";
-      document.getElementById("admSupply").innerText = total.toFixed(4) + " $PAPUA";
-      let pending = all.filter(function(u) { return u.kyc_status === "pending"; });
-      let kBox = document.getElementById("admKycList");
-      if (pending.length === 0) {
-        kBox.innerHTML = `<p style="font-size:11px;color:#64748b">No pending KYC requests.</p>`;
+      document.getElementById("admTotU").innerText = all.length;
+      let totB = all.reduce((s, x) => s + (parseFloat(x.balance) || 0), 0);
+      document.getElementById("admTotB").innerText = totB.toFixed(2);
+      uBox.innerHTML = all.slice(0, 30).map(u => `<div class="kyc-card"><b>${u.name || "Miner"}</b> (${u.email})<br>Bal: <b style="color:#fde047">${(parseFloat(u.balance) || 0).toFixed(4)}</b> • KYC: ${u.kyc_status || "none"}</div>`).join("");
+      let pend = all.filter(u => u.kyc_status === "pending");
+      if (pend.length === 0) {
+        kBox.innerHTML = `<p style="font-size:11px;color:#94a3b8">No pending KYC submissions.</p>`;
       } else {
-        let h = "";
-        pending.forEach(function(u) {
-          h += `<div class="kyc-card"><b>${u.name}</b> (${u.email})<br><span style="font-size:10px;color:#475569">Days: ${u.checkin_streak || u.total_days || 0} | Refs: ${u.ref_count || 0} | Wallet: ${(u.wallet || "").slice(0, 14)}...</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser('${u.email}','approved')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Approve</button><button onclick="setKycUser('${u.email}','none')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Reject</button></div></div>`;
-        });
-        kBox.innerHTML = h;
+        kBox.innerHTML = pend.map(u => `<div class="kyc-card"><b>${u.name}</b> • ${u.email}<br><span style="font-size:10px;color:#94a3b8">Wallet: ${u.wallet || "-"}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser('${u.email}','kyc_approve')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Approve ✓</button><button onclick="setKycUser('${u.email}','kyc_reject')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Reject ✕</button></div></div>`).join("");
       }
-      let wdList = await sbRpc("rpc_admin_get_withdrawals", { p_admin_email: uEmail, p_admin_password: uPassSaved });
-      let wdHtml = `<hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0"><b style="font-size:12px;color:#10b981">💸 Pending Token Withdrawals (On-Chain)</b><div style="margin-top:6px">`;
-      if (!Array.isArray(wdList) || wdList.length === 0) {
-        wdHtml += `<p style="font-size:11px;color:#94a3b8">Belum ada permintaan penarikan token.</p>`;
-      } else {
-        wdList.forEach(w => {
-          wdHtml += `<div class="kyc-card"><b>${parseFloat(w.amount).toFixed(4)} $PAPUA</b> • ${w.email}<br><span style="font-size:10px;color:#fde047;word-break:break-all">${w.wallet}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="fillAdminWithdraw('${w.wallet}',${w.amount},${w.id})" style="flex:1;padding:6px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;font-size:11px;cursor:pointer">1. Isi Form Kirim</button><button onclick="markWithdrawPaid(${w.id})" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">2. Tandai Terkirim ✓</button></div></div>`;
-        });
-      }
-      wdHtml += `</div>`;
-      kBox.innerHTML += wdHtml;
-  } catch (err) { showNotif("Admin Error", err.message); }
+    }
+    let wdList = await sbRpc("rpc_admin_get_withdrawals", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+    let wdHtml = `<hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0"><b style="font-size:12px;color:#10b981">💸 Pending Token Withdrawals (On-Chain)</b><div style="margin-top:6px">`;
+    if (!Array.isArray(wdList) || wdList.length === 0) {
+      wdHtml += `<p style="font-size:11px;color:#94a3b8">Belum ada permintaan penarikan token.</p>`;
+    } else {
+      wdList.forEach(w => {
+        wdHtml += `<div class="kyc-card"><b>${parseFloat(w.amount).toFixed(4)} $PAPUA</b> • ${w.email}<br><span style="font-size:10px;color:#fde047;word-break:break-all">${w.wallet}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="fillAdminWithdraw('${w.wallet}',${w.amount},${w.id})" style="flex:1;padding:6px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;font-size:11px;cursor:pointer">1. Isi Form Kirim</button><button onclick="markWithdrawPaid(${w.id})" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">2. Tandai Terkirim ✓</button></div></div>`;
+      });
+    }
+    wdHtml += `</div>`;
+    kBox.innerHTML += wdHtml;
+  } catch (err) {
+    showNotif("Admin Error", err.message);
+  }
 }
 async function setKycUser(targetEmail, status) {
   try {
