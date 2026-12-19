@@ -429,10 +429,10 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   </div>
   <div id="swPreview" style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">You will receive: 0.0000 $PAPUA (0.0000 Cair + 0.0000 Vesting)</div>
   <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
-  <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
   <b style="font-size:13px;color:#fde047">💵 Trade $PAPUA Token on DEX (BSC)</b>
-  <p style="font-size:11px;color:#94a3b8;margin:4px 0">Beli atau tukar token $PAPUA secara langsung melalui PancakeSwap atau flap.sh menggunakan saldo BNB/USDT Web3 Anda:</p>
-  <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bSwap" onclick="swapUsdt()">🥞 Trade $PAPUA / BNB on PancakeSwap</button>
+  <p style="font-size:11px;color:#94a3b8;margin:4px 0">Trading $PAPUA / BNB di PancakeSwap akan dibuka setelah tahap KYC & TGE selesai:</p>
+  <button class="btn" id="bSwap" disabled style="opacity:0.65;cursor:not-allowed">🔒 PancakeSwap (Dibuka Setelah Tahap KYC / TGE)</button>
     </div>
     <div class="pnl subpage" id="p-admin">
   <div class="sub-hdr">
@@ -1149,7 +1149,7 @@ function setLang(l) {
   setTxt("bCpRef", t.cpRefBtn);
   setTxt("tSwapTitle", t.swapTitle);
   setTxt("bSwapPt", t.swapPtBtn);
-  setTxt("bSwap", t.swapUsdtBtn);
+  setTxt("bSwap", curLang === "id" ? "🔒 PancakeSwap (Terbuka setelah KYC / TGE)" : "🔒 PancakeSwap (Terbuka Setelah KYC / TGE)");
   setTxt("tMineRem", t.mineRem);
   setTxt("tEditAcc", t.editAcc);
   setTxt("tLangMenu", t.langMenu);
