@@ -2460,8 +2460,6 @@ async function loadAdmin() {
       }
       wdHtml += `</div>`;
       kBox.innerHTML += wdHtml;
-    }
-  }
   } catch (err) { showNotif("Admin Error", err.message); }
 }
 async function setKycUser(targetEmail, status) {
