@@ -283,7 +283,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
 
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">
         <button type="button" class="btn" style="margin-top:0;padding:9px 4px;font-size:11px;background:linear-gradient(135deg,#10b981,#059669)" onclick="toggleW3Panel('rcv')">📥 Receive</button>
-        <button type="button" class="btn" style="margin-top:0;padding:9px 4px;font-size:11px;background:linear-gradient(135deg,#0284c7,#0369a1)" onclick="toggleW3Panel('snd')">📤 Send</button>
+        <button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#334155;color:#94a3b8;cursor:not-allowed" onclick="showNotif('Terkunci (TGE / KYC)','Pengiriman on-chain ke wallet eksternal akan dibuka saat TGE & verifikasi KYC selesai.')">🔒 Send (TGE)</button>
         <button type="button" class="btn" style="margin-top:0;padding:9px 4px;font-size:11px;background:#334155" onclick="toggleW3Panel('sec')">🔑 Backup</button>
       </div>
 
@@ -467,7 +467,17 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   <div id="swPreview" style="font-size:11px;font-weight:700;color:#10b981;margin-bottom:4px">You will receive: 0.0000 $PAPUA (0.0000 Cair + 0.0000 Vesting)</div>
   <button class="btn" id="bSwapPt" onclick="doSwapPoint()">🔄 Swap Point to $PAPUA Token</button>
   <button class="btn" id="bClaimVest" style="background:linear-gradient(135deg,#0284c7,#0369a1);margin-top:6px" onclick="claimVestedTokens()">🔓 Claim Unlocked Vesting ($PAPUA)</button>
-    <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
+    <div class="w3-box" style="margin-top:12px">
+    <b style="font-size:12.5px;color:#fde047">📤 Kirim Unlocked $PAPUA ke Wallet Web3</b>
+    <p style="font-size:10.5px;color:#cbd5e1;margin:3px 0 6px">Kirim saldo token hasil swap (30% cair) ke alamat dompet Web3 BEP-20 Anda:</p>
+    <div id="wdTargetWl" style="font-size:10.5px;font-weight:700;color:#10b981;background:#09111e;padding:7px 9px;border-radius:8px;margin-bottom:6px;word-break:break-all">Tujuan: Belum ada wallet terikat</div>
+    <div class="inp-wrap">
+      <input id="wdTokIn" type="number" step="0.0001" placeholder="Jumlah $PAPUA (Min 1.0000)">
+      <button type="button" class="max-btn" onclick="setMaxWdTok()">MAX</button>
+    </div>
+    <button class="btn" id="bWdTok" style="background:linear-gradient(135deg,#10b981,#059669)" onclick="doWithdrawToken()">🚀 Kirim ke Wallet Web3 Sekarang</button>
+    </div>
+  <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0">
   <b style="font-size:13px;color:#fde047">💵 Trade $PAPUA Token on DEX (BSC)</b>
   <p style="font-size:11px;color:#94a3b8;margin:4px 0">Trading $PAPUA / BNB di PancakeSwap akan dibuka setelah tahap KYC & TGE selesai:</p>
   <button class="btn" id="bSwap" disabled style="opacity:0.65;cursor:not-allowed">🔒 PancakeSwap (Dibuka Setelah Tahap KYC / TGE)</button>
@@ -1517,6 +1527,9 @@ async function enterDash(nm, rc) {
   }
   document.getElementById("wl").value = myWl || "";
   document.getElementById("wSaved").innerText = t.w3RegLbl + (myWl || t.w3NotSet);
+   if (document.getElementById("wdTargetWl")) {
+    document.getElementById("wdTargetWl").innerText = myWl ? ("Tujuan BSC: " + myWl) : "Tujuan: Wajib buat/ikat Wallet Web3 dulu!";
+  }
   document.getElementById("authScr").style.display = "none";
   await initWeb3WalletUI();
   updNotifUI(); upd(); chk(); chkKyc(); updStakeUI(); updSpinUI(); updAdTaskUI(); updBoostUI();
@@ -2065,6 +2078,7 @@ function setMaxUserOnChain() {
 }
 
 async function userSendOnChain() {
+  return showNotif("Terkunci (TGE / KYC)", "Fitur transfer token ke wallet eksternal belum dibuka. Menunggu jadwal TGE & KYC.");
   let toAddr = document.getElementById("uTxTo").value.trim();
   let amtStr = document.getElementById("uTxAmt").value.trim();
   let stEl = document.getElementById("uTxStatus");
@@ -2429,7 +2443,17 @@ async function loadAdmin() {
         });
         kBox.innerHTML = h;
       }
-    }
+      let wdList = await sbRpc("rpc_admin_get_withdrawals", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      let wdHtml = `<hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:14px 0"><b style="font-size:12px;color:#10b981">💸 Pending Token Withdrawals (On-Chain)</b><div style="margin-top:6px">`;
+      if (!Array.isArray(wdList) || wdList.length === 0) {
+        wdHtml += `<p style="font-size:11px;color:#94a3b8">Belum ada permintaan penarikan token.</p>`;
+      } else {
+        wdList.forEach(w => {
+          wdHtml += `<div class="kyc-card"><b>${parseFloat(w.amount).toFixed(4)} $PAPUA</b> • ${w.email}<br><span style="font-size:10px;color:#fde047;word-break:break-all">${w.wallet}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="fillAdminWithdraw('${w.wallet}',${w.amount},${w.id})" style="flex:1;padding:6px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;font-size:11px;cursor:pointer">1. Isi Form Kirim</button><button onclick="markWithdrawPaid(${w.id})" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">2. Tandai Terkirim ✓</button></div></div>`;
+        });
+      }
+      wdHtml += `</div>`;
+      kBox.innerHTML += wdHtml;
   } catch (err) { showNotif("Admin Error", err.message); }
 }
 async function setKycUser(targetEmail, status) {
@@ -2554,6 +2578,60 @@ async function doSwapPoint() {
     showNotif("Vesting Info", err.message || "Your 30-day vesting period is still in progress.");
   }
   }
+     function setMaxWdTok() {
+  let maxVal = Math.floor(tokBal * 10000) / 10000;
+  document.getElementById("wdTokIn").value = maxVal > 0 ? maxVal.toFixed(4) : "";
+}
+async function doWithdrawToken() {
+  let amt = parseFloat(document.getElementById("wdTokIn").value);
+  let btn = document.getElementById("bWdTok");
+  if (!myWl || !myWl.startsWith("0x") || myWl.length !== 42) {
+    return showNotif("Wallet Belum Diatur", "Buka menu Wallet dan buat atau ikat alamat dompet Web3 BSC (0x...) terlebih dahulu!");
+  }
+  if (isNaN(amt) || amt < 1) {
+    return showNotif("Minimal 1 $PAPUA", "Masukkan jumlah minimal 1.0000 $PAPUA Token untuk dikirim ke wallet.");
+  }
+  if (amt > tokBal) {
+    return showNotif("Saldo Tidak Cukup", "Saldo Unlocked $PAPUA Token Anda hanya " + tokBal.toFixed(4) + " $PAPUA.");
+  }
+  btn.disabled = true;
+  btn.innerText = "Memproses Pengiriman...";
+  try {
+    let user = await sbRpc("rpc_withdraw_token", {
+      p_email: uEmail,
+      p_password: uPassSaved,
+      p_amount: amt,
+      p_wallet: myWl
+    });
+    document.getElementById("wdTokIn").value = "";
+    await loadUserData(user);
+    showNotif("Permintaan Terkirim!", "Penarikan " + amt.toFixed(4) + " $PAPUA ke " + myWl.slice(0, 8) + "..." + myWl.slice(-6) + " sedang diproses ke jaringan BSC Mainnet!");
+  } catch (err) {
+    showNotif("Gagal Mengirim", err.message);
+  }
+  btn.disabled = false;
+  btn.innerText = "🚀 Kirim ke Wallet Web3 Sekarang";
+}
+function fillAdminWithdraw(toAddr, amt, wdId) {
+  document.getElementById("admTxTo").value = toAddr;
+  document.getElementById("admTxAmt").value = parseFloat(amt).toFixed(4);
+  document.getElementById("p-admin").scrollTo({ top: 0, behavior: "smooth" });
+  showNotif("Data Terisi", "Alamat & jumlah penarikan #" + wdId + " sudah diisi ke formulir kirim on-chain di atas!");
+}
+async function markWithdrawPaid(wdId) {
+  try {
+    await sbRpc("rpc_admin_action", {
+      p_admin_email: uEmail,
+      p_admin_password: uPassSaved,
+      p_action: "wd_paid",
+      p_wd_id: wdId
+    });
+    showNotif("Selesai!", "Status penarikan #" + wdId + " ditandai sudah terkirim on-chain.");
+    loadAdmin();
+  } catch (err) {
+    showNotif("Error", err.message);
+  }
+}
 (async function initApp() {
   setLang(curLang);
   if (refFromUrl && !uEmail) setMode("up");
