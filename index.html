@@ -4717,5 +4717,92 @@ setInterval(applyPatchUpdates, 2000);
   });
 })();
   </script>
+  <script>
+(function fixHardwareBackAndHideOldBackBtns() {
+  // 1. Sembunyikan seluruh tombol "← Back" bawaan di dalam setiap sub-menu aplikasi
+  function hideInAppBackButtons() {
+    var btns = document.querySelectorAll("button, .back-btn, [onclick*='goHome']");
+    btns.forEach(function(b) {
+      var txt = (b.innerText || "").trim().toLowerCase();
+      var oc = b.getAttribute("onclick") || "";
+      // Jangan sembunyikan tab navigasi bawah (.nit) atau tombol modal
+      if (!b.classList.contains("nit") && (oc.indexOf("goHome") !== -1 || txt === "← back" || txt === "back" || txt === "← kembali")) {
+        b.style.display = "none";
+      }
+    });
+  }
+
+  hideInAppBackButtons();
+  document.addEventListener("DOMContentLoaded", hideInAppBackButtons);
+  setInterval(hideInAppBackButtons, 1500);
+
+  // 2. Pastikan WebView APK mencatat state history setiap ada interaksi sentuhan/klik user
+  var statePrimed = false;
+  function primeHistoryState() {
+    if (!statePrimed) {
+      try {
+        history.pushState({ papuaLock: true }, "", "#app");
+        statePrimed = true;
+      } catch (e) {}
+    }
+  }
+
+  document.addEventListener("touchstart", primeHistoryState, { passive: true });
+  document.addEventListener("click", primeHistoryState, { passive: true });
+
+  // Catat juga setiap kali user membuka tab menu baru
+  if (typeof sw === "function") {
+    const _prevSwBack = sw;
+    sw = function(tabName, el) {
+      _prevSwBack(tabName, el);
+      try {
+        history.pushState({ papuaLock: true, tab: tabName }, "", "#" + tabName);
+        statePrimed = true;
+      } catch (e) {}
+    };
+  }
+
+  let lastExitTap = 0;
+
+  window.addEventListener("popstate", function() {
+    statePrimed = false;
+
+    // Langkah A: Tutup semua Modal Pop-up yang sedang terbuka (kecuali timer iklan)
+    var closedModal = false;
+    document.querySelectorAll(".mdl").forEach(function(m) {
+      if ((m.style.display === "flex" || m.style.display === "block") && m.id !== "watchAdMdl") {
+        m.style.display = "none";
+        closedModal = true;
+      }
+    });
+
+    if (closedModal) {
+      primeHistoryState();
+      return;
+    }
+
+    // Langkah B: Jika sedang berada di sub-menu (bukan Home), kembali ke Home (#p-home)
+    var homePnl = document.getElementById("p-home");
+    var onHome = homePnl && (homePnl.classList.contains("act") || homePnl.style.display === "block");
+    if (!onHome && typeof goHome === "function") {
+      goHome();
+      primeHistoryState();
+      return;
+    }
+
+    // Langkah C: Sudah di Home -> tekan 2x dalam 2.5 detik baru keluar aplikasi
+    var now = Date.now();
+    if (now - lastExitTap < 2500) {
+      history.back();
+      return;
+    }
+    lastExitTap = now;
+    primeHistoryState();
+    if (typeof showTopCornerToast === "function") {
+      showTopCornerToast("⬅️ Tekan Kembali sekali lagi untuk keluar", true);
+    }
+  });
+})();
+  </script>
 </body>
 </html>
