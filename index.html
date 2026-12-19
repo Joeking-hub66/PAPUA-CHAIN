@@ -2889,6 +2889,28 @@ async function claimStake() {
     showNotif("Klaim Gagal", err.message);
   }
 }
+    async function loadRank() {
+  let box = document.getElementById("rankList");
+  try {
+    let miners = await sbFetch("miners?select=name,balance,stake_amt,token_bal,vested_bal&limit=100");
+    if (Array.isArray(miners) && miners.length > 0) {
+      let ranked = miners.map(u => {
+        let pt = parseFloat(u.balance) || 0;
+        let stk = (parseFloat(u.stake_amt) || 0) * 1000;
+        let tok = ((parseFloat(u.token_bal) || 0) + (parseFloat(u.vested_bal) || 0)) * 1000;
+        return { name: u.name || "Miner", score: pt + stk + tok };
+      }).sort((a, b) => b.score - a.score).slice(0, 10);
+      let html = "";
+      ranked.forEach((u, i) => {
+        let cls = i === 0 ? "r1" : (i === 1 ? "r2" : (i === 2 ? "r3" : ""));
+        html += `<div class="rkrow"><div style="display:flex;align-items:center"><div class="lrank ${cls}">${i + 1}</div><b>${u.name}</b></div><div style="color:#0369a1"><b>${u.score.toFixed(4)} $PAPUA</b></div></div>`;
+      });
+      box.innerHTML = html;
+    }
+  } catch (err) {
+    box.innerHTML = `<p style="font-size:11px;color:#dc2626">Failed to load leaderboard.</p>`;
+  }
+    }
 </script>
 </body>
 </html>
