@@ -2736,5 +2736,90 @@ async function installPWA() {
   deferredPrompt = null;
 }
 </script>
+  <script>
+let activeAdWin = null;
+function reopenSponsorAd() { activeAdWin = window.open(AD_LINK, "_blank"); }
+document.addEventListener("DOMContentLoaded", function() {
+  var b = document.getElementById("bReopenAd");
+  if (b) b.setAttribute("onclick", "reopenSponsorAd()");
+});
+async function checkNetworkIntegrity() {
+  if (isAdminUser) return true;
+  let bait = document.createElement("div");
+  bait.className = "adsbox ad-banner pub_300x250";
+  bait.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;";
+  document.body.appendChild(bait);
+  let blocked = (bait.offsetParent === null || bait.offsetHeight === 0);
+  document.body.removeChild(bait);
+  if (blocked) { showNotif("AdBlock Terdeteksi", "Matikan AdBlock / pemblokir iklan di browser Anda."); return false; }
+  const devTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  if (devTz && devTz.includes("/")) {
+    try {
+      let r = await fetchWithTimeout("https://worldtimeapi" + ".org/api/ip", { cache: "no-store" }, 2500);
+      if (r.ok) {
+        let d = await r.json(); let ipTz = d.timezone || "";
+        if (ipTz.includes("/") && !ipTz.startsWith("Etc/") && ipTz.split("/")[0] !== devTz.split("/")[0]) {
+          showNotif("VPN Terdeteksi", "Matikan VPN/Proxy terlebih dahulu."); return false;
+        }
+      }
+    } catch (err) {}
+  }
+  return true;
+}
+function playAd10Sec(onFinishCallback) {
+  if (isAdminUser) { onFinishCallback(); return; }
+  let mdl = document.getElementById("watchAdMdl"), timerEl = document.getElementById("adTimerTxt"), subEl = document.getElementById("adSubTxt");
+  let sec = 10, hasOpened = Boolean(activeAdWin && !activeAdWin.closed);
+  timerEl.innerText = sec + "s"; timerEl.style.color = "#f87171";
+  subEl.innerText = hasOpened ? "Halaman sponsor terbuka. Tetap buka tab sponsor selama 10 detik..." : "Pop-up tertahan! Klik tombol oranye 'Re-open Sponsor Page' di bawah.";
+  mdl.style.display = "flex";
+  let iv = setInterval(() => {
+    if (document.hidden || (activeAdWin && !activeAdWin.closed)) hasOpened = true;
+    if (!hasOpened) { timerEl.innerText = "10s"; return; }
+    if (!document.hidden && activeAdWin && activeAdWin.closed && sec > 0) {
+      clearInterval(iv); mdl.style.display = "none";
+      showNotif("Iklan Ditutup Terlalu Cepat", "Jangan tutup halaman sponsor sebelum 10 detik selesai."); return;
+    }
+    sec--;
+    if (sec > 0) { timerEl.innerText = sec + "s"; subEl.innerText = "Memverifikasi iklan sponsor (" + sec + " detik tersisa)..."; }
+    else {
+      clearInterval(iv); timerEl.innerText = "SELESAI ✓"; timerEl.style.color = "#10b981";
+      subEl.innerText = "Verifikasi berhasil! Memproses hadiah...";
+      setTimeout(() => { mdl.style.display = "none"; onFinishCallback(); }, 500);
+    }
+  }, 1000);
+}
+function clkM() {
+  let curRate = getCurrentMineRate().toFixed(4);
+  if (e > nowSrv()) return showNotif("Mining Aktif", "Sesi mining 12 jam Anda sedang berjalan (+" + curRate + " $PAPUA/detik)!");
+  document.getElementById("tMineSponDesc").innerText = "Tonton sponsor 10 detik untuk mengaktifkan sesi mining 12 jam (+" + curRate + " $PAPUA Point/detik)!";
+  document.getElementById("adMdl").style.display = "flex";
+}
+async function startMineNow() {
+  document.getElementById("adMdl").style.display = "none";
+  if (!isAdminUser) activeAdWin = window.open(AD_LINK, "_blank");
+  if (!(await checkNetworkIntegrity())) { if (activeAdWin && !activeAdWin.closed) activeAdWin.close(); return; }
+  playAd10Sec(async () => {
+    try {
+      let user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
+      localStorage.removeItem("p_sent"); await loadUserData(user);
+      showNotif("Mining Dimulai!", "Cloud Mining 12 Jam aktif (+" + getCurrentMineRate().toFixed(4) + " $PAPUA/detik)!");
+    } catch (err) { showNotif("Info Mining", err.message); }
+  });
+}
+async function doAdTask() {
+  if (getAdTaskCountNow() >= 10) return showNotif("Tugas Selesai", "Batas harian 10/10 tugas iklan tercapai.");
+  closeProf();
+  if (!isAdminUser) activeAdWin = window.open(AD_LINK, "_blank");
+  if (!(await checkNetworkIntegrity())) { if (activeAdWin && !activeAdWin.closed) activeAdWin.close(); return; }
+  playAd10Sec(async () => {
+    try {
+      let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 10 });
+      await loadUserData(user); updAdTaskUI();
+      showNotif("Hadiah Diklaim!", "Tugas " + srvAdCnt + "/10 selesai! +10.0000 $PAPUA Point!");
+    } catch (err) { showNotif("Info Tugas", err.message); }
+  });
+}
+  </script>
 </body>
 </html>
