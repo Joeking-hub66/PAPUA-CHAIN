@@ -41,7 +41,20 @@ jobs:
             "appName": "PAPUA-CHAIN",
             "webDir": "www",
             "server": {
+            cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.papuachain.app",
+            "appName": "PAPUA-CHAIN",
+            "webDir": "www",
+            "server": {
+              "url": "https://joeking-hub66.github.io/PAPUA-CHAIN/",
               "androidScheme": "https",
+              "allowNavigation": ["*"]
+            }
+          }
+          EOF
+          
+          "androidScheme": "https",
               "allowNavigation": ["*"]
             }
           }
