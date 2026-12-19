@@ -1181,13 +1181,6 @@ function setLang(l) {
   if (noW3Btns[1]) noW3Btns[1].innerText = t.w3Import;
   let impBtn = document.querySelector("#w3ImportBox button");
   if (impBtn) impBtn.innerText = t.w3Restore;
-  let hasW3Divs = document.querySelectorAll("#w3HasWallet > div");
-  if (hasW3Divs[0]) hasW3Divs[0].innerText = t.w3AddrLbl;
-  let hasW3Btns = document.querySelectorAll("#w3HasWallet > div:nth-of-type(4) button");
-  if (hasW3Btns[0]) hasW3Btns[0].innerText = t.w3Copy;
-  if (hasW3Btns[1]) hasW3Btns[1].innerText = t.w3ShowSeed;
-  let seedWarn = document.querySelector("#w3SeedView > div:first-child");
-  if (seedWarn) seedWarn.innerText = t.w3SeedWarn;
   setTxt("wSaved", t.w3RegLbl + (myWl || t.w3NotSet));
     const EXT_TR = {
     "Tokenomics & Roadmap": { id:"Tokenomics & Peta Jalan", fr:"Tokenomics & Feuille de route", zh:"代币经济与路线图", ja:"トケノミクスとロードマップ", th:"โทเคโนมิกส์และแผนงาน", vi:"Tokenomics & Lộ trình", sg:"Tokenomics & Roadmap", tl:"Tokenomics at Roadmap" },
