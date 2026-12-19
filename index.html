@@ -670,6 +670,12 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
   </div>
 </div>
    <script>
+window.onerror = function(msg, url, line) {
+  var el = document.getElementById("aMsg");
+  if (el) el.innerText = "ERROR BARIS " + line + ": " + msg;
+};
+</script>
+<script>
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
 const AD_LINK = "https://asiafilm.org" + "/4/31c3dd1043d73d6e8d26e3cde66d54c6";
