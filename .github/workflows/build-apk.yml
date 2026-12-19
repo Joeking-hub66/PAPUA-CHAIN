@@ -41,7 +41,7 @@ jobs:
             "appName": "PAPUA-CHAIN",
             "webDir": "www",
             "server": {
-              "url": "https://github.io",
+              "url": "https://joeking-hub66.github.io/PAPUA-CHAIN/",
               "androidScheme": "https",
               "allowNavigation": ["*"]
             }
