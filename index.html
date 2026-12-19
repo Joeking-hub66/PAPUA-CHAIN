@@ -4765,19 +4765,51 @@ setInterval(applyPatchUpdates, 2000);
 })();
   </script>
   <script>
-(function syncAdTaskCounterUI() {
+(function fixAdTaskCounterCompletely() {
+  window.getAdTaskCountNow = function() {
+    var utcToday = new Date().toISOString().slice(0, 10);
+    var locToday = new Date().toLocaleDateString("en-CA");
+    if (srvAdDate === utcToday || srvAdDate === locToday) {
+      return parseInt(srvAdCnt) || 0;
+    }
+    return 0;
+  };
+
+  window.updAdTaskUI = function() {
+    var cnt = getAdTaskCountNow();
+    // Update elemen spesifik jika ada
+    var elSub = document.getElementById("adTaskSub") || document.getElementById("tAdTaskSub");
+    if (elSub) {
+      elSub.innerText = elSub.innerText.replace(/\d+\s*\/\s*10/, cnt + "/10");
+    }
+    var elCnt = document.getElementById("adTaskCnt");
+    if (elCnt) {
+      elCnt.innerText = cnt + "/10";
+    }
+    // Pindai seluruh tombol/teks di menu Profil & Beranda yang menampilkan pola X/10
+    document.querySelectorAll("#profMdl .mitem, #profMdl span, #profMdl b, #p-home button, #p-home span").forEach(function(el) {
+      if (el.children.length === 0 && /\b\d+\/10\b/.test(el.innerText)) {
+        el.innerText = el.innerText.replace(/\b\d+\/10\b/, cnt + "/10");
+      }
+    });
+  };
+
   if (typeof loadUserData === "function") {
-    const _origLoadUserData = loadUserData;
+    const _origLoadUser = loadUserData;
     loadUserData = async function(u) {
-      await _origLoadUserData(u);
-      if (u && typeof u.ad_task_count !== "undefined") {
-        srvAdCnt = parseInt(u.ad_task_count) || 0;
-        srvAdDate = u.ad_task_date || "";
-        if (typeof updAdTaskUI === "function") updAdTaskUI();
+      await _origLoadUser(u);
+      if (u) {
+        if (typeof u.ad_task_count !== "undefined") srvAdCnt = parseInt(u.ad_task_count) || 0;
+        if (typeof u.ad_task_date !== "undefined") srvAdDate = u.ad_task_date || "";
+        updAdTaskUI();
       }
     };
   }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(updAdTaskUI, 1200);
+  });
 })();
-  </script>
+      </script>
 </body>
 </html>
