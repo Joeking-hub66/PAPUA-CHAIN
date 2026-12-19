@@ -2998,6 +2998,291 @@ async function doWithdrawToken() {
     btn.innerText = "🚀 Kirim ke Wallet Web3 Sekarang";
   });
 }
-</script>
+    const KYC_RULES_I18N = {
+  en: {
+    title: "📜 KYC Rules & Approved Benefits",
+    b1Title: "🎁 Instant Rewards Upon KYC Approval:",
+    b1Body: "• Direct bonus of <b>+100 $PAPUA Token</b> to your internal balance.<br>• <b>Premium Miner Access (+50% / 1.5x Permanent Mining Speed)</b>.<br>• <i>Verified Whitelist</i> status for Mainnet distribution.",
+    b2Title: "🔒 Withdrawal & TGE Terms:",
+    b2Body: "• Even after passing KYC, <b>on-chain token transfers/withdrawals to external wallets remain locked until the official TGE (Token Generation Event)</b>.<br>• While waiting for TGE, bonus tokens can be used in <b>Staking (+5% / 7 days)</b> or <b>Burn Booster</b>.<br>• Once TGE opens, token claims/withdrawals require <b>KYC Approved</b> status and a <b>30-second sponsor ad verification</b>.",
+    btnLock: "🔒 Withdraw to Web3 (Opens at TGE)"
+  },
+  id: {
+    title: "📜 Peraturan & Keuntungan Lolos KYC",
+    b1Title: "🎁 Reward Instan Saat KYC Disetujui:",
+    b1Body: "• Bonus langsung <b>+100 $PAPUA Token</b> ke saldo internal Anda.<br>• Akses <b>Premium Miner (+50% / 1.5x Kecepatan Mining Permanen)</b>.<br>• Status <i>Verified Whitelist</i> untuk distribusi Mainnet.",
+    b2Title: "🔒 Ketentuan Penarikan & TGE:",
+    b2Body: "• Meskipun sudah lolos KYC, <b>transfer/withdraw token on-chain ke wallet eksternal tetap dikunci hingga jadwal TGE (Token Generation Event) resmi dibuka</b>.<br>• Selama masa tunggu TGE, bonus token dapat digunakan untuk <b>Staking (+5% / 7 hari)</b> atau <b>Burn Booster</b>.<br>• Saat TGE dibuka nanti, klaim/penarikan token wajib berstatus <b>KYC Approved</b> dan menyelesaikan <b>verifikasi iklan sponsor 30 detik</b>.",
+    btnLock: "🔒 Withdraw ke Web3 (Dibuka Saat TGE)"
+  },
+  fr: {
+    title: "📜 Règles KYC & Avantages Approuvés",
+    b1Title: "🎁 Récompenses Instantanées après Approbation KYC :",
+    b1Body: "• Bonus direct de <b>+100 $PAPUA Token</b> sur votre solde interne.<br>• <b>Accès Mineur Premium (+50% / Vitesse de Minage Permanente 1.5x)</b>.<br>• Statut <i>Whitelist Vérifiée</i> pour la distribution Mainnet.",
+    b2Title: "🔒 Conditions de Retrait & TGE :",
+    b2Body: "• Même après le KYC, <b>les retraits de jetons on-chain restent verrouillés jusqu'à l'ouverture officielle du TGE</b>.<br>• En attendant le TGE, utilisez vos jetons en <b>Staking (+5% / 7 jours)</b> ou <b>Burn Booster</b>.<br>• À l'ouverture du TGE, le retrait exige le statut <b>KYC Approuvé</b> et une <b>vérification publicitaire de 30 secondes</b>.",
+    btnLock: "🔒 Retrait Web3 (Ouvert au TGE)"
+  },
+  zh: {
+    title: "📜 KYC 规则与认证奖励",
+    b1Title: "🎁 KYC 审核通过即时奖励：",
+    b1Body: "• 直接获得 <b>+100 $PAPUA 代币</b> 存入内部余额。<br>• <b>高级矿工特权（永久 +50% / 1.5倍挖矿速度）</b>。<br>• 主网分发 <i>认证白名单</i> 资格。",
+    b2Title: "🔒 提现与 TGE 条款：",
+    b2Body: "• 即使通过 KYC，<b>链上代币提现至外部钱包仍将锁定，直至官方 TGE（代币生成事件）正式开启</b>。<br>• 等待 TGE 期间，奖励代币可用于 <b>质押（7天 +5%）</b> 或 <b>销毁加速器</b>。<br>• TGE 开启后，提现需满足 <b>KYC 已通过</b> 并完成 <b>30秒赞助商广告验证</b>。",
+    btnLock: "🔒 提现至 Web3（TGE 时开放）"
+  },
+  ja: {
+    title: "📜 KYCルールと承認特典",
+    b1Title: "🎁 KYC承認時の即時報酬：",
+    b1Body: "• 内部残高へ <b>+100 $PAPUA トークン</b> を即時付与。<br>• <b>プレミアムマイナー特典（永久 +50% / 1.5倍採掘速度）</b>。<br>• メインネット配布用の<i>認証ホワイトリスト</i>資格。",
+    b2Title: "🔒 出金およびTGE規約：",
+    b2Body: "• KYC承認後も、<b>外部ウォレットへのオンチェーン出金は公式TGE開始までロックされます</b>。<br>• TGE待機中は、ボーナストークンを <b>ステーキング（7日間 +5%）</b> や <b>バーンブースター</b> に利用可能です。<br>• TGE開始後の出金には、<b>KYC承認済み</b>ステータスと<b>30秒のスポンサー広告認証</b>が必要です。",
+    btnLock: "🔒 Web3へ出金（TGE時に開放）"
+  },
+  th: {
+    title: "📜 กฎระเบียบ KYC และสิทธิประโยชน์",
+    b1Title: "🎁 รางวัลทันทีเมื่อผ่านการอนุมัติ KYC:",
+    b1Body: "• โบนัสทันที <b>+100 $PAPUA Token</b> เข้าสู่ยอดคงเหลือภายใน<br>• <b>สิทธิ์ Premium Miner (ความเร็วขุดถาวร +50% / 1.5x)</b><br>• สถานะ <i>Verified Whitelist</i> สำหรับการรับเหรียญ Mainnet",
+    b2Title: "🔒 เงื่อนไขการถอนเหรียญและ TGE:",
+    b2Body: "• แม้จะผ่าน KYC แล้ว <b>การโอน/ถอนโทเคนไปยังกระเป๋าภายนอกจะยังคงล็อกอยู่จนกว่าจะถึงกำหนดการ TGE อย่างเป็นทางการ</b><br>• ระหว่างรอ TGE สามารถนำโทเคนไปใช้ใน <b>Staking (+5% / 7 วัน)</b> หรือ <b>Burn Booster</b> ได้<br>• เมื่อเปิด TGE การถอนต้องมีสถานะ <b>KYC Approved</b> และยืนยัน<b>ดูโฆษณา 30 วินาที</b>",
+    btnLock: "🔒 ถอนไปยัง Web3 (เปิดช่วง TGE)"
+  },
+  vi: {
+    title: "📜 Quy Định KYC & Quyền Lợi",
+    b1Title: "🎁 Phần Thưởng Ngay Khi Duyệt KYC:",
+    b1Body: "• Thưởng trực tiếp <b>+100 $PAPUA Token</b> vào số dư nội bộ.<br>• <b>Đặc quyền Thợ đào Premium (+50% / Tốc độ đào vĩnh viễn 1.5x)</b>.<br>• Trạng thái <i>Whitelist Đã Xác Minh</i> để nhận phân phối Mainnet.",
+    b2Title: "🔒 Điều Khoản Rút Token & TGE:",
+    b2Body: "• Ngay cả khi đã duyệt KYC, <b>việc rút token on-chain ra ví ngoài vẫn bị khóa cho đến khi TGE chính thức mở</b>.<br>• Trong thời gian chờ TGE, token thưởng có thể dùng để <b>Staking (+5% / 7 ngày)</b> hoặc <b>Burn Booster</b>.<br>• Khi mở TGE, việc rút token yêu cầu trạng thái <b>KYC Approved</b> và <b>xác minh quảng cáo 30 giây</b>.",
+    btnLock: "🔒 Rút về Web3 (Mở khi TGE)"
+  },
+  sg: {
+    title: "📜 KYC Rules & Approved Benefits",
+    b1Title: "🎁 Instant Rewards Upon KYC Approval:",
+    b1Body: "• Direct bonus of <b>+100 $PAPUA Token</b> to your internal balance.<br>• <b>Premium Miner Access (+50% / 1.5x Permanent Mining Speed)</b>.<br>• <i>Verified Whitelist</i> status for Mainnet distribution.",
+    b2Title: "🔒 Withdrawal & TGE Terms:",
+    b2Body: "• Even after passing KYC, <b>on-chain token transfers/withdrawals to external wallets remain locked until the official TGE (Token Generation Event)</b>.<br>• While waiting for TGE, bonus tokens can be used in <b>Staking (+5% / 7 days)</b> or <b>Burn Booster</b>.<br>• Once TGE opens, token claims/withdrawals require <b>KYC Approved</b> status and a <b>30-second sponsor ad verification</b>.",
+    btnLock: "🔒 Withdraw to Web3 (Opens at TGE)"
+  },
+  tl: {
+    title: "📜 Mga Patakaran at Benepisyo ng KYC",
+    b1Title: "🎁 Agarang Gantimpala Kapag Naaprubahan ang KYC:",
+    b1Body: "• Direktang bonus na <b>+100 $PAPUA Token</b> sa iyong internal balance.<br>• <b>Premium Miner Access (+50% / 1.5x Permanenteng Bilis ng Pagmimina)</b>.<br>• <i>Verified Whitelist</i> status para sa Mainnet distribution.",
+    b2Title: "🔒 Mga Tuntunin sa Withdrawal at TGE:",
+    b2Body: "• Kahit pasado na sa KYC, <b>mananatiling naka-lock ang on-chain withdrawal sa external wallet hanggang sa opisyal na pagbubukas ng TGE</b>.<br>• Habang naghihintay sa TGE, maaaring gamitin ang bonus token sa <b>Staking (+5% / 7 araw)</b> o <b>Burn Booster</b>.<br>• Pagbukas ng TGE, kailangan ng <b>KYC Approved</b> status at <b>30-segundong sponsor ad verification</b>.",
+    btnLock: "🔒 Withdraw sa Web3 (Buksan sa TGE)"
+  }
+};
+
+function renderKycRulesByLang() {
+  var kycPnl = document.getElementById("p-kyc");
+  if (!kycPnl) return;
+  var rulesDiv = document.getElementById("kycRulesBox");
+  if (!rulesDiv) {
+    rulesDiv = document.createElement("div");
+    rulesDiv.id = "kycRulesBox";
+    rulesDiv.style.cssText = "background:rgba(15,23,42,.92);border:1.5px solid #fde047;border-radius:14px;padding:12px;margin-top:14px;text-align:left;font-size:11px;line-height:1.55;color:#e2e8f0;";
+    kycPnl.appendChild(rulesDiv);
+  }
+  var r = KYC_RULES_I18N[curLang] || KYC_RULES_I18N.en;
+  rulesDiv.innerHTML = `
+    <b style="font-size:12.5px;color:#fde047;display:block;margin-bottom:6px">${r.title}</b>
+    <div style="margin-bottom:6px">
+      <b style="color:#10b981">${r.b1Title}</b><br>
+      ${r.b1Body}
+    </div>
+    <div>
+      <b style="color:#38bdf8">${r.b2Title}</b><br>
+      ${r.b2Body}
+    </div>
+  `;
+  var btnWd = document.getElementById("bWdTok");
+  if (btnWd && !TGE_OPEN) {
+    btnWd.style.background = "#334155";
+    btnWd.style.color = "#94a3b8";
+    btnWd.innerText = r.btnLock;
+  }
+}
+
+const _origSetLang = setLang;
+setLang = function(l) {
+  _origSetLang(l);
+  renderKycRulesByLang();
+};
+
+document.addEventListener("DOMContentLoaded", renderKycRulesByLang);
+const KYC_TGE_NOTIF = {
+  en: {
+    tgeTitle: "Waiting for TGE Schedule",
+    tgeBody: "External wallet withdrawals remain locked until official TGE opens. Use your tokens in Staking (+5% / 7 days) while waiting!",
+    kycReqTitle: "KYC Required",
+    kycReqBody: "Your account must be KYC Approved before claiming or withdrawing tokens at TGE.",
+    wlReqTitle: "Wallet Not Bound",
+    wlReqBody: "Please open the Wallet menu and create or bind your BSC (0x...) Web3 wallet first!",
+    minAmtTitle: "Minimum 1 $PAPUA",
+    minAmtBody: "Please enter at least 1.0000 $PAPUA Token to withdraw.",
+    lowBalTitle: "Insufficient Balance",
+    lowBalBody: "Your Unlocked $PAPUA Token balance is only ",
+    wdOkTitle: "Withdrawal Submitted!",
+    wdOkBody: "Your withdrawal request has been queued for BSC Mainnet distribution!"
+  },
+  id: {
+    tgeTitle: "Menunggu Jadwal TGE",
+    tgeBody: "Transfer/withdraw token ke wallet eksternal masih terkunci sampai TGE resmi dibuka. Gunakan token Anda di menu Staking (+5% / 7 hari) terlebih dahulu!",
+    kycReqTitle: "KYC Diperlukan",
+    kycReqBody: "Akun Anda harus berstatus KYC Approved terlebih dahulu untuk melakukan klaim/withdraw token TGE.",
+    wlReqTitle: "Wallet Belum Diatur",
+    wlReqBody: "Buka menu Wallet dan buat atau ikat alamat dompet Web3 BSC (0x...) terlebih dahulu!",
+    minAmtTitle: "Minimal 1 $PAPUA",
+    minAmtBody: "Masukkan jumlah minimal 1.0000 $PAPUA Token untuk dikirim ke wallet.",
+    lowBalTitle: "Saldo Tidak Cukup",
+    lowBalBody: "Saldo Unlocked $PAPUA Token Anda hanya ",
+    wdOkTitle: "Permintaan Terkirim!",
+    wdOkBody: "Penarikan token Anda sedang diproses ke jaringan BSC Mainnet!"
+  },
+  fr: {
+    tgeTitle: "En attente du TGE",
+    tgeBody: "Les retraits vers un portefeuille externe sont verrouillés jusqu'à l'ouverture officielle du TGE. Utilisez vos jetons en Staking (+5% / 7 jours) !",
+    kycReqTitle: "KYC Requis",
+    kycReqBody: "Votre compte doit être approuvé KYC avant de retirer des jetons lors du TGE.",
+    wlReqTitle: "Portefeuille Non Lié",
+    wlReqBody: "Ouvrez le menu Portefeuille et créez ou liez votre adresse BSC (0x...) d'abord !",
+    minAmtTitle: "Minimum 1 $PAPUA",
+    minAmtBody: "Veuillez saisir au moins 1.0000 $PAPUA Token pour retirer.",
+    lowBalTitle: "Solde Insuffisant",
+    lowBalBody: "Votre solde $PAPUA débloqué n'est que de ",
+    wdOkTitle: "Demande Envoyée !",
+    wdOkBody: "Votre demande de retrait est en cours de traitement sur BSC Mainnet !"
+  },
+  zh: {
+    tgeTitle: "等待 TGE 开启",
+    tgeBody: "外部钱包提现功能在官方 TGE 正式开启前保持锁定。等待期间您可以先在质押金库（7天 +5%）中使用代币！",
+    kycReqTitle: "需要通过 KYC",
+    kycReqBody: "您的账户必须先通过 KYC 审核，才能在 TGE 期间领取或提现代币。",
+    wlReqTitle: "尚未绑定钱包",
+    wlReqBody: "请先前往钱包菜单创建或绑定您的 BSC (0x...) Web3 钱包地址！",
+    minAmtTitle: "最低 1 $PAPUA",
+    minAmtBody: "请输入至少 1.0000 $PAPUA 代币进行提现。",
+    lowBalTitle: "余额不足",
+    lowBalBody: "您当前可用的 $PAPUA 代币余额仅为 ",
+    wdOkTitle: "提现请求已提交！",
+    wdOkBody: "您的代币提现请求正在处理中，即将发送至 BSC 主网！"
+  },
+  ja: {
+    tgeTitle: "TGEスケジュール待機中",
+    tgeBody: "公式TGEが開始されるまで外部ウォレットへの出金はロックされています。待機中はステーキング（7日間 +5%）をご活用ください！",
+    kycReqTitle: "KYC認証が必要です",
+    kycReqBody: "TGEでトークンを請求・出金するには、事前にKYCが承認されている必要があります。",
+    wlReqTitle: "ウォレット未設定",
+    wlReqBody: "先にウォレットメニューからBSC (0x...) Web3ウォレットを作成または連携してください！",
+    minAmtTitle: "最小 1 $PAPUA",
+    minAmtBody: "出金するには最低 1.0000 $PAPUA トークンを入力してください。",
+    lowBalTitle: "残高不足",
+    lowBalBody: "利用可能な $PAPUA トークン残高は ",
+    wdOkTitle: "出金リクエスト送信完了！",
+    wdOkBody: "BSCメインネットへの送金処理を受け付けました！"
+  },
+  th: {
+    tgeTitle: "รอกำหนดการ TGE",
+    tgeBody: "การถอนโทเคนไปยังกระเป๋าภายนอกยังถูกล็อกจนกว่าจะเปิด TGE อย่างเป็นทางการ สามารถนำโทเคนไปใช้ใน Staking (+5% / 7 วัน) ก่อนได้!",
+    kycReqTitle: "จำเป็นต้องผ่าน KYC",
+    kycReqBody: "บัญชีของคุณต้องได้รับการอนุมัติ KYC ก่อนจึงจะสามารถเคลมหรือถอนโทเคนช่วง TGE ได้",
+    wlReqTitle: "ยังไม่ได้ผูกกระเป๋าเงิน",
+    wlReqBody: "กรุณาไปที่เมนู Wallet เพื่อสร้างหรือผูกที่อยู่กระเป๋า BSC (0x...) ก่อน!",
+    minAmtTitle: "ขั้นต่ำ 1 $PAPUA",
+    minAmtBody: "กรุณากรอกจำนวนขั้นต่ำ 1.0000 $PAPUA Token เพื่อถอน",
+    lowBalTitle: "ยอดคงเหลือไม่เพียงพอ",
+    lowBalBody: "ยอดโทเคน $PAPUA ที่ปลดล็อกของคุณมีเพียง ",
+    wdOkTitle: "ส่งคำขอถอนสำเร็จ!",
+    wdOkBody: "คำขอถอนโทเคนของคุณกำลังดำเนินการส่งไปยัง BSC Mainnet!"
+  },
+  vi: {
+    tgeTitle: "Đang Chờ Lịch TGE",
+    tgeBody: "Rút token ra ví ngoài vẫn bị khóa cho đến khi TGE chính thức mở. Hãy dùng token của bạn trong mục Staking (+5% / 7 ngày) trước nhé!",
+    kycReqTitle: "Yêu Cầu KYC",
+    kycReqBody: "Tài khoản của bạn phải được duyệt KYC trước khi rút token vào kỳ TGE.",
+    wlReqTitle: "Chưa Liên Kết Ví",
+    wlReqBody: "Vui lòng mở mục Ví để tạo hoặc liên kết địa chỉ ví BSC (0x...) trước!",
+    minAmtTitle: "Tối thiểu 1 $PAPUA",
+    minAmtBody: "Vui lòng nhập tối thiểu 1.0000 $PAPUA Token để rút.",
+    lowBalTitle: "Số Dư Không Đủ",
+    lowBalBody: "Số dư Token $PAPUA khả dụng của bạn chỉ có ",
+    wdOkTitle: "Đã Gửi Yêu Cầu Rút!",
+    wdOkBody: "Yêu cầu rút token của bạn đang được xử lý trên mạng BSC Mainnet!"
+  },
+  sg: {
+    tgeTitle: "Waiting for TGE Schedule",
+    tgeBody: "External wallet withdrawals remain locked until official TGE opens. Use your tokens in Staking (+5% / 7 days) while waiting!",
+    kycReqTitle: "KYC Required",
+    kycReqBody: "Your account must be KYC Approved before claiming or withdrawing tokens at TGE.",
+    wlReqTitle: "Wallet Not Bound",
+    wlReqBody: "Please open the Wallet menu and create or bind your BSC (0x...) Web3 wallet first!",
+    minAmtTitle: "Minimum 1 $PAPUA",
+    minAmtBody: "Please enter at least 1.0000 $PAPUA Token to withdraw.",
+    lowBalTitle: "Insufficient Balance",
+    lowBalBody: "Your Unlocked $PAPUA Token balance is only ",
+    wdOkTitle: "Withdrawal Submitted!",
+    wdOkBody: "Your withdrawal request has been queued for BSC Mainnet distribution!"
+  },
+  tl: {
+    tgeTitle: "Naghihintay sa Iskedyul ng TGE",
+    tgeBody: "Mananatiling naka-lock ang external wallet withdrawal hanggang sa opisyal na pagbubukas ng TGE. Gamitin muna ang iyong token sa Staking (+5% / 7 araw)!",
+    kycReqTitle: "Kailangan ng KYC",
+    kycReqBody: "Dapat ay KYC Approved muna ang iyong account bago makapag-withdraw ng token sa TGE.",
+    wlReqTitle: "Walang Naka-bind na Wallet",
+    wlReqBody: "Buksan muna ang Wallet menu at gumawa o mag-bind ng iyong BSC (0x...) Web3 wallet!",
+    minAmtTitle: "Minimum na 1 $PAPUA",
+    minAmtBody: "Maglagay ng hindi bababa sa 1.0000 $PAPUA Token para i-withdraw.",
+    lowBalTitle: "Kulang ang Balanse",
+    lowBalBody: "Ang iyong Unlocked $PAPUA Token balance ay ",
+    wdOkTitle: "Naipadala na ang Kahilingan!",
+    wdOkBody: "Pinoproseso na ang iyong withdrawal papunta sa BSC Mainnet!"
+  }
+};
+
+async function doWithdrawToken() {
+  let n = KYC_TGE_NOTIF[curLang] || KYC_TGE_NOTIF.en;
+  if (!TGE_OPEN) {
+    return showNotif(n.tgeTitle, n.tgeBody);
+  }
+  if (kycStatus !== "approved") {
+    return showNotif(n.kycReqTitle, n.kycReqBody);
+  }
+  let amt = parseFloat(document.getElementById("wdTokIn").value);
+  if (!myWl || !myWl.startsWith("0x") || myWl.length !== 42) {
+    return showNotif(n.wlReqTitle, n.wlReqBody);
+  }
+  if (isNaN(amt) || amt < 1) {
+    return showNotif(n.minAmtTitle, n.minAmtBody);
+  }
+  if (amt > tokBal) {
+    return showNotif(n.lowBalTitle, n.lowBalBody + tokBal.toFixed(4) + " $PAPUA.");
+  }
+  if (!isAdminUser) activeAdWin = window.open(AD_LINK, "_blank");
+  if (!(await checkNetworkIntegrity())) {
+    if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
+    return;
+  }
+  playAd30Sec(async () => {
+    let btn = document.getElementById("bWdTok");
+    btn.disabled = true;
+    btn.innerText = "...";
+    try {
+      let user = await sbRpc("rpc_withdraw_token", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_amount: amt,
+        p_wallet: myWl
+      });
+      document.getElementById("wdTokIn").value = "";
+      await loadUserData(user);
+      showNotif(n.wdOkTitle, n.wdOkBody);
+    } catch (err) {
+      showNotif("Error", err.message);
+    }
+    btn.disabled = false;
+    btn.innerText = (KYC_RULES_I18N[curLang] || KYC_RULES_I18N.en).btnLock;
+  });
+    }
+  </script>
 </body>
 </html>
