@@ -635,7 +635,7 @@ input::placeholder,textarea::placeholder{color:#94a3b8}
     <h3 style="font-size:16px;margin-bottom:6px" id="tSponVer">⏳ Sponsor Verification</h3>
     <div id="adTimerTxt" style="font-size:34px;font-weight:900;color:#f87171;margin:10px 0">10s</div>
     <p style="font-size:12px;line-height:1.5;margin-bottom:12px" id="adSubTxt">Sponsor page opened. Keep sponsor tab open for 10 full seconds...</p>
-    <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bReopenAd" onclick="window.open(AD_LINK,'_blank')">🔗 Re-open Sponsor Page</button>
+    <button class="btn" style="background:linear-gradient(135deg,#f59e0b,#d97706)" id="bReopenAd" onclick="reopenSponsorAd()">🔗 Re-open Sponsor Page</button>
   </div>
 </div>
 <div class="mdl" id="roadMdl">
@@ -836,35 +836,38 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
   }
 }
 
+let activeAdWin = null;
+
+function reopenSponsorAd() {
+  activeAdWin = window.open(AD_LINK, "_blank");
+}
+
 async function checkNetworkIntegrity() {
   if (isAdminUser) return true;
-  try {
-    await fetchWithTimeout("https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6/invoke.js", { mode: "no-cors", cache: "no-store" }, 3500);
-  } catch (err) {
-    if (err.name !== "AbortError") {
-      showNotif("AdBlock / Private DNS Detected", "Please disable AdBlock or Private DNS (AdGuard / NextDNS) so sponsor ads can be verified.");
-      return false;
-    }
+  let bait = document.createElement("div");
+  bait.className = "adsbox ad-banner pub_300x250";
+  bait.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;";
+  document.body.appendChild(bait);
+  let blocked = (bait.offsetParent === null || bait.offsetHeight === 0);
+  document.body.removeChild(bait);
+  if (blocked) {
+    showNotif("AdBlock Terdeteksi", "Matikan AdBlock / pemblokir iklan di browser Anda agar iklan sponsor dapat diverifikasi.");
+    return false;
   }
+
   const devTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-  if (!devTz) return true;
-    const geoApis = [
-  { url: "https://ipapi" + ".co/json/", parse: d => d.timezone },
-  { url: "https://worldtimeapi" + ".org/api/ip", parse: d => d.timezone }
-];
-  for (let api of geoApis) {
+  if (devTz && devTz.includes("/")) {
     try {
-      let r = await fetchWithTimeout(api.url, { cache: "no-store" }, 3000);
+      let r = await fetchWithTimeout("https://worldtimeapi" + ".org/api/ip", { cache: "no-store" }, 2500);
       if (r.ok) {
         let d = await r.json();
-        let ipTz = api.parse(d);
-        if (ipTz && ipTz.includes("/") && devTz.includes("/")) {
+        let ipTz = d.timezone || "";
+        if (ipTz.includes("/") && !ipTz.startsWith("Etc/")) {
           if (ipTz.split("/")[0] !== devTz.split("/")[0]) {
-            showNotif("VPN / Proxy Detected", "IP timezone (" + ipTz + ") does not match device (" + devTz + "). Please turn off VPN first.");
+            showNotif("VPN / Proxy Terdeteksi", "Zona waktu IP (" + ipTz + ") berbeda dengan perangkat (" + devTz + "). Matikan VPN terlebih dahulu.");
             return false;
           }
         }
-        break;
       }
     } catch (err) {}
   }
@@ -1604,12 +1607,12 @@ function updAdTaskUI() {
 }
 async function doAdTask() {
   let cnt = getAdTaskCountNow();
-  if (cnt >= 10) return showNotif("Daily Task Completed", "Daily limit reached! You have completed 10/10 ad tasks today (+100 $PAPUA).");
+  if (cnt >= 10) return showNotif("Tugas Harian Selesai", "Batas harian tercapai! Anda sudah menyelesaikan 10/10 tugas iklan hari ini.");
   closeProf();
-  let adWin = isAdminUser ? null : window.open(AD_LINK, "_blank");
+  if (!isAdminUser) activeAdWin = window.open(AD_LINK, "_blank");
   let okNet = await checkNetworkIntegrity();
   if (!okNet) {
-    if (adWin && !adWin.closed) adWin.close();
+    if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
     return;
   }
   playAd10Sec(async () => {
@@ -1617,11 +1620,11 @@ async function doAdTask() {
       let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 10 });
       await loadUserData(user);
       updAdTaskUI();
-      showNotif("Ad Reward Claimed!", "Task " + srvAdCnt + "/10 completed! +10.0000 $PAPUA Point added to your balance!");
+      showNotif("Hadiah Iklan Diklaim!", "Tugas " + srvAdCnt + "/10 selesai! +10.0000 $PAPUA Point ditambahkan!");
     } catch (err) {
-      showNotif("Ad Task Info", err.message);
+      showNotif("Info Tugas Iklan", err.message);
     }
-  }, adWin);
+  });
 }
 async function editAcc() {
   let cur = localStorage.getItem("p_name") || "";
@@ -1716,14 +1719,71 @@ function playAd10Sec(onFinishCallback, existingWin = null) {
       }, 600);
     }
   }, 1000);
+function clkM() {
+  let curRate = getCurrentMineRate().toFixed(4);
+  if (e > nowSrv()) return showNotif("Mining Aktif", "Sesi mining 12 jam Anda sedang berjalan (+" + curRate + " $PAPUA/detik)!");
+  document.getElementById("tMineSponDesc").innerText = "Tonton sponsor 10 detik untuk mengaktifkan sesi mining 12 jam (+" + curRate + " $PAPUA Point/detik)!";
+  document.getElementById("adMdl").style.display = "flex";
+}
+
+function playAd10Sec(onFinishCallback) {
+  if (isAdminUser) {
+    onFinishCallback();
+    return;
+  }
+  let mdl = document.getElementById("watchAdMdl");
+  let timerEl = document.getElementById("adTimerTxt");
+  let subEl = document.getElementById("adSubTxt");
+  let sec = 10;
+  let hasOpened = Boolean(activeAdWin && !activeAdWin.closed);
+
+  timerEl.innerText = sec + "s";
+  timerEl.style.color = "#f87171";
+  subEl.innerText = hasOpened
+    ? "Halaman sponsor terbuka. Tetap buka tab sponsor selama 10 detik..."
+    : "Pop-up tertahan browser! Klik tombol oranye 'Re-open Sponsor Page' di bawah untuk mulai.";
+  mdl.style.display = "flex";
+
+  let iv = setInterval(() => {
+    if (document.hidden || (activeAdWin && !activeAdWin.closed)) {
+      hasOpened = true;
+    }
+
+    if (!hasOpened) {
+      timerEl.innerText = "10s";
+      return;
+    }
+
+    if (!document.hidden && activeAdWin && activeAdWin.closed && sec > 0) {
+      clearInterval(iv);
+      mdl.style.display = "none";
+      showNotif("Iklan Ditutup Terlalu Cepat", "Jangan tutup halaman sponsor sebelum 10 detik selesai. Silakan ulangi.");
+      return;
+    }
+
+    sec--;
+    if (sec > 0) {
+      timerEl.innerText = sec + "s";
+      subEl.innerText = "Memverifikasi iklan sponsor (" + sec + " detik tersisa)...";
+    } else {
+      clearInterval(iv);
+      timerEl.innerText = "SELESAI ✓";
+      timerEl.style.color = "#10b981";
+      subEl.innerText = "Verifikasi 10 detik berhasil! Memproses hadiah...";
+      setTimeout(() => {
+        mdl.style.display = "none";
+        onFinishCallback();
+      }, 500);
+    }
+  }, 1000);
 }
 
 async function startMineNow() {
   document.getElementById("adMdl").style.display = "none";
-  let adWin = isAdminUser ? null : window.open(AD_LINK, "_blank");
+  if (!isAdminUser) activeAdWin = window.open(AD_LINK, "_blank");
   let okNet = await checkNetworkIntegrity();
   if (!okNet) {
-    if (adWin && !adWin.closed) adWin.close();
+    if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
     return;
   }
   playAd10Sec(async () => {
@@ -1732,11 +1792,11 @@ async function startMineNow() {
       localStorage.removeItem("p_sent");
       await loadUserData(user);
       let curRate = getCurrentMineRate().toFixed(4);
-      showNotif("Mining Started!", "12-Hour Cloud Mining is now active (+" + curRate + " $PAPUA/sec)!");
+      showNotif("Mining Dimulai!", "Cloud Mining 12 Jam aktif (+" + curRate + " $PAPUA/detik)!");
     } catch (err) {
-      showNotif("Mining Info", err.message);
+      showNotif("Info Mining", err.message);
     }
-  }, adWin);
+  });
 }
   function syncLocalOnly() {
   localStorage.setItem("pb", b);
@@ -1976,14 +2036,14 @@ async function doSpin(isAdSpin) {
       showNotif("Spin Info", err.message);
     }
   };
-  if (isAdSpin) {
-    let adWin = isAdminUser ? null : window.open(AD_LINK, "_blank");
+    if (isAdSpin) {
+    if (!isAdminUser) activeAdWin = window.open(AD_LINK, "_blank");
     let okNet = await checkNetworkIntegrity();
     if (!okNet) {
-      if (adWin && !adWin.closed) adWin.close();
+      if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
       return;
     }
-    playAd10Sec(runWheel, adWin);
+    playAd10Sec(runWheel);
   } else {
     runWheel();
   }
