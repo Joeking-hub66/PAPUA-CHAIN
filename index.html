@@ -4718,114 +4718,50 @@ setInterval(applyPatchUpdates, 2000);
 })();
           </script>
   <script>
-(function setupDynamicBottomNavAndAutoBanners() {
-  // 1. Sembunyikan tombol "← Back" lama di bagian atas sub-halaman
-  function cleanOldTopBackBtns() {
-    document.querySelectorAll("button, .back-btn, [onclick*='goHome']").forEach(function(b) {
-      var txt = (b.innerText || "").trim().toLowerCase();
-      var oc = b.getAttribute("onclick") || "";
-      if (!b.classList.contains("nit") && b.id !== "dynHomeBtn" && b.id !== "dynBackBtn" &&
-          (oc.indexOf("goHome") !== -1 || txt === "← back" || txt === "back" || txt === "← kembali")) {
-        b.style.display = "none";
-      }
-    });
-  }
+(function restoreCleanNavAndCloneBanners() {
+  // 1. Kembalikan navigasi bawah asli & munculkan kembali tombol "← Back" bawaan aplikasi
+  var subNav = document.getElementById("subMenuBottomNav");
+  if (subNav) subNav.remove();
 
-  // 2. Ubah bottom bar saat di Sub-Menu: Tengah = HOME, Kanan Bawah = Kembali
-  function ensureSubNavBar() {
-    var origNav = document.querySelector(".nav");
-    if (!origNav) return;
+  var origNav = document.querySelector(".nav");
+  if (origNav) origNav.style.display = "flex";
 
-    var subNav = document.getElementById("subMenuBottomNav");
-    if (!subNav) {
-      subNav = document.createElement("div");
-      subNav.id = "subMenuBottomNav";
-      subNav.style.cssText = "display:none;position:fixed;bottom:0;left:0;right:0;height:62px;background:rgba(6,24,44,.97);border-top:1.5px solid rgba(253,224,71,.45);z-index:9990;align-items:center;justify-content:center;padding:0 14px;backdrop-filter:blur(10px);box-shadow:0 -6px 20px rgba(0,0,0,.65);";
-      subNav.innerHTML = `
-        <button type="button" id="dynHomeBtn" onclick="goHome()" style="background:linear-gradient(135deg,#fde047,#f59e0b);color:#0f172a;border:none;border-radius:14px;padding:10px 26px;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,.45);display:flex;align-items:center;gap:6px;">
-          🏠 HOME
-        </button>
-        <button type="button" id="dynBackBtn" onclick="goHome()" style="position:absolute;right:14px;background:linear-gradient(135deg,#1e293b,#334155);color:#f8fafc;border:1.5px solid #38bdf8;border-radius:12px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px;">
-          ⬅️ Kembali
-        </button>
-      `;
-      document.body.appendChild(subNav);
+  document.querySelectorAll("button, .back-btn, [onclick*='goHome']").forEach(function(b) {
+    if (!b.classList.contains("nit")) {
+      b.style.display = "";
     }
+  });
 
-    var homePnl = document.getElementById("p-home");
-    var isHome = homePnl && (homePnl.classList.contains("act") || homePnl.style.display === "block");
+  // 2. Kloning langsung iframe iklan yang sudah tampil dari #bannerAdBox utama (anti-blank)
+  function cloneRenderedAdToSubMenus() {
+    var mainBox = document.getElementById("bannerAdBox") || document.getElementById("bannerAdBox2");
+    if (!mainBox) return;
 
-    if (isHome) {
-      origNav.style.display = "flex";
-      subNav.style.display = "none";
-    } else {
-      origNav.style.display = "none";
-      subNav.style.display = "flex";
-      var backLbl = (typeof curLang !== "undefined" && curLang === "id") ? "⬅️ Kembali" : "⬅️ Back";
-      var btnB = document.getElementById("dynBackBtn");
-      if (btnB) btnB.innerText = backLbl;
-    }
-  }
+    // Cari iframe iklan yang sudah berhasil dimuat oleh Adsterra
+    var renderedIframe = mainBox.querySelector("iframe");
+    if (!renderedIframe || !renderedIframe.src) return;
 
-  // 3. Otomatis ambil kode banner dari #bannerAdBox utama & pasang ke semua sub-menu
-  var cachedBannerHtml = "";
-  function detectExistingBannerHtml() {
-    if (cachedBannerHtml) return cachedBannerHtml;
-    var mainBanner = document.getElementById("bannerAdBox") || document.getElementById("bannerAdBox2");
-    if (mainBanner) {
-      var scripts = mainBanner.querySelectorAll("script");
-      if (scripts.length > 0) {
-        var combined = "";
-        scripts.forEach(function(s) {
-          if (s.src) {
-            combined += '<script type="text/javascript" src="' + s.src + '"><\/script>';
-          } else if (s.innerHTML) {
-            combined += '<script type="text/javascript">' + s.innerHTML + '<\/script>';
-          }
-        });
-        if (combined) cachedBannerHtml = combined;
-      }
-    }
-    return cachedBannerHtml;
-  }
-
-  function injectSubMenuBanners() {
-    var bannerCode = detectExistingBannerHtml();
     var subPanels = ["p-wallet", "p-swap", "p-stake", "p-spin", "p-ref", "p-kyc", "p-send", "p-receive", "p-rank"];
     subPanels.forEach(function(pid) {
       var pnl = document.getElementById(pid);
       if (!pnl) return;
-      pnl.style.paddingBottom = "85px";
 
       var adId = "adSlot_" + pid;
-      if (!document.getElementById(adId) && bannerCode) {
+      if (!document.getElementById(adId)) {
         var adWrap = document.createElement("div");
         adWrap.id = adId;
-        adWrap.style.cssText = "margin:14px auto 6px;width:100%;max-width:330px;min-height:54px;background:rgba(9,17,30,.85);border:1px dashed rgba(56,189,248,.35);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;overflow:hidden;";
-        adWrap.innerHTML = '<span style="font-size:8.5px;color:#64748b;letter-spacing:.5px;margin-bottom:2px">SPONSORED AD</span><div id="' + adId + '_frame" style="width:320px;height:50px;display:flex;align-items:center;justify-content:center"></div>';
+        adWrap.style.cssText = "margin:14px auto 6px;width:100%;max-width:325px;min-height:50px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:10px;";
+
+        var cloneIfr = renderedIframe.cloneNode(true);
+        cloneIfr.style.cssText = "width:320px;height:50px;border:none;overflow:hidden;";
+        adWrap.appendChild(cloneIfr);
         pnl.appendChild(adWrap);
-
-        var ifr = document.createElement("iframe");
-        ifr.style.cssText = "width:320px;height:50px;border:none;overflow:hidden;background:transparent;";
-        ifr.scrolling = "no";
-        document.getElementById(adId + "_frame").appendChild(ifr);
-
-        var doc = ifr.contentWindow.document;
-        doc.open();
-        doc.write('<!DOCTYPE html><html><body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center">' + bannerCode + '</body></html>');
-        doc.close();
       }
     });
   }
 
-  function refreshAllUI() {
-    cleanOldTopBackBtns();
-    ensureSubNavBar();
-    injectSubMenuBanners();
-  }
-
-  document.addEventListener("DOMContentLoaded", refreshAllUI);
-  setInterval(refreshAllUI, 900);
+  document.addEventListener("DOMContentLoaded", cloneRenderedAdToSubMenus);
+  setInterval(cloneRenderedAdToSubMenus, 2000);
 })();
   </script>
 </body>
