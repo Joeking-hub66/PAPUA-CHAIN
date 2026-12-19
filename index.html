@@ -4521,7 +4521,6 @@ async function connectViaWalletApp(type) {
       showNotif("WalletConnect Info", err.message || "Sesi WalletConnect dibatalkan.");
     }
   };
-<script>
   function openExtWalletSheet() {
   if (typeof window.connectWithWalletConnect === "function") {
     window.connectWithWalletConnect();
@@ -4574,6 +4573,22 @@ async function connectViaWalletApp(type) {
         showNotif("WalletConnect Berhasil!", "Alamat BSC (BEP-20) " + addr.slice(0, 8) + "..." + addr.slice(-6) + " berhasil terhubung ke PAPUA-CHAIN!");
       }
     } catch (err) {
-      showNotif("WalletConnect Info", err.message || "Sesi WalletConnect dibatalkan."); </script>
+      showNotif("WalletConnect Info", err.message || "Sesi WalletConnect dibatalkan."); 
+    }
+    };
+      </script>
+  <script>
+setInterval(function() {
+  var w3Box = document.querySelector("#p-wallet .w3-box");
+  if (w3Box && !document.getElementById("w3ExtBar")) {
+    var bar = document.createElement("div");
+    bar.id = "w3ExtBar";
+    bar.style.cssText = "margin-top:10px;padding-top:10px;border-top:1px dashed rgba(253,224,71,.35);";
+    bar.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><button type="button" id="btnExtWeb3" class="btn" style="margin-top:0;padding:10px 12px;font-size:12px;background:linear-gradient(135deg,#0284c7,#1d4ed8)" onclick="if(window.connectWithWalletConnect)window.connectWithWalletConnect()">🔗 Hubungkan Wallet Eksternal (WalletConnect)</button><button type="button" id="btnDiscExt" style="display:none;border:none;background:#dc2626;color:#fff;padding:10px 12px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap" onclick="if(typeof disconnectExternalWallet===\'function\')disconnectExternalWallet()">Putus</button></div><div id="extBadgeInfo" style="display:none;font-size:11px;color:#10b981;font-weight:700;margin-top:6px;word-break:break-all"></div>';
+    w3Box.appendChild(bar);
+    if (typeof updAllExtraUI === "function") updAllExtraUI();
+  }
+}, 1500);
+  </script>
 </body>
 </html>
