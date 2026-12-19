@@ -4763,7 +4763,7 @@ setInterval(applyPatchUpdates, 2000);
   document.addEventListener("DOMContentLoaded", cloneRenderedAdToSubMenus);
   setInterval(cloneRenderedAdToSubMenus, 2000);
 })();
-  </script>
+      </script>
   <script>
 (function fixAdTaskCounterCompletely() {
   window.getAdTaskCountNow = function() {
@@ -4777,19 +4777,22 @@ setInterval(applyPatchUpdates, 2000);
 
   window.updAdTaskUI = function() {
     var cnt = getAdTaskCountNow();
-    // Update elemen spesifik jika ada
+    var rx = new RegExp("\\d+\\s*/\\s*10");
+
     var elSub = document.getElementById("adTaskSub") || document.getElementById("tAdTaskSub");
-    if (elSub) {
-      elSub.innerText = elSub.innerText.replace(/\d+\s*\/\s*10/, cnt + "/10");
+    if (elSub && rx.test(elSub.innerText)) {
+      elSub.innerText = elSub.innerText.replace(rx, cnt + "/10");
     }
+
     var elCnt = document.getElementById("adTaskCnt");
     if (elCnt) {
       elCnt.innerText = cnt + "/10";
     }
-    // Pindai seluruh tombol/teks di menu Profil & Beranda yang menampilkan pola X/10
-    document.querySelectorAll("#profMdl .mitem, #profMdl span, #profMdl b, #p-home button, #p-home span").forEach(function(el) {
-      if (el.children.length === 0 && /\b\d+\/10\b/.test(el.innerText)) {
-        el.innerText = el.innerText.replace(/\b\d+\/10\b/, cnt + "/10");
+
+    var items = document.querySelectorAll("#profMdl .mitem, #profMdl span, #profMdl b, #p-home button, #p-home span");
+    items.forEach(function(el) {
+      if (el.children.length === 0 && rx.test(el.innerText)) {
+        el.innerText = el.innerText.replace(rx, cnt + "/10");
       }
     });
   };
@@ -4810,6 +4813,6 @@ setInterval(applyPatchUpdates, 2000);
     setTimeout(updAdTaskUI, 1200);
   });
 })();
-      </script>
+  </script>
 </body>
 </html>
