@@ -2820,6 +2820,75 @@ async function doAdTask() {
     } catch (err) { showNotif("Info Tugas", err.message); }
   });
 }
-  </script>
+  document.addEventListener("DOMContentLoaded", function() {
+  var stkIn = document.getElementById("stkIn");
+  if (stkIn) stkIn.placeholder = "Enter Amount to Stake (Min 1.0000 $PAPUA Token)";
+  var stkSub = document.getElementById("tStkTitle");
+  if (stkSub) stkSub.innerText = "🏦 $PAPUA Token Staking Vault (+5% APY / 7 Days)";
+});
+
+function updStakeUI() {
+  document.getElementById("stkAmtDisplay").innerText = stkAmt.toFixed(4) + " $PAPUA Token";
+  let inWrap = document.getElementById("stkInWrap");
+  if (stkAmt > 0) {
+    let now = nowSrv();
+    if (inWrap) inWrap.style.display = "none";
+    document.getElementById("stkIn").style.display = "none";
+    document.getElementById("stkBtn").style.display = "none";
+    document.getElementById("unstkBtn").style.display = "block";
+    if (now >= stkEnd) {
+      document.getElementById("stkStatus").innerText = "Matured! Ready to claim +" + (stkAmt * 1.05).toFixed(4) + " $PAPUA Token";
+      document.getElementById("unstkBtn").disabled = false;
+    } else {
+      let daysLeft = Math.max(1, Math.ceil((stkEnd - now) / 86400000));
+      document.getElementById("stkStatus").innerText = "Locked - Unlocks in " + daysLeft + " day(s) (+5% Token reward)";
+      document.getElementById("unstkBtn").disabled = true;
+    }
+  } else {
+    if (inWrap) inWrap.style.display = "flex";
+    document.getElementById("stkIn").style.display = "block";
+    document.getElementById("stkBtn").style.display = "block";
+    document.getElementById("unstkBtn").style.display = "none";
+    document.getElementById("stkStatus").innerText = "Available: " + tokBal.toFixed(4) + " $PAPUA Token • Lock min 1.0000 $PAPUA for 7 days!";
+  }
+}
+
+function setMaxStake() {
+  let maxVal = Math.floor(tokBal * 10000) / 10000;
+  if (maxVal <= 0) return showNotif("Saldo Token Kosong", "Swap $PAPUA Point ke $PAPUA Token terlebih dahulu di menu SWAP.");
+  document.getElementById("stkIn").value = maxVal.toFixed(4);
+}
+
+async function doStake() {
+  let amt = parseFloat(document.getElementById("stkIn").value);
+  if (isNaN(amt) || amt < 1) return showNotif("Minimum 1 $PAPUA Token", "Masukkan minimal 1.0000 $PAPUA Token untuk di-stake.");
+  if (amt > tokBal) return showNotif("Saldo Token Tidak Cukup", "Saldo Unlocked $PAPUA Token Anda hanya " + tokBal.toFixed(4) + " $PAPUA. Silakan Swap Point dulu.");
+  let btn = document.getElementById("stkBtn");
+  btn.disabled = true;
+  btn.innerText = "Mengunci Token...";
+  try {
+    let user = await sbRpc("rpc_stake", { p_email: uEmail, p_password: uPassSaved, p_amount: amt });
+    document.getElementById("stkIn").value = "";
+    await loadUserData(user);
+    updStakeUI();
+    showNotif("Staking Token Aktif!", "Berhasil mengunci " + amt.toFixed(4) + " $PAPUA Token selama 7 hari (+5% reward Token)!");
+  } catch (err) {
+    showNotif("Staking Gagal", err.message);
+  }
+  btn.disabled = false;
+  btn.innerText = (I18N[curLang] || I18N.en).stkBtn;
+}
+
+async function claimStake() {
+  try {
+    let user = await sbRpc("rpc_claim_stake", { p_email: uEmail, p_password: uPassSaved });
+    await loadUserData(user);
+    updStakeUI();
+    showNotif("Staking Token Diklaim!", "Modal + 5% Profit telah ditambahkan ke saldo Unlocked $PAPUA Token Anda!");
+  } catch (err) {
+    showNotif("Klaim Gagal", err.message);
+  }
+}
+</script>
 </body>
 </html>
