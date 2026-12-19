@@ -831,10 +831,10 @@ async function checkNetworkIntegrity() {
   }
   const devTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
   if (!devTz) return true;
-  const geoApis = [
-    { url: "https://ipapi.co", parse: d => d.timezone },
-    { url: "https://worldtimeapi.org", parse: d => d.timezone }
-  ];
+    const geoApis = [
+  { url: "https://ipapi" + ".co/json/", parse: d => d.timezone },
+  { url: "https://worldtimeapi" + ".org/api/ip", parse: d => d.timezone }
+];
   for (let api of geoApis) {
     try {
       let r = await fetchWithTimeout(api.url, { cache: "no-store" }, 3000);
@@ -1344,10 +1344,11 @@ async function openNews() {
 }
 function closeNews() { document.getElementById("newsMdl").style.display = "none"; }
 function openLink(domainPath) { window.open("https://" + domainPath, "_blank"); }
-function openTg() {
-  window.location.href = "tg://resolve?domain=PAPUA_AIRDROP";
-  setTimeout(function() { window.open("https://t.me" + "/PAPUA_AIRDROP", "_blank"); }, 400);
+function openTg(channel = "PAPUA_AIRDROP") {
+  window.location.href = "tg://resolve?domain=" + channel;
+  setTimeout(function() { window.open("https://t.me" + channel, "_blank"); }, 400);
 }
+
 async function sbFetch(path, opt = {}) {
   opt.headers = Object.assign({
     "apikey": SB_KEY,
@@ -1447,7 +1448,7 @@ async function doAuth() {
   isAdminUser = Boolean(u.is_admin);
   b = parseFloat(u.balance) || 0;
   tokBal = parseFloat(u.token_bal) || 0;
-  vestBal = parseFloat(u.vested_bal) || (parseFloat(localStorage.getItem("p_vest")) || 0);
+  vestBal = parseFloat(u.vested_bal) || 0;
   boostEnd = parseInt(u.boost_end) || (parseInt(localStorage.getItem("p_boost_end")) || 0);
   localStorage.setItem("p_tok", tokBal);
   localStorage.setItem("p_vest", vestBal);
@@ -2016,7 +2017,7 @@ async function getDecryptedSeed() {
       hasBox.style.display = "block";
       document.getElementById("w3AddrTxt").innerText = wallet.address;
       if (document.getElementById("w3RcvAddrFull")) document.getElementById("w3RcvAddrFull").innerText = wallet.address;
-      if (document.getElementById("w3ScanLink")) document.getElementById("w3ScanLink").href = "https://bscscan.com" + wallet.address;
+      if (document.getElementById("w3ScanLink")) document.getElementById("w3ScanLink").href = "https://bscscan" + ".com/address/" + wallet.address;
       let words = seed.trim().split(/\s+/);
       let grid = document.getElementById("w3SeedGrid");
       grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
@@ -2074,7 +2075,7 @@ async function userSendOnChain() {
     let tx = await contract.transfer(toAddr, parsedAmt);
     stEl.innerText = "Transaksi terkirim! Menunggu konfirmasi... TX: " + tx.hash;
     await tx.wait();
-    stEl.innerHTML = '✅ Berhasil terkirim! <a href="https://bscscan.com' + tx.hash + '" target="_blank" style="color:#10b981;text-decoration:underline">Cek BscScan ↗</a>';
+    stEl.innerHTML = '✅ Berhasil terkirim! <a href="https://bscscan' + '.com/tx/' + tx.hash + '" target="_blank" style="color:#10b981;text-decoration:underline">Cek BscScan ↗</a>';
     document.getElementById("uTxTo").value = "";
     document.getElementById("uTxAmt").value = "";
     loadOnChainBalances();
@@ -2511,8 +2512,6 @@ async function doSwapPoint() {
     let totalTok = pts / 1000;
     let liquidTok = totalTok * 0.30;
     let lockTok = totalTok * 0.70;
-    vestBal = parseFloat((vestBal + lockTok).toFixed(4));
-    localStorage.setItem("p_vest", vestBal);
     document.getElementById("swPtIn").value = "";
     calcSwapPt();
     await loadUserData(user);
