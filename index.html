@@ -4764,5 +4764,20 @@ setInterval(applyPatchUpdates, 2000);
   setInterval(cloneRenderedAdToSubMenus, 2000);
 })();
   </script>
+  <script>
+(function syncAdTaskCounterUI() {
+  if (typeof loadUserData === "function") {
+    const _origLoadUserData = loadUserData;
+    loadUserData = async function(u) {
+      await _origLoadUserData(u);
+      if (u && typeof u.ad_task_count !== "undefined") {
+        srvAdCnt = parseInt(u.ad_task_count) || 0;
+        srvAdDate = u.ad_task_date || "";
+        if (typeof updAdTaskUI === "function") updAdTaskUI();
+      }
+    };
+  }
+})();
+  </script>
 </body>
 </html>
