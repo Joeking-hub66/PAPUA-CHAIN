@@ -2033,14 +2033,15 @@ async function getDecryptedSeed() {
       let wallet = ethers.Wallet.fromPhrase(seed);
       noBox.style.display = "none";
       hasBox.style.display = "block";
-      document.getElementById("w3AddrTxt").innerText = wallet.address;
+      if (document.getElementById("w3AddrTxt")) document.getElementById("w3AddrTxt").innerText = wallet.address;
       if (document.getElementById("w3RcvAddrFull")) document.getElementById("w3RcvAddrFull").innerText = wallet.address;
       if (document.getElementById("w3ScanLink")) document.getElementById("w3ScanLink").href = "https://bscscan" + ".com/address/" + wallet.address;
       let words = seed.trim().split(/\s+/);
       let grid = document.getElementById("w3SeedGrid");
-      grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
+      if (grid) grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
       loadOnChainBalances();
     } catch (err) {
+      console.error("W3 UI Err:", err);
       noBox.style.display = "block";
       hasBox.style.display = "none";
     }
@@ -2049,7 +2050,6 @@ async function getDecryptedSeed() {
     hasBox.style.display = "none";
   }
 }
-
 function toggleW3Panel(type) {
   let pRcv = document.getElementById("w3PanelRcv");
   let pSnd = document.getElementById("w3PanelSnd");
@@ -2146,8 +2146,8 @@ async function createWeb3Wallet() {
   decryptedSeedCache = phrase;
   let encrypted = await encryptSeedPhrase(phrase, secret);
   localStorage.setItem(getW3StorageKey(), encrypted);
-  await initWeb3WalletUI();
   await bindWeb3AddressToDB(wallet.address);
+  await initWeb3WalletUI();
   document.getElementById("w3SeedView").style.display = "block";
   showNotif("Web3 Wallet Created!", "Dompet BEP-20 baru berhasil dibuat! Segera catat dan simpan 12 kata pemulihan yang muncul di layar.");
 }
