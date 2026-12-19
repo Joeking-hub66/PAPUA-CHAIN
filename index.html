@@ -4101,6 +4101,227 @@ enterDash = async function(nm, rc) {
   renderAllMenuRules();
 };
 document.addEventListener("DOMContentLoaded", renderAllMenuRules);
+  const WP_ABOUT_I18N = {
+  en: {
+    btnOpen: "ℹ️ Whitepaper & About PAPUA-CHAIN",
+    mdlTitle: "🌏 PAPUA-CHAIN Whitepaper & Vision",
+    mdlSub: "The Black Pearl of Indonesia • BNB Smart Chain (BEP-20)",
+    tab1: "1. Identity & Vision",
+    tab2: "2. Ecosystem Flow",
+    tab3: "3. Tokenomics & Roadmap",
+    btnClose: "Close Whitepaper",
+    c1: "<b>1. Project Identity:</b><br>PAPUA-CHAIN is a Web3 Community Mining & Decentralized Asset ecosystem built on BNB Smart Chain (BEP-20), designed to distribute digital asset ownership fairly through community participation (Proof-of-Engagement / Cloud Mining).<br><br><b>2. Who Is Behind It:</b><br>An independent team of developers and Indonesian crypto community builders focused on creating a lightweight Web3 gateway, easily accessible via smartphones, and free from early-stage whale monopolies.<br><br><b>3. Core Mission:</b><br>Providing an equal opportunity for anyone—without expensive mining hardware (ASIC/GPU)—to accumulate daily contribution points that convert into on-chain crypto assets ($PAPUA) at the Token Generation Event (TGE).",
+    c2: "<b>1. Accumulation Phase (Cloud Mining & Engagement):</b><br>Users mine $PAPUA Points every 12 hours, complete community tasks, and build referral networks for fair organic distribution.<br><br><b>2. Conversion & Vesting Phase (30% / 70%):</b><br>Swap 1,000 Points = 1 $PAPUA Token with 30% immediately Unlocked and 70% released gradually (7-week Vesting at 10%/week) to prevent dumping.<br><br><b>3. Internal Utility Phase (Staking & Burn):</b><br>Lock tokens in Staking Vault (+5% / 7 days) or Burn tokens for 2x Mining Booster to reduce circulating supply.<br><br><b>4. Validation Phase (KYC & Anti-Sybil):</b><br>Verify real miners (bound wallet, 30-day activity, active referrals) to earn +100 Tokens & +50% permanent speed.<br><br><b>5. TGE & On-Chain Distribution Phase:</b><br>Opening external withdrawals of $PAPUA tokens (BEP-20) to Web3 wallets (MetaMask, Trust Wallet, Bitget).",
+    c3: "<b>💎 Tokenomics ($PAPUA BEP-20):</b><br>• Total Supply: 1,000,000,000 $PAPUA (1 Billion)<br>• Community & Cloud Mining: 50% (500M $PAPUA)<br>• DEX Liquidity & Ecosystem: 25% (250M $PAPUA)<br>• Staking Vault & KYC Rewards: 15% (150M $PAPUA)<br>• Development & Marketing: 10% (100M $PAPUA)<br><br><b>🗺️ Official Roadmap:</b><br>• <b>Phase 1 (Foundation):</b> Web/APK Mining & Telegram Bot launch, 30/70 Swap Vesting, Staking Vault (+5%), and @PAPUA_AIRDROP growth.<br>• <b>Phase 2 (Validation):</b> Opening KYC verification (+100 Tokens & +50% permanent speed) and final internal balance audit.<br>• <b>Phase 3 (TGE & Mainnet):</b> Opening on-chain withdrawals to BSC (BEP-20) wallets, DEX liquidity, and advanced Web3 utilities."
+  },
+  id: {
+    btnOpen: "ℹ️ Whitepaper & Tentang PAPUA-CHAIN",
+    mdlTitle: "🌏 Whitepaper & Visi PAPUA-CHAIN",
+    mdlSub: "The Black Pearl of Indonesia • BNB Smart Chain (BEP-20)",
+    tab1: "1. Identitas & Visi",
+    tab2: "2. Alur Ekosistem",
+    tab3: "3. Tokenomics & Roadmap",
+    btnClose: "Tutup Whitepaper",
+    c1: "<b>1. Identitas Proyek:</b><br>PAPUA-CHAIN adalah ekosistem Web3 Community Mining & Decentralized Asset berbasis jaringan BNB Smart Chain (BEP-20) yang dirancang untuk mendistribusikan kepemilikan aset digital secara adil melalui partisipasi komunitas (Proof-of-Engagement / Cloud Mining).<br><br><b>2. Siapa di Baliknya:</b><br>Tim pengembang independen dan penggerak komunitas kripto Indonesia yang berfokus membangun pintu masuk Web3 yang ringan, mudah diakses lewat ponsel pintar, dan bebas dari monopoli pemodal besar (whale) di fase awal.<br><br><b>3. Misi Utama:</b><br>Memberikan kesempatan bagi siapa saja—tanpa perlu perangkat keras mahal (ASIC/GPU)—untuk mengumpulkan poin kontribusi harian yang nantinya dikonversi menjadi aset kripto on-chain ($PAPUA) saat Token Generation Event (TGE).",
+    c2: "<b>1. Fase Akumulasi (Cloud Mining & Engagement):</b><br>Pengguna menambang $PAPUA Point setiap 12 jam, menyelesaikan tugas komunitas, dan mengundang jaringan (referral) untuk distribusi organik yang merata.<br><br><b>2. Fase Konversi & Vesting (30% / 70%):</b><br>Menukar 1.000 Point menjadi 1 $PAPUA Token dengan skema 30% langsung terbuka (Unlocked) dan 70% rilis bertahap (Vesting 7 minggu) guna mencegah dumping.<br><br><b>3. Fase Utilitas Internal (Staking & Burn):</b><br>Mengunci Token di Staking Vault (+5% / 7 hari) atau membakar (Burn) token untuk 2x Mining Booster guna mengurangi suplai beredar.<br><br><b>4. Fase Validasi (KYC & Anti-Sybil):</b><br>Verifikasi akun asli (wallet terikat, keaktifan 30 hari, referral aktif) dengan hadiah +100 Token & +50% kecepatan permanen.<br><br><b>5. Fase TGE & On-Chain Distribution:</b><br>Pembukaan gerbang penarikan token $PAPUA (BEP-20) ke dompet Web3 eksternal (MetaMask, Trust Wallet, Bitget).",
+    c3: "<b>💎 Tokenomics & Distribusi ($PAPUA BEP-20):</b><br>• Total Suplai: 1.000.000.000 $PAPUA (1 Miliar Token)<br>• Komunitas & Cloud Mining: 50% (500 Juta $PAPUA)<br>• Likuiditas DEX & Ekosistem: 25% (250 Juta $PAPUA)<br>• Staking Vault & Reward KYC: 15% (150 Juta $PAPUA)<br>• Pengembangan & Pemasaran: 10% (100 Juta $PAPUA)<br><br><b>🗺️ Roadmap Pengembangan Resmi:</b><br>• <b>Fase 1 (Fondasi & Komunitas):</b> Peluncuran Web/APK Mining & Bot Telegram, sistem Swap 30/70 Vesting, Staking Vault (+5%), dan ekspansi grup @PAPUA_AIRDROP.<br>• <b>Fase 2 (Validasi & Anti-Sybil):</b> Pembukaan verifikasi KYC bagi miner aktif (+100 Token & +50% kecepatan permanen) serta audit akhir saldo internal.<br>• <b>Fase 3 (TGE & Mainnet Listing):</b> Pembukaan klaim/withdraw on-chain ke wallet BSC (BEP-20), likuiditas DEX, dan utilitas Web3 lanjutan."
+  },
+  fr: {
+    btnOpen: "ℹ️ Livre Blanc & À Propos de PAPUA-CHAIN",
+    mdlTitle: "🌏 Livre Blanc & Vision PAPUA-CHAIN",
+    mdlSub: "The Black Pearl of Indonesia • BNB Smart Chain (BEP-20)",
+    tab1: "1. Identité & Vision",
+    tab2: "2. Flux Écosystème",
+    tab3: "3. Tokenomics & Roadmap",
+    btnClose: "Fermer",
+    c1: "<b>1. Identité du Projet :</b><br>PAPUA-CHAIN est un écosystème Web3 Community Mining & Actif Décentralisé sur BNB Smart Chain (BEP-20), conçu pour distribuer équitablement les actifs numériques via la participation communautaire.<br><br><b>2. Qui est derrière :</b><br>Une équipe indépendante de développeurs et bâtisseurs crypto indonésiens créant une passerelle Web3 légère sur smartphone, sans monopole des baleines.<br><br><b>3. Mission Principale :</b><br>Offrir à chacun la possibilité d'accumuler des points quotidiens convertibles en jetons on-chain ($PAPUA) lors du TGE.",
+    c2: "<b>1. Phase d'Accumulation :</b> Minage toutes les 12h, tâches communautaires et parrainage.<br><br><b>2. Phase Swap & Vesting (30%/70%) :</b> 1 000 Points = 1 $PAPUA Token (30% débloqué immédiatement, 70% sur 7 semaines).<br><br><b>3. Utilité Interne :</b> Staking Vault (+5% / 7 jours) et Burn Booster 2x.<br><br><b>4. Validation KYC :</b> +100 Tokens & +50% de vitesse permanente après approbation.<br><br><b>5. Distribution TGE :</b> Retraits on-chain vers MetaMask, Trust Wallet et Bitget sur BSC.",
+    c3: "<b>💎 Tokenomics ($PAPUA BEP-20) :</b><br>• Offre Totale : 1 000 000 000 $PAPUA<br>• Communauté & Mining : 50% (500M)<br>• Liquidité DEX & Écosystème : 25% (250M)<br>• Staking & Récompenses KYC : 15% (150M)<br>• Développement & Marketing : 10% (100M)<br><br><b>🗺️ Feuille de Route :</b><br>• <b>Phase 1 :</b> Lancement App/Bot, Swap 30/70, Staking et @PAPUA_AIRDROP.<br>• <b>Phase 2 :</b> Ouverture KYC (+100 Tokens & +50% vitesse) et audit.<br>• <b>Phase 3 :</b> Ouverture des retraits TGE sur BSC et liquidité DEX."
+  },
+  zh: {
+    btnOpen: "ℹ️ 白皮书与关于 PAPUA-CHAIN",
+    mdlTitle: "🌏 PAPUA-CHAIN 白皮书与愿景",
+    mdlSub: "印度尼西亚黑珍珠 • BNB 智能链 (BEP-20)",
+    tab1: "1. 项目愿景",
+    tab2: "2. 生态流程",
+    tab3: "3. 代币经济与路线图",
+    btnClose: "关闭白皮书",
+    c1: "<b>1. 项目定位：</b><br>PAPUA-CHAIN 是基于 BNB 智能链 (BEP-20) 的 Web3 社区挖矿与去中心化资产生态系统，通过社区参与公平分配数字资产。<br><br><b>2. 团队背景：</b><br>由独立开发者和印尼加密社区建设者组成，致力于打造手机端轻量级 Web3 入口，杜绝早期巨鲸垄断。<br><br><b>3. 核心使命：</b><br>让每个人无需昂贵矿机即可积累每日贡献积分，并在 TGE 时兑换为链上 $PAPUA 代币。",
+    c2: "<b>1. 积累阶段：</b> 每12小时云挖矿、完成社区任务与邀请好友。<br><br><b>2. 兑换与释放 (30%/70%)：</b> 1,000 积分 = 1 $PAPUA 代币（30% 立即解锁，70% 分7周线性释放）。<br><br><b>3. 内部实用：</b> 质押金库（7天 +5%）与代币销毁 2倍加速器。<br><br><b>4. KYC 验证：</b> 审核通过获 +100 代币与永久 +50% 挖矿速度。<br><br><b>5. TGE 链上分发：</b> 开放提现至 MetaMask、Trust Wallet 等 BSC 钱包。",
+    c3: "<b>💎 代币经济 ($PAPUA BEP-20)：</b><br>• 总供应量：1,000,000,000 $PAPUA (10亿)<br>• 社区与云挖矿：50% (5亿)<br>• DEX 流动性与生态：25% (2.5亿)<br>• 质押与 KYC 奖励：15% (1.5亿)<br>• 开发与市场推广：10% (1亿)<br><br><b>🗺️ 官方路线图：</b><br>• <b>第一阶段：</b> 上线挖矿应用与 Telegram 机器人、30/70 兑换释放与质押。<br>• <b>第二阶段：</b> 开放活跃矿工 KYC 认证（+100 代币与 +50% 速度）与最终审计。<br>• <b>第三阶段：</b> 开启 BSC 链上提现、上线 DEX 流动性与拓展 Web3 生态。"
+  },
+  ja: {
+    btnOpen: "ℹ️ ホワイトペーパー＆PAPUA-CHAINについて",
+    mdlTitle: "🌏 PAPUA-CHAIN ホワイトペーパー",
+    mdlSub: "インドネシアの黒真珠 • BNB Smart Chain (BEP-20)",
+    tab1: "1. アイデンティティ",
+    tab2: "2. エコシステム",
+    tab3: "3. トークノミクス",
+    btnClose: "閉じる",
+    c1: "<b>1. プロジェクト概要：</b><br>PAPUA-CHAINはBNB Smart Chain (BEP-20)上のWeb3コミュニティマイニング＆分散型資産エコシステムです。<br><br><b>2. 開発チーム：</b><br>インドネシアの独立系開発者とコミュニティビルダーにより、スマホで手軽に利用できる公正なWeb3ゲートウェイを構築しています。<br><br><b>3. コアミッション：</b><br>高価な機材なしで毎日の貢献ポイントを貯め、TGE時にオンチェーン資産($PAPUA)へ変換する機会を提供します。",
+    c2: "<b>1. 蓄積フェーズ：</b> 12時間ごとのマイニング、タスク完了、紹介ネットワーク構築。<br><br><b>2. スワップ＆ベスティング (30%/70%)：</b> 1,000 Point = 1 $PAPUA（30%即時解除、70%は7週間で段階解除）。<br><br><b>3. 内部ユーティリティ：</b> ステーキング（7日間 +5%）＆バーン2倍ブースター。<br><br><b>4. KYC認証：</b> 承認で +100 トークン＆永久 +50% 採掘速度を獲得。<br><br><b>5. TGEオンチェーン配布：</b> BSCウォレットへの出金開放。",
+    c3: "<b>💎 トークノミクス ($PAPUA BEP-20)：</b><br>• 総供給量：1,000,000,000 $PAPUA<br>• コミュニティ＆マイニング：50% (5億)<br>• DEX流動性＆エコシステム：25% (2.5億)<br>• ステーキング＆KYC報酬：15% (1.5億)<br>• 開発＆マーケティング：10% (1億)<br><br><b>🗺️ ロードマップ：</b><br>• <b>フェーズ1：</b> マイニングアプリ＆Bot公開、30/70スワップ、ステーキング実装。<br>• <b>フェーズ2：</b> KYC認証開始（+100トークン＆+50%速度）と最終監査。<br>• <b>フェーズ3：</b> TGEオンチェーン出金開放、DEX流動性追加。"
+  },
+      th: {
+    btnOpen: "ℹ️ เอกสารไวท์เปเปอร์ & เกี่ยวกับ PAPUA-CHAIN",
+    mdlTitle: "🌏 ไวท์เปเปอร์และวิสัยทัศน์ PAPUA-CHAIN",
+    mdlSub: "ไข่มุกดำแห่งอินโดนีเซีย • BNB Smart Chain (BEP-20)",
+    tab1: "1. วิสัยทัศน์",
+    tab2: "2. ระบบนิเวศ",
+    tab3: "3. โทเคนโนมิกส์",
+    btnClose: "ปิดหน้าต่าง",
+    c1: "<b>1. อัตลักษณ์โครงการ:</b><br>PAPUA-CHAIN คือระบบนิเวศ Web3 Community Mining บนเครือข่าย BNB Smart Chain (BEP-20) ที่ออกแบบมาเพื่อกระจายสินทรัพย์ดิจิทัลอย่างยุติธรรมผ่านการมีส่วนร่วมของชุมชน<br><br><b>2. ทีมผู้พัฒนา:</b><br>ทีมนักพัฒนาอิสระและผู้สร้างชุมชนคริปโตในอินโดนีเซียที่มุ่งสร้างประตูสู่ Web3 บนสมาร์ทโฟนโดยปราศจากการผูกขาดของรายใหญ่<br><br><b>3. พันธกิจหลัก:</b><br>เปิดโอกาสให้ทุกคนสะสมคะแนนรายวันโดยไม่ต้องใช้เครื่องขุดราคาแพง เพื่อแลกเป็นเหรียญ $PAPUA บนบล็อกเชนในช่วง TGE",
+    c2: "<b>1. ระยะสะสมคะแนน:</b> ขุดทุก 12 ชั่วโมง ทำภารกิจชุมชน และสร้างเครือข่ายแนะนำเพื่อน<br><br><b>2. ระยะแลกเปลี่ยน & Vesting (30%/70%):</b> 1,000 Point = 1 $PAPUA Token (ปลดล็อกทันที 30% และทยอยปลดล็อก 70% ใน 7 สัปดาห์)<br><br><b>3. ประโยชน์ใช้สอยภายใน:</b> Staking Vault (+5% / 7 วัน) และ Burn Booster 2x<br><br><b>4. การยืนยันตัวตน KYC:</b> รับโบนัส +100 Token และความเร็วขุดถาวร +50%<br><br><b>5. การแจกจ่ายช่วง TGE:</b> เปิดถอนโทเคนไปยังกระเป๋า Web3 (MetaMask, Trust Wallet, Bitget)",
+    c3: "<b>💎 โทเคนโนมิกส์ ($PAPUA BEP-20):</b><br>• อุปทานทั้งหมด: 1,000,000,000 $PAPUA<br>• ชุมชนและ Cloud Mining: 50% (500 ล้าน)<br>• สภาพคล่อง DEX และระบบนิเวศ: 25% (250 ล้าน)<br>• Staking และรางวัล KYC: 15% (150 ล้าน)<br>• การพัฒนาและการตลาด: 10% (100 ล้าน)<br><br><b>🗺️ แผนงานพัฒนา:</b><br>• <b>เฟส 1:</b> เปิดตัวแอปขุดและบอท Telegram ระบบ Swap 30/70 และ Staking<br>• <b>เฟส 2:</b> เปิดระบบ KYC (+100 Token & +50% ความเร็ว) และตรวจสอบยอด<br>• <b>เฟส 3:</b> เปิดถอนเหรียญช่วง TGE และเพิ่มสภาพคล่องบน DEX"
+  },
+  vi: {
+    btnOpen: "ℹ️ Sách Trắng & Giới Thiệu PAPUA-CHAIN",
+    mdlTitle: "🌏 Sách Trắng & Tầm Nhìn PAPUA-CHAIN",
+    mdlSub: "Viên Ngọc Trai Đen Của Indonesia • BNB Smart Chain (BEP-20)",
+    tab1: "1. Tầm Nhìn",
+    tab2: "2. Hệ Sinh Thái",
+    tab3: "3. Tokenomics & Lộ Trình",
+    btnClose: "Đóng",
+    c1: "<b>1. Danh Tính Dự Án:</b><br>PAPUA-CHAIN là hệ sinh thái Web3 Community Mining trên mạng BNB Smart Chain (BEP-20), phân phối tài sản số công bằng thông qua đóng góp cộng đồng.<br><br><b>2. Đội Ngũ Phát Triển:</b><br>Nhóm lập trình viên độc lập và cộng đồng crypto Indonesia xây dựng cổng Web3 gọn nhẹ trên điện thoại, không bị cá voi thao túng.<br><br><b>3. Sứ Mệnh Cốt Lõi:</b><br>Trao cơ hội tích lũy điểm hàng ngày miễn phí để quy đổi thành token on-chain ($PAPUA) khi mở TGE.",
+    c2: "<b>1. Giai Đoạn Tích Lũy:</b> Đào mỗi 12 giờ, làm nhiệm vụ cộng đồng và mời bạn bè.<br><br><b>2. Chuyển Đổi & Vesting (30%/70%):</b> 1,000 Point = 1 $PAPUA Token (30% mở khóa ngay, 70% trả dần trong 7 tuần).<br><br><b>3. Tiện Ích Nội Bộ:</b> Staking Vault (+5% / 7 ngày) và Đốt Token tăng tốc 2x.<br><br><b>4. Xác Minh KYC:</b> Nhận +100 Token & +50% tốc độ đào vĩnh viễn.<br><br><b>5. Phân Phối TGE On-Chain:</b> Mở rút token về ví MetaMask, Trust Wallet, Bitget.",
+    c3: "<b>💎 Tokenomics ($PAPUA BEP-20):</b><br>• Tổng Cung: 1,000,000,000 $PAPUA (1 Tỷ)<br>• Cộng Đồng & Cloud Mining: 50% (500 Triệu)<br>• Thanh Khoản DEX & Hệ Sinh Thái: 25% (250 Triệu)<br>• Staking & Thưởng KYC: 15% (150 Triệu)<br>• Phát Triển & Tiếp Thị: 10% (100 Triệu)<br><br><b>🗺️ Lộ Trình Phát Triển:</b><br>• <b>Giai Đoạn 1:</b> Ra mắt App/Bot Telegram, Swap 30/70, Staking Vault.<br>• <b>Giai Đoạn 2:</b> Mở duyệt KYC (+100 Token & +50% tốc độ) và kiểm toán.<br>• <b>Giai Đoạn 3:</b> Mở rút token TGE lên BSC Mainnet và niêm yết DEX."
+  },
+  sg: {
+    btnOpen: "ℹ️ Whitepaper & About PAPUA-CHAIN",
+    mdlTitle: "🌏 PAPUA-CHAIN Whitepaper & Vision",
+    mdlSub: "The Black Pearl of Indonesia • BNB Smart Chain (BEP-20)",
+    tab1: "1. Identity & Vision",
+    tab2: "2. Ecosystem Flow",
+    tab3: "3. Tokenomics & Roadmap",
+    btnClose: "Close Whitepaper",
+    c1: "<b>1. Project Identity:</b><br>PAPUA-CHAIN is a Web3 Community Mining & Decentralized Asset ecosystem built on BNB Smart Chain (BEP-20), designed to distribute digital asset ownership fairly through community participation.<br><br><b>2. Who Is Behind It:</b><br>An independent team of developers and Indonesian crypto community builders focused on creating a lightweight Web3 gateway accessible via smartphones without whale monopolies.<br><br><b>3. Core Mission:</b><br>Providing an equal opportunity for anyone to accumulate daily contribution points that convert into on-chain crypto assets ($PAPUA) at TGE.",
+    c2: "<b>1. Accumulation Phase:</b> Mine $PAPUA Points every 12 hours, complete community tasks, and build referrals.<br><br><b>2. Conversion & Vesting (30% / 70%):</b> Swap 1,000 Points = 1 $PAPUA Token (30% Unlocked immediately, 70% released over 7 weeks).<br><br><b>3. Internal Utility:</b> Staking Vault (+5% / 7 days) and 2x Burn Booster.<br><br><b>4. Validation (KYC):</b> Earn +100 Tokens & +50% permanent mining speed upon approval.<br><br><b>5. TGE & On-Chain Distribution:</b> External withdrawals to BSC Web3 wallets.",
+    c3: "<b>💎 Tokenomics ($PAPUA BEP-20):</b><br>• Total Supply: 1,000,000,000 $PAPUA<br>• Community & Cloud Mining: 50% (500M)<br>• DEX Liquidity & Ecosystem: 25% (250M)<br>• Staking Vault & KYC Rewards: 15% (150M)<br>• Development & Marketing: 10% (100M)<br><br><b>🗺️ Official Roadmap:</b><br>• <b>Phase 1:</b> Web/APK & Telegram Bot launch, 30/70 Swap Vesting, Staking Vault.<br>• <b>Phase 2:</b> Opening KYC verification (+100 Tokens & +50% speed) & audit.<br>• <b>Phase 3:</b> Opening TGE on-chain withdrawals and DEX liquidity."
+  },
+  tl: {
+    btnOpen: "ℹ️ Whitepaper at Tungkol sa PAPUA-CHAIN",
+    mdlTitle: "🌏 PAPUA-CHAIN Whitepaper at Bisyon",
+    mdlSub: "The Black Pearl of Indonesia • BNB Smart Chain (BEP-20)",
+    tab1: "1. Pagkakakilanlan",
+    tab2: "2. Daloy ng Sistema",
+    tab3: "3. Tokenomics at Roadmap",
+    btnClose: "Isara",
+    c1: "<b>1. Pagkakakilanlan ng Proyekto:</b><br>Ang PAPUA-CHAIN ay isang Web3 Community Mining ecosystem sa BNB Smart Chain (BEP-20) na idinisenyo para sa patas na pamamahagi ng digital assets.<br><br><b>2. Sino ang Nasa Likod Nito:</b><br>Isang independent team ng developers at Indonesian crypto builders na gumagawa ng magaan na Web3 gateway sa smartphone nang walang monopolyo ng whales.<br><br><b>3. Pangunahing Misyon:</b><br>Magbigay ng patas na pagkakataon para makaipon ng daily points na magiging on-chain $PAPUA tokens sa TGE.",
+    c2: "<b>1. Accumulation Phase:</b> Magmina kada 12 oras at tapusin ang community tasks.<br><br><b>2. Conversion & Vesting (30%/70%):</b> 1,000 Points = 1 $PAPUA Token (30% agad magagamit, 70% sa loob ng 7 linggo).<br><br><b>3. Internal Utility:</b> Staking Vault (+5% / 7 araw) at 2x Burn Booster.<br><br><b>4. Validation (KYC):</b> Makakuha ng +100 Tokens at +50% permanenteng bilis.<br><br><b>5. TGE Distribution:</b> Pagbubukas ng withdrawal papunta sa BSC Web3 wallets.",
+    c3: "<b>💎 Tokenomics ($PAPUA BEP-20):</b><br>• Total Supply: 1,000,000,000 $PAPUA<br>• Community & Mining: 50% (500M)<br>• DEX Liquidity & Ecosystem: 25% (250M)<br>• Staking & KYC Rewards: 15% (150M)<br>• Development & Marketing: 10% (100M)<br><br><b>🗺️ Opisyal na Roadmap:</b><br>• <b>Phase 1:</b> Paglulunsad ng App/Telegram Bot, 30/70 Swap, at Staking.<br>• <b>Phase 2:</b> Pagbubukas ng KYC (+100 Tokens at +50% bilis) at audit.<br>• <b>Phase 3:</b> Pagbubukas ng TGE on-chain withdrawal at DEX liquidity."
+  }
+};
+    window._wpTab = 1;
+
+function setupWhitepaperModal() {
+  // 1. Tambahkan tombol Whitepaper di halaman Home (#p-home)
+  var homePnl = document.getElementById("p-home");
+  if (homePnl && !document.getElementById("btnOpenWpHome")) {
+    var btnHome = document.createElement("button");
+    btnHome.id = "btnOpenWpHome";
+    btnHome.type = "button";
+    btnHome.className = "btn";
+    btnHome.style.cssText = "margin-top:10px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #fde047;color:#fde047;font-size:13px;padding:11px;box-shadow:0 6px 18px rgba(0,0,0,.45);";
+    btnHome.onclick = function() { openWhitepaperModal(1); };
+    var firstCard = homePnl.querySelector(".card");
+    if (firstCard && firstCard.nextSibling) homePnl.insertBefore(btnHome, firstCard.nextSibling);
+    else homePnl.appendChild(btnHome);
+  }
+
+  // 2. Tambahkan juga item menu Whitepaper di dalam Modal Profil (#profMdl)
+  var profCard = document.querySelector("#profMdl .mcard");
+  if (profCard && !document.getElementById("btnOpenWpProf")) {
+    var mItem = document.createElement("button");
+    mItem.id = "btnOpenWpProf";
+    mItem.type = "button";
+    mItem.className = "mitem";
+    mItem.style.borderColor = "#fde047";
+    mItem.onclick = function() { closeProf(); openWhitepaperModal(1); };
+    mItem.innerHTML = `<span class="mitem-l" id="lblWpProf" style="color:#fde047"></span><span>›</span>`;
+    var closeBtn = profCard.querySelector(".btn");
+    if (closeBtn) profCard.insertBefore(mItem, closeBtn);
+    else profCard.appendChild(mItem);
+  }
+
+  // 3. Buat Modal Pop-up Whitepaper & About
+  if (!document.getElementById("wpAboutMdl")) {
+    var mdl = document.createElement("div");
+    mdl.id = "wpAboutMdl";
+    mdl.className = "mdl";
+    mdl.innerHTML = `
+      <div class="mcard" style="max-width:440px;text-align:left;border:2px solid #fde047;background:linear-gradient(160deg,#06182c,#0f172a)">
+        <div style="text-align:center;margin-bottom:10px">
+          <img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:2px solid #fde047;margin-bottom:4px">
+          <h3 id="wpMdlTitle" style="font-size:16px;color:#fde047;margin-bottom:2px"></h3>
+          <div id="wpMdlSub" style="font-size:11.5px;color:#38bdf8;font-weight:700"></div>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:10px">
+          <button type="button" id="wpTabBtn1" onclick="switchWpTab(1)" style="flex:1;padding:8px 4px;border-radius:10px;border:1px solid #fde047;font-size:11px;font-weight:800;cursor:pointer"></button>
+          <button type="button" id="wpTabBtn2" onclick="switchWpTab(2)" style="flex:1;padding:8px 4px;border-radius:10px;border:1px solid #fde047;font-size:11px;font-weight:800;cursor:pointer"></button>
+          <button type="button" id="wpTabBtn3" onclick="switchWpTab(3)" style="flex:1;padding:8px 4px;border-radius:10px;border:1px solid #fde047;font-size:11px;font-weight:800;cursor:pointer"></button>
+        </div>
+        <div id="wpContentBox" style="background:rgba(9,17,30,.92);border:1px solid rgba(253,224,71,.35);border-radius:12px;padding:13px;font-size:13px;line-height:1.65;color:#f1f5f9;max-height:52vh;overflow-y:auto"></div>
+        <button type="button" id="wpBtnClose" class="btn" style="margin-top:12px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-size:13px" onclick="document.getElementById('wpAboutMdl').style.display='none'"></button>
+      </div>
+    `;
+    document.body.appendChild(mdl);
+  }
+  updWhitepaperUI();
+}
+
+function openWhitepaperModal(tabIdx) {
+  setupWhitepaperModal();
+  switchWpTab(tabIdx || 1);
+  document.getElementById("wpAboutMdl").style.display = "flex";
+}
+
+function switchWpTab(idx) {
+  window._wpTab = idx;
+  updWhitepaperUI();
+}
+
+function updWhitepaperUI() {
+  var w = WP_ABOUT_I18N[curLang] || WP_ABOUT_I18N.en;
+  if (document.getElementById("btnOpenWpHome")) document.getElementById("btnOpenWpHome").innerText = w.btnOpen;
+  if (document.getElementById("lblWpProf")) document.getElementById("lblWpProf").innerText = w.btnOpen;
+  if (document.getElementById("wpMdlTitle")) document.getElementById("wpMdlTitle").innerText = w.mdlTitle;
+  if (document.getElementById("wpMdlSub")) document.getElementById("wpMdlSub").innerText = w.mdlSub;
+  if (document.getElementById("wpBtnClose")) document.getElementById("wpBtnClose").innerText = w.btnClose;
+
+  var tabs = [w.tab1, w.tab2, w.tab3];
+  for (var i = 1; i <= 3; i++) {
+    var b = document.getElementById("wpTabBtn" + i);
+    if (b) {
+      b.innerText = tabs[i - 1];
+      if (window._wpTab === i) {
+        b.style.background = "#fde047";
+        b.style.color = "#0f172a";
+      } else {
+        b.style.background = "#0f172a";
+        b.style.color = "#fde047";
+      }
+    }
+  }
+  var box = document.getElementById("wpContentBox");
+  if (box) {
+    box.innerHTML = (window._wpTab === 1) ? w.c1 : (window._wpTab === 2 ? w.c2 : w.c3);
+  }
+}
+
+const _prevSetLangWp = setLang;
+setLang = function(l) {
+  _prevSetLangWp(l);
+  updWhitepaperUI();
+};
+
+const _prevEnterDashWp = enterDash;
+enterDash = async function(nm, rc) {
+  await _prevEnterDashWp(nm, rc);
+  setupWhitepaperModal();
+};
+
+document.addEventListener("DOMContentLoaded", setupWhitepaperModal);
+          
   </script>
 </body>
 </html>
