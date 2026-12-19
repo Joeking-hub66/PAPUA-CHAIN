@@ -2086,26 +2086,6 @@ async function userSendOnChain() {
   btn.disabled = false;
   btn.innerText = "💸 Kirim Sekarang";
 }
-  let seed = await getDecryptedSeed();
-  if (seed) {
-    try {
-      let wallet = ethers.Wallet.fromPhrase(seed);
-      noBox.style.display = "none";
-      hasBox.style.display = "block";
-      document.getElementById("w3AddrTxt").innerText = wallet.address;
-      let words = seed.trim().split(/\s+/);
-      let grid = document.getElementById("w3SeedGrid");
-      grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
-      loadOnChainBalances();
-    } catch (err) {
-      noBox.style.display = "block";
-      hasBox.style.display = "none";
-    }
-  } else {
-    noBox.style.display = "block";
-    hasBox.style.display = "none";
-  }
-}
 function toggleImportBox() {
   let box = document.getElementById("w3ImportBox");
   box.style.display = box.style.display === "none" ? "block" : "none";
