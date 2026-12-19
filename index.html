@@ -2015,32 +2015,35 @@ async function getDecryptedSeed() {
   let hasBox = document.getElementById("w3HasWallet");
   if (!noBox || !hasBox) return;
   let stored = localStorage.getItem(getW3StorageKey()) || localStorage.getItem("p_w3_seed_" + (uEmail || "default")) || "";
-  if (!stored || typeof ethers === "undefined") {
+  if (!stored) {
     noBox.style.display = "block";
     hasBox.style.display = "none";
     return;
   }
+  noBox.style.display = "none";
+  hasBox.style.display = "block";
+  if (myWl && myWl.startsWith("0x")) {
+    if (document.getElementById("w3AddrTxt")) document.getElementById("w3AddrTxt").innerText = myWl;
+    if (document.getElementById("w3RcvAddrFull")) document.getElementById("w3RcvAddrFull").innerText = myWl;
+    if (document.getElementById("w3ScanLink")) document.getElementById("w3ScanLink").href = "https://bscscan" + ".com/address/" + myWl;
+  }
   let seed = await getDecryptedSeed();
   if (seed) {
-    try {
-      let wallet = ethers.Wallet.fromPhrase(seed);
-      noBox.style.display = "none";
-      hasBox.style.display = "block";
-      if (document.getElementById("w3AddrTxt")) document.getElementById("w3AddrTxt").innerText = wallet.address;
-      if (document.getElementById("w3RcvAddrFull")) document.getElementById("w3RcvAddrFull").innerText = wallet.address;
-      if (document.getElementById("w3ScanLink")) document.getElementById("w3ScanLink").href = "https://bscscan" + ".com/address/" + wallet.address;
-      let words = seed.trim().split(/\s+/);
-      let grid = document.getElementById("w3SeedGrid");
-      if (grid) grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
-      loadOnChainBalances();
-    } catch (err) {
-      console.error("W3 UI Err:", err);
-      noBox.style.display = "block";
-      hasBox.style.display = "none";
+    let words = seed.trim().split(/\s+/);
+    let grid = document.getElementById("w3SeedGrid");
+    if (grid) grid.innerHTML = words.map((w, idx) => `<div class="seed-word">${idx + 1}. ${w}</div>`).join("");
+    if (typeof ethers !== "undefined") {
+      try {
+        let wallet = ethers.Wallet.fromPhrase(seed);
+        if (document.getElementById("w3AddrTxt")) document.getElementById("w3AddrTxt").innerText = wallet.address;
+        if (document.getElementById("w3RcvAddrFull")) document.getElementById("w3RcvAddrFull").innerText = wallet.address;
+        if (document.getElementById("w3ScanLink")) document.getElementById("w3ScanLink").href = "https://bscscan" + ".com/address/" + wallet.address;
+      } catch (err) {}
     }
+    loadOnChainBalances();
   } else {
-    noBox.style.display = "block";
-    hasBox.style.display = "none";
+    let grid = document.getElementById("w3SeedGrid");
+    if (grid) grid.innerHTML = `<div style="grid-column:1/-1;font-size:11px;color:#fde047">Dompet terenkripsi. Klik tombol <b>🔑 Backup</b> atau refresh & masukkan password akun untuk membuka 12 kata.</div>`;
   }
 }
 function toggleW3Panel(type) {
