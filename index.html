@@ -3257,7 +3257,8 @@ async function doWithdrawToken() {
   if (amt > tokBal) {
     return showNotif(n.lowBalTitle, n.lowBalBody + tokBal.toFixed(4) + " $PAPUA.");
   }
-  if (!isAdminUser) activeAdWin = window.open(AD_LINK, "_blank");
+    window._curAdUrl = MONETAG_LINK;
+  if (!isAdminUser) activeAdWin = window.open(MONETAG_LINK, "_blank");
   if (!(await checkNetworkIntegrity())) {
     if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
     return;
@@ -3283,6 +3284,100 @@ async function doWithdrawToken() {
     btn.innerText = (KYC_RULES_I18N[curLang] || KYC_RULES_I18N.en).btnLock;
   });
     }
+    AD_LINK = "https://uplcm.com/4/12526575";
+ const MONETAG_LINK = "https://uplcm.com/4/12526575";
+const ADSTERRA_LINK = "https://asiafilm.org" + "/4/31c3dd1043d73d6e8d26e3cde66d54c6";
+
+function reopenSponsorAd() {
+  let targetUrl = window._curAdUrl || MONETAG_LINK;
+  activeAdWin = window.open(targetUrl, "_blank");
+}
+
+async function startMineNow() {
+  document.getElementById("adMdl").style.display = "none";
+  window._curAdUrl = MONETAG_LINK;
+  if (!isAdminUser) activeAdWin = window.open(window._curAdUrl, "_blank");
+  if (!(await checkNetworkIntegrity())) {
+    if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
+    return;
+  }
+  playAd10Sec(async () => {
+    try {
+      let user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
+      localStorage.removeItem("p_sent");
+      await loadUserData(user);
+      showNotif("Mining Dimulai!", "Cloud Mining 12 Jam aktif (+" + getCurrentMineRate().toFixed(4) + " $PAPUA/detik)!");
+    } catch (err) {
+      showNotif("Info Mining", err.message);
+    }
+  });
+}
+
+async function doAdTask() {
+  if (getAdTaskCountNow() >= 10) return showNotif("Tugas Selesai", "Batas harian 10/10 tugas iklan tercapai.");
+  closeProf();
+  window._curAdUrl = (Math.random() < 0.8) ? MONETAG_LINK : ADSTERRA_LINK;
+  if (!isAdminUser) activeAdWin = window.open(window._curAdUrl, "_blank");
+  if (!(await checkNetworkIntegrity())) {
+    if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
+    return;
+  }
+  playAd10Sec(async () => {
+    try {
+      let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 10 });
+      await loadUserData(user);
+      updAdTaskUI();
+      showNotif("Hadiah Diklaim!", "Tugas " + srvAdCnt + "/10 selesai! +10.0000 $PAPUA Point!");
+    } catch (err) {
+      showNotif("Info Tugas", err.message);
+    }
+  });
+}
+
+async function doSpin(isAdSpin) {
+  if (isSpinning) return;
+  let cyc = getSpinStateNow();
+  if (cyc.cnt >= 3) return updSpinUI();
+  if (isAdSpin && cyc.adCnt >= 3) return updSpinUI();
+  if (!isAdSpin && Date.now() < (lastSpin + 43200000)) return updSpinUI();
+  const runWheel = async () => {
+    try {
+      isSpinning = true;
+      let freeBtn = document.getElementById("spinFreeBtn");
+      let adBtn = document.getElementById("spinAdBtn");
+      freeBtn.disabled = true; adBtn.disabled = true;
+      document.getElementById("spinCd").innerText = "Spinning the wheel...";
+      let res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
+      let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+      let currentMod = wheelDeg % 360;
+      let delta = (targetAngle - currentMod + 360) % 360;
+      wheelDeg += 1800 + delta;
+      document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+      setTimeout(async () => {
+        isSpinning = false;
+        await loadUserData(res.user);
+        updSpinUI();
+        showNotif("Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
+      }, 3200);
+    } catch (err) {
+      isSpinning = false;
+      updSpinUI();
+      showNotif("Spin Info", err.message);
+    }
+  };
+  if (isAdSpin) {
+    window._curAdUrl = ADSTERRA_LINK;
+    if (!isAdminUser) activeAdWin = window.open(window._curAdUrl, "_blank");
+    if (!(await checkNetworkIntegrity())) {
+      if (activeAdWin && !activeAdWin.closed) activeAdWin.close();
+      return;
+    }
+    playAd10Sec(runWheel);
+  } else {
+    runWheel();
+  }
+                      }
+    
   </script>
 </body>
 </html>
