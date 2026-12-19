@@ -4765,12 +4765,15 @@ setInterval(applyPatchUpdates, 2000);
 })();
       </script>
   <script>
+window.srvAdDate = window.srvAdDate || "";
+window.srvAdCnt = window.srvAdCnt || 0;
+
 (function fixAdTaskCounterCompletely() {
   window.getAdTaskCountNow = function() {
     var utcToday = new Date().toISOString().slice(0, 10);
     var locToday = new Date().toLocaleDateString("en-CA");
-    if (srvAdDate === utcToday || srvAdDate === locToday) {
-      return parseInt(srvAdCnt) || 0;
+    if (window.srvAdDate === utcToday || window.srvAdDate === locToday) {
+      return parseInt(window.srvAdCnt) || 0;
     }
     return 0;
   };
@@ -4802,8 +4805,8 @@ setInterval(applyPatchUpdates, 2000);
     loadUserData = async function(u) {
       await _origLoadUser(u);
       if (u) {
-        if (typeof u.ad_task_count !== "undefined") srvAdCnt = parseInt(u.ad_task_count) || 0;
-        if (typeof u.ad_task_date !== "undefined") srvAdDate = u.ad_task_date || "";
+        if (typeof u.ad_task_count !== "undefined") window.srvAdCnt = parseInt(u.ad_task_count) || 0;
+        if (typeof u.ad_task_date !== "undefined") window.srvAdDate = u.ad_task_date || "";
         updAdTaskUI();
       }
     };
