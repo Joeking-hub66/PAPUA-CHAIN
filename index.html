@@ -4657,5 +4657,65 @@ function applyPatchUpdates() {
 document.addEventListener("DOMContentLoaded", applyPatchUpdates);
 setInterval(applyPatchUpdates, 2000);
   </script>
+  <script>
+(function setupAndroidHardwareBackButton() {
+  // Dorong state awal ke riwayat browser agar tombol Back HP tertangkap oleh aplikasi
+  history.pushState({ papuaApp: true, tab: "home" }, "", window.location.href);
+
+  // Setiap kali user berpindah tab menu (sw), catat ke history browser
+  if (typeof sw === "function") {
+    const _origSw = sw;
+    sw = function(tabName, el) {
+      _origSw(tabName, el);
+      if (tabName !== "home") {
+        history.pushState({ papuaApp: true, tab: tabName }, "", window.location.href);
+      }
+    };
+  }
+
+  let lastBackPress = 0;
+
+  window.addEventListener("popstate", function(event) {
+    // 1. Cek apakah ada Modal Pop-up yang sedang terbuka -> tutup modal dulu
+    var openModals = document.querySelectorAll(".mdl");
+    var closedAnyModal = false;
+    openModals.forEach(function(m) {
+      if (m.style.display === "flex" || m.style.display === "block") {
+        // Jangan tutup modal iklan yang sedang menghitung mundur 10/30 detik
+        if (m.id !== "watchAdMdl") {
+          m.style.display = "none";
+          closedAnyModal = true;
+        }
+      }
+    });
+
+    if (closedAnyModal) {
+      history.pushState({ papuaApp: true }, "", window.location.href);
+      return;
+    }
+
+    // 2. Cek apakah sedang tidak di halaman Home (#p-home) -> kembali ke Home
+    var homePanel = document.getElementById("p-home");
+    var isHomeActive = homePanel && (homePanel.classList.contains("act") || homePanel.style.display === "block");
+    if (!isHomeActive && typeof goHome === "function") {
+      goHome();
+      history.pushState({ papuaApp: true, tab: "home" }, "", window.location.href);
+      return;
+    }
+
+    // 3. Jika sudah di Home -> pengaman tekan 2x untuk keluar APK
+    var now = Date.now();
+    if (now - lastBackPress < 2000) {
+      // Izinkan keluar jika ditekan 2x dalam 2 detik
+      return;
+    }
+    lastBackPress = now;
+    history.pushState({ papuaApp: true, tab: "home" }, "", window.location.href);
+    if (typeof showTopCornerToast === "function") {
+      showTopCornerToast("⬅️ Tekan tombol Kembali sekali lagi untuk keluar", true);
+    }
+  });
+})();
+  </script>
 </body>
 </html>
