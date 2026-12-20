@@ -6338,5 +6338,156 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 3000);
 })();
 </script>
+  <script>
+(function updateCooldownTimers() {
+  const SPIN_COOLDOWN_MS = 7200000;   // 2 Jam (2 * 60 * 60 * 1000)
+  const AD_TASK_COOLDOWN_MS = 21600000; // 6 Jam (6 * 60 * 60 * 1000)
+
+  // 1. Update Label Teks di UI (Spin 2 Jam & Ad Task 6 Jam)
+  document.addEventListener("DOMContentLoaded", function() {
+    let spinTitle = document.getElementById("tSpinTitle");
+    if (spinTitle) spinTitle.innerText = "🎡 Lucky Wheel (Max 3x per 2 Hours!)";
+    
+    let spinSub = document.getElementById("tSpinSub");
+    if (spinSub) spinSub.innerText = "Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point! (3 Spins / 2h)";
+
+    let freeBtn = document.getElementById("spinFreeBtn");
+    if (freeBtn) freeBtn.innerText = "🎡 Free Spin (1x / 2h)";
+
+    let adBtn = document.getElementById("spinAdBtn");
+    if (adBtn) adBtn.innerText = "⚡ Extra Spin (Watch Ad • Max 3x/2h)";
+
+    let adTaskLbl = document.getElementById("tAdTask");
+    if (adTaskLbl) adTaskLbl.innerText = "Watch Ad Task (+20 $PAPUA • Reset 6h)";
+  });
+
+  // 2. Override Logika Siklus Lucky Spin (2 Jam)
+  window.getSpinStateNow = function() {
+    if (nowSrv() - srvSpinReset >= SPIN_COOLDOWN_MS) {
+      return { cnt: 0, adCnt: 0, ts: nowSrv() };
+    }
+    return { cnt: srvSpinCnt, adCnt: srvSpinAdCnt, ts: srvSpinReset };
+  };
+
+  window.updSpinUI = function() {
+    let cyc = getSpinStateNow();
+    let rem = Math.max(0, 3 - cyc.cnt);
+    let adRem = Math.max(0, 3 - cyc.adCnt);
+    let freeBtn = document.getElementById("spinFreeBtn");
+    let adBtn = document.getElementById("spinAdBtn");
+    let qEl = document.getElementById("spinQuota");
+    let txt = document.getElementById("spinCd");
+    if (!freeBtn || !adBtn || !txt) return;
+
+    if (qEl) qEl.innerText = "Remaining Spins (2h): " + rem + " / 3 | Ad Limit: " + adRem + " / 3";
+    
+    if (rem <= 0) {
+      freeBtn.disabled = true;
+      adBtn.disabled = true;
+      let minsLeft = Math.max(1, Math.ceil(((cyc.ts + SPIN_COOLDOWN_MS) - nowSrv()) / 60000));
+      txt.innerText = "Max 3 spins reached! Next cycle in ~" + minsLeft + " min(s).";
+      return;
+    }
+
+    let freeCd = (lastSpin + SPIN_COOLDOWN_MS) - nowSrv();
+    if (freeCd > 0) {
+      freeBtn.disabled = true;
+      let minsFree = Math.max(1, Math.ceil(freeCd / 60000));
+      txt.innerText = "Free spin used (" + minsFree + "m left). Use Extra Spin (" + rem + " left)!";
+    } else {
+      freeBtn.disabled = false;
+      txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
+    }
+    adBtn.disabled = (adRem <= 0 || rem <= 0);
+  };
+
+  // 3. Override Logika Siklus 10 Tugas Iklan (6 Jam)
+  window.getAdTaskCountNow = function() {
+    if (nowSrv() - srvAdReset >= AD_TASK_COOLDOWN_MS) {
+      return 0;
+    }
+    return parseInt(srvAdCnt) || 0;
+  };
+})();
+  </script>
+  <script>
+(function setupAutoPushAndPopupReminders() {
+  const SPIN_CD = 7200000;     // 2 Jam
+  const AD_TASK_CD = 21600000; // 6 Jam
+
+  // 1. Paksa aktifkan status notifikasi & minta izin sistem HP otomatis saat user berinteraksi
+  function autoEnableDeviceNotification() {
+    localStorage.setItem("p_notif", "1");
+    if (typeof updNotifUI === "function") updNotifUI();
+
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(function() {});
+    }
+  }
+
+  // Jalankan saat dashboard terbuka & saat user pertama kali mengetuk layar HP
+  document.addEventListener("DOMContentLoaded", autoEnableDeviceNotification);
+  document.addEventListener("click", function onceTap() {
+    autoEnableDeviceNotification();
+    document.removeEventListener("click", onceTap);
+  }, { once: true });
+
+  // 2. Fungsi pengirim Notifikasi HP + Pop-up Layar Otomatis
+  function triggerDualAlert(title, message, tagKey) {
+    // Kirim ke bar notifikasi HP (Service Worker / Notification API)
+    if (typeof sendPush === "function") {
+      sendPush(title, message, tagKey);
+    }
+    // Munculkan juga Pop-up langsung di layar aplikasi jika sedang dibuka
+    if (typeof showNotif === "function") {
+      let mdl = document.getElementById("ntfMdl");
+      let adMdl = document.getElementById("watchAdMdl");
+      // Jangan timpa pop-up jika user sedang menonton iklan 10 detik
+      if ((!mdl || mdl.style.display !== "flex") && (!adMdl || adMdl.style.display !== "flex")) {
+        showNotif(title, message);
+      }
+    }
+  }
+
+  // 3. Pengecekan Otomatis Jadwal Lucky Spin (2 Jam) & 10 Tugas Iklan (6 Jam)
+  function checkCycleRemindersNow() {
+    if (!uEmail) return;
+    let now = nowSrv();
+
+    // A. Cek Siklus Lucky Spin (Setiap 2 Jam)
+    let spinCycleId = Math.floor(now / SPIN_CD);
+    let lastNotifiedSpin = parseInt(localStorage.getItem("p_notif_spin_cyc")) || 0;
+    let cycSpin = (typeof getSpinStateNow === "function") ? getSpinStateNow() : { cnt: 0 };
+
+    if (cycSpin.cnt < 3 && spinCycleId > lastNotifiedSpin) {
+      localStorage.setItem("p_notif_spin_cyc", spinCycleId);
+      triggerDualAlert(
+        "🎡 Waktunya Lucky Spin!",
+        "Putaran gratis & hadiah hingga 250 $PAPUA Point sudah siap! Ayo putar sekarang.",
+        "papua-spin-ready-" + spinCycleId
+      );
+      return; // Tampilkan satu per satu agar tidak bertumpuk
+    }
+
+    // B. Cek Siklus 10 Tugas Iklan (Setiap 6 Jam)
+    let adCycleId = Math.floor(now / AD_TASK_CD);
+    let lastNotifiedAd = parseInt(localStorage.getItem("p_notif_ad_cyc")) || 0;
+    let adDone = (typeof getAdTaskCountNow === "function") ? getAdTaskCountNow() : 0;
+
+    if (adDone < 10 && adCycleId > lastNotifiedAd) {
+      localStorage.setItem("p_notif_ad_cyc", adCycleId);
+      triggerDualAlert(
+        "⚡ Tugas 10 Iklan Siap Dikerjakan!",
+        "Selesaikan 10 tugas iklan siklus 6 jam ini dan dapatkan total +200.0000 $PAPUA Point!",
+        "papua-ad-ready-" + adCycleId
+      );
+    }
+  }
+
+  // Cek 4 detik setelah masuk aplikasi, lalu cek rutin setiap 30 detik
+  setTimeout(checkCycleRemindersNow, 4000);
+  setInterval(checkCycleRemindersNow, 30000);
+})();
+  </script>
 </body>
 </html>
