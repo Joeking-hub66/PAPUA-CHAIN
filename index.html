@@ -2513,6 +2513,116 @@ setInterval(upd, 1000);
   }
   return true;
 };
+  // === 1. PULIHKAN FUNGSI YANG TERPOTONG (chkKyc, loadRank, loadAdmin, dll.) ===
+window.chkKyc = window.chkKyc || function() {
+  let hasWl = Boolean(myWl && myWl.startsWith("0x"));
+  let hasDays = st >= 30;
+  let hasRefs = refCnt >= 3;
+  let ready = hasWl && hasDays && hasRefs;
+  let doneCount = (hasWl ? 1 : 0) + (hasDays ? 1 : 0) + (hasRefs ? 1 : 0);
+  if (document.getElementById("kWl")) document.getElementById("kWl").innerHTML = hasWl ? '<span style="color:#10b981">Bound ✓</span>' : '<span style="color:#f87171">Required</span>';
+  if (document.getElementById("kSt")) document.getElementById("kSt").innerHTML = hasDays ? '<span style="color:#10b981">' + st + ' / 30 Days ✓</span>' : '<span style="color:#f87171">' + st + ' / 30 Days</span>';
+  if (document.getElementById("kRf")) document.getElementById("kRf").innerHTML = hasRefs ? '<span style="color:#10b981">' + refCnt + ' / 3 Friends ✓</span>' : '<span style="color:#f87171">' + refCnt + ' / 3 Friends</span>';
+  let btn = document.getElementById("kycBtn");
+  let bdg = document.getElementById("kBadge");
+  if (!btn || !bdg) return;
+  if (kycStatus === "approved") {
+    bdg.innerHTML = '<span style="color:#10b981">APPROVED ✓</span>';
+    btn.disabled = true; btn.innerText = "✅ KYC Approved";
+  } else if (kycStatus === "pending") {
+    bdg.innerHTML = '<span style="color:#fbbf24">Waiting Admin Approval</span>';
+    btn.disabled = true; btn.innerText = "⏳ Under Admin Review";
+  } else if (ready) {
+    bdg.innerHTML = '<span style="color:#10b981">Eligible (3/3 Ready)</span>';
+    btn.disabled = false; btn.innerText = "🚀 Submit KYC Application Now";
+  } else {
+    bdg.innerHTML = '<span style="color:#fbbf24">In Progress (' + doneCount + '/3)</span>';
+    btn.disabled = true; btn.innerText = "🔒 Complete Requirements (" + doneCount + "/3)";
+  }
+};
+
+window.subKyc = window.subKyc || async function() {
+  try {
+    let user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_kyc_status: "pending" });
+    await loadUserData(user);
+    showNotif("KYC Submitted!", "Your KYC application is awaiting Admin approval.");
+  } catch (err) { showNotif("Error", err.message); }
+};
+
+window.loadRank = window.loadRank || async function() {
+  let box = document.getElementById("rankList");
+  if (!box) return;
+  try {
+    let miners = await sbFetch("miners?select=name,balance,stake_amt,token_bal,vested_bal&limit=100");
+    if (Array.isArray(miners)) {
+      let ranked = miners.map(u => ({
+        name: u.name || "Miner",
+        score: (parseFloat(u.balance) || 0) + (((parseFloat(u.stake_amt) || 0) + (parseFloat(u.token_bal) || 0) + (parseFloat(u.vested_bal) || 0)) * 1000)
+      })).sort((a, b) => b.score - a.score).slice(0, 10);
+      box.innerHTML = ranked.map((u, i) => '<div class="rkrow"><div style="display:flex;align-items:center"><div class="lrank ' + (i < 3 ? 'r' + (i + 1) : '') + '">' + (i + 1) + '</div><b>' + u.name + '</b></div><div style="color:#38bdf8"><b>' + u.score.toFixed(4) + ' $PAPUA</b></div></div>').join("");
+    }
+  } catch (err) {}
+};
+
+window.loadOnChainFeed = window.loadOnChainFeed || async function() {
+  let feedBox = document.getElementById("onChainFeed");
+  if (!feedBox || typeof ethers === "undefined") return;
+  try {
+    let provider = new ethers.JsonRpcProvider(BSC_RPC);
+    let contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, provider);
+    let burned = parseFloat(ethers.formatUnits(await contract.balanceOf(DEAD_WALLET), await contract.decimals()));
+    feedBox.innerHTML = '<div class="kyc-card"><b>🔥 Total Burned (Dead Wallet):</b> <span style="color:#f87171;font-weight:800">' + burned.toFixed(4) + ' $PAPUA</span></div>';
+  } catch (err) {}
+};
+
+// === 2. PERBAIKI BANNER & IKLAN 10 DETIK (ADSTERRA + MONETAG) ===
+if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
+  let rnd = Date.now() + "_" + Math.floor(Math.random() * 999999);
+  document.documentElement.innerHTML =
+    '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+    '<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style>' +
+    '</head><body>' +
+    '<' + 'script>var atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":50,"width":320,"params":{"cb":"' + rnd + '"}};<' + '/script>' +
+    '<' + 'script type="text/javascript" data-cfasync="false" src="' + ADSTERRA_BANNER_JS + '?cb=' + rnd + '"><' + '/script>' +
+    '</body></html>';
+} else {
+  window.mountFreshRotatingBanner = function(containerEl, slotTag) {
+    if (!containerEl || isAdminUser) return;
+    let cb = Date.now() + "_" + Math.random().toString(36).substring(2, 8);
+    let hostUrl = "https://" + "joeking-hub66" + ".github.io/PAPUA-CHAIN/";
+    containerEl.innerHTML = "";
+    let ifr = document.createElement("iframe");
+    ifr.src = hostUrl + "?render_ad_slot=1&slot=" + encodeURIComponent(slotTag) + "&nocache=" + cb;
+    ifr.style.cssText = "width:320px;max-width:100%;height:50px;border:none;overflow:hidden;display:block;margin:0 auto;background:transparent;";
+    ifr.setAttribute("scrolling", "no");
+    containerEl.appendChild(ifr);
+  };
+
+  window.renderSafeTaskAdFrame = function() {
+    let wrap = document.getElementById("inAppAdFrameWrap");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+
+    let useMonetag = (Math.random() < 0.70);
+    let primaryUrl = useMonetag ? MONETAG_URL : ADSTERRA_DIRECT_URL;
+    let secondaryUrl = useMonetag ? ADSTERRA_DIRECT_URL : MONETAG_URL;
+
+    let bgIfr = document.createElement("iframe");
+    bgIfr.src = secondaryUrl;
+    bgIfr.style.cssText = "width:10px;height:10px;opacity:0.02;position:absolute;bottom:0;right:0;border:none;pointer-events:none;";
+    wrap.appendChild(bgIfr);
+
+    let mainIfr = document.createElement("iframe");
+    mainIfr.src = primaryUrl;
+    mainIfr.style.cssText = "width:100%;height:100%;border:none;background:#ffffff;position:relative;z-index:2;";
+    wrap.appendChild(mainIfr);
+  };
+
+  setTimeout(function() {
+    if (typeof rotateVisibleAdsNow === "function") rotateVisibleAdsNow();
+  }, 400);
+}
+  
 </script>
 </body>
 </html>
