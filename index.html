@@ -7068,5 +7068,57 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 800);
 })();
 </script>
+  <script>
+(function shieldWebViewFromHttpError() {
+  // 1. Amankan window.open agar URL rusak/iklan tidak melempar WebView ke http://error
+  var _origWinOpen = window.open;
+  window.open = function(url, target, features) {
+    try {
+      var u = String(url || "").trim();
+      if (!u || u === "about:blank" || u.indexOf("http://error") === 0) {
+        return null;
+      }
+      // Hanya izinkan http:// atau https://
+      if (u.indexOf("http://") !== 0 && u.indexOf("https://") !== 0) {
+        return null;
+      }
+      var res = _origWinOpen ? _origWinOpen.call(window, u, target || "_blank", features) : null;
+      if (!res) {
+        // Fallback aman via anchor klik jika WebView memblokir window.open
+        var a = document.createElement("a");
+        a.href = u;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() { a.remove(); }, 500);
+      }
+      return res;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  // 2. Blokir navigasi tak sengaja pada window.location ke URL non-HTTP / http://error
+  document.addEventListener("click", function(e) {
+    var link = e.target && e.target.closest ? e.target.closest("a") : null;
+    if (!link) return;
+    var href = (link.getAttribute("href") || "").trim();
+    if (!href || href === "#" || href.indexOf("javascript:") === 0) return;
+
+    if (href.indexOf("http://error") === 0 || (href.indexOf("http://") !== 0 && href.indexOf("https://") !== 0)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  // 3. Jika halaman WebView sempat nyangkut di http://error saat kembali (back), pulihkan otomatis
+  window.addEventListener("pageshow", function() {
+    if (window.location.href.indexOf("http://error") === 0) {
+      window.location.replace("https://" + "joeking-hub66" + ".github.io/PAPUA-CHAIN/");
+    }
+  });
+})();
+  </script>
 </body>
 </html>
