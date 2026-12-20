@@ -2543,61 +2543,22 @@ if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
     wrap.appendChild(mainIfr);
   };
 
-    window.checkNetworkIntegrity = function() {
-    return new Promise(function(resolve) {
-      if (isAdminUser) return resolve(true);
+      window.checkNetworkIntegrity = async function() {
+    if (isAdminUser) return true;
 
-      // 1. Cek CSS Bait (AdBlock Browser / Ekstensi)
-      let bait = document.createElement("div");
-      bait.className = "adsbox ad-banner pub_300x250 textads";
-      bait.style.cssText = "position:fixed;top:-999px;left:-999px;width:10px;height:10px;";
-      document.body.appendChild(bait);
-      let cssBlocked = (bait.offsetParent === null || bait.offsetHeight === 0);
-      document.body.removeChild(bait);
+    let bait = document.createElement("div");
+    bait.className = "adsbox ad-banner pub_300x250 textads";
+    bait.style.cssText = "position:fixed;top:-999px;left:-999px;width:10px;height:10px;";
+    document.body.appendChild(bait);
+    let cssBlocked = (bait.offsetParent === null || bait.offsetHeight === 0);
+    document.body.removeChild(bait);
 
-      if (cssBlocked) {
-        showNotif("AdBlock Detected", "Please disable AdBlock in your browser/app settings to run sponsor tasks.");
-        return resolve(false);
-      }
+    if (cssBlocked) {
+      showNotif("AdBlock Detected", "Please disable AdBlock in your browser/app settings to run sponsor tasks.");
+      return false;
+    }
 
-      // 2. Set window.atOptions wajib sebelum menguji invoke.js agar tidak error palsu
-      window.atOptions = {
-        key: ADSTERRA_KEY,
-        format: "iframe",
-        height: 50,
-        width: 320,
-        params: {}
-      };
-
-      let testScript = document.createElement("script");
-      let finished = false;
-      let timer = setTimeout(function() {
-        if (finished) return;
-        finished = true;
-        testScript.remove();
-        resolve(true);
-      }, 4000);
-
-      testScript.onload = function() {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        testScript.remove();
-        resolve(true);
-      };
-
-      testScript.onerror = function() {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        testScript.remove();
-        showNotif("AdBlock / Private DNS Detected", "Sponsor ads are blocked! Please turn off AdBlock or Private DNS first.");
-        resolve(false);
-      };
-
-      testScript.src = ADSTERRA_BANNER_JS;
-      document.head.appendChild(testScript);
-    });
+    return true;
   };
 </script>
 </body>
