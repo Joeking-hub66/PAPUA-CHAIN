@@ -6338,302 +6338,118 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 3000);
 })();
 </script>
-  <script>
-(function setupPapuaFingerprintLock() {
-  var BIO_ENABLED_KEY = "papua_bio_lock_enabled";
-  var BIO_CRED_ID_KEY = "papua_bio_cred_id";
-  var BIO_PIN_KEY = "papua_bio_backup_pin";
-  var isSessionUnlocked = false;
+<script>
+(function setupFingerprintWithFallbackPin() {
+  var BIO_ON_KEY = "papua_bio_fallback_on";
+  var BIO_CRED_KEY = "papua_bio_fallback_cred";
+  var BIO_PIN_KEY = "papua_bio_fallback_pin";
+  var isUnlocked = false;
+  var pendingResolve = null;
+  var pendingMode = "app";
 
   function bufToB64(buf) {
-    var bin = "";
-    var bytes = new Uint8Array(buf);
+    var bin = "", bytes = new Uint8Array(buf);
     for (var i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
   }
 
   function b64ToBuf(b64) {
-    var bin = atob(b64);
-    var bytes = new Uint8Array(bin.length);
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return bytes.buffer;
   }
 
-  async function registerDeviceFingerprint() {
-    if (!window.PublicKeyCredential || !navigator.credentials) {
-      return false;
-    }
-    try {
-      var challenge = new Uint8Array(32);
-      window.crypto.getRandomValues(challenge);
-      var userId = new Uint8Array(16);
-      window.crypto.getRandomValues(userId);
-
-      var cred = await navigator.credentials.create({
-        publicKey: {
-          challenge: challenge,
-          rp: { name: "PAPUA-CHAIN Wallet" },
-          user: {
-            id: userId,
-            name: (typeof uEmail !== "undefined" && uEmail) ? uEmail : "miner@papua-chain.app",
-            displayName: "PAPUA Miner"
-          },
-          pubKeyCredParams: [
-            { type: "public-key", alg: -7 },
-            { type: "public-key", alg: -257 }
-          ],
-          authenticatorSelection: {
-            authenticatorAttachment: "platform",
-            userVerification: "required"
-          },
-          timeout: 60000
-        }
-      });
-
-      if (cred && cred.rawId) {
-        localStorage.setItem(BIO_CRED_ID_KEY, bufToB64(cred.rawId));
-        return true;
+  // Dipanggil saat sidik jari berhasil (baik via Native Android maupun WebAuthn)
+  window.onNativeFingerprintSuccess = function() {
+    var ov = document.getElementById("papuaBioMainOverlay");
+    if (ov) ov.style.display = "none";
+    if (pendingMode === "action") {
+      if (typeof pendingResolve === "function") {
+        var fn = pendingResolve;
+        pendingResolve = null;
+        fn(true);
       }
-    } catch (e) {}
+    } else {
+      isUnlocked = true;
+    }
+  };
+
+  // Dipanggil saat sidik jari gagal/dibatalkan -> Munculkan saran buka dengan PIN 4-Digit
+  window.onNativeFingerprintFailed = function(errMsg) {
+    var st = document.getElementById("bioMainStatus");
+    if (st) {
+      st.innerHTML = "<span style='color:#f87171'>❌ " + (errMsg || "Sidik jari gagal/tidak terbaca.") + "</span><br><span style='color:#fde047'>Silakan buka menggunakan PIN 4-Digit di bawah:</span>";
+    }
+    var fbArea = document.getElementById("bioFallbackPinSection");
+    if (fbArea) fbArea.style.display = "block";
+  };
+
+  async function registerFingerprint() {
+    if (window.Android && typeof window.Android.registerFingerprint === "function") {
+      window.Android.registerFingerprint();
+      return true;
+    }
+    if (window.median && window.median.auth) return true;
+
+    if (window.PublicKeyCredential && navigator.credentials) {
+      try {
+        var challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        var uid = new Uint8Array(16);
+        window.crypto.getRandomValues(uid);
+
+        var cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: challenge,
+            rp: { name: "PAPUA-CHAIN" },
+            user: {
+              id: uid,
+              name: (typeof uEmail !== "undefined" && uEmail) ? uEmail : "user@papua-chain.app",
+              displayName: "PAPUA Miner"
+            },
+            pubKeyCredParams: [
+              { type: "public-key", alg: -7 },
+              { type: "public-key", alg: -257 }
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: "platform",
+              userVerification: "required"
+            },
+            timeout: 45000
+          }
+        });
+        if (cred && cred.rawId) {
+          localStorage.setItem(BIO_CRED_KEY, bufToB64(cred.rawId));
+          return true;
+        }
+      } catch (e) {}
+    }
     return false;
   }
 
-  window.verifyPapuaFingerprint = async function() {
-    var stEl = document.getElementById("bioLockStatus");
-    var savedCredId = localStorage.getItem(BIO_CRED_ID_KEY);
+  window.scanFingerprintFirst = async function() {
+    var st = document.getElementById("bioMainStatus");
+    if (st) st.innerHTML = "<span style='color:#38bdf8'>👆 Tempelkan jari Anda pada sensor sidik jari...</span>";
 
-    if (window.PublicKeyCredential && navigator.credentials && savedCredId) {
-      if (stEl) stEl.innerText = "👆 Tempelkan jari Anda pada sensor sidik jari...";
-      try {
-        var challenge = new Uint8Array(32);
-        window.crypto.getRandomValues(challenge);
-
-        var assertion = await navigator.credentials.get({
-          publicKey: {
-            challenge: challenge,
-            allowCredentials: [{
-              id: b64ToBuf(savedCredId),
-              type: "public-key",
-              transports: ["internal"]
-            }],
-            userVerification: "required",
-            timeout: 60000
-          }
-        });
-
-        if (assertion) {
-          unlockPapuaScreen();
-          return;
+    // 1. Jembatan Native Android APK
+    if (window.Android && typeof window.Android.authenticateFingerprint === "function") {
+      window.Android.authenticateFingerprint();
+      return;
+    }
+    // 2. Jembatan Median / GoNative
+    if (window.median && window.median.auth && typeof window.median.auth.authenticate === "function") {
+      window.median.auth.authenticate({
+        callback: function(res) {
+          if (res && res.success) window.onNativeFingerprintSuccess();
+          else window.onNativeFingerprintFailed("Verifikasi sidik jari dibatalkan.");
         }
-      } catch (err) {
-        if (stEl) {
-          stEl.innerHTML = "<span style='color:#f87171'>Verifikasi dibatalkan atau gagal. Ketuk ikon sidik jari atau masukkan PIN cadangan.</span>";
-        }
-        return;
-      }
-    } else {
-      if (stEl) {
-        stEl.innerHTML = "<span style='color:#fde047'>Sensor biometrik WebView tidak tersedia — silakan masukkan PIN 4-digit Anda.</span>";
-      }
-    }
-  };
-
-  window.verifyPapuaBackupPin = function() {
-    var inp = document.getElementById("bioPinInput");
-    var stEl = document.getElementById("bioLockStatus");
-    var savedPin = localStorage.getItem(BIO_PIN_KEY) || "";
-    if (!inp) return;
-
-    if (inp.value.trim() === savedPin) {
-      inp.value = "";
-      unlockPapuaScreen();
-    } else {
-      if (stEl) stEl.innerHTML = "<span style='color:#f87171'>❌ PIN salah! Coba lagi.</span>";
-    }
-  };
-
-  function unlockPapuaScreen() {
-    isSessionUnlocked = true;
-    var ov = document.getElementById("papuaBioLockOverlay");
-    if (ov) ov.style.display = "none";
-  }
-            function showFingerprintLockOverlay() {
-    if (isSessionUnlocked) return;
-    if (localStorage.getItem(BIO_ENABLED_KEY) !== "1") return;
-    if (!localStorage.getItem("p_em")) return;
-
-    var ov = document.getElementById("papuaBioLockOverlay");
-    if (!ov) {
-      ov = document.createElement("div");
-      ov.id = "papuaBioLockOverlay";
-      ov.style.cssText = "position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at top,#1e3a8a,#09111e 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;";
-      ov.innerHTML =
-        '<div style="width:74px;height:74px;border-radius:50%;background:rgba(56,189,248,.15);border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 0 25px rgba(56,189,248,.4);cursor:pointer" onclick="verifyPapuaFingerprint()">' +
-        '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>' +
-        '<path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>' +
-        '<path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>' +
-        '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>' +
-        '<path d="M8.65 22c.21-.66.45-1.32.57-2"/>' +
-        '<path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>' +
-        '<path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/>' +
-        '<path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>' +
-        '</svg></div>' +
-        '<h2 style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:4px">PAPUA-CHAIN Terkunci</h2>' +
-        '<p style="font-size:12px;color:#cbd5e1;max-width:280px;margin-bottom:14px">Gunakan <b>Sidik Jari (Fingerprint)</b> atau PIN keamanan Anda untuk masuk ke aplikasi.</p>' +
-        '<div id="bioLockStatus" style="font-size:11.5px;color:#38bdf8;font-weight:700;min-height:18px;margin-bottom:14px">👆 Ketuk ikon sidik jari untuk memindai</div>' +
-        '<button type="button" onclick="verifyPapuaFingerprint()" style="width:100%;max-width:260px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:14px;box-shadow:0 6px 18px rgba(37,99,235,.4)">👆 Pindai Sidik Jari Sekarang</button>' +
-        '<div style="width:100%;max-width:260px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px">' +
-        '<div style="font-size:10.5px;color:#94a3b8;margin-bottom:6px">Atau masukkan PIN 4-Digit Cadangan:</div>' +
-        '<div style="display:flex;gap:6px">' +
-        '<input id="bioPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="flex:1;text-align:center;letter-spacing:6px;font-size:16px;font-weight:900;padding:8px;border-radius:10px;border:1.5px solid #38bdf8;background:#0f172a;color:#fff">' +
-        '<button type="button" onclick="verifyPapuaBackupPin()" style="padding:8px 14px;border-radius:10px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer">Buka</button>' +
-        '</div></div>';
-      document.body.appendChild(ov);
-    }
-
-    ov.style.display = "flex";
-    setTimeout(function() {
-      verifyPapuaFingerprint();
-    }, 350);
-  }
-
-  window.togglePapuaFingerprintSetting = async function() {
-    var isOn = localStorage.getItem(BIO_ENABLED_KEY) === "1";
-    if (isOn) {
-      localStorage.removeItem(BIO_ENABLED_KEY);
-      localStorage.removeItem(BIO_CRED_ID_KEY);
-      localStorage.removeItem(BIO_PIN_KEY);
-      updateBioSettingButton();
-      if (typeof showNotif === "function") {
-        showNotif("Sidik Jari Dinonaktifkan", "Kunci sidik jari saat membuka aplikasi telah dimatikan.");
-      }
+      });
       return;
     }
 
-    var pin = prompt("Buat PIN 4-digit cadangan (digunakan jika sensor sidik jari tidak terbaca):");
-    if (!pin || !/^\d{4}$/.test(pin.trim())) {
-      if (typeof showNotif === "function") {
-        showNotif("PIN Tidak Valid", "Wajib masukkan tepat 4 angka (contoh: 1234) sebagai PIN cadangan.");
-      }
-      return;
-    }
-
-    localStorage.setItem(BIO_PIN_KEY, pin.trim());
-    var bioOk = await registerDeviceFingerprint();
-    localStorage.setItem(BIO_ENABLED_KEY, "1");
-    isSessionUnlocked = true;
-    updateBioSettingButton();
-
-    if (typeof showNotif === "function") {
-      showNotif(
-        "👆 Kunci Sidik Jari Aktif!",
-        bioOk
-          ? "Sidik jari perangkat & PIN 4-digit berhasil didaftarkan untuk membuka APK!"
-          : "Kunci PIN 4-digit aktif! (Sensor biometrik WebView akan otomatis menyesuaikan perangkat Anda)."
-      );
-    }
-  };
-
-  function updateBioSettingButton() {
-    var btn = document.getElementById("btnToggleBioLock");
-    if (!btn) return;
-    var isOn = localStorage.getItem(BIO_ENABLED_KEY) === "1";
-    btn.innerText = isOn ? "NONAKTIFKAN" : "AKTIFKAN";
-    btn.style.background = isOn ? "#dc2626" : "#10b981";
-  }
-
-  function injectBioSettingIntoProfile() {
-    var profCard = document.querySelector("#profMdl .mcard");
-    if (!profCard || document.getElementById("bioSettingRow")) return;
-
-    var row = document.createElement("div");
-    row.id = "bioSettingRow";
-    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,.85);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left;";
-    row.innerHTML =
-      '<div><b style="font-size:12px;color:#fde047">👆 Kunci Sidik Jari (Fingerprint)</b><br>' +
-      '<span style="font-size:10px;color:#cbd5e1">Minta sidik jari / PIN setiap membuka APK</span></div>' +
-      '<button id="btnToggleBioLock" type="button" onclick="togglePapuaFingerprintSetting()" style="padding:7px 12px;border-radius:8px;border:none;background:#10b981;color:#fff;font-size:11px;font-weight:800;cursor:pointer">AKTIFKAN</button>';
-
-    var closeBtn = profCard.querySelector("button:last-child");
-    if (closeBtn) profCard.insertBefore(row, closeBtn);
-    else profCard.appendChild(row);
-    updateBioSettingButton();
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    injectBioSettingIntoProfile();
-    showFingerprintLockOverlay();
-  });
-
-  setInterval(injectBioSettingIntoProfile, 2000);
-})();
-</script>
-  <script>
-(function extendFingerprintToSensitiveActions() {
-  var BIO_ENABLED_KEY = "papua_bio_lock_enabled";
-  var BIO_CRED_ID_KEY = "papua_bio_cred_id";
-  var BIO_PIN_KEY = "papua_bio_backup_pin";
-  var pendingBioResolve = null;
-
-  function b64ToBuf(b64) {
-    var bin = atob(b64);
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return bytes.buffer;
-  }
-
-  // Fungsi verifikasi sidik jari / PIN khusus untuk konfirmasi transaksi & seed phrase
-  window.requireActionFingerprint = function(actionTitle) {
-    return new Promise(async function(resolve) {
-      if (localStorage.getItem(BIO_ENABLED_KEY) !== "1") {
-        resolve(true);
-        return;
-      }
-
-      var mdl = document.getElementById("bioActionVerifyMdl");
-      if (!mdl) {
-        mdl = document.createElement("div");
-        mdl.id = "bioActionVerifyMdl";
-        mdl.className = "mdl";
-        mdl.style.zIndex = "999999";
-        mdl.innerHTML =
-          '<div class="mcard" style="max-width:340px;text-align:center">' +
-          '<div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:rgba(56,189,248,.15);border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center">' +
-          '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>' +
-          '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>' +
-          '</svg></div>' +
-          '<h3 id="bioActTitle" style="font-size:15px;color:#fde047;margin-bottom:4px">Verifikasi Keamanan</h3>' +
-          '<p style="font-size:11px;color:#cbd5e1;margin-bottom:10px">Konfirmasi identitas Anda dengan <b>Sidik Jari</b> atau <b>PIN 4-Digit</b> sebelum melanjutkan.</p>' +
-          '<div id="bioActStatus" style="font-size:11px;color:#38bdf8;font-weight:700;min-height:16px;margin-bottom:10px"></div>' +
-          '<button type="button" class="btn" style="margin-top:0;margin-bottom:10px" onclick="triggerActionBioScan()">👆 Pindai Sidik Jari</button>' +
-          '<div style="display:flex;gap:6px;margin-bottom:8px">' +
-          '<input id="bioActPinInp" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4-Digit" style="flex:1;text-align:center;letter-spacing:4px;font-weight:800">' +
-          '<button type="button" onclick="confirmActionPin()" style="padding:8px 14px;border-radius:10px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer">OK</button>' +
-          '</div>' +
-          '<button type="button" class="btn" style="margin-top:0;background:#334155" onclick="cancelActionBio()">Batal</button>' +
-          '</div>';
-        document.body.appendChild(mdl);
-      }
-
-      document.getElementById("bioActTitle").innerText = "🔒 " + (actionTitle || "Verifikasi Keamanan");
-      document.getElementById("bioActStatus").innerText = "Menunggu verifikasi...";
-      document.getElementById("bioActPinInp").value = "";
-      mdl.style.display = "flex";
-      pendingBioResolve = resolve;
-
-      setTimeout(function() {
-        window.triggerActionBioScan();
-      }, 250);
-    });
-  };
-
-  window.triggerActionBioScan = async function() {
-    var stEl = document.getElementById("bioActStatus");
-    var savedCredId = localStorage.getItem(BIO_CRED_ID_KEY);
-    if (window.PublicKeyCredential && navigator.credentials && savedCredId) {
-      if (stEl) stEl.innerText = "👆 Tempelkan jari ke sensor...";
+    // 3. Jalur WebAuthn Browser / WebView
+    var savedId = localStorage.getItem(BIO_CRED_KEY);
+    if (window.PublicKeyCredential && navigator.credentials && savedId) {
       try {
         var challenge = new Uint8Array(32);
         window.crypto.getRandomValues(challenge);
@@ -6641,7 +6457,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
           publicKey: {
             challenge: challenge,
             allowCredentials: [{
-              id: b64ToBuf(savedCredId),
+              id: b64ToBuf(savedId),
               type: "public-key",
               transports: ["internal"]
             }],
@@ -6650,84 +6466,186 @@ window.srvAdCnt = window.srvAdCnt || 0;
           }
         });
         if (assertion) {
-          finishActionBio(true);
+          window.onNativeFingerprintSuccess();
           return;
         }
-      } catch (e) {
-        if (stEl) stEl.innerHTML = "<span style='color:#f87171'>Gagal/Dibatalkan. Gunakan PIN 4-Digit di bawah.</span>";
+      } catch (err) {
+        window.onNativeFingerprintFailed("Sidik jari gagal atau dibatalkan.");
+        return;
       }
-    } else {
-      if (stEl) stEl.innerHTML = "<span style='color:#fde047'>Masukkan PIN 4-Digit Anda untuk melanjutkan:</span>";
     }
-  };
 
-  window.confirmActionPin = function() {
-    var val = (document.getElementById("bioActPinInp")?.value || "").trim();
+    // Jika sensor tidak tersedia di WebView -> Otomatis sarankan PIN 4-Digit
+    window.onNativeFingerprintFailed("Sensor sidik jari tidak tersedia di perangkat ini.");
+  };
+    window.verifyFallback4Pin = function() {
+    var inp = document.getElementById("bioFallbackPinInput");
+    var st = document.getElementById("bioMainStatus");
     var savedPin = localStorage.getItem(BIO_PIN_KEY) || "";
-    var stEl = document.getElementById("bioActStatus");
-    if (val === savedPin) {
-      finishActionBio(true);
+    if (!inp) return;
+
+    if (inp.value.trim() === savedPin) {
+      inp.value = "";
+      window.onNativeFingerprintSuccess();
     } else {
-      if (stEl) stEl.innerHTML = "<span style='color:#f87171'>❌ PIN salah!</span>";
+      if (st) {
+        st.innerHTML = "<span style='color:#f87171'>❌ PIN 4-Digit salah! Silakan periksa kembali.</span>";
+      }
     }
   };
 
-  window.cancelActionBio = function() {
-    finishActionBio(false);
-  };
-
-  function finishActionBio(isOk) {
-    var mdl = document.getElementById("bioActionVerifyMdl");
-    if (mdl) mdl.style.display = "none";
-    if (typeof pendingBioResolve === "function") {
-      var fn = pendingBioResolve;
-      pendingBioResolve = null;
-      fn(isOk);
+  function openBioOverlay(mode, titleText) {
+    pendingMode = mode;
+    var ov = document.getElementById("papuaBioMainOverlay");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "papuaBioMainOverlay";
+      ov.style.cssText = "position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at top,#1e3a8a,#09111e 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;";
+      document.body.appendChild(ov);
     }
+
+    var isAct = mode === "action";
+    ov.innerHTML =
+      '<div onclick="scanFingerprintFirst()" style="width:84px;height:84px;border-radius:50%;background:rgba(56,189,248,.16);border:2.5px solid #38bdf8;display:flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:0 0 28px rgba(56,189,248,.45);cursor:pointer">' +
+      '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>' +
+      '<path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>' +
+      '<path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>' +
+      '<path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>' +
+      '</svg></div>' +
+      '<h2 style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:6px">' + (isAct ? titleText : "PAPUA-CHAIN Terkunci") + '</h2>' +
+      '<p style="font-size:12px;color:#cbd5e1;max-width:275px;margin-bottom:14px">Sentuh sensor <b>Sidik Jari (Fingerprint)</b> pada HP Anda untuk melanjutkan.</p>' +
+      '<div id="bioMainStatus" style="font-size:11.5px;color:#38bdf8;font-weight:700;min-height:20px;margin-bottom:16px">👆 Memanggil sensor sidik jari...</div>' +
+      '<button type="button" onclick="scanFingerprintFirst()" style="width:100%;max-width:260px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,.4)">👆 Pindai Sidik Jari</button>' +
+
+      '<!-- Bagian PIN 4-Digit: TERSEMBUNYI di awal, otomatis muncul HANYA jika sidik jari gagal -->' +
+      '<div id="bioFallbackPinSection" style="display:none;width:100%;max-width:260px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)">' +
+      '<div style="font-size:11px;color:#fde047;font-weight:700;margin-bottom:8px">🔑 Buka dengan PIN 4-Digit Cadangan:</div>' +
+      '<div style="display:flex;gap:6px">' +
+      '<input id="bioFallbackPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="flex:1;text-align:center;letter-spacing:6px;font-size:17px;font-weight:900;padding:9px;border-radius:10px;border:1.5px solid #fde047;background:#0f172a;color:#fff">' +
+      '<button type="button" onclick="verifyFallback4Pin()" style="padding:9px 16px;border-radius:10px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer">Buka</button>' +
+      '</div></div>' +
+
+      (isAct ? '<button type="button" onclick="cancelBioAction()" style="width:100%;max-width:260px;margin-top:12px;padding:10px;border-radius:12px;border:none;background:#334155;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer">Batal</button>' : '');
+
+    ov.style.display = "flex";
+    setTimeout(window.scanFingerprintFirst, 300);
   }
 
-  // 1. Kunci pembukaan 12 Kata Pemulihan (Backup Seed Phrase)
+  window.cancelBioAction = function() {
+    var ov = document.getElementById("papuaBioMainOverlay");
+    if (ov) ov.style.display = "none";
+    if (typeof pendingResolve === "function") {
+      var fn = pendingResolve;
+      pendingResolve = null;
+      fn(false);
+    }
+  };
+
+  window.toggleBioWithFallbackPin = async function() {
+    if (localStorage.getItem(BIO_ON_KEY) === "1") {
+      localStorage.removeItem(BIO_ON_KEY);
+      localStorage.removeItem(BIO_CRED_KEY);
+      localStorage.removeItem(BIO_PIN_KEY);
+      refreshBioBtn();
+      if (typeof showNotif === "function") showNotif("Kunci Dimatikan", "Kunci sidik jari & PIN telah dinonaktifkan.");
+      return;
+    }
+
+    var pin = prompt("Buat PIN 4-Digit cadangan (akan disarankan otomatis jika sidik jari gagal):");
+    if (!pin || !/^\d{4}$/.test(pin.trim())) {
+      if (typeof showNotif === "function") {
+        showNotif("PIN Tidak Valid", "Masukkan tepat 4 angka (contoh: 1234) sebagai cadangan jika sidik jari gagal.");
+      }
+      return;
+    }
+
+    localStorage.setItem(BIO_PIN_KEY, pin.trim());
+    var bioOk = await registerFingerprint();
+    localStorage.setItem(BIO_ON_KEY, "1");
+    isUnlocked = true;
+    refreshBioBtn();
+
+    if (typeof showNotif === "function") {
+      showNotif(
+        "👆 Kunci Sidik Jari Aktif!",
+        bioOk
+          ? "Sidik jari aktif! Jika gagal terbaca, sistem otomatis menyarankan PIN 4-Digit Anda."
+          : "Kunci keamanan aktif! Sistem akan mencoba sidik jari terlebih dahulu, lalu menyarankan PIN 4-Digit jika gagal."
+      );
+    }
+  };
+
+  function refreshBioBtn() {
+    var btn = document.getElementById("btnToggleBioLock");
+    if (!btn) return;
+    var isOn = localStorage.getItem(BIO_ON_KEY) === "1";
+    btn.innerText = isOn ? "NONAKTIFKAN" : "AKTIFKAN";
+    btn.style.background = isOn ? "#dc2626" : "#10b981";
+  }
+
+  function injectBioRowProfile() {
+    var profCard = document.querySelector("#profMdl .mcard");
+    if (!profCard || document.getElementById("bioSettingRow")) return;
+
+    var row = document.createElement("div");
+    row.id = "bioSettingRow";
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,.85);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left;";
+    row.innerHTML =
+      '<div><b style="font-size:12px;color:#fde047">👆 Kunci Sidik Jari (Fingerprint)</b><br>' +
+      '<span style="font-size:10px;color:#cbd5e1">Utama sidik jari (PIN 4-digit muncul jika gagal)</span></div>' +
+      '<button id="btnToggleBioLock" type="button" onclick="toggleBioWithFallbackPin()" style="padding:7px 12px;border-radius:8px;border:none;background:#10b981;color:#fff;font-size:11px;font-weight:800;cursor:pointer">AKTIFKAN</button>';
+
+    var closeBtn = profCard.querySelector("button:last-child");
+    if (closeBtn) profCard.insertBefore(row, closeBtn);
+    else profCard.appendChild(row);
+    refreshBioBtn();
+  }
+
+  window.requireBioCheck = function(title) {
+    return new Promise(function(resolve) {
+      if (localStorage.getItem(BIO_ON_KEY) !== "1") {
+        resolve(true);
+        return;
+      }
+      pendingResolve = resolve;
+      openBioOverlay("action", title);
+    });
+  };
+
   setTimeout(function() {
     if (typeof window.revealSeed === "function") {
-      var _origRevealSeed = window.revealSeed;
+      var _origRev = window.revealSeed;
       window.revealSeed = async function() {
-        var ok = await window.requireActionFingerprint("Buka 12 Kata Pemulihan (Seed Phrase)");
-        if (!ok) return;
-        return await _origRevealSeed();
+        if (!(await window.requireBioCheck("👆 Verifikasi: Buka Seed Phrase"))) return;
+        return await _origRev();
       };
     }
-
-    // 2. Kunci pengiriman aset di menu Send ($PAPUA Point & $PAPUA Token 0x)
     if (typeof window.sendP2P === "function") {
-      var _origSendP2P = window.sendP2P;
+      var _origSnd = window.sendP2P;
       window.sendP2P = async function() {
-        var ok = await window.requireActionFingerprint("Konfirmasi Pengiriman Aset");
-        if (!ok) return;
-        return await _origSendP2P();
+        if (!(await window.requireBioCheck("👆 Verifikasi: Kirim Aset"))) return;
+        return await _origSnd();
       };
     }
-
-    // 3. Kunci pembelian VIP Miner Pass On-Chain
     if (typeof window.buyVipOnChain === "function") {
-      var _origBuyVip = window.buyVipOnChain;
+      var _origVip = window.buyVipOnChain;
       window.buyVipOnChain = async function(tier, currency, amount) {
-        var ok = await window.requireActionFingerprint("Konfirmasi Pembayaran VIP " + tier.toUpperCase());
-        if (!ok) return;
-        return await _origBuyVip(tier, currency, amount);
-      };
-    }
-
-    // 4. Kunci Klaim / Withdraw USDT Reward
-    if (typeof window.claimUsdtReward === "function") {
-      var _origClaimUsdt = window.claimUsdtReward;
-      window.claimUsdtReward = async function() {
-        var ok = await window.requireActionFingerprint("Konfirmasi Klaim USDT");
-        if (!ok) return;
-        return await _origClaimUsdt();
+        if (!(await window.requireBioCheck("👆 Verifikasi: Beli VIP Pass"))) return;
+        return await _origVip(tier, currency, amount);
       };
     }
   }, 1200);
+
+  document.addEventListener("DOMContentLoaded", function() {
+    injectBioRowProfile();
+    if (!isUnlocked && localStorage.getItem(BIO_ON_KEY) === "1" && localStorage.getItem("p_em")) {
+      openBioOverlay("app", "");
+    }
+  });
+  setInterval(injectBioRowProfile, 2000);
 })();
-  </script>
+</script>
+  
 </body>
 </html>
