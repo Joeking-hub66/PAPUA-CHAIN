@@ -6338,48 +6338,70 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 3000);
 })();
 </script>
-  <style id="interlinkCleanFix">
-  /* 1. Rapikan tombol ganti tema agar mungil & tidak merusak header */
-  #interlinkThemeToggleBtn {
-    padding: 4px 8px !important;
-    font-size: 10px !important;
-    border-radius: 12px !important;
-    position: fixed !important;
-    top: 10px !important;
-    right: 10px !important;
-    z-index: 9999 !important;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25) !important;
+  <style id="papuaCleanThemeAndFullBg">
+  /* 1. Tombol Ganti Tema Mungil di Pojok Kanan Atas */
+  #papuaThemeBtn {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 9999;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1.5px solid #fde047;
+    background: rgba(15, 23, 42, 0.92);
+    color: #fde047;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  body.theme-light #papuaThemeBtn {
+    background: #ffffff;
+    color: #1d4ed8;
+    border-color: #1d4ed8;
   }
 
   /* =========================================================================
-     2. MODE TERANG PUTIH-BIRU ELEGAN (BERSIH, SERAGAM & KONTRAS TINGGI)
+     2. BACKGROUND KOIN EMAS PAPUA PENUH DARI ATAS SAMPAI BADAN BAWAH
      ========================================================================= */
-  body.theme-light::before {
+  html, body {
+    min-height: 100vh !important;
+    background-repeat: no-repeat !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+  }
+
+  /* Lapisan redup lembut pada badan bawah agar koin tetap terlihat tapi tulisan jelas */
+  body.theme-dark::after {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, rgba(241, 245, 249, 0.88) 0%, rgba(224, 242, 254, 0.92) 55%, rgba(248, 250, 252, 0.96) 100%) !important;
-    backdrop-filter: blur(2px);
+    background: linear-gradient(180deg, rgba(6, 13, 28, 0.35) 0%, rgba(9, 17, 34, 0.72) 45%, rgba(9, 17, 34, 0.85) 100%);
     pointer-events: none;
   }
 
-  /* Kartu Saldo Utama Beranda: Biru Royal Elegan seperti Interlink */
-  body.theme-light .bal-box,
-  body.theme-light .hero-card,
-  body.theme-light #p-airdrop > div:first-child {
-    background: linear-gradient(135deg, #1e40af 0%, #0284c7 65%, #0369a1 100%) !important;
-    border: 1.5px solid #93c5fd !important;
-    color: #ffffff !important;
-    box-shadow: 0 12px 28px rgba(30, 64, 175, 0.25) !important;
+  body.theme-light::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(241, 245, 249, 0.82) 45%, rgba(241, 245, 249, 0.90) 100%);
+    pointer-events: none;
   }
 
-  body.theme-light .bal-box *,
-  body.theme-light #p-airdrop > div:first-child * {
-    color: #ffffff !important;
+  /* =========================================================================
+     3. MODE TERANG: HURUF HITAM PEKAT, BIRU UNTUK LABEL, MERAH UNTUK PERINGATAN
+     (Mode Gelap tidak disentuh sama sekali agar tetap 100% asli)
+     ========================================================================= */
+  body.theme-light {
+    color: #0f172a !important;
   }
 
-  /* Ubah SEMUA kotak gelap (Active Miners, Absen Harian, Kartu Sub-Menu) menjadi Putih Bersih */
+  /* Semua kotak kartu di Beranda & Sub-Menu menjadi putih bersih */
+  body.theme-light .hdr,
   body.theme-light .card,
   body.theme-light .abox,
   body.theme-light .w3-box,
@@ -6387,180 +6409,172 @@ window.srvAdCnt = window.srvAdCnt || 0;
   body.theme-light .ad-slot,
   body.theme-light .mcard,
   body.theme-light .auth-box,
-  body.theme-light .stat-box,
-  body.theme-light .checkin-box,
-  body.theme-light .pnl > div,
-  body.theme-light .pnl.subpage > div,
+  body.theme-light .txrow,
+  body.theme-light .rkrow,
   body.theme-light #vipPassWalletCard,
   body.theme-light #ruleBox_p-receive,
   body.theme-light #ruleBox_p-send,
-  body.theme-light .txrow,
-  body.theme-light .rkrow {
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 1.5px solid #bfdbfe !important;
-    color: #0f172a !important;
-    box-shadow: 0 6px 18px rgba(30, 58, 138, 0.08) !important;
-  }
-
-  /* Jangan timpa kartu saldo utama yang sudah biru */
-  body.theme-light #p-airdrop > div:first-child {
-    background: linear-gradient(135deg, #1e40af 0%, #0284c7 65%, #0369a1 100%) !important;
-    color: #ffffff !important;
-  }
-
-  /* Perbaiki Kotak Ikon Menu (Dompet, Terima, Kirim, Staking, dll) agar tidak hitam! */
-  body.theme-light .grid-menu button,
-  body.theme-light .grid-menu .ico,
-  body.theme-light .g-ico,
-  body.theme-light .m-ico,
-  body.theme-light [class*="grid"] > div > div:first-child {
-    background: linear-gradient(145deg, #eff6ff, #dbeafe) !important;
-    border: 1.5px solid #93c5fd !important;
-    color: #1d4ed8 !important;
-    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.12) !important;
-  }
-
-  body.theme-light .grid-menu svg,
-  body.theme-light .g-ico svg,
-  body.theme-light .m-ico svg,
-  body.theme-light [class*="grid"] svg {
-    stroke: #1d4ed8 !important;
-    color: #1d4ed8 !important;
-  }
-
-  /* Kotak Hari Absen (Day 1 - Day 7) */
-  body.theme-light [id*="day"],
-  body.theme-light .day-box {
-    background: #eff6ff !important;
-    border: 1px solid #93c5fd !important;
-    color: #1e3a8a !important;
-  }
-
-  /* Navigasi Bawah (Bottom Bar) Putih Bersih dengan Ikon Biru */
+  body.theme-light #rcvToken0xCard,
+  body.theme-light #sndDualSelector,
+  body.theme-light #rcvDualBalCard,
   body.theme-light .bnav,
-  body.theme-light nav,
-  body.theme-light [class*="bottom-nav"],
-  body.theme-light [class*="navbar"] {
-    background: rgba(255, 255, 255, 0.98) !important;
-    border-top: 1.5px solid #bfdbfe !important;
-    box-shadow: 0 -6px 20px rgba(30, 58, 138, 0.1) !important;
+  body.theme-light nav {
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1.5px solid #93c5fd !important;
+    color: #0f172a !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10) !important;
   }
 
-  body.theme-light .bnav button,
-  body.theme-light .bnav div,
-  body.theme-light nav button {
-    color: #475569 !important;
-  }
-
-  body.theme-light .bnav svg,
-  body.theme-light nav svg {
-    stroke: #2563eb !important;
-  }
-
-  /* Teks & Label di Mode Terang */
+  /* Paksa seluruh teks & huruf kecil-kecil di halaman utama & sub-menu menjadi GELAP */
+  body.theme-light p,
+  body.theme-light span,
+  body.theme-light div,
+  body.theme-light small,
+  body.theme-light label,
+  body.theme-light li,
+  body.theme-light td,
+  body.theme-light th,
   body.theme-light h1,
   body.theme-light h2,
   body.theme-light h3,
+  body.theme-light h4,
   body.theme-light b,
-  body.theme-light strong {
-    color: #0f172a;
+  body.theme-light strong,
+  body.theme-light code {
+    color: #0f172a !important;
   }
 
-  body.theme-light #p-airdrop > div:first-child h1,
-  body.theme-light #p-airdrop > div:first-child b,
-  body.theme-light #p-airdrop > div:first-child span,
+  /* Keterangan & Label Penting -> BIRU TEGAS */
+  body.theme-light .ad-lbl,
+  body.theme-light [style*="color:#38bdf8"],
+  body.theme-light [style*="color: #38bdf8"],
+  body.theme-light [style*="color:#bae6fd"],
+  body.theme-light [style*="color: #bae6fd"],
+  body.theme-light [style*="color:#fde047"],
+  body.theme-light [style*="color: #fde047"],
+  body.theme-light [style*="color:#10b981"],
+  body.theme-light [style*="color: #10b981"] {
+    color: #1d4ed8 !important;
+  }
+
+  /* Keterangan Peringatan / Error / Minus -> MERAH TEGAS */
+  body.theme-light [style*="color:#f87171"],
+  body.theme-light [style*="color: #f87171"],
+  body.theme-light [style*="color:#ef4444"],
+  body.theme-light [style*="color: #ef4444"],
+  body.theme-light [style*="color:#dc2626"],
+  body.theme-light [style*="color: #dc2626"],
+  body.theme-light [id*="Status"],
+  body.theme-light [id*="Err"] {
+    color: #dc2626 !important;
+  }
+
+  /* Kotak ikon menu & navigasi bawah agar tidak gelap */
+  body.theme-light [class*="grid"] > div > div:first-child,
+  body.theme-light [id*="day"] {
+    background: #eff6ff !important;
+    border: 1.5px solid #60a5fa !important;
+  }
+
+  body.theme-light svg {
+    stroke: #1d4ed8 !important;
+  }
+
+  /* Tombol Aksi Utama tetap kontras (Teks Putih di atas tombol biru) */
   body.theme-light .btn,
-  body.theme-light .btn * {
+  body.theme-light .btn *,
+  body.theme-light button[onclick*="selectP2PAsset"],
+  body.theme-light button[onclick*="selectP2PAsset"] * {
     color: #ffffff !important;
   }
 
-  /* Tombol Aksi Utama Biru Interlink */
-  body.theme-light .btn {
-    background: linear-gradient(135deg, #2563eb, #0284c7) !important;
-    border: none !important;
-    color: #ffffff !important;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25) !important;
-  }
-
-  /* Input & Kotak Alamat */
+  /* Input Form & Kotak Alamat */
   body.theme-light input,
   body.theme-light select,
   body.theme-light textarea {
     background: #f8fafc !important;
-    border: 1.5px solid #93c5fd !important;
+    border: 1.5px solid #60a5fa !important;
     color: #0f172a !important;
   }
+</style>
 
-  /* =========================================================================
-     3. MODE GELAP ELEGAN (BACKGROUND KOIN PAPUA REDUP + KARTU BIRU GELAP)
-     ========================================================================= */
-  body.theme-dark::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, rgba(6, 13, 28, 0.85) 0%, rgba(10, 22, 46, 0.90) 55%, rgba(15, 23, 42, 0.95) 100%) !important;
-    backdrop-filter: blur(2px);
-    pointer-events: none;
+<script>
+(function initPapuaFullBgAndTheme() {
+  var THEME_KEY = "papua_ui_theme_mode";
+
+  // 1. Ambil gambar koin emas Papua dari elemen atas dan terapkan penuh ke seluruh body
+  function syncFullCoinBackground() {
+    var topBgUrl = "";
+    var headerEl = document.querySelector(".hdr, .hero, .top-bg, [style*='background-image']");
+    var bodyBg = window.getComputedStyle(document.body).backgroundImage;
+
+    if (bodyBg && bodyBg !== "none" && bodyBg.indexOf("url(") !== -1) {
+      topBgUrl = bodyBg;
+    } else {
+      document.querySelectorAll("div, header, section").forEach(function(el) {
+        if (topBgUrl) return;
+        var bg = window.getComputedStyle(el).backgroundImage;
+        if (bg && bg !== "none" && bg.indexOf("url(") !== -1 && bg.indexOf("gradient") === -1) {
+          topBgUrl = bg;
+        }
+      });
+    }
+
+    // Jika ditemukan gambar koin Papua, kunci sebagai background penuh atas-bawah
+    if (topBgUrl) {
+      document.body.style.setProperty("background-image", topBgUrl, "important");
+      document.body.style.setProperty("background-size", "cover", "important");
+      document.body.style.setProperty("background-position", "center center", "important");
+      document.body.style.setProperty("background-attachment", "fixed", "important");
+      document.body.style.setProperty("background-repeat", "no-repeat", "important");
+    }
+
+    // Hapus background solid pada pembungkus utama agar koin Papua di belakang terlihat tembus sampai bawah
+    document.querySelectorAll(".app, .wrap, .container, .main, #dashScr").forEach(function(wrapper) {
+      wrapper.style.setProperty("background", "transparent", "important");
+    });
   }
-  </style>
-  <script>
-(function initInterlinkThemeSwitcher() {
-  var THEME_KEY = "papua_interlink_theme";
 
-  function applyAppTheme(mode) {
-    var cleanMode = (mode === "dark") ? "dark" : "light";
+  function applyThemeMode(mode) {
+    var m = (mode === "light") ? "light" : "dark";
     document.body.classList.remove("theme-light", "theme-dark");
-    document.body.classList.add("theme-" + cleanMode);
-    localStorage.setItem(THEME_KEY, cleanMode);
+    document.body.classList.add("theme-" + m);
+    localStorage.setItem(THEME_KEY, m);
 
-    var btn = document.getElementById("interlinkThemeToggleBtn");
+    var btn = document.getElementById("papuaThemeBtn");
     if (btn) {
-      btn.innerHTML = (cleanMode === "light") ? "🌙 Gelap" : "☀️ Terang";
+      btn.innerText = (m === "dark") ? "☀️ Mode Terang" : "🌙 Mode Gelap";
     }
   }
 
-  window.toggleInterlinkTheme = function() {
-    var cur = localStorage.getItem(THEME_KEY) || "light";
-    applyAppTheme(cur === "light" ? "dark" : "light");
+  window.togglePapuaTheme = function() {
+    var cur = localStorage.getItem(THEME_KEY) || "dark";
+    applyThemeMode(cur === "dark" ? "light" : "dark");
   };
 
-  function mountThemeToggleButtons() {
-    if (!document.getElementById("interlinkThemeToggleBtn")) {
+  function mountThemeSwitch() {
+    if (!document.getElementById("papuaThemeBtn")) {
       var btn = document.createElement("button");
-      btn.id = "interlinkThemeToggleBtn";
+      btn.id = "papuaThemeBtn";
       btn.type = "button";
-      btn.onclick = window.toggleInterlinkTheme;
-      var cur = localStorage.getItem(THEME_KEY) || "light";
-      btn.innerHTML = (cur === "light") ? "🌙 Gelap" : "☀️ Terang";
+      btn.onclick = window.togglePapuaTheme;
+      var cur = localStorage.getItem(THEME_KEY) || "dark";
+      btn.innerText = (cur === "dark") ? "☀️ Mode Terang" : "🌙 Mode Gelap";
       document.body.appendChild(btn);
-    }
-
-    var profMdlCard = document.querySelector("#profMdl .mcard");
-    if (profMdlCard && !document.getElementById("profThemeRow")) {
-      var row = document.createElement("div");
-      row.id = "profThemeRow";
-      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin:8px 0;border-radius:12px;border:1.5px solid rgba(37,99,235,0.3);background:rgba(37,99,235,0.08);";
-      row.innerHTML =
-        '<div style="text-align:left"><b style="font-size:12px">🎨 Tampilan Tema Aplikasi</b><br>' +
-        '<span style="font-size:10px;opacity:0.8">Pilih Mode Terang (Putih-Biru) atau Mode Gelap</span></div>' +
-        '<button type="button" onclick="toggleInterlinkTheme()" style="padding:6px 12px;border-radius:8px;border:none;background:#2563eb;color:#fff;font-size:11px;font-weight:800;cursor:pointer">Ganti Tema</button>';
-
-      var closeBtn = profMdlCard.querySelector("button:last-child");
-      if (closeBtn) profMdlCard.insertBefore(row, closeBtn);
-      else profMdlCard.appendChild(row);
     }
   }
 
-  var savedTheme = localStorage.getItem(THEME_KEY) || "light";
-  applyAppTheme(savedTheme);
+  // Default: Mode Gelap Asli (pengguna bisa klik tombol untuk pindah ke Mode Terang)
+  applyThemeMode(localStorage.getItem(THEME_KEY) || "dark");
 
   document.addEventListener("DOMContentLoaded", function() {
-    applyAppTheme(localStorage.getItem(THEME_KEY) || "light");
-    mountThemeToggleButtons();
+    syncFullCoinBackground();
+    mountThemeSwitch();
+    applyThemeMode(localStorage.getItem(THEME_KEY) || "dark");
   });
-  setInterval(mountThemeToggleButtons, 2000);
+  setTimeout(syncFullCoinBackground, 800);
+  setInterval(mountThemeSwitch, 2000);
 })();
-  </script>
+</script>
 </body>
 </html>
