@@ -6338,242 +6338,235 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 3000);
 })();
 </script>
-  <style id="papuaCleanThemeAndFullBg">
-  /* 1. Tombol Ganti Tema Mungil di Pojok Kanan Atas */
-  #papuaThemeBtn {
-    position: fixed;
-    top: 10px;
-    right: 10px;
-    z-index: 9999;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 800;
-    cursor: pointer;
-    border: 1.5px solid #fde047;
-    background: rgba(15, 23, 42, 0.92);
-    color: #fde047;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  <script>
+(function setupPapuaFingerprintLock() {
+  var BIO_ENABLED_KEY = "papua_bio_lock_enabled";
+  var BIO_CRED_ID_KEY = "papua_bio_cred_id";
+  var BIO_PIN_KEY = "papua_bio_backup_pin";
+  var isSessionUnlocked = false;
+
+  function bufToB64(buf) {
+    var bin = "";
+    var bytes = new Uint8Array(buf);
+    for (var i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
   }
 
-  body.theme-light #papuaThemeBtn {
-    background: #ffffff;
-    color: #1d4ed8;
-    border-color: #1d4ed8;
+  function b64ToBuf(b64) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
   }
 
-  /* =========================================================================
-     2. BACKGROUND KOIN EMAS PAPUA PENUH DARI ATAS SAMPAI BADAN BAWAH
-     ========================================================================= */
-  html, body {
-    min-height: 100vh !important;
-    background-repeat: no-repeat !important;
-    background-position: center center !important;
-    background-size: cover !important;
-    background-attachment: fixed !important;
-  }
+  async function registerDeviceFingerprint() {
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+      return false;
+    }
+    try {
+      var challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      var userId = new Uint8Array(16);
+      window.crypto.getRandomValues(userId);
 
-  /* Lapisan redup lembut pada badan bawah agar koin tetap terlihat tapi tulisan jelas */
-  body.theme-dark::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, rgba(6, 13, 28, 0.35) 0%, rgba(9, 17, 34, 0.72) 45%, rgba(9, 17, 34, 0.85) 100%);
-    pointer-events: none;
-  }
-
-  body.theme-light::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(241, 245, 249, 0.82) 45%, rgba(241, 245, 249, 0.90) 100%);
-    pointer-events: none;
-  }
-
-  /* =========================================================================
-     3. MODE TERANG: HURUF HITAM PEKAT, BIRU UNTUK LABEL, MERAH UNTUK PERINGATAN
-     (Mode Gelap tidak disentuh sama sekali agar tetap 100% asli)
-     ========================================================================= */
-  body.theme-light {
-    color: #0f172a !important;
-  }
-
-  /* Semua kotak kartu di Beranda & Sub-Menu menjadi putih bersih */
-  body.theme-light .hdr,
-  body.theme-light .card,
-  body.theme-light .abox,
-  body.theme-light .w3-box,
-  body.theme-light .boost-box,
-  body.theme-light .ad-slot,
-  body.theme-light .mcard,
-  body.theme-light .auth-box,
-  body.theme-light .txrow,
-  body.theme-light .rkrow,
-  body.theme-light #vipPassWalletCard,
-  body.theme-light #ruleBox_p-receive,
-  body.theme-light #ruleBox_p-send,
-  body.theme-light #rcvToken0xCard,
-  body.theme-light #sndDualSelector,
-  body.theme-light #rcvDualBalCard,
-  body.theme-light .bnav,
-  body.theme-light nav {
-    background: rgba(255, 255, 255, 0.94) !important;
-    border: 1.5px solid #93c5fd !important;
-    color: #0f172a !important;
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10) !important;
-  }
-
-  /* Paksa seluruh teks & huruf kecil-kecil di halaman utama & sub-menu menjadi GELAP */
-  body.theme-light p,
-  body.theme-light span,
-  body.theme-light div,
-  body.theme-light small,
-  body.theme-light label,
-  body.theme-light li,
-  body.theme-light td,
-  body.theme-light th,
-  body.theme-light h1,
-  body.theme-light h2,
-  body.theme-light h3,
-  body.theme-light h4,
-  body.theme-light b,
-  body.theme-light strong,
-  body.theme-light code {
-    color: #0f172a !important;
-  }
-
-  /* Keterangan & Label Penting -> BIRU TEGAS */
-  body.theme-light .ad-lbl,
-  body.theme-light [style*="color:#38bdf8"],
-  body.theme-light [style*="color: #38bdf8"],
-  body.theme-light [style*="color:#bae6fd"],
-  body.theme-light [style*="color: #bae6fd"],
-  body.theme-light [style*="color:#fde047"],
-  body.theme-light [style*="color: #fde047"],
-  body.theme-light [style*="color:#10b981"],
-  body.theme-light [style*="color: #10b981"] {
-    color: #1d4ed8 !important;
-  }
-
-  /* Keterangan Peringatan / Error / Minus -> MERAH TEGAS */
-  body.theme-light [style*="color:#f87171"],
-  body.theme-light [style*="color: #f87171"],
-  body.theme-light [style*="color:#ef4444"],
-  body.theme-light [style*="color: #ef4444"],
-  body.theme-light [style*="color:#dc2626"],
-  body.theme-light [style*="color: #dc2626"],
-  body.theme-light [id*="Status"],
-  body.theme-light [id*="Err"] {
-    color: #dc2626 !important;
-  }
-
-  /* Kotak ikon menu & navigasi bawah agar tidak gelap */
-  body.theme-light [class*="grid"] > div > div:first-child,
-  body.theme-light [id*="day"] {
-    background: #eff6ff !important;
-    border: 1.5px solid #60a5fa !important;
-  }
-
-  body.theme-light svg {
-    stroke: #1d4ed8 !important;
-  }
-
-  /* Tombol Aksi Utama tetap kontras (Teks Putih di atas tombol biru) */
-  body.theme-light .btn,
-  body.theme-light .btn *,
-  body.theme-light button[onclick*="selectP2PAsset"],
-  body.theme-light button[onclick*="selectP2PAsset"] * {
-    color: #ffffff !important;
-  }
-
-  /* Input Form & Kotak Alamat */
-  body.theme-light input,
-  body.theme-light select,
-  body.theme-light textarea {
-    background: #f8fafc !important;
-    border: 1.5px solid #60a5fa !important;
-    color: #0f172a !important;
-  }
-</style>
-
-<script>
-(function initPapuaFullBgAndTheme() {
-  var THEME_KEY = "papua_ui_theme_mode";
-
-  // 1. Ambil gambar koin emas Papua dari elemen atas dan terapkan penuh ke seluruh body
-  function syncFullCoinBackground() {
-    var topBgUrl = "";
-    var headerEl = document.querySelector(".hdr, .hero, .top-bg, [style*='background-image']");
-    var bodyBg = window.getComputedStyle(document.body).backgroundImage;
-
-    if (bodyBg && bodyBg !== "none" && bodyBg.indexOf("url(") !== -1) {
-      topBgUrl = bodyBg;
-    } else {
-      document.querySelectorAll("div, header, section").forEach(function(el) {
-        if (topBgUrl) return;
-        var bg = window.getComputedStyle(el).backgroundImage;
-        if (bg && bg !== "none" && bg.indexOf("url(") !== -1 && bg.indexOf("gradient") === -1) {
-          topBgUrl = bg;
+      var cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: { name: "PAPUA-CHAIN Wallet" },
+          user: {
+            id: userId,
+            name: (typeof uEmail !== "undefined" && uEmail) ? uEmail : "miner@papua-chain.app",
+            displayName: "PAPUA Miner"
+          },
+          pubKeyCredParams: [
+            { type: "public-key", alg: -7 },
+            { type: "public-key", alg: -257 }
+          ],
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            userVerification: "required"
+          },
+          timeout: 60000
         }
       });
-    }
 
-    // Jika ditemukan gambar koin Papua, kunci sebagai background penuh atas-bawah
-    if (topBgUrl) {
-      document.body.style.setProperty("background-image", topBgUrl, "important");
-      document.body.style.setProperty("background-size", "cover", "important");
-      document.body.style.setProperty("background-position", "center center", "important");
-      document.body.style.setProperty("background-attachment", "fixed", "important");
-      document.body.style.setProperty("background-repeat", "no-repeat", "important");
-    }
-
-    // Hapus background solid pada pembungkus utama agar koin Papua di belakang terlihat tembus sampai bawah
-    document.querySelectorAll(".app, .wrap, .container, .main, #dashScr").forEach(function(wrapper) {
-      wrapper.style.setProperty("background", "transparent", "important");
-    });
+      if (cred && cred.rawId) {
+        localStorage.setItem(BIO_CRED_ID_KEY, bufToB64(cred.rawId));
+        return true;
+      }
+    } catch (e) {}
+    return false;
   }
 
-  function applyThemeMode(mode) {
-    var m = (mode === "light") ? "light" : "dark";
-    document.body.classList.remove("theme-light", "theme-dark");
-    document.body.classList.add("theme-" + m);
-    localStorage.setItem(THEME_KEY, m);
+  window.verifyPapuaFingerprint = async function() {
+    var stEl = document.getElementById("bioLockStatus");
+    var savedCredId = localStorage.getItem(BIO_CRED_ID_KEY);
 
-    var btn = document.getElementById("papuaThemeBtn");
-    if (btn) {
-      btn.innerText = (m === "dark") ? "☀️ Mode Terang" : "🌙 Mode Gelap";
+    if (window.PublicKeyCredential && navigator.credentials && savedCredId) {
+      if (stEl) stEl.innerText = "👆 Tempelkan jari Anda pada sensor sidik jari...";
+      try {
+        var challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+
+        var assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{
+              id: b64ToBuf(savedCredId),
+              type: "public-key",
+              transports: ["internal"]
+            }],
+            userVerification: "required",
+            timeout: 60000
+          }
+        });
+
+        if (assertion) {
+          unlockPapuaScreen();
+          return;
+        }
+      } catch (err) {
+        if (stEl) {
+          stEl.innerHTML = "<span style='color:#f87171'>Verifikasi dibatalkan atau gagal. Ketuk ikon sidik jari atau masukkan PIN cadangan.</span>";
+        }
+        return;
+      }
+    } else {
+      if (stEl) {
+        stEl.innerHTML = "<span style='color:#fde047'>Sensor biometrik WebView tidak tersedia — silakan masukkan PIN 4-digit Anda.</span>";
+      }
     }
-  }
-
-  window.togglePapuaTheme = function() {
-    var cur = localStorage.getItem(THEME_KEY) || "dark";
-    applyThemeMode(cur === "dark" ? "light" : "dark");
   };
 
-  function mountThemeSwitch() {
-    if (!document.getElementById("papuaThemeBtn")) {
-      var btn = document.createElement("button");
-      btn.id = "papuaThemeBtn";
-      btn.type = "button";
-      btn.onclick = window.togglePapuaTheme;
-      var cur = localStorage.getItem(THEME_KEY) || "dark";
-      btn.innerText = (cur === "dark") ? "☀️ Mode Terang" : "🌙 Mode Gelap";
-      document.body.appendChild(btn);
+  window.verifyPapuaBackupPin = function() {
+    var inp = document.getElementById("bioPinInput");
+    var stEl = document.getElementById("bioLockStatus");
+    var savedPin = localStorage.getItem(BIO_PIN_KEY) || "";
+    if (!inp) return;
+
+    if (inp.value.trim() === savedPin) {
+      inp.value = "";
+      unlockPapuaScreen();
+    } else {
+      if (stEl) stEl.innerHTML = "<span style='color:#f87171'>❌ PIN salah! Coba lagi.</span>";
     }
+  };
+
+  function unlockPapuaScreen() {
+    isSessionUnlocked = true;
+    var ov = document.getElementById("papuaBioLockOverlay");
+    if (ov) ov.style.display = "none";
+  }
+            function showFingerprintLockOverlay() {
+    if (isSessionUnlocked) return;
+    if (localStorage.getItem(BIO_ENABLED_KEY) !== "1") return;
+    if (!localStorage.getItem("p_em")) return;
+
+    var ov = document.getElementById("papuaBioLockOverlay");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "papuaBioLockOverlay";
+      ov.style.cssText = "position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at top,#1e3a8a,#09111e 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#fff;";
+      ov.innerHTML =
+        '<div style="width:74px;height:74px;border-radius:50%;background:rgba(56,189,248,.15);border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;margin-bottom:14px;box-shadow:0 0 25px rgba(56,189,248,.4);cursor:pointer" onclick="verifyPapuaFingerprint()">' +
+        '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/>' +
+        '<path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>' +
+        '<path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>' +
+        '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>' +
+        '<path d="M8.65 22c.21-.66.45-1.32.57-2"/>' +
+        '<path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>' +
+        '<path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/>' +
+        '<path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/>' +
+        '</svg></div>' +
+        '<h2 style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:4px">PAPUA-CHAIN Terkunci</h2>' +
+        '<p style="font-size:12px;color:#cbd5e1;max-width:280px;margin-bottom:14px">Gunakan <b>Sidik Jari (Fingerprint)</b> atau PIN keamanan Anda untuk masuk ke aplikasi.</p>' +
+        '<div id="bioLockStatus" style="font-size:11.5px;color:#38bdf8;font-weight:700;min-height:18px;margin-bottom:14px">👆 Ketuk ikon sidik jari untuk memindai</div>' +
+        '<button type="button" onclick="verifyPapuaFingerprint()" style="width:100%;max-width:260px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:14px;box-shadow:0 6px 18px rgba(37,99,235,.4)">👆 Pindai Sidik Jari Sekarang</button>' +
+        '<div style="width:100%;max-width:260px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px">' +
+        '<div style="font-size:10.5px;color:#94a3b8;margin-bottom:6px">Atau masukkan PIN 4-Digit Cadangan:</div>' +
+        '<div style="display:flex;gap:6px">' +
+        '<input id="bioPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="flex:1;text-align:center;letter-spacing:6px;font-size:16px;font-weight:900;padding:8px;border-radius:10px;border:1.5px solid #38bdf8;background:#0f172a;color:#fff">' +
+        '<button type="button" onclick="verifyPapuaBackupPin()" style="padding:8px 14px;border-radius:10px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer">Buka</button>' +
+        '</div></div>';
+      document.body.appendChild(ov);
+    }
+
+    ov.style.display = "flex";
+    setTimeout(function() {
+      verifyPapuaFingerprint();
+    }, 350);
   }
 
-  // Default: Mode Gelap Asli (pengguna bisa klik tombol untuk pindah ke Mode Terang)
-  applyThemeMode(localStorage.getItem(THEME_KEY) || "dark");
+  window.togglePapuaFingerprintSetting = async function() {
+    var isOn = localStorage.getItem(BIO_ENABLED_KEY) === "1";
+    if (isOn) {
+      localStorage.removeItem(BIO_ENABLED_KEY);
+      localStorage.removeItem(BIO_CRED_ID_KEY);
+      localStorage.removeItem(BIO_PIN_KEY);
+      updateBioSettingButton();
+      if (typeof showNotif === "function") {
+        showNotif("Sidik Jari Dinonaktifkan", "Kunci sidik jari saat membuka aplikasi telah dimatikan.");
+      }
+      return;
+    }
+
+    var pin = prompt("Buat PIN 4-digit cadangan (digunakan jika sensor sidik jari tidak terbaca):");
+    if (!pin || !/^\d{4}$/.test(pin.trim())) {
+      if (typeof showNotif === "function") {
+        showNotif("PIN Tidak Valid", "Wajib masukkan tepat 4 angka (contoh: 1234) sebagai PIN cadangan.");
+      }
+      return;
+    }
+
+    localStorage.setItem(BIO_PIN_KEY, pin.trim());
+    var bioOk = await registerDeviceFingerprint();
+    localStorage.setItem(BIO_ENABLED_KEY, "1");
+    isSessionUnlocked = true;
+    updateBioSettingButton();
+
+    if (typeof showNotif === "function") {
+      showNotif(
+        "👆 Kunci Sidik Jari Aktif!",
+        bioOk
+          ? "Sidik jari perangkat & PIN 4-digit berhasil didaftarkan untuk membuka APK!"
+          : "Kunci PIN 4-digit aktif! (Sensor biometrik WebView akan otomatis menyesuaikan perangkat Anda)."
+      );
+    }
+  };
+
+  function updateBioSettingButton() {
+    var btn = document.getElementById("btnToggleBioLock");
+    if (!btn) return;
+    var isOn = localStorage.getItem(BIO_ENABLED_KEY) === "1";
+    btn.innerText = isOn ? "NONAKTIFKAN" : "AKTIFKAN";
+    btn.style.background = isOn ? "#dc2626" : "#10b981";
+  }
+
+  function injectBioSettingIntoProfile() {
+    var profCard = document.querySelector("#profMdl .mcard");
+    if (!profCard || document.getElementById("bioSettingRow")) return;
+
+    var row = document.createElement("div");
+    row.id = "bioSettingRow";
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,.85);border:1.5px solid #38bdf8;border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left;";
+    row.innerHTML =
+      '<div><b style="font-size:12px;color:#fde047">👆 Kunci Sidik Jari (Fingerprint)</b><br>' +
+      '<span style="font-size:10px;color:#cbd5e1">Minta sidik jari / PIN setiap membuka APK</span></div>' +
+      '<button id="btnToggleBioLock" type="button" onclick="togglePapuaFingerprintSetting()" style="padding:7px 12px;border-radius:8px;border:none;background:#10b981;color:#fff;font-size:11px;font-weight:800;cursor:pointer">AKTIFKAN</button>';
+
+    var closeBtn = profCard.querySelector("button:last-child");
+    if (closeBtn) profCard.insertBefore(row, closeBtn);
+    else profCard.appendChild(row);
+    updateBioSettingButton();
+  }
 
   document.addEventListener("DOMContentLoaded", function() {
-    syncFullCoinBackground();
-    mountThemeSwitch();
-    applyThemeMode(localStorage.getItem(THEME_KEY) || "dark");
+    injectBioSettingIntoProfile();
+    showFingerprintLockOverlay();
   });
-  setTimeout(syncFullCoinBackground, 800);
-  setInterval(mountThemeSwitch, 2000);
+
+  setInterval(injectBioSettingIntoProfile, 2000);
 })();
 </script>
 </body>
