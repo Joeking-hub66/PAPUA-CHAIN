@@ -4817,5 +4817,270 @@ window.srvAdCnt = window.srvAdCnt || 0;
   });
 })();
   </script>
+  <script>
+(function fixAdsAndMiningUniversal() {
+  var FALLBACK_AD = (typeof AD_LINK !== "undefined" && AD_LINK) ? AD_LINK : "https://asiafilm.org/4/31c3dd1043d73d6e8d26e3cde66d54c6";
+  var PRIMARY_AD = (typeof MONETAG_LINK !== "undefined" && MONETAG_LINK && MONETAG_LINK.indexOf("https://uplcm.com/4/12526575") === -1)
+    ? MONETAG_LINK
+    : FALLBACK_AD;
+
+  // Deteksi apakah dibuka di dalam APK WebView atau Telegram WebApp (yang sering memblokir window.open)
+  var isEmbeddedWebView = /wv|Android.*Version\/\d+\.\d+|Telegram/i.test(navigator.userAgent || "");
+
+  window.reopenSponsorAd = function() {
+    var url = window._curAdUrl || PRIMARY_AD;
+    window.activeAdWin = window.open(url, "_blank");
+    // Jika WebView APK tetap memblokir window.open, tandai sudah diklik agar timer tetap berjalan
+    window._manualAdClicked = true;
+  };
+
+  window.playAd10Sec = function(onFinishCallback) {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) {
+      onFinishCallback();
+      return;
+    }
+
+    var mdl = document.getElementById("watchAdMdl");
+    var timerEl = document.getElementById("adTimerTxt");
+    var subEl = document.getElementById("adSubTxt");
+    var sec = 10;
+    var openedAt = Date.now();
+    window._manualAdClicked = false;
+
+    // Anggap terbuka jika window.open berhasil ATAU berjalan di dalam APK/Telegram WebView
+    var popSucceeded = Boolean(window.activeAdWin && !window.activeAdWin.closed);
+    var canStartCountdown = popSucceeded || isEmbeddedWebView;
+
+    timerEl.innerText = sec + "s";
+    timerEl.style.color = "#f87171";
+    subEl.innerText = canStartCountdown
+      ? "Memverifikasi sponsor... Tunggu 10 detik hingga selesai."
+      : "Pop-up tertahan! Klik tombol oranye 'Re-open Sponsor Page' di bawah.";
+    mdl.style.display = "flex";
+
+    var iv = setInterval(function() {
+      if (document.hidden || window._manualAdClicked || (window.activeAdWin && !window.activeAdWin.closed)) {
+        canStartCountdown = true;
+      }
+
+      if (!canStartCountdown) {
+        timerEl.innerText = "10s";
+        return;
+      }
+
+      // Cek penutupan paksa hanya di browser desktop/mobile normal (bukan WebView) & setelah lewat 2 detik
+      if (!isEmbeddedWebView && !document.hidden && window.activeAdWin && window.activeAdWin.closed && (Date.now() - openedAt > 2500) && sec > 1) {
+        clearInterval(iv);
+        mdl.style.display = "none";
+        showNotif("Iklan Ditutup Terlalu Cepat", "Jangan tutup halaman sponsor sebelum 10 detik selesai.");
+        return;
+      }
+
+      sec--;
+      if (sec > 0) {
+        timerEl.innerText = sec + "s";
+        subEl.innerText = "Memverifikasi iklan sponsor (" + sec + " detik tersisa)...";
+      } else {
+        clearInterval(iv);
+        timerEl.innerText = "SELESAI ✓";
+        timerEl.style.color = "#10b981";
+        subEl.innerText = "Verifikasi berhasil! Memproses hadiah...";
+        setTimeout(function() {
+          mdl.style.display = "none";
+          onFinishCallback();
+        }, 400);
+      }
+    }, 1000);
+  };
+
+  window.startMineNow = async function() {
+    var adMdl = document.getElementById("adMdl");
+    if (adMdl) adMdl.style.display = "none";
+
+    window._curAdUrl = PRIMARY_AD;
+    if (!isAdminUser) {
+      window.activeAdWin = window.open(window._curAdUrl, "_blank");
+    }
+
+    var okNet = await checkNetworkIntegrity();
+<script>
+(function fixAdsAndMiningUniversal() {
+  // Link Direct Link Monetag & Adsterra asli kamu
+  var MONETAG_DIRECT = "https://uplcm.com" + "/4/12526575";
+  var ADSTERRA_DIRECT = "https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6";
+
+  var isEmbeddedWebView = /wv|Android.*Version\/\d+\.\d+|Telegram/i.test(navigator.userAgent || "");
+
+  window.reopenSponsorAd = function() {
+    var url = window._curAdUrl || MONETAG_DIRECT;
+    window.activeAdWin = window.open(url, "_blank");
+    window._manualAdClicked = true;
+  };
+
+  window.playAd10Sec = function(onFinishCallback) {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) {
+      onFinishCallback();
+      return;
+    }
+
+    var mdl = document.getElementById("watchAdMdl");
+    var timerEl = document.getElementById("adTimerTxt");
+    var subEl = document.getElementById("adSubTxt");
+    var sec = 10;
+    var openedAt = Date.now();
+    window._manualAdClicked = false;
+
+    var popSucceeded = Boolean(window.activeAdWin && !window.activeAdWin.closed);
+    var canStartCountdown = popSucceeded || isEmbeddedWebView;
+
+    timerEl.innerText = sec + "s";
+    timerEl.style.color = "#f87171";
+    subEl.innerText = canStartCountdown
+      ? "Memverifikasi sponsor... Tunggu 10 detik hingga selesai."
+      : "Pop-up tertahan! Klik tombol oranye 'Re-open Sponsor Page' di bawah.";
+    mdl.style.display = "flex";
+
+    var iv = setInterval(function() {
+      if (document.hidden || window._manualAdClicked || (window.activeAdWin && !window.activeAdWin.closed)) {
+        canStartCountdown = true;
+      }
+
+      if (!canStartCountdown) {
+        timerEl.innerText = "10s";
+        return;
+      }
+
+      if (!isEmbeddedWebView && !document.hidden && window.activeAdWin && window.activeAdWin.closed && (Date.now() - openedAt > 2500) && sec > 1) {
+        clearInterval(iv);
+        mdl.style.display = "none";
+        showNotif("Iklan Ditutup Terlalu Cepat", "Jangan tutup halaman sponsor sebelum 10 detik selesai.");
+        return;
+      }
+
+      sec--;
+      if (sec > 0) {
+        timerEl.innerText = sec + "s";
+        subEl.innerText = "Memverifikasi iklan sponsor (" + sec + " detik tersisa)...";
+      } else {
+        clearInterval(iv);
+        timerEl.innerText = "SELESAI ✓";
+        timerEl.style.color = "#10b981";
+        subEl.innerText = "Verifikasi berhasil! Memproses hadiah...";
+        setTimeout(function() {
+          mdl.style.display = "none";
+          onFinishCallback();
+        }, 400);
+      }
+    }, 1000);
+  };
+
+  // 1. Start Mine (Setiap 12 Jam) -> 100% Monetag SmartLink
+  window.startMineNow = async function() {
+    var adMdl = document.getElementById("adMdl");
+    if (adMdl) adMdl.style.display = "none";
+
+    window._curAdUrl = MONETAG_DIRECT;
+    if (!isAdminUser) {
+      window.activeAdWin = window.open(window._curAdUrl, "_blank");
+    }
+
+    var okNet = await checkNetworkIntegrity();
+    if (!okNet) {
+      if (window.activeAdWin && !window.activeAdWin.closed) window.activeAdWin.close();
+      return;
+    }
+
+    playAd10Sec(async function() {
+      try {
+        var user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
+        localStorage.removeItem("p_sent");
+        await loadUserData(user);
+        if (typeof upd === "function") upd();
+        showNotif("Mining Dimulai!", "Cloud Mining 12 Jam aktif (+" + getCurrentMineRate().toFixed(4) + " $PAPUA/detik)!");
+      } catch (err) {
+        showNotif("Gagal Memulai Mining", err.message || "Cek koneksi internet atau coba muat ulang aplikasi.");
+      }
+    });
+  };
+
+  // 2. Watch Ad Task (+20 Point, 10x/hari) -> Rotasi 80% Monetag + 20% Adsterra
+  window.doAdTask = async function() {
+    var cnt = getAdTaskCountNow();
+    if (cnt >= 10) {
+      return showNotif("Tugas Harian Selesai", "Batas harian 10/10 tugas iklan hari ini sudah tercapai.");
+    }
+    if (typeof closeProf === "function") closeProf();
+
+    window._curAdUrl = (Math.random() < 0.8) ? MONETAG_DIRECT : ADSTERRA_DIRECT;
+    if (!isAdminUser) {
+      window.activeAdWin = window.open(window._curAdUrl, "_blank");
+    }
+
+    var okNet = await checkNetworkIntegrity();
+    if (!okNet) {
+      if (window.activeAdWin && !window.activeAdWin.closed) window.activeAdWin.close();
+      return;
+    }
+
+    playAd10Sec(async function() {
+      try {
+        var user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 20 });
+        await loadUserData(user);
+        if (typeof updAdTaskUI === "function") updAdTaskUI();
+        showNotif("Hadiah Diklaim!", "Tugas " + window.srvAdCnt + "/10 selesai! +20.0000 $PAPUA Point ditambahkan!");
+      } catch (err) {
+        showNotif("Info Tugas Iklan", err.message || "Gagal mengklaim hadiah iklan.");
+      }
+    });
+  };
+
+  // 3. Extra Lucky Spin -> 100% Adsterra Direct Link
+  window.doSpin = async function(isAdSpin) {
+    if (isSpinning) return;
+    var cyc = getSpinStateNow();
+    if (cyc.cnt >= 3) return updSpinUI();
+    if (isAdSpin && cyc.adCnt >= 3) return updSpinUI();
+    if (!isAdSpin && Date.now() < (lastSpin + 43200000)) return updSpinUI();
+
+    var runWheel = async function() {
+      try {
+        isSpinning = true;
+        var freeBtn = document.getElementById("spinFreeBtn");
+        var adBtn = document.getElementById("spinAdBtn");
+        freeBtn.disabled = true; adBtn.disabled = true;
+        document.getElementById("spinCd").innerText = "Spinning the wheel...";
+        var res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
+        var targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+        var currentMod = wheelDeg % 360;
+        var delta = (targetAngle - currentMod + 360) % 360;
+        wheelDeg += 1800 + delta;
+        document.getElementById("wheelEl").style.transform = "rotate(" + wheelDeg + "deg)";
+        setTimeout(async function() {
+          isSpinning = false;
+          await loadUserData(res.user);
+          updSpinUI();
+          showNotif("Lucky Spin Winner!", "Congratulations! You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA from the Lucky Wheel!");
+        }, 3200);
+      } catch (err) {
+        isSpinning = false;
+        updSpinUI();
+        showNotif("Spin Info", err.message);
+      }
+    };
+
+    if (isAdSpin) {
+      window._curAdUrl = ADSTERRA_DIRECT;
+      if (!isAdminUser) window.activeAdWin = window.open(window._curAdUrl, "_blank");
+      if (!(await checkNetworkIntegrity())) {
+        if (window.activeAdWin && !window.activeAdWin.closed) window.activeAdWin.close();
+        return;
+      }
+      playAd10Sec(runWheel);
+    } else {
+      runWheel();
+    }
+  };
+})();
+</script>
 </body>
 </html>
