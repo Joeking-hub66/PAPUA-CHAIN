@@ -6489,5 +6489,118 @@ window.srvAdCnt = window.srvAdCnt || 0;
   setInterval(checkCycleRemindersNow, 30000);
 })();
   </script>
+  <script>
+(function syncSpin2JamAndAdTask6JamUI() {
+  var SPIN_CD_MS = 7200000;    // 2 Jam
+  var AD_TASK_CD_MS = 21600000; // 6 Jam
+
+  // 1. Sinkronkan data kolom dari server
+  if (typeof loadUserData === "function") {
+    var _origLoadSync = loadUserData;
+    loadUserData = async function(u) {
+      if (u) {
+        if (typeof u.ad_task_cnt !== "undefined") u.ad_cnt = u.ad_task_cnt;
+        if (typeof u.ad_task_reset !== "undefined") u.ad_reset = u.ad_task_reset;
+        window.srvLastAdTask = parseInt(u.last_ad_task) || 0;
+        window.srvLastSpin = parseInt(u.last_spin) || 0;
+      }
+      return await _origLoadSync(u);
+    };
+  }
+
+  // 2. Perbaiki tombol Free Spin (Biru) agar terbuka setiap 2 Jam (bukan 12 Jam)
+  window.updSpinUI = function() {
+    var freeBtn = document.getElementById("spinFreeBtn");
+    var adBtn = document.getElementById("spinAdBtn");
+    var cdEl = document.getElementById("spinCd");
+    var cntEl = document.getElementById("spinCntTxt");
+    if (!freeBtn || !adBtn) return;
+
+    var cyc = typeof getSpinStateNow === "function" ? getSpinStateNow() : { cnt: 0, adCnt: 0 };
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var lastSp = window.srvLastSpin || (typeof lastSpin !== "undefined" ? lastSpin : 0);
+    var nextFreeAt = lastSp + SPIN_CD_MS;
+
+    if (cntEl) cntEl.innerText = "Daily Spins: " + cyc.cnt + "/3";
+
+    if (cyc.cnt >= 3) {
+      freeBtn.disabled = true;
+      adBtn.disabled = true;
+      if (cdEl) cdEl.innerText = "Batas harian 3/3 spin sudah tercapai.";
+      return;
+    }
+
+    if (now >= nextFreeAt) {
+      freeBtn.disabled = false;
+      freeBtn.style.opacity = "1";
+      freeBtn.style.pointerEvents = "auto";
+      if (cdEl) cdEl.innerText = "Free Spin tersedia sekarang! (Cooldown 2 Jam)";
+    } else {
+      freeBtn.disabled = true;
+      freeBtn.style.opacity = "0.55";
+      var rem = Math.max(0, nextFreeAt - now);
+      var h = Math.floor(rem / 3600000);
+      var m = Math.floor((rem % 3600000) / 60000);
+      var s = Math.floor((rem % 60000) / 1000);
+      if (cdEl) cdEl.innerText = "Free Spin berikutnya: " + h + "j " + m + "m " + s + "d";
+    }
+
+    adBtn.disabled = cyc.adCnt >= 3;
+  };
+
+  // 3. Perbaiki tombol Tugas Iklan (+20 Point) agar menampilkan hitungan 1/10..10/10 & Cooldown 6 Jam
+  window.updAdTaskUI = function() {
+    var btn = document.getElementById("adTaskBtn");
+    var txt = document.getElementById("adTaskTxt");
+    if (!btn) return;
+
+    var cnt = typeof getAdTaskCountNow === "function" ? getAdTaskCountNow() : 0;
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var lastAd = window.srvLastAdTask || 0;
+    var nextAdAt = lastAd + AD_TASK_CD_MS;
+
+    if (txt) txt.innerText = "Daily Ads: " + cnt + "/10";
+
+    if (cnt >= 10) {
+      btn.disabled = true;
+      btn.innerText = "10/10 Tugas Selesai Hari Ini";
+      return;
+    }
+
+    if (lastAd > 0 && now < nextAdAt) {
+      btn.disabled = true;
+      var rem = nextAdAt - now;
+      var h = Math.floor(rem / 3600000);
+      var m = Math.floor((rem % 3600000) / 60000);
+      btn.innerText = "Cooldown (" + h + "j " + m + "m) • " + cnt + "/10";
+    } else {
+      btn.disabled = false;
+      btn.innerText = "Watch Ad (+20 Point) • " + cnt + "/10";
+    }
+  };
+
+  // 4. Pastikan fungsi doSpin juga memakai 2 Jam (7.200.000 ms) bukan 12 Jam
+  if (typeof window.doSpin === "function") {
+    var _origDoSpin = window.doSpin;
+    window.doSpin = async function(isAdSpin) {
+      if (!isAdSpin) {
+        var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+        var lastSp = window.srvLastSpin || (typeof lastSpin !== "undefined" ? lastSpin : 0);
+        if (now < lastSp + SPIN_CD_MS) {
+          return window.updSpinUI();
+        }
+        // Set variabel lama lastSpin agar tidak diblokir pengecekan 12 jam internal
+        if (typeof lastSpin !== "undefined") lastSpin = 0;
+      }
+      return await _origDoSpin(isAdSpin);
+    };
+  }
+
+  setInterval(function() {
+    if (typeof window.updSpinUI === "function") window.updSpinUI();
+    if (typeof window.updAdTaskUI === "function") window.updAdTaskUI();
+  }, 1000);
+})();
+  </script>
 </body>
 </html>
