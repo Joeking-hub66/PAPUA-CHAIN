@@ -7810,194 +7810,44 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 500);
 })();
   </script>
-  <script>
-(function upgradeOfferwallLogosAndCopyFix() {
-  // 1. PERBAIKI COPY LINK REFERRAL & RECEIVE ID (PASTI BERJALAN DI APK WEBVIEW ANDROID)
-  function forceCopyToClipboard(text) {
+<script>
+(function cleanOfferwallSponsorAndCopy() {
+  function forceCopy(text) {
     var val = String(text || "").trim();
-    if (!val) return false;
-    var ok = false;
+    if (!val) return;
     try {
       var ta = document.createElement("textarea");
       ta.value = val;
       ta.setAttribute("readonly", "");
-      ta.style.cssText = "position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;boxShadow:none;background:transparent;opacity:0;";
+      ta.style.cssText = "position:fixed;top:0;left:0;width:2em;height:2em;opacity:0;";
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
       ta.setSelectionRange(0, 99999);
-      ok = document.execCommand("copy");
+      document.execCommand("copy");
       document.body.removeChild(ta);
     } catch (e) {}
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(val).catch(function() {});
     }
-    return ok;
   }
 
-  window.copySafeText = forceCopyToClipboard;
-
+  window.copySafeText = forceCopy;
   window.cpRef = function() {
     var inp = document.getElementById("refIn");
     var link = inp ? inp.value : "";
-    forceCopyToClipboard(link);
-    if (typeof showTopCornerToast === "function") {
-      showTopCornerToast("📋 Link Referral berhasil disalin!", true);
-    }
-    if (typeof showNotif === "function") {
-      showNotif("Referral Link Copied!", link + "\n\nBagikan link ini ke teman untuk membuka KYC & bonus +10% kecepatan mining!");
-    }
+    forceCopy(link);
+    if (typeof showTopCornerToast === "function") showTopCornerToast("📋 Link Referral berhasil disalin!", true);
+    if (typeof showNotif === "function") showNotif("Referral Link Copied!", link);
   };
-
   window.cpRcv = function() {
-    var inp = document.getElementById("rcvId");
-    var rcv = inp ? inp.value : "";
-    forceCopyToClipboard(rcv);
-    if (typeof showTopCornerToast === "function") {
-      showTopCornerToast("📋 Receive ID berhasil disalin!", true);
-    }
-    if (typeof showNotif === "function") {
-      showNotif("Receive ID Copied!", rcv);
-    }
+    var rcv = document.getElementById("rcvId");
+    var rcvVal = rcv ? rcv.value : "";
+    forceCopy(rcvVal);
+    if (typeof showTopCornerToast === "function") showTopCornerToast("📋 Receive ID berhasil disalin!", true);
+    if (typeof showNotif === "function") showNotif("Receive ID Copied!", rcvVal);
   };
 
-  // 2. DATA LOGO & DESKRIPSI OFFERWALL (FREECASH, COINTIPLY, COINPAYU, SPONSOR)
-  var OW_LOGOS = {
-    freecash: "https://" + "https://google.com",
-    cointiply: "https://" + "https://google.com",
-    coinpayu: "https://" + "https://google.com",
-    sponsor: "image_fa256936.png"
-  };
-
-  var L1 = "https://" + "freecash" + ".com/r/PAPUA_CHAIN";
-  var L2 = "https://" + "cointiply" + ".mobi/YE9oNW";
-  var L3 = "https://" + "www.rewardjoy" + ".com/?r=4Jv226JJXpMR";
-  var L4 = "https://" + "uplcm" + ".com/4/12526575";
-
-  // 3. UBAH IKON MENU OFFERWALL DI BERANDA JADI LOGO APLIKASI + BADGE $USDT
-  function styleOfferwallMenuTile() {
-    var icoBox = document.getElementById("mIco");
-    if (!icoBox) return;
-    if (icoBox.getAttribute("data-ow-logo-done") !== "1") {
-      icoBox.setAttribute("data-ow-logo-done", "1");
-      icoBox.style.position = "relative";
-      icoBox.style.background = "linear-gradient(145deg,#064e3b,#0f172a)";
-      icoBox.style.border = "1.5px solid #10b981";
-      icoBox.innerHTML =
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;width:100%;height:100%;align-items:center;justify-items:center">' +
-        '<img src="' + OW_LOGOS.freecash + '" style="width:17px;height:17px;border-radius:5px;background:#0f172a;object-fit:cover">' +
-        '<img src="' + OW_LOGOS.cointiply + '" style="width:17px;height:17px;border-radius:5px;background:#0f172a;object-fit:cover">' +
-        '<img src="' + OW_LOGOS.coinpayu + '" style="width:17px;height:17px;border-radius:5px;background:#0f172a;object-fit:cover">' +
-        '<span style="width:17px;height:17px;border-radius:5px;background:#fde047;color:#0f172a;font-size:8px;font-weight:900;display:flex;align-items:center;justify-content:center">$</span>' +
-        '</div>' +
-        '<span style="position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:#06182c;color:#fde047;border:1px solid #fde047;font-size:7.5px;font-weight:900;padding:1px 5px;border-radius:4px;line-height:1;white-space:nowrap">$USDT</span>';
-    }
-  }
-
-  // 4. PERBARUI TAMPILAN HALAMAN OFFERWALL DENGAN LOGO & PENJELASAN SUMBER REWARD USDT
-  window.renderOfferwallPage = function() {
-    var pnl = document.getElementById("p-offerwall");
-    if (!pnl) {
-      pnl = document.createElement("div");
-      pnl.id = "p-offerwall";
-      pnl.className = "pnl subpage";
-      document.body.appendChild(pnl);
-    }
-
-    var isId = (typeof curLang !== "undefined" && curLang === "id");
-    var user0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
-    var balStr = (parseFloat(window.uUsdtBal) || 0).toFixed(4);
-
-    var cards = [
-      {
-        name: "Freecash (Game & App Offers)",
-        tag: "DIRECT USDT • INSTANT PAYOUT",
-        desc: isId
-          ? "Selesaikan misi game & instal aplikasi. Withdraw USDT langsung ke alamat Dompet Web3 PAPUA-CHAIN (0x...) Anda."
-          : "Complete game & app offers. Withdraw USDT directly to your PAPUA-CHAIN Web3 Wallet (0x...) address.",
-        btn: isId ? "Buka Freecash ↗" : "Open Freecash ↗",
-        url: L1,
-        logo: OW_LOGOS.freecash,
-        color: "#10b981"
-      },
-      {
-        name: "Cointiply (Surveys & Faucet)",
-        tag: "SURVEY & PTC • CRYPTO REWARD",
-        desc: isId
-          ? "Isi survei singkat & tugas harian untuk mengumpulkan kripto yang dapat ditarik ke Dompet Web3 Anda."
-          : "Complete short surveys & daily tasks to earn crypto withdrawable to your Web3 Wallet.",
-        btn: isId ? "Buka Cointiply ↗" : "Open Cointiply ↗",
-        url: L2,
-        logo: OW_LOGOS.cointiply,
-        color: "#38bdf8"
-      },
-      {
-        name: "CoinPayU / RewardJoy Tasks",
-        tag: "ADS & SURVEYS • USDT PAYOUT",
-        desc: isId
-          ? "Klik iklan sponsor & survei ringan untuk mendapatkan saldo USDT gratis ke dompet kripto Anda."
-          : "View sponsor ads & easy surveys to earn free USDT rewards to your crypto wallet.",
-        btn: isId ? "Buka CoinPayU ↗" : "Open CoinPayU ↗",
-        url: L3,
-        logo: OW_LOGOS.coinpayu,
-        color: "#fde047"
-      },
-      {
-        name: isId ? "Misi Sponsor Harian PAPUA-CHAIN" : "PAPUA-CHAIN Daily Sponsor Task",
-        tag: "INTERNAL EVENT • BONUS USDT",
-        desc: isId
-          ? "Kunjungi sponsor resmi & ikuti event komunitas untuk mendapatkan kredit Saldo USDT Reward di atas (Min WD $1.00)."
-          : "Visit official sponsors & community events to earn internal USDT Reward balance above (Min WD $1.00).",
-        btn: isId ? "Kunjungi Sponsor ↗" : "Visit Sponsor ↗",
-        url: L4,
-        logo: OW_LOGOS.sponsor,
-        color: "#f472b6"
-      }
-    ];
-
-    var html =
-      '<div class="sub-hdr" style="justify-content:space-between">' +
-      '<button type="button" class="back-btn" onclick="closeOfferwallPage()">' + (isId ? "← Kembali" : "← Back") + '</button>' +
-      '<b style="font-size:14px;color:#fde047">' + (isId ? "🎁 Offerwall Reward USDT" : "🎁 USDT Reward Offerwall") + '</b>' +
-      '<span style="width:50px"></span></div>' +
-
-      '<div class="abox" style="margin-bottom:10px;border:1.5px solid #fde047;background:linear-gradient(145deg,#0f172a,#1e3a8a)">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
-      '<b style="font-size:12.5px;color:#fde047">' + (isId ? "💵 Saldo USDT Reward Internal" : "💵 Internal USDT Reward Balance") + '</b>' +
-      '<b style="font-size:15px;color:#10b981">$' + balStr + ' USDT</b></div>' +
-      '<div style="font-size:10.5px;color:#e0f2fe;margin-bottom:8px">' +
-      (isId ? "Diperoleh dari event & tugas sponsor internal • Min WD: <b>$1.00 USDT</b>" : "Earned from internal sponsor events & tasks • Min WD: <b>$1.00 USDT</b>") +
-      '<br>Web3: <code>' + (user0x ? (user0x.slice(0, 8) + "..." + user0x.slice(-6)) : "0x... (Wallet)") + '</code></div>' +
-      '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:12px;background:linear-gradient(135deg,#10b981,#059669)" onclick="requestUsdtWd()">Withdraw USDT (Min $1.00)</button></div>' +
-
-      '<div style="background:rgba(16,185,129,.14);border:1.5px solid #10b981;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:11px;line-height:1.5;color:#ecfdf5;text-align:left">' +
-      (isId
-        ? '💡 <b>Cara Kerja Reward USDT:</b><br>• <b>Freecash, Cointiply & CoinPayU:</b> Kerjakan game/survei di situs partner, lalu tarik langsung ke alamat <b>Dompet Web3 PAPUA-CHAIN (0x...)</b> Anda.<br>• <b>Saldo USDT Internal ($' + balStr + '):</b> Diperoleh dari event sponsor & dikreditkan Admin ke akun Anda.'
-        : '💡 <b>How USDT Rewards Work:</b><br>• <b>Freecash, Cointiply & CoinPayU:</b> Complete games/surveys on partner sites & withdraw directly to your <b>PAPUA-CHAIN Web3 Wallet (0x...)</b>.<br>• <b>Internal USDT Balance ($' + balStr + '):</b> Earned from official sponsor events credited to your account.') +
-      '</div>';
-
-    cards.forEach(function(c) {
-      html +=
-        '<div style="background:rgba(15,23,42,.92);border:1.5px solid ' + c.color + ';border-radius:16px;padding:12px;margin-bottom:10px;text-align:left">' +
-        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' +
-        '<img src="' + c.logo + '" style="width:40px;height:40px;border-radius:10px;border:1.5px solid ' + c.color + ';background:#0f172a;object-fit:cover;flex-shrink:0">' +
-        '<div style="min-width:0">' +
-        '<b style="font-size:13px;color:#fde047;display:block;margin-bottom:2px">' + c.name + '</b>' +
-        '<span style="display:inline-block;background:rgba(255,255,255,.1);color:' + c.color + ';font-size:9px;font-weight:800;padding:2px 7px;border-radius:6px">' + c.tag + '</span>' +
-        '</div></div>' +
-        '<p style="font-size:11px;color:#cbd5e1;margin-bottom:8px;line-height:1.45">' + c.desc + '</p>' +
-            '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:12px;background:linear-gradient(135deg,#059669,#0284c7)" onclick="window.open(\'' + c.url + '\', \'_blank\')">' + c.btn + '</button>' +
-        '</div>';
-    });
-
-    pnl.innerHTML = html;
-  };
-
-  setInterval(styleOfferwallMenuTile, 500);
-})();
-</script>
-  <script>
-(function setupAuto15SecSponsorUsdtTask() {
   window.srvSponUsdtCnt = parseInt(localStorage.getItem("p_sp_usdt_cnt")) || 0;
   window.srvSponUsdtRst = parseInt(localStorage.getItem("p_sp_usdt_rst")) || 0;
 
@@ -8021,31 +7871,32 @@ window.srvAdCnt = window.srvAdCnt || 0;
     return Math.min(5, Math.max(0, window.srvSponUsdtCnt));
   }
 
+  var L1 = "https://freecash.com";
+  var L2 = "https://cointiply.mobi";
+  var L3 = "https://rewardjoy.com";
+  var L4 = "https://uplcm.com";
+
   window.runAutoSponsorUsdtTask = function() {
     if (getSpUsdtDone() >= 5) {
       return showNotif("Misi Selesai", "Batas 5/5 misi sponsor dalam 6 jam sudah tercapai. Kembali lagi nanti!");
     }
-    var sponsorUrl = "https://" + "uplcm" + ".com/4/12526575";
     var mdl = document.getElementById("watchAdMdl");
     var timerEl = document.getElementById("adTimerTxt");
     var subEl = document.getElementById("adSubTxt");
     var wrap = document.getElementById("inAppAdFrameWrap");
     if (!mdl || !timerEl || !subEl) return;
-
     if (wrap) {
       wrap.innerHTML = "";
       var ifr = document.createElement("iframe");
-      ifr.src = sponsorUrl;
+      ifr.src = L4;
       ifr.style.cssText = "width:100%;height:100%;border:none;background:#ffffff;";
       wrap.appendChild(ifr);
     }
-
     var sec = 15;
     timerEl.textContent = sec + "s";
     timerEl.style.color = "#f87171";
     subEl.textContent = "Verifikasi sponsor 15 detik... Otomatis kembali & klaim +$0.0050 USDT!";
     mdl.style.display = "flex";
-
     var iv = setInterval(function() {
       if (mdl.style.display === "none") {
         clearInterval(iv);
@@ -8076,129 +7927,123 @@ window.srvAdCnt = window.srvAdCnt || 0;
       }
     }, 1000);
   };
+     var FAV_BASE = "https://google.com";
+  var OW_LOGOS = {
+    freecash: FAV_BASE + "freecash.com",
+    cointiply: FAV_BASE + "cointiply.com",
+    coinpayu: FAV_BASE + "coinpayu.com",
+    sponsor: "image_fa256936.png"
+  };
 
-  setInterval(function() {
-    var owPnl = document.getElementById("p-offerwall");
-    if (!owPnl || !owPnl.classList.contains("show")) return;
-    var btns = owPnl.querySelectorAll("button");
-    btns.forEach(function(b) {
-      if ((b.textContent || "").indexOf("Sponsor") !== -1 && b.getAttribute("data-sp-hooked") !== "1") {
-        b.setAttribute("data-sp-hooked", "1");
-        var done = getSpUsdtDone();
-        b.textContent = done >= 5 ? "5/5 Selesai (Reset 6 Jam)" : "▶ Mulai Misi Sponsor (+$0.0050 USDT • " + done + "/5)";
-        b.onclick = function(ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          runAutoSponsorUsdtTask();
-        };
+  function styleOfferwallMenuTile() {
+    var icoBox = document.getElementById("mIco");
+    if (!icoBox || icoBox.getAttribute("data-ow-clean") === "1") return;
+    icoBox.setAttribute("data-ow-clean", "1");
+    icoBox.style.cssText = "position:relative;background:linear-gradient(145deg,#064e3b,#0f172a);border:1.5px solid #10b981;";
+    icoBox.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;width:100%;height:100%;align-items:center;justify-items:center">' +
+      '<img src="' + OW_LOGOS.freecash + '" style="width:17px;height:17px;border-radius:5px;background:#0f172a;object-fit:cover">' +
+      '<img src="' + OW_LOGOS.cointiply + '" style="width:17px;height:17px;border-radius:5px;background:#0f172a;object-fit:cover">' +
+      '<img src="' + OW_LOGOS.coinpayu + '" style="width:17px;height:17px;border-radius:5px;background:#0f172a;object-fit:cover">' +
+      '<span style="width:17px;height:17px;border-radius:5px;background:#fde047;color:#0f172a;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center">$</span>' +
+      '</div>' +
+      '<span style="position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);background:#06182c;color:#fde047;border:1px solid #fde047;font-size:7.5px;font-weight:900;padding:1px 5px;border-radius:4px;line-height:1;white-space:nowrap">$USDT</span>';
+  }
+
+  window.renderOfferwallPage = function() {
+    var pnl = document.getElementById("p-offerwall");
+    if (!pnl) {
+      pnl = document.createElement("div");
+      pnl.id = "p-offerwall";
+      pnl.className = "pnl subpage";
+      document.body.appendChild(pnl);
+    }
+    var isId = (typeof curLang !== "undefined" && curLang === "id");
+    var user0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
+    var balStr = (parseFloat(window.uUsdtBal) || 0).toFixed(4);
+    var done = getSpUsdtDone();
+
+    var cards = [
+      {
+        name: "Freecash (Game & App Offers)",
+        tag: "DIRECT USDT • INSTANT PAYOUT",
+        desc: isId
+          ? "Selesaikan misi game & instal aplikasi. Withdraw USDT langsung ke alamat Dompet Web3 PAPUA-CHAIN (0x...) Anda."
+          : "Complete game & app offers. Withdraw USDT directly to your PAPUA-CHAIN Web3 Wallet (0x...) address.",
+        btn: isId ? "Buka Freecash ↗" : "Open Freecash ↗",
+        onclickAttr: "window.open('" + L1 + "', '_blank')",
+        logo: OW_LOGOS.freecash,
+        color: "#10b981"
+      },
+      {
+        name: "Cointiply (Surveys & Faucet)",
+        tag: "SURVEY & PTC • CRYPTO REWARD",
+        desc: isId
+          ? "Isi survei singkat & tugas harian untuk mengumpulkan kripto yang dapat ditarik ke Dompet Web3 Anda."
+          : "Complete short surveys & daily tasks to earn crypto withdrawable to your Web3 Wallet.",
+        btn: isId ? "Buka Cointiply ↗" : "Open Cointiply ↗",
+        onclickAttr: "window.open('" + L2 + "', '_blank')",
+        logo: OW_LOGOS.cointiply,
+        color: "#38bdf8"
+      },
+      {
+        name: "CoinPayU / RewardJoy Tasks",
+        tag: "ADS & SURVEYS • USDT PAYOUT",
+        desc: isId
+          ? "Klik iklan sponsor & survei ringan untuk mendapatkan saldo USDT gratis ke dompet kripto Anda."
+          : "View sponsor ads & easy surveys to earn free USDT rewards to your crypto wallet.",
+        btn: isId ? "Buka CoinPayU ↗" : "Open CoinPayU ↗",
+        onclickAttr: "window.open('" + L3 + "', '_blank')",
+        logo: OW_LOGOS.coinpayu,
+        color: "#fde047"
+      },
+      {
+        name: isId ? "Misi Sponsor Harian PAPUA-CHAIN" : "PAPUA-CHAIN Daily Sponsor Task",
+        tag: "INTERNAL EVENT • +$0.0050 USDT",
+        desc: isId
+          ? "Tonton sponsor 15 detik untuk mendapatkan kredit Saldo USDT Reward langsung di atas (Maks 5x / 6 jam)."
+          : "Watch sponsor for 15 seconds to earn internal USDT Reward balance above (Max 5x / 6h).",
+        btn: done >= 5 ? "5/5 Selesai (Reset 6 Jam)" : "▶ Mulai Misi Sponsor (+$0.0050 USDT • " + done + "/5)",
+        onclickAttr: "runAutoSponsorUsdtTask()",
+        logo: OW_LOGOS.sponsor,
+        color: "#f472b6"
       }
+    ];
+
+    var html =
+      '<div class="sub-hdr" style="justify-content:space-between">' +
+      '<button type="button" class="back-btn" onclick="closeOfferwallPage()">' + (isId ? "← Kembali" : "← Back") + '</button>' +
+      '<b style="font-size:14px;color:#fde047">' + (isId ? "🎁 Offerwall Reward USDT" : "🎁 USDT Reward Offerwall") + '</b>' +
+      '<span style="width:50px"></span></div>' +
+      '<div class="abox" style="margin-bottom:10px;border:1.5px solid #fde047;background:linear-gradient(145deg,#0f172a,#1e3a8a)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+      '<b style="font-size:12.5px;color:#fde047">' + (isId ? "💵 Saldo USDT Reward Internal" : "💵 Internal USDT Reward Balance") + '</b>' +
+      '<b style="font-size:15px;color:#10b981">$' + balStr + ' USDT</b></div>' +
+      '<div style="font-size:10.5px;color:#e0f2fe;margin-bottom:8px">' +
+      (isId ? "Diperoleh dari misi sponsor internal • Min WD: <b>$1.00 USDT</b>" : "Earned from internal sponsor tasks • Min WD: <b>$1.00 USDT</b>") +
+      '<br>Web3: <code>' + (user0x ? (user0x.slice(0, 8) + "..." + user0x.slice(-6)) : "0x... (Wallet)") + '</code></div>' +
+      '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:12px;background:linear-gradient(135deg,#10b981,#059669)" onclick="requestUsdtWd()">Withdraw USDT (Min $1.00)</button></div>';
+
+    cards.forEach(function(c) {
+      html +=
+        '<div style="background:rgba(15,23,42,.92);border:1.5px solid ' + c.color + ';border-radius:16px;padding:12px;margin-bottom:10px;text-align:left">' +
+        '<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">' +
+        '<img src="' + c.logo + '" style="width:38px;height:38px;border-radius:10px;border:1.5px solid ' + c.color + ';background:#0f172a;object-fit:cover;flex-shrink:0">' +
+        '<div style="min-width:0">' +
+        '<b style="font-size:13px;color:#fde047;display:block;margin-bottom:2px">' + c.name + '</b>' +
+        '<span style="display:inline-block;background:rgba(255,255,255,.1);color:' + c.color + ';font-size:9px;font-weight:800;padding:2px 7px;border-radius:6px">' + c.tag + '</span>' +
+        '</div></div>' +
+        '<p style="font-size:11px;color:#cbd5e1;margin-bottom:8px;line-height:1.45">' + c.desc + '</p>' +
+        '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:12px;background:linear-gradient(135deg,#059669,#0284c7)" onclick="' + c.onclickAttr + '">' + c.btn + '</button>' +
+        '</div>';
     });
-  }, 500);
+
+    pnl.innerHTML = html;
+  };
+
+  document.addEventListener("DOMContentLoaded", styleOfferwallMenuTile);
+  setTimeout(styleOfferwallMenuTile, 600);
 })();
 </script>
-  <script>
-(function addRealLogosAndFixCopyOnly() {
-  // 1. Perbaikan Copy Link Referral & Receive ID di APK Android
-  function forceCopy(text) {
-    var val = String(text || "").trim();
-    if (!val) return;
-    try {
-      var ta = document.createElement("textarea");
-      ta.value = val;
-      ta.setAttribute("readonly", "");
-      ta.style.cssText = "position:fixed;top:0;left:0;width:2em;height:2em;opacity:0;";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, 99999);
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    } catch (e) {}
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(val).catch(function() {});
-    }
-  }
-  window.copySafeText = forceCopy;
-  window.cpRef = function() {
-    var link = document.getElementById("refIn")?.value || "";
-    forceCopy(link);
-    if (typeof showTopCornerToast === "function") showTopCornerToast("📋 Link Referral berhasil disalin!", true);
-    if (typeof showNotif === "function") showNotif("Referral Link Copied!", link);
-  };
-  window.cpRcv = function() {
-    var rcv = document.getElementById("rcvId")?.value || "";
-    forceCopy(rcv);
-    if (typeof showTopCornerToast === "function") showTopCornerToast("📋 Receive ID berhasil disalin!", true);
-    if (typeof showNotif === "function") showNotif("Receive ID Copied!", rcv);
-  };
-
-  // 2. URL Logo Asli (Dipecah dengan + agar tidak terpotong/terubah)
-  var FAV_BASE = "https://" + "www.google" + ".com/s2/favicons?sz=128&domain=";
-  var LOGO_FC = FAV_BASE + "freecash" + ".com";
-  var LOGO_CT = FAV_BASE + "cointiply" + ".com";
-  var LOGO_CP = FAV_BASE + "coinpayu" + ".com";
-  var LOGO_SP = "image_fa256936.png";
-
-  // 3. Pasang 3 Logo Aplikasi + Badge $USDT pada Kotak Menu Offerwall di Beranda
-  setInterval(function() {
-    var icoBox = document.getElementById("mIco");
-    if (icoBox && icoBox.getAttribute("data-ow-logo-done") !== "1") {
-      icoBox.setAttribute("data-ow-logo-done", "1");
-      icoBox.style.cssText = "position:relative;background:linear-gradient(145deg,#064e3b,#0f172a);border:1.5px solid #10b981;";
-      icoBox.textContent = "";
-      var grid = document.createElement("div");
-      grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;width:100%;height:100%;align-items:center;justify-items:center;";
-      [LOGO_FC, LOGO_CT, LOGO_CP].forEach(function(src) {
-        var im = document.createElement("img");
-        im.src = src;
-        im.style.cssText = "width:17px;height:17px;border-radius:5px;background:#0f172a;object-fit:cover;";
-        grid.appendChild(im);
-      });
-      var uMini = document.createElement("span");
-      uMini.textContent = "$";
-      uMini.style.cssText = "width:17px;height:17px;border-radius:5px;background:#fde047;color:#0f172a;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;";
-      grid.appendChild(uMini);
-      var bdg = document.createElement("span");
-      bdg.textContent = "$USDT";
-      bdg.style.cssText = "position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);background:#06182c;color:#fde047;border:1px solid #fde047;font-size:7.5px;font-weight:900;padding:1px 5px;border-radius:4px;line-height:1;";
-      icoBox.appendChild(grid);
-      icoBox.appendChild(bdg);
-    }
-
-    // 4. Pasang Logo pada Setiap Kartu di Halaman Offerwall saat dibuka
-    var owPnl = document.getElementById("p-offerwall");
-    if (owPnl && owPnl.classList.contains("show")) {
-      owPnl.querySelectorAll("div").forEach(function(card) {
-        if (card.getAttribute("data-card-logo") === "1") return;
-        var titleB = card.querySelector("b");
-        if (!titleB) return;
-        var txt = titleB.textContent || "";
-        var logoSrc = "";
-        if (txt.indexOf("Freecash") !== -1) logoSrc = LOGO_FC;
-        else if (txt.indexOf("Cointiply") !== -1) logoSrc = LOGO_CT;
-        else if (txt.indexOf("CoinPayU") !== -1) logoSrc = LOGO_CP;
-        else if (txt.indexOf("Sponsor") !== -1) logoSrc = LOGO_SP;
-
-        if (logoSrc && !card.querySelector("img")) {
-          card.setAttribute("data-card-logo", "1");
-          var wrapRow = document.createElement("div");
-          wrapRow.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:6px;";
-          var im = document.createElement("img");
-          im.src = logoSrc;
-          im.style.cssText = "width:38px;height:38px;border-radius:10px;border:1.5px solid #fde047;background:#0f172a;object-fit:cover;flex-shrink:0;";
-          var col = document.createElement("div");
-          titleB.parentNode.insertBefore(wrapRow, titleB);
-          col.appendChild(titleB);
-          var badgeSpan = wrapRow.nextSibling;
-          if (badgeSpan && badgeSpan.tagName === "SPAN") col.appendChild(badgeSpan);
-          wrapRow.appendChild(im);
-          wrapRow.appendChild(col);
-        }
-      });
-    }
-  }, 500);
-})();
-  </script>
-  
 </body>
 </html>
