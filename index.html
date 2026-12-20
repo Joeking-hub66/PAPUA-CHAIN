@@ -5007,20 +5007,120 @@ window.srvAdCnt = window.srvAdCnt || 0;
   window.doAdTask = async function() {
     var cnt = getAdTaskCountNow();
     if (cnt >= 10) {
+<script>
+(function fixInAppAdAndMining() {
+  var MONETAG_DIRECT = "https://uplcm.com" + "/4/12526575";
+  var ADSTERRA_DIRECT = "https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6";
+
+  // Buat atau sisipkan bingkai tampilan iklan langsung di dalam modal watchAdMdl agar user tidak terlempar keluar APK
+  function ensureInModalAdFrame(adUrl) {
+    var mdlCard = document.querySelector("#watchAdMdl .mcard");
+    if (!mdlCard) return;
+
+    var frameWrap = document.getElementById("inAppAdFrameWrap");
+    if (!frameWrap) {
+      frameWrap = document.createElement("div");
+      frameWrap.id = "inAppAdFrameWrap";
+      frameWrap.style.cssText = "width:100%;height:260px;margin:10px 0;border-radius:12px;overflow:hidden;border:1.5px solid #fde047;background:#09111e;position:relative;";
+      var timerEl = document.getElementById("adTimerTxt");
+      if (timerEl && timerEl.nextSibling) {
+        mdlCard.insertBefore(frameWrap, timerEl.nextSibling);
+      } else {
+        mdlCard.appendChild(frameWrap);
+      }
+    }
+    frameWrap.innerHTML = '<iframe src="' + adUrl + '" style="width:100%;height:100%;border:none;background:#fff;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>';
+  }
+
+  function clearInModalAdFrame() {
+    var frameWrap = document.getElementById("inAppAdFrameWrap");
+    if (frameWrap) frameWrap.innerHTML = "";
+  }
+
+  window.reopenSponsorAd = function() {
+    var url = window._curAdUrl || MONETAG_DIRECT;
+    ensureInModalAdFrame(url);
+  };
+
+  window.playAd10Sec = function(onFinishCallback) {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) {
+      onFinishCallback();
+      return;
+    }
+
+    var mdl = document.getElementById("watchAdMdl");
+    var timerEl = document.getElementById("adTimerTxt");
+    var subEl = document.getElementById("adSubTxt");
+    var sec = 10;
+    var adUrl = window._curAdUrl || MONETAG_DIRECT;
+
+    // Tampilkan iklan langsung di dalam modal layar aplikasi (anti-keluar APK saat tekan Back)
+    ensureInModalAdFrame(adUrl);
+
+    timerEl.innerText = sec + "s";
+    timerEl.style.color = "#f87171";
+    subEl.innerText = "Jangan tutup halaman ini! Tunggu 10 detik untuk mengaktifkan hadiah otomatis...";
+    mdl.style.display = "flex";
+
+    var iv = setInterval(function() {
+      // Jika modal ditutup paksa sebelum selesai
+      if (mdl.style.display === "none") {
+        clearInterval(iv);
+        clearInModalAdFrame();
+        return;
+      }
+
+      sec--;
+      if (sec > 0) {
+        timerEl.innerText = sec + "s";
+        subEl.innerText = "Memverifikasi sponsor (" + sec + " detik tersisa) — Jangan tekan Back...";
+      } else {
+        clearInterval(iv);
+        timerEl.innerText = "SELESAI ✓";
+        timerEl.style.color = "#10b981";
+        subEl.innerText = "Verifikasi 10 detik berhasil! Mengaktifkan sistem...";
+        setTimeout(function() {
+          clearInModalAdFrame();
+          mdl.style.display = "none";
+          onFinishCallback();
+        }, 400);
+      }
+    }, 1000);
+  };
+
+  // 1. Start Mine (12 Jam) -> Monetag di dalam Modal Overlay (Mining langsung aktif setelah 10 detik!)
+  window.startMineNow = async function() {
+    var adMdl = document.getElementById("adMdl");
+    if (adMdl) adMdl.style.display = "none";
+
+    window._curAdUrl = MONETAG_DIRECT;
+    var okNet = await checkNetworkIntegrity();
+    if (!okNet) return;
+
+    playAd10Sec(async function() {
+      try {
+        var user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
+        localStorage.removeItem("p_sent");
+        await loadUserData(user);
+        if (typeof upd === "function") upd();
+        showNotif("Mining Dimulai!", "Cloud Mining 12 Jam aktif (+" + getCurrentMineRate().toFixed(4) + " $PAPUA/detik)!");
+      } catch (err) {
+        showNotif("Gagal Memulai Mining", err.message || "Cek koneksi internet atau muat ulang aplikasi.");
+      }
+    });
+  };
+
+  // 2. Watch Ad Task (+20 Point) -> Rotasi Monetag & Adsterra di dalam Modal Overlay
+  window.doAdTask = async function() {
+    var cnt = getAdTaskCountNow();
+    if (cnt >= 10) {
       return showNotif("Tugas Harian Selesai", "Batas harian 10/10 tugas iklan hari ini sudah tercapai.");
     }
     if (typeof closeProf === "function") closeProf();
 
     window._curAdUrl = (Math.random() < 0.8) ? MONETAG_DIRECT : ADSTERRA_DIRECT;
-    if (!isAdminUser) {
-      window.activeAdWin = window.open(window._curAdUrl, "_blank");
-    }
-
     var okNet = await checkNetworkIntegrity();
-    if (!okNet) {
-      if (window.activeAdWin && !window.activeAdWin.closed) window.activeAdWin.close();
-      return;
-    }
+    if (!okNet) return;
 
     playAd10Sec(async function() {
       try {
@@ -5034,7 +5134,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
     });
   };
 
-  // 3. Extra Lucky Spin -> 100% Adsterra Direct Link
+  // 3. Extra Lucky Spin -> Adsterra di dalam Modal Overlay
   window.doSpin = async function(isAdSpin) {
     if (isSpinning) return;
     var cyc = getSpinStateNow();
@@ -5070,11 +5170,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
 
     if (isAdSpin) {
       window._curAdUrl = ADSTERRA_DIRECT;
-      if (!isAdminUser) window.activeAdWin = window.open(window._curAdUrl, "_blank");
-      if (!(await checkNetworkIntegrity())) {
-        if (window.activeAdWin && !window.activeAdWin.closed) window.activeAdWin.close();
-        return;
-      }
+      if (!(await checkNetworkIntegrity())) return;
       playAd10Sec(runWheel);
     } else {
       runWheel();
