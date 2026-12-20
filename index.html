@@ -4770,39 +4770,160 @@ window.srvAdCnt = window.srvAdCnt || 0;
   });
 })();
   </script>
-<script>
-(function fixInAppAdAndMining() {
-  var MONETAG_DIRECT = "https://uplcm.com" + "/4/12526575";
-  var ADSTERRA_DIRECT = "https://bicea.org" + "/22/c97700f9973a2bf8ee8803d1c5892fc6";
+  <script>
+(function fullAdsFixAndMonetagTasks() {
+  var ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
+  var ADSTERRA_BANNER_JS = "https://" + "bicea" + ".org/22/" + ADSTERRA_KEY + "/invoke.js";
+  var MONETAG_TASK_URL = "https://" + "uplcm" + ".com/4/12526575";
 
-  // Buat atau sisipkan bingkai tampilan iklan langsung di dalam modal watchAdMdl agar user tidak terlempar keluar APK
-  function ensureInModalAdFrame(adUrl) {
+  var adQueue = [];
+  var isQueueRunning = false;
+
+  function processAdQueue() {
+    if (isQueueRunning || adQueue.length === 0) return;
+    isQueueRunning = true;
+
+    var targetEl = adQueue.shift();
+    if (!targetEl || !document.body.contains(targetEl)) {
+      isQueueRunning = false;
+      processAdQueue();
+      return;
+    }
+
+    targetEl.innerHTML = "";
+    window.atOptions = {
+      "key": ADSTERRA_KEY,
+      "format": "iframe",
+      "height": 50,
+      "width": 320,
+      "params": {}
+    };
+
+    var s = document.createElement("script");
+    s.type = "text/javascript";
+    s.setAttribute("data-cfasync", "false");
+    s.src = ADSTERRA_BANNER_JS;
+    s.onload = s.onerror = function() {
+      setTimeout(function() {
+        isQueueRunning = false;
+        processAdQueue();
+      }, 450);
+    };
+    targetEl.appendChild(s);
+  }
+
+  function enqueueAdSlot(containerEl) {
+    if (!containerEl || containerEl.getAttribute("data-ad-queued") === "1") return;
+    containerEl.setAttribute("data-ad-queued", "1");
+    adQueue.push(containerEl);
+    processAdQueue();
+  }
+
+  function setupAllRealAdSlots() {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+
+    var mainAdCont = document.getElementById("adContainer");
+    if (mainAdCont) {
+      if (mainAdCont.getAttribute("data-ad-ready") === "1") {
+        mainAdCont.removeAttribute("data-ad-ready");
+        mainAdCont.innerHTML = "";
+      }
+      if (!mainAdCont.querySelector("iframe") && mainAdCont.getAttribute("data-ad-queued") !== "1") {
+        enqueueAdSlot(mainAdCont);
+      }
+    }
+
+    var subMenuIds = [
+      "p-wallet",
+      "p-receive",
+      "p-send",
+      "p-stake",
+      "p-spin",
+      "p-kyc",
+      "p-rank",
+      "p-team",
+      "p-swap"
+    ];
+
+    subMenuIds.forEach(function(panelId) {
+      var panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      var slotBoxId = "subAdSlot_" + panelId;
+      if (!document.getElementById(slotBoxId)) {
+        var slotBox = document.createElement("div");
+        slotBox.id = slotBoxId;
+        slotBox.className = "ad-slot";
+        slotBox.style.cssText = "margin:16px 0 6px;background:rgba(15,23,42,.88);border:1.5px solid rgba(253,224,71,.65);border-radius:16px;padding:8px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.45);";
+
+        var lbl = document.createElement("div");
+        lbl.className = "ad-lbl";
+        lbl.innerText = "Sponsored";
+
+        var innerCont = document.createElement("div");
+        innerCont.style.cssText = "width:320px;max-width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
+
+        slotBox.appendChild(lbl);
+        slotBox.appendChild(innerCont);
+        panel.appendChild(slotBox);
+        enqueueAdSlot(innerCont);
+      }
+    });
+  }
+    function renderMonetagTaskFrame(targetUrl) {
     var mdlCard = document.querySelector("#watchAdMdl .mcard");
     if (!mdlCard) return;
 
-    var frameWrap = document.getElementById("inAppAdFrameWrap");
-    if (!frameWrap) {
-      frameWrap = document.createElement("div");
-      frameWrap.id = "inAppAdFrameWrap";
-      frameWrap.style.cssText = "width:100%;height:260px;margin:10px 0;border-radius:12px;overflow:hidden;border:1.5px solid #fde047;background:#09111e;position:relative;";
+    var oldReopenBtn = document.getElementById("bReopenAd");
+    if (oldReopenBtn) {
+      oldReopenBtn.innerText = "🔄 Muat Ulang Iklan Sponsor";
+      oldReopenBtn.onclick = function() {
+        renderMonetagTaskFrame(window._curAdUrl || MONETAG_TASK_URL);
+      };
+    }
+
+    var wrap = document.getElementById("inAppAdFrameWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "inAppAdFrameWrap";
+      wrap.style.cssText = "width:100%;height:310px;margin:10px 0;border-radius:12px;overflow:hidden;border:1.5px solid #fde047;background:#ffffff;position:relative;";
       var timerEl = document.getElementById("adTimerTxt");
       if (timerEl && timerEl.nextSibling) {
-        mdlCard.insertBefore(frameWrap, timerEl.nextSibling);
+        mdlCard.insertBefore(wrap, timerEl.nextSibling);
       } else {
-        mdlCard.appendChild(frameWrap);
+        mdlCard.appendChild(wrap);
       }
     }
-    frameWrap.innerHTML = '<iframe src="' + adUrl + '" style="width:100%;height:100%;border:none;background:#fff;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>';
+
+    wrap.innerHTML =
+      '<div id="mTagLoader" style="position:absolute;inset:0;background:#0f172a;color:#fde047;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;z-index:2">' +
+      '<div>⏳ Memuat Iklan Sponsor Monetag...</div>' +
+      '<div style="font-size:10px;color:#94a3b8;margin-top:4px">Tunggu sebentar, iklan sedang ditampilkan</div>' +
+      '</div>';
+
+    var ifr = document.createElement("iframe");
+    ifr.src = targetUrl;
+    ifr.style.cssText = "width:100%;height:100%;border:none;background:#ffffff;position:relative;z-index:3;";
+    ifr.setAttribute("allow", "autoplay; fullscreen; clipboard-write");
+    ifr.onload = function() {
+      var ldr = document.getElementById("mTagLoader");
+      if (ldr) ldr.style.display = "none";
+    };
+    wrap.appendChild(ifr);
+
+    setTimeout(function() {
+      var ldr = document.getElementById("mTagLoader");
+      if (ldr) ldr.style.display = "none";
+    }, 2500);
   }
 
-  function clearInModalAdFrame() {
-    var frameWrap = document.getElementById("inAppAdFrameWrap");
-    if (frameWrap) frameWrap.innerHTML = "";
+  function clearMonetagTaskFrame() {
+    var wrap = document.getElementById("inAppAdFrameWrap");
+    if (wrap) wrap.innerHTML = "";
   }
 
   window.reopenSponsorAd = function() {
-    var url = window._curAdUrl || MONETAG_DIRECT;
-    ensureInModalAdFrame(url);
+    renderMonetagTaskFrame(window._curAdUrl || MONETAG_TASK_URL);
   };
 
   window.playAd10Sec = function(onFinishCallback) {
@@ -4810,40 +4931,36 @@ window.srvAdCnt = window.srvAdCnt || 0;
       onFinishCallback();
       return;
     }
-
     var mdl = document.getElementById("watchAdMdl");
     var timerEl = document.getElementById("adTimerTxt");
     var subEl = document.getElementById("adSubTxt");
     var sec = 10;
-    var adUrl = window._curAdUrl || MONETAG_DIRECT;
+    var adUrl = window._curAdUrl || MONETAG_TASK_URL;
 
-    // Tampilkan iklan langsung di dalam modal layar aplikasi (anti-keluar APK saat tekan Back)
-    ensureInModalAdFrame(adUrl);
+    renderMonetagTaskFrame(adUrl);
 
     timerEl.innerText = sec + "s";
     timerEl.style.color = "#f87171";
-    subEl.innerText = "Jangan tutup halaman ini! Tunggu 10 detik untuk mengaktifkan hadiah otomatis...";
+    subEl.innerText = "Iklan sponsor aktif! Tunggu 10 detik untuk mengklaim hadiah otomatis...";
     mdl.style.display = "flex";
 
     var iv = setInterval(function() {
-      // Jika modal ditutup paksa sebelum selesai
       if (mdl.style.display === "none") {
         clearInterval(iv);
-        clearInModalAdFrame();
+        clearMonetagTaskFrame();
         return;
       }
-
       sec--;
       if (sec > 0) {
         timerEl.innerText = sec + "s";
-        subEl.innerText = "Memverifikasi sponsor (" + sec + " detik tersisa) — Jangan tekan Back...";
+        subEl.innerText = "Memverifikasi tayangan sponsor (" + sec + " detik tersisa)...";
       } else {
         clearInterval(iv);
         timerEl.innerText = "SELESAI ✓";
         timerEl.style.color = "#10b981";
-        subEl.innerText = "Verifikasi 10 detik berhasil! Mengaktifkan sistem...";
+        subEl.innerText = "Verifikasi 10 detik berhasil! Memproses hadiah...";
         setTimeout(function() {
-          clearInModalAdFrame();
+          clearMonetagTaskFrame();
           mdl.style.display = "none";
           onFinishCallback();
         }, 400);
@@ -4851,15 +4968,11 @@ window.srvAdCnt = window.srvAdCnt || 0;
     }, 1000);
   };
 
-  // 1. Start Mine (12 Jam) -> Monetag di dalam Modal Overlay (Mining langsung aktif setelah 10 detik!)
   window.startMineNow = async function() {
     var adMdl = document.getElementById("adMdl");
     if (adMdl) adMdl.style.display = "none";
-
-    window._curAdUrl = MONETAG_DIRECT;
-    var okNet = await checkNetworkIntegrity();
-    if (!okNet) return;
-
+    window._curAdUrl = MONETAG_TASK_URL;
+    if (!(await checkNetworkIntegrity())) return;
     playAd10Sec(async function() {
       try {
         var user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
@@ -4873,18 +4986,14 @@ window.srvAdCnt = window.srvAdCnt || 0;
     });
   };
 
-  // 2. Watch Ad Task (+20 Point) -> Rotasi Monetag & Adsterra di dalam Modal Overlay
   window.doAdTask = async function() {
     var cnt = getAdTaskCountNow();
     if (cnt >= 10) {
       return showNotif("Tugas Harian Selesai", "Batas harian 10/10 tugas iklan hari ini sudah tercapai.");
     }
     if (typeof closeProf === "function") closeProf();
-
-    window._curAdUrl = (Math.random() < 0.8) ? MONETAG_DIRECT : ADSTERRA_DIRECT;
-    var okNet = await checkNetworkIntegrity();
-    if (!okNet) return;
-
+    window._curAdUrl = MONETAG_TASK_URL;
+    if (!(await checkNetworkIntegrity())) return;
     playAd10Sec(async function() {
       try {
         var user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 20 });
@@ -4897,7 +5006,6 @@ window.srvAdCnt = window.srvAdCnt || 0;
     });
   };
 
-  // 3. Extra Lucky Spin -> Adsterra di dalam Modal Overlay
   window.doSpin = async function(isAdSpin) {
     if (isSpinning) return;
     var cyc = getSpinStateNow();
@@ -4932,134 +5040,34 @@ window.srvAdCnt = window.srvAdCnt || 0;
     };
 
     if (isAdSpin) {
-      window._curAdUrl = ADSTERRA_DIRECT;
+      window._curAdUrl = MONETAG_TASK_URL;
       if (!(await checkNetworkIntegrity())) return;
       playAd10Sec(runWheel);
     } else {
       runWheel();
     }
   };
-})();
-</script>
-  <script>
-(function fixAndActivateAllAdsterraBanners() {
-  var AD_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
-  var AD_HOST = "https://" + "bicea" + ".org";
-  var AD_SCRIPT = AD_HOST + "/22/" + AD_KEY + "/invoke.js";
-  var DIRECT_MONETAG = "https://" + "uplcm" + ".com/4/12526575";
-  var DIRECT_ADSTERRA = "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6";
 
-  // 1. Buat HTML mandiri untuk setiap banner 320x50 agar bisa tampil di banyak slot sekaligus
-  function buildIsolatedBannerHTML() {
-    return '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-      '<style>*{margin:0;padding:0;box-sizing:border-box}body{background:transparent;display:flex;justify-content:center;align-items:center;width:320px;height:50px;overflow:hidden;font-family:sans-serif}' +
-      '#fbBanner{display:flex;align-items:center;justify-content:space-between;width:320px;height:50px;padding:0 12px;background:linear-gradient(90deg,#0f172a,#1e3a8a);border:1px solid #fde047;border-radius:8px;color:#fff;text-decoration:none;cursor:pointer}' +
-      '</style></head><body>' +
-      '<div id="adWrap" style="width:320px;height:50px;position:relative;display:flex;justify-content:center;align-items:center">' +
-      '<a id="fbBanner" href="' + DIRECT_MONETAG + '" target="_blank" rel="noopener noreferrer">' +
-      '<div><div style="font-size:11px;font-weight:800;color:#fde047">🎁 Klaim Bonus & Event $PAPUA</div>' +
-      '<div style="font-size:9.5px;color:#bae6fd">Tap untuk buka halaman sponsor resmi</div></div>' +
-      '<span style="background:#f59e0b;color:#0f172a;font-size:10px;font-weight:900;padding:5px 9px;border-radius:6px">BUKA ↗</span>' +
-      '</a></div>' +
-      '<' + 'script>' +
-      'var atOptions = { "key": "' + AD_KEY + '", "format": "iframe", "height": 50, "width": 320, "params": {} };' +
-      '<' + '/script>' +
-      '<' + 'script type="text/javascript" src="' + AD_SCRIPT + '"><' + '/script>' +
-      '<' + 'script>' +
-      'setTimeout(function(){' +
-      '  var ifr = document.querySelector("#adWrap iframe");' +
-      '  var fb = document.getElementById("fbBanner");' +
-      '  if (ifr && fb) { fb.style.display = "none"; }' +
-      '}, 2200);' +
-      '<' + '/script>' +
-      '</body></html>';
-  }
-
-  // 2. Render banner ke dalam kontainer target
-  function injectBannerInto(containerEl, slotId) {
-    if (!containerEl || containerEl.getAttribute("data-ad-ready") === "1") return;
-    containerEl.setAttribute("data-ad-ready", "1");
-    containerEl.innerHTML = "";
-    var ifr = document.createElement("iframe");
-    ifr.id = "adFrame_" + slotId;
-    ifr.style.cssText = "width:320px;max-width:100%;height:50px;border:none;overflow:hidden;display:block;margin:0 auto;background:transparent;";
-    ifr.setAttribute("scrolling", "no");
-    ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
-    ifr.srcdoc = buildIsolatedBannerHTML();
-    containerEl.appendChild(ifr);
-  }
-
-  // 3. Perbaiki banner utama di halaman Home & pasang slot iklan di setiap sub-menu
-  function initAllBannerSlots() {
-    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
-
-    // A. Banner Utama di Home (#adContainer)
-    var mainAdCont = document.getElementById("adContainer");
-    if (mainAdCont) {
-      injectBannerInto(mainAdCont, "home_main");
-    }
-
-    // B. Semua sub-menu yang memiliki ruang kosong di bagian bawah
-    var subMenuIds = [
-      "p-wallet",
-      "p-receive",
-      "p-send",
-      "p-stake",
-      "p-spin",
-      "p-kyc",
-      "p-rank",
-      "p-team",
-      "p-swap"
-    ];
-
-    subMenuIds.forEach(function(panelId) {
-      var panel = document.getElementById(panelId);
-      if (!panel) return;
-
-      var slotBoxId = "subAdSlot_" + panelId;
-      if (document.getElementById(slotBoxId)) return;
-
-      var slotBox = document.createElement("div");
-      slotBox.id = slotBoxId;
-      slotBox.className = "ad-slot";
-      slotBox.style.cssText = "margin:16px 0 6px;background:rgba(15,23,42,.88);border:1.5px solid rgba(253,224,71,.65);border-radius:16px;padding:8px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.45);";
-
-      var lbl = document.createElement("div");
-      lbl.className = "ad-lbl";
-      lbl.innerText = "Sponsored";
-
-      var innerCont = document.createElement("div");
-      innerCont.style.cssText = "width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
-
-      slotBox.appendChild(lbl);
-      slotBox.appendChild(innerCont);
-      panel.appendChild(slotBox);
-
-      injectBannerInto(innerCont, panelId);
-    });
-  }
-
-  // 4. Refresh iklan otomatis setiap kali pengguna membuka sub-menu baru
   if (typeof sw === "function") {
-    var _origSwBanner = sw;
+    var _origSwCombined = sw;
     sw = function(tabName, el) {
-      _origSwBanner(tabName, el);
+      _origSwCombined(tabName, el);
       setTimeout(function() {
-        initAllBannerSlots();
-        var activeSlot = document.querySelector("#subAdSlot_p-" + tabName + " > div:last-child");
-        if (activeSlot) {
-          activeSlot.removeAttribute("data-ad-ready");
-          injectBannerInto(activeSlot, "p-" + tabName + "_" + Date.now());
+        setupAllRealAdSlots();
+        var innerCont = document.querySelector("#subAdSlot_p-" + tabName + " > div:last-child");
+        if (innerCont && !innerCont.querySelector("iframe")) {
+          innerCont.removeAttribute("data-ad-queued");
+          enqueueAdSlot(innerCont);
         }
-      }, 250);
+      }, 300);
     };
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    setTimeout(initAllBannerSlots, 800);
+    setTimeout(setupAllRealAdSlots, 600);
   });
-  setInterval(initAllBannerSlots, 3000);
+  setInterval(setupAllRealAdSlots, 3500);
 })();
-  </script>
+</script>
 </body>
 </html>
