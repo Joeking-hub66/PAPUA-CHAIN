@@ -7550,188 +7550,150 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 500);
 })();
   </script>
-  <script>
-(function fixBlinkingRealtimeAndFull9LangDictionary() {
-  var FULL_9LANG_MAP = {
-    "VIP Miner Pass (Fast-Track)": {
-      en: "VIP Miner Pass (Fast-Track)", id: "VIP Miner Pass (Fast-Track)", fr: "Pass Mineur VIP (Accès Rapide)",
-      zh: "VIP 矿工通行证 (快速通道)", ja: "VIPマイナーパス (高速化)", th: "บัตร VIP Miner Pass (เร่งความเร็ว)",
-      vi: "Thẻ Thợ Đào VIP (Tăng Tốc)", sg: "VIP Miner Pass (Fast-Track)", tl: "VIP Miner Pass (Fast-Track)"
+<script>
+(function cleanMasterTranslatorAndStableTimer() {
+  var SMART_9LANG = [
+    {
+      k: "Upgrade VIP Miner Pass Sekarang",
+      t: {
+        en: "👑 Upgrade VIP Miner Pass Now", id: "👑 Upgrade VIP Miner Pass Sekarang", fr: "👑 Passer au Pass VIP Maintenant",
+        zh: "👑 立即升级 VIP 矿工通行证", ja: "👑 今すぐVIPパスにアップグレード", th: "👑 อัปเกรด VIP Miner Pass ทันที",
+        vi: "👑 Nâng Cấp Thẻ VIP Ngay", sg: "👑 Upgrade VIP Miner Pass Now", tl: "👑 Mag-upgrade sa VIP Pass Ngayon"
+      }
     },
-    "Upgrade VIP Miner Pass Sekarang": {
-      en: "Upgrade VIP Miner Pass Now", id: "Upgrade VIP Miner Pass Sekarang", fr: "Passer au Pass VIP Maintenant",
-      zh: "立即升级 VIP 矿工通行证", ja: "今すぐVIPパスにアップグレード", th: "อัปเกรด VIP Miner Pass ทันที",
-      vi: "Nâng Cấp Thẻ VIP Ngay", sg: "Upgrade VIP Miner Pass Now", tl: "Mag-upgrade sa VIP Pass Ngayon"
+    {
+      k: "Tingkatkan kecepatan mining hingga",
+      t: {
+        en: "Boost your mining speed up to <b>4x</b> + instant <b>$PAPUA Token</b> bonus using <b>USDT / BNB (BEP-20)</b> payment!",
+        id: "Tingkatkan kecepatan mining hingga <b>4x lipat</b> + bonus langsung <b>$PAPUA Token</b> menggunakan pembayaran <b>USDT / BNB (BEP-20)</b>!",
+        fr: "Augmentez votre vitesse de minage jusqu'à <b>4x</b> + bonus instantané en jetons <b>$PAPUA</b> via <b>USDT / BNB (BEP-20)</b> !",
+        zh: "使用 <b>USDT / BNB (BEP-20)</b> 支付，最高提升 <b>4 倍</b>挖矿速度 + 立即获赠 <b>$PAPUA 代币</b>！",
+        ja: "<b>USDT / BNB (BEP-20)</b> 決済で採掘速度を最大<b>4倍</b>にアップ＋<b>$PAPUAトークン</b>即時ボーナス！",
+        th: "เพิ่มความเร็วการขุดสูงสุด <b>4 เท่า</b> + โบนัส <b>$PAPUA Token</b> ทันทีด้วยการชำระเงิน <b>USDT / BNB (BEP-20)</b>!",
+        vi: "Tăng tốc độ đào lên đến <b>4x</b> + thưởng ngay <b>$PAPUA Token</b> khi thanh toán bằng <b>USDT / BNB (BEP-20)</b>!",
+        sg: "Boost your mining speed up to <b>4x</b> + instant <b>$PAPUA Token</b> bonus using <b>USDT / BNB (BEP-20)</b> payment!",
+        tl: "Pabilisin ang pagmimina nang hanggang <b>4x</b> + instant <b>$PAPUA Token</b> bonus gamit ang <b>USDT / BNB (BEP-20)</b>!"
+      }
     },
-    "Belum berlangganan VIP Pass.": {
-      en: "No active VIP Pass subscription.", id: "Belum berlangganan VIP Pass.", fr: "Aucun abonnement VIP actif.",
-      zh: "尚未订阅 VIP 通行证。", ja: "VIPパス未加入。", th: "ยังไม่ได้สมัครสมาชิก VIP Pass",
-      vi: "Chưa đăng ký gói VIP Pass.", sg: "No active VIP Pass subscription.", tl: "Wala pang aktibong VIP Pass."
+    {
+      k: "Bakar (Burn) 10 $PAPUA Token",
+      t: {
+        en: "Permanently burn <b>10 $PAPUA Tokens</b> on-chain to the Dead Wallet (<code>0x000...dEaD</code>) to double your mining speed to <b>2x (+0.0050/sec)</b> for 7 days!",
+        id: "Bakar (Burn) <b>10 $PAPUA Token</b> on-chain secara permanen ke Dead Wallet (<code>0x000...dEaD</code>) untuk menggandakan kecepatan mining menjadi <b>2x (+0.0050/dtk)</b> selama 7 hari!",
+        fr: "Brûlez définitivement <b>10 jetons $PAPUA</b> on-chain vers le Dead Wallet (<code>0x000...dEaD</code>) pour doubler votre vitesse (<b>2x</b>) pendant 7 jours !",
+        zh: "将 <b>10 个 $PAPUA 代币</b>永久销毁至黑洞地址 (<code>0x000...dEaD</code>)，即可在 7 天内获得 <b>2 倍挖矿速度 (+0.0050/秒)</b>！",
+        ja: "<b>10 $PAPUA トークン</b>をデッドウォレット (<code>0x000...dEaD</code>) に永久バーンすると、7日間採掘速度が<b>2倍 (+0.0050/秒)</b>になります！",
+        th: "เผา <b>10 $PAPUA Token</b> ถาวรไปยัง Dead Wallet (<code>0x000...dEaD</code>) เพื่อเพิ่มความเร็วขุดเป็น <b>2 เท่า (+0.0050/วินาที)</b> นาน 7 วัน!",
+        vi: "Đốt vĩnh viễn <b>10 $PAPUA Token</b> vào ví Dead Wallet (<code>0x000...dEaD</code>) để nhân đôi tốc độ đào lên <b>2x (+0.0050/giây)</b> trong 7 ngày!",
+        sg: "Permanently burn <b>10 $PAPUA Tokens</b> on-chain to the Dead Wallet (<code>0x000...dEaD</code>) to double your mining speed to <b>2x (+0.0050/sec)</b> for 7 days!",
+        tl: "Permanenteng i-burn ang <b>10 $PAPUA Tokens</b> sa Dead Wallet (<code>0x000...dEaD</code>) para madoble ang bilis (<b>2x</b>) sa loob ng 7 araw!"
+      }
     },
-    "Bakar (Burn) 10 $PAPUA Token on-chain secara permanen ke Dead Wallet (0x000...dEaD) untuk menggandakan kecepatan mining menjadi 2x (+0.0050/dtk) selama 7 hari!": {
-      en: "Permanently burn 10 $PAPUA Tokens on-chain to the Dead Wallet (0x000...dEaD) to double your mining speed to 2x (+0.0050/sec) for 7 days!",
-      id: "Bakar (Burn) 10 $PAPUA Token on-chain secara permanen ke Dead Wallet (0x000...dEaD) untuk menggandakan kecepatan mining menjadi 2x (+0.0050/dtk) selama 7 hari!",
-      fr: "Brûlez définitivement 10 jetons $PAPUA on-chain vers le Dead Wallet (0x000...dEaD) pour doubler votre vitesse de minage (2x) pendant 7 jours !",
-      zh: "将 10 个 $PAPUA 代币永久销毁至黑洞地址 (0x000...dEaD)，即可在 7 天内获得 2 倍挖矿速度 (+0.0050/秒)！",
-      ja: "10 $PAPUA トークンをデッドウォレット (0x000...dEaD) に永久バーンすると、7日間採掘速度が2倍 (+0.0050/秒) になります！",
-      th: "เผา 10 $PAPUA Token ถาวรไปยัง Dead Wallet (0x000...dEaD) เพื่อเพิ่มความเร็วขุดเป็น 2 เท่า (+0.0050/วินาที) นาน 7 วัน!",
-      vi: "Đốt vĩnh viễn 10 $PAPUA Token vào ví Dead Wallet (0x000...dEaD) để nhân đôi tốc độ đào lên 2x (+0.0050/giây) trong 7 ngày!",
-      sg: "Permanently burn 10 $PAPUA Tokens on-chain to the Dead Wallet (0x000...dEaD) to double your mining speed to 2x (+0.0050/sec) for 7 days!",
-      tl: "Permanenteng i-burn ang 10 $PAPUA Tokens sa Dead Wallet (0x000...dEaD) para madoble ang bilis ng pagmimina (2x) sa loob ng 7 araw!"
+    {
+      k: "Receive $PAPUA Token (Alamat 0x",
+      t: {
+        en: "💎 Receive $PAPUA Token (0x... Address)", id: "💎 Receive $PAPUA Token (Alamat 0x...)",
+        fr: "💎 Recevoir $PAPUA Token (Adresse 0x...)", zh: "💎 接收 $PAPUA 代币 (0x... 地址)",
+        ja: "💎 Receive $PAPUA Token (0x... アドレス)", th: "💎 รับ $PAPUA Token (ที่อยู่ 0x...)",
+        vi: "💎 Nhận $PAPUA Token (Địa chỉ 0x...)", sg: "💎 Receive $PAPUA Token (0x... Address)",
+        tl: "💎 Tumanggap ng $PAPUA Token (0x... Address)"
+      }
     },
-    "Status: Kecepatan saat ini +0.0025 $PAPUA/dtk": {
-      en: "Status: Current speed +0.0025 $PAPUA/sec", id: "Status: Kecepatan saat ini +0.0025 $PAPUA/dtk",
-      fr: "Statut : Vitesse actuelle +0.0025 $PAPUA/s", zh: "状态：当前速度 +0.0025 $PAPUA/秒",
-      ja: "ステータス：現在の速度 +0.0025 $PAPUA/秒", th: "สถานะ: ความเร็วปัจจุบัน +0.0025 $PAPUA/วินาที",
-      vi: "Trạng thái: Tốc độ hiện tại +0.0025 $PAPUA/giây", sg: "Status: Current speed +0.0025 $PAPUA/sec",
-      tl: "Katayuan: Kasalukuyang bilis +0.0025 $PAPUA/seg"
+    {
+      k: "Khusus menerima Unlocked $PAPUA Token",
+      t: {
+        en: "Exclusively for receiving <b>Unlocked $PAPUA Tokens</b> from internal PAPUA-CHAIN wallets (must be <code>0x...</code> address):",
+        id: "Khusus menerima <b>Unlocked $PAPUA Token</b> dari sesama dompet internal PAPUA-CHAIN (wajib alamat <code>0x...</code>):",
+        fr: "Uniquement pour recevoir des <b>$PAPUA Tokens débloqués</b> depuis les portefeuilles internes PAPUA-CHAIN (adresse <code>0x...</code>) :",
+        zh: "仅用于接收来自 PAPUA-CHAIN 内部钱包的 <b>已解锁 $PAPUA 代币</b>（必须为 <code>0x...</code> 地址）：",
+        ja: "PAPUA-CHAIN内部ウォレットから<b>ロック解除済み $PAPUA トークン</b>を受け取る専用アドレス（<code>0x...</code> 必須）：",
+        th: "สำหรับรับ <b>Unlocked $PAPUA Token</b> จากกระเป๋าภายใน PAPUA-CHAIN เท่านั้น (ต้องเป็นที่อยู่ <code>0x...</code>):",
+        vi: "Chỉ dùng để nhận <b>Unlocked $PAPUA Token</b> từ ví nội bộ PAPUA-CHAIN (bắt buộc địa chỉ <code>0x...</code>):",
+        sg: "Exclusively for receiving <b>Unlocked $PAPUA Tokens</b> from internal PAPUA-CHAIN wallets (must be <code>0x...</code> address):",
+        tl: "Para lamang sa pagtanggap ng <b>Unlocked $PAPUA Tokens</b> mula sa internal PAPUA-CHAIN wallets (dapat ay <code>0x...</code> address):"
+      }
     },
-    "Tingkatkan kecepatan mining hingga 4x lipat + bonus langsung $PAPUA Token menggunakan pembayaran USDT / BNB (BEP-20)!": {
-      en: "Boost your mining speed up to 4x + instant $PAPUA Token bonus using USDT / BNB (BEP-20) payment!",
-      id: "Tingkatkan kecepatan mining hingga 4x lipat + bonus langsung $PAPUA Token menggunakan pembayaran USDT / BNB (BEP-20)!",
-      fr: "Augmentez votre vitesse de minage jusqu'à 4x + bonus instantané en jetons $PAPUA via USDT / BNB (BEP-20) !",
-      zh: "使用 USDT / BNB (BEP-20) 支付，最高提升 4 倍挖矿速度 + 立即获赠 $PAPUA 代币奖励！",
-      ja: "USDT / BNB (BEP-20) 決済で採掘速度を最大4倍にアップ＋$PAPUAトークン即時ボーナス！",
-      th: "เพิ่มความเร็วการขุดสูงสุด 4 เท่า + โบนัส $PAPUA Token ทันทีด้วยการชำระเงิน USDT / BNB (BEP-20)!",
-      vi: "Tăng tốc độ đào lên đến 4x + thưởng ngay $PAPUA Token khi thanh toán bằng USDT / BNB (BEP-20)!",
-      sg: "Boost your mining speed up to 4x + instant $PAPUA Token bonus using USDT / BNB (BEP-20) payment!",
-      tl: "Pabilisin ang pagmimina nang hanggang 4x + instant $PAPUA Token bonus gamit ang USDT / BNB (BEP-20)!"
+    {
+      k: "Salin Alamat 0x...",
+      t: {
+        en: "📋 Copy 0x... Address ($PAPUA Token)", id: "📋 Salin Alamat 0x... ($PAPUA Token)",
+        fr: "📋 Copier l'adresse 0x... ($PAPUA Token)", zh: "📋 复制 0x... 地址 ($PAPUA 代币)",
+        ja: "📋 0x... アドレスをコピー ($PAPUA Token)", th: "📋 คัดลอกที่อยู่ 0x... ($PAPUA Token)",
+        vi: "📋 Sao chép địa chỉ 0x... ($PAPUA Token)", sg: "📋 Copy 0x... Address ($PAPUA Token)",
+        tl: "📋 Kopyahin ang 0x... Address ($PAPUA Token)"
+      }
     },
-        "Receive $PAPUA Token (Alamat 0x...)": {
-      en: "Receive $PAPUA Token (0x... Address)", id: "Receive $PAPUA Token (Alamat 0x...)",
-      fr: "Recevoir $PAPUA Token (Adresse 0x...)", zh: "接收 $PAPUA 代币 (0x... 地址)",
-      ja: "Receive $PAPUA Token (0x... アドレス)", th: "รับ $PAPUA Token (ที่อยู่ 0x...)",
-      vi: "Nhận $PAPUA Token (Địa chỉ 0x...)", sg: "Receive $PAPUA Token (0x... Address)",
-      tl: "Tumanggap ng $PAPUA Token (0x... Address)"
+    {
+      k: "Kirim Unlocked $PAPUA ke Wallet Web3",
+      t: {
+        en: "📤 Send Unlocked $PAPUA to Web3 Wallet", id: "📤 Kirim Unlocked $PAPUA ke Wallet Web3",
+        fr: "📤 Envoyer les $PAPUA débloqués vers Web3", zh: "📤 提取已解锁 $PAPUA 至 Web3 钱包",
+        ja: "📤 ロック解除済み $PAPUA をWeb3へ送金", th: "📤 ส่ง $PAPUA ที่ปลดล็อกไปยังกระเป๋า Web3",
+        vi: "📤 Chuyển $PAPUA mở khóa về Ví Web3", sg: "📤 Send Unlocked $PAPUA to Web3 Wallet",
+        tl: "📤 Ipadala ang Unlocked $PAPUA sa Web3 Wallet"
+      }
     },
-    "Salin Alamat 0x... ($PAPUA Token)": {
-      en: "Copy 0x... Address ($PAPUA Token)", id: "Salin Alamat 0x... ($PAPUA Token)",
-      fr: "Copier l'adresse 0x... ($PAPUA Token)", zh: "复制 0x... 地址 ($PAPUA 代币)",
-      ja: "0x... アドレスをコピー ($PAPUA Token)", th: "คัดลอกที่อยู่ 0x... ($PAPUA Token)",
-      vi: "Sao chép địa chỉ 0x... ($PAPUA Token)", sg: "Copy 0x... Address ($PAPUA Token)",
-      tl: "Kopyahin ang 0x... Address ($PAPUA Token)"
+    {
+      k: "Rate: 1,000 $PAPUA Point = 1 $PAPUA Token",
+      t: {
+        en: "Rate: <b>1,000 $PAPUA Point = 1 $PAPUA Token</b> (30% Instant Liquid, 70% Gradual Vesting)",
+        id: "Rate: <b>1,000 $PAPUA Point = 1 $PAPUA Token</b> (30% Cair Langsung, 70% Vesting Bertahap)",
+        fr: "Taux : <b>1 000 $PAPUA Point = 1 $PAPUA Token</b> (30% Liquide, 70% Vesting Progressif)",
+        zh: "汇率：<b>1,000 $PAPUA 积分 = 1 $PAPUA 代币</b>（30% 立即流动，70% 分期释放）",
+        ja: "レート：<b>1,000 $PAPUA Point = 1 $PAPUA Token</b>（30%即時流動、70%段階ベスティング）",
+        th: "อัตราแลกเปลี่ยน: <b>1,000 $PAPUA Point = 1 $PAPUA Token</b> (ปลดล็อกทันที 30%, ทยอยปล่อย 70%)",
+        vi: "Tỷ giá: <b>1,000 $PAPUA Point = 1 $PAPUA Token</b> (30% Thanh khoản ngay, 70% Vesting dần)",
+        sg: "Rate: <b>1,000 $PAPUA Point = 1 $PAPUA Token</b> (30% Instant Liquid, 70% Gradual Vesting)",
+        tl: "Palitan: <b>1,000 $PAPUA Point = 1 $PAPUA Token</b> (30% Instant Liquid, 70% Gradual Vesting)"
+      }
     },
-    "Pilih Jenis Aset yang Akan Dikirim:": {
-      en: "Select Asset Type to Send:", id: "Pilih Jenis Aset yang Akan Dikirim:",
-      fr: "Sélectionnez le type d'actif à envoyer :", zh: "选择要发送的资产类型：",
-      ja: "送信する資産の種類を選択：", th: "เลือกประเภทสินทรัพย์ที่ต้องการส่ง:",
-      vi: "Chọn loại tài sản muốn gửi:", sg: "Select Asset Type to Send:",
-      tl: "Piliin ang Uri ng Asset na Ipapadala:"
-    },
-    "Alamat Tujuan Wajib PE-ID-PAPUA-... (ID Point Pengguna)": {
-      en: "Recipient ID must start with PE-ID-PAPUA-... (User Point ID)",
-      id: "Alamat Tujuan Wajib PE-ID-PAPUA-... (ID Point Pengguna)",
-      fr: "L'ID du destinataire doit commencer par PE-ID-PAPUA-...",
-      zh: "接收方 ID 必须以 PE-ID-PAPUA-... 开头（用户积分 ID）",
-      ja: "送信先IDは PE-ID-PAPUA-... で始まる必要があります",
-      th: "รหัสผู้รับต้องขึ้นต้นด้วย PE-ID-PAPUA-... (รหัสพอยต์ผู้ใช้)",
-      vi: "ID người nhận bắt buộc bắt đầu bằng PE-ID-PAPUA-...",
-      sg: "Recipient ID must start with PE-ID-PAPUA-... (User Point ID)",
-      tl: "Ang ID ng tatanggap ay dapat magsimula sa PE-ID-PAPUA-..."
-    },
-    "Alamat Tujuan Wajib 0x... (Dompet Web3 Pengguna PAPUA-CHAIN)": {
-      en: "Recipient must be a valid 0x... address (PAPUA-CHAIN Web3 User)",
-      id: "Alamat Tujuan Wajib 0x... (Dompet Web3 Pengguna PAPUA-CHAIN)",
-      fr: "L'adresse doit commencer par 0x... (Utilisateur Web3 PAPUA-CHAIN)",
-      zh: "目标地址必须为 0x...（PAPUA-CHAIN 用户 Web3 钱包）",
-      ja: "送信先は 0x... アドレスである必要があります（PAPUA-CHAINユーザー）",
-      th: "ที่อยู่ปลายทางต้องขึ้นต้นด้วย 0x... (กระเป๋า Web3 ผู้ใช้ PAPUA-CHAIN)",
-      vi: "Địa chỉ nhận bắt buộc là 0x... (Ví Web3 người dùng PAPUA-CHAIN)",
-      sg: "Recipient must be a valid 0x... address (PAPUA-CHAIN Web3 User)",
-      tl: "Ang address ay dapat magsimula sa 0x... (PAPUA-CHAIN Web3 User)"
-    },
-    "Kirim Unlocked $PAPUA ke Wallet Web3": {
-      en: "Send Unlocked $PAPUA to Web3 Wallet", id: "Kirim Unlocked $PAPUA ke Wallet Web3",
-      fr: "Envoyer les $PAPUA débloqués vers Web3", zh: "提取已解锁 $PAPUA 至 Web3 钱包",
-      ja: "ロック解除済み $PAPUA をWeb3へ送金", th: "ส่ง $PAPUA ที่ปลดล็อกไปยังกระเป๋า Web3",
-      vi: "Chuyển $PAPUA mở khóa về Ví Web3", sg: "Send Unlocked $PAPUA to Web3 Wallet",
-      tl: "Ipadala ang Unlocked $PAPUA sa Web3 Wallet"
-    },
-    "Kirim saldo token hasil swap (30% cair) ke alamat dompet Web3 BEP-20 Anda:": {
-      en: "Withdraw your swapped token balance (30% liquid) to your BEP-20 Web3 wallet:",
-      id: "Kirim saldo token hasil swap (30% cair) ke alamat dompet Web3 BEP-20 Anda:",
-      fr: "Transférez votre solde de jetons échangés (30% liquide) vers votre portefeuille BEP-20 :",
-      zh: "将兑换获得的代币余额（30% 流动部分）提取至您的 BEP-20 Web3 钱包：",
-      ja: "スワップ済みのトークン残高（30%流動分）をBEP-20ウォレットへ送金します：",
-      th: "ส่งยอดโทเคนจากการแลกเปลี่ยน (30% ที่ปลดล็อก) ไปยังกระเป๋า Web3 BEP-20 ของคุณ:",
-      vi: "Rút số dư token đã quy đổi (30% khả dụng) về ví Web3 BEP-20 của bạn:",
-      sg: "Withdraw your swapped token balance (30% liquid) to your BEP-20 Web3 wallet:",
-      tl: "Ipadala ang iyong swapped token balance (30% liquid) sa iyong BEP-20 Web3 wallet:"
-    },
-    "Tujuan: Wajib buat/ikat Wallet Web3 dulu!": {
-      en: "Destination: Create or bind a Web3 Wallet first!",
-      id: "Tujuan: Wajib buat/ikat Wallet Web3 dulu!",
-      fr: "Destination : Créez ou liez d'abord un portefeuille Web3 !",
-      zh: "目标地址：请先创建或绑定 Web3 钱包！",
-      ja: "送金先：先にWeb3ウォレットを作成または連携してください！",
-      th: "ปลายทาง: กรุณาสร้างหรือผูกกระเป๋า Web3 ก่อน!",
-      vi: "Đích đến: Vui lòng tạo hoặc liên kết Ví Web3 trước!",
-      sg: "Destination: Create or bind a Web3 Wallet first!",
-      tl: "Destinasyon: Gumawa o mag-bind muna ng Web3 Wallet!"
-    },
-    "Undang 3-5 teman untuk membuka KYC, dapat +100 Point/teman, dan percepat hasil tambang harian Anda!": {
-      en: "Invite 3-5 friends to unlock KYC, earn +100 Points/friend, and boost your daily mining speed!",
-      id: "Undang 3-5 teman untuk membuka KYC, dapat +100 Point/teman, dan percepat hasil tambang harian Anda!",
-      fr: "Invitez 3 à 5 amis pour débloquer le KYC, gagner +100 Points/ami et accélérer votre minage !",
-      zh: "邀请 3-5 位好友即可解锁 KYC，每位奖励 +100 积分并加速您的每日挖矿收益！",
-      ja: "3〜5人の友達を招待してKYCを解除し、1人につき+100ポイント＆採掘速度アップ！",
-      th: "เชิญเพื่อน 3-5 คนเพื่อปลดล็อก KYC รับ +100 พอยต์/คน และเร่งความเร็วการขุดรายวันของคุณ!",
-      vi: "Mời 3-5 bạn bè để mở khóa KYC, nhận +100 Điểm/bạn và tăng tốc độ đào hàng ngày!",
-      sg: "Invite 3-5 friends to unlock KYC, earn +100 Points/friend, and boost your daily mining speed!",
-      tl: "Mag-imbita ng 3-5 kaibigan para mabuksan ang KYC, kumita ng +100 Points/kaibigan, at pabilisin ang pagmimina!"
-    },
-    "Kontrak aktif di BSC Mainnet. Cek BscScan ↗": {
-      en: "Contract active on BSC Mainnet. Check BscScan ↗",
-      id: "Kontrak aktif di BSC Mainnet. Cek BscScan ↗",
-      fr: "Contrat actif sur BSC Mainnet. Voir BscScan ↗",
-      zh: "合约已在 BSC 主网激活。查看 BscScan ↗",
-      ja: "BSCメインネットでコントラクト稼働中。BscScanで確認 ↗",
-      th: "สัญญาเปิดใช้งานบน BSC Mainnet ตรวจสอบ BscScan ↗",
-      vi: "Hợp đồng đang hoạt động trên BSC Mainnet. Xem BscScan ↗",
-      sg: "Contract active on BSC Mainnet. Check BscScan ↗",
-      tl: "Aktibo ang kontrata sa BSC Mainnet. Tingnan sa BscScan ↗"
-    },
-    "Batas harian 3/3 spin sudah tercapai.": {
-      en: "Daily limit of 3/3 spins reached.", id: "Batas harian 3/3 spin sudah tercapai.",
-      fr: "Limite quotidienne de 3/3 tours atteinte.", zh: "已达到每日 3/3 次抽奖上限。",
-      ja: "1日のスピン上限（3/3回）に達しました。", th: "ครบกำหนดการหมุน 3/3 ครั้งต่อวันแล้ว",
-      vi: "Đã đạt giới hạn 3/3 lượt quay trong ngày.", sg: "Daily limit of 3/3 spins reached.",
-      tl: "Naabot na ang limitasyon na 3/3 spins ngayong araw."
+    {
+      k: "Trading $PAPUA / BNB di PancakeSwap akan dibuka",
+      t: {
+        en: "$PAPUA / BNB trading on PancakeSwap will open once KYC & TGE phases are completed:",
+        id: "Trading $PAPUA / BNB di PancakeSwap akan dibuka setelah tahap KYC & TGE selesai:",
+        fr: "Le trading $PAPUA / BNB sur PancakeSwap ouvrira après les phases KYC et TGE :",
+        zh: "PancakeSwap 上的 $PAPUA / BNB 交易将在 KYC 与 TGE 阶段完成后开放：",
+        ja: "PancakeSwapでの $PAPUA / BNB 取引はKYCおよびTGE完了後に開始されます：",
+        th: "การเทรด $PAPUA / BNB บน PancakeSwap จะเปิดใช้งานหลังจากเสร็จสิ้นขั้นตอน KYC และ TGE:",
+        vi: "Giao dịch $PAPUA / BNB trên PancakeSwap sẽ mở sau khi hoàn tất giai đoạn KYC & TGE:",
+        sg: "$PAPUA / BNB trading on PancakeSwap will open once KYC & TGE phases are completed:",
+        tl: "Magbubukas ang $PAPUA / BNB trading sa PancakeSwap pagkatapos ng KYC at TGE:"
+      }
     }
-  };
-          function translateDynamicSnippets() {
+  ];
+    function applySmart9Lang() {
     var lang = (typeof curLang !== "undefined" && curLang) ? curLang : "en";
-    var containers = document.querySelectorAll(".pnl, .mcard, .top");
-    containers.forEach(function(root) {
-      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
-      var node;
-      while ((node = walker.nextNode())) {
-        var raw = node.nodeValue.trim();
-        if (!raw || raw.length < 4) continue;
-        var parent = node.parentElement;
-        if (!parent) continue;
+    var targets = document.querySelectorAll(".pnl b, .pnl p, .pnl div, .pnl button, .mcard b, .mcard p, .mcard button");
 
-        var orig = parent.getAttribute("data-tr-orig");
-        if (!orig && FULL_9LANG_MAP[raw]) {
-          orig = raw;
-          parent.setAttribute("data-tr-orig", orig);
-        }
-        if (orig && FULL_9LANG_MAP[orig]) {
-          var targetTxt = FULL_9LANG_MAP[orig][lang] || FULL_9LANG_MAP[orig].en;
-          if (node.nodeValue.trim() !== targetTxt) {
-            node.nodeValue = node.nodeValue.replace(raw, targetTxt);
+    targets.forEach(function(el) {
+      if (el.children.length > 2) return;
+      var origHtml = el.getAttribute("data-s9-orig");
+      var currentTxt = (el.textContent || "").trim();
+
+      if (!origHtml) {
+        for (var i = 0; i < SMART_9LANG.length; i++) {
+          if (currentTxt.indexOf(SMART_9LANG[i].k) !== -1) {
+            origHtml = el.innerHTML;
+            el.setAttribute("data-s9-orig", origHtml);
+            el.setAttribute("data-s9-idx", String(i));
+            break;
           }
+        }
+      }
+
+      var idxStr = el.getAttribute("data-s9-idx");
+      if (idxStr !== null) {
+        var item = SMART_9LANG[parseInt(idxStr, 10)];
+        if (item && item.t[lang] && el.innerHTML !== item.t[lang]) {
+          el.innerHTML = item.t[lang];
         }
       }
     });
 
-    var rcvTok = document.getElementById("rcvTok0xInput");
-    if (rcvTok && rcvTok.value.indexOf("Belum ada alamat") !== -1 && lang !== "id") {
-      rcvTok.value = "No 0x... address yet (Create in Wallet menu)";
-    }
-    var wdIn = document.getElementById("wdTokIn");
-    if (wdIn && lang !== "id") {
-      wdIn.placeholder = "Amount $PAPUA (Min 1.0000)";
+    var swPrev = document.getElementById("swPreview");
+    if (swPrev && lang !== "id" && swPrev.textContent.indexOf("Cair") !== -1) {
+      swPrev.textContent = swPrev.textContent.replace("Cair", "Liquid");
     }
   }
 
@@ -7752,7 +7714,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }
 
   setInterval(function() {
-    translateDynamicSnippets();
+    applySmart9Lang();
 
     var now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
     var endTs = (typeof e !== "undefined" && Number(e) > 0)
