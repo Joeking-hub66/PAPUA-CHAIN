@@ -7301,5 +7301,130 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 250);
 })();
       </script>
+  <script>
+(function fixRealTimePointAdTaskAndOfferwallBack() {
+  // 1. PULIHKAN #mLbl TERSEMBUNYI AGAR LOOP REAL-TIME upd() TIDAK ERROR NULL
+  if (!document.getElementById("mLbl")) {
+    var dummyMLbl = document.createElement("span");
+    dummyMLbl.id = "mLbl";
+    dummyMLbl.style.display = "none";
+    document.body.appendChild(dummyMLbl);
+  }
+
+  // 2. PERBAIKI TOMBOL TUGAS 10 IKLAN (1/10..10/10 TANPA COOLDOWN PER IKLAN)
+  window.getAdTaskCountNow = function() {
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var rst = parseInt(window.srvAdReset) || 0;
+    if (rst === 0 || (now - rst) >= 21600000) return 0;
+    return parseInt(window.srvAdCnt) || 0;
+  };
+
+  window.updAdTaskUI = function() {
+    var btn = document.getElementById("adTaskBtn");
+    if (!btn) return;
+    var cnt = window.getAdTaskCountNow();
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var rst = parseInt(window.srvAdReset) || 0;
+
+    if (cnt >= 10 && rst > 0 && (now - rst) < 21600000) {
+      var mins = Math.max(1, Math.ceil(((rst + 21600000) - now) / 60000));
+      btn.disabled = true;
+      btn.style.opacity = "0.65";
+      btn.textContent = "10/10 Selesai • Reset " + mins + " menit lagi";
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.textContent = "▶ Watch Ad Task (+20 Point) • " + cnt + "/10";
+    }
+  };
+
+  if (typeof loadUserData === "function") {
+    var _origLoadFix = loadUserData;
+    loadUserData = async function(u) {
+      var res = await _origLoadFix(u);
+      if (u) {
+        window.srvAdCnt = parseInt(u.ad_task_count) || 0;
+        window.srvAdReset = parseInt(u.ad_task_reset) || 0;
+        window.updAdTaskUI();
+      }
+      return res;
+    };
+  }
+
+  // 3. BUKA OFFERWALL DI DALAM POP-UP IN-APP + KUNCI TOMBOL BACK HP AGAR TIDAK KELUAR APK
+  function openOfferwallInAppViewer(url, titleText) {
+    var m = document.getElementById("owInAppViewerMdl");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "owInAppViewerMdl";
+      m.className = "mdl";
+      m.style.cssText = "z-index:10020;padding:8px;background:rgba(2,8,20,.95);";
+      m.innerHTML =
+        '<div style="width:100%;height:92vh;background:#0f172a;border:1.5px solid #fde047;border-radius:16px;display:flex;flex-direction:column;overflow:hidden">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#06182c;border-bottom:1px solid rgba(253,224,71,.35)">' +
+        '<button type="button" id="owCloseViewerBtn" style="padding:6px 12px;border-radius:9px;border:1px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px;font-weight:800;cursor:pointer">← Kembali ke Offerwall</button>' +
+        '<b id="owViewerTitle" style="font-size:12.5px;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%"></b>' +
+        '<a id="owExtFallbackLink" href="#" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:#10b981;font-weight:800;text-decoration:none">Browser ↗</a>' +
+        '</div>' +
+        '<iframe id="owViewerFrame" style="flex:1;width:100%;border:none;background:#ffffff"></iframe>' +
+        '</div>';
+      document.body.appendChild(m);
+      document.getElementById("owCloseViewerBtn").onclick = function() {
+        document.getElementById("owViewerFrame").src = "about:blank";
+        m.style.display = "none";
+      };
+    }
+    document.getElementById("owViewerTitle").textContent = titleText || "Offerwall Task";
+    document.getElementById("owExtFallbackLink").href = url;
+    document.getElementById("owViewerFrame").src = url;
+    m.style.display = "flex";
+    history.pushState({ papuaStay: true, owViewer: true }, "", window.location.href);
+  }
+
+  // Intercept klik tombol di dalam #p-offerwall agar masuk ke viewer dalam APK & Back kembali ke Offerwall
+  document.addEventListener("click", function(ev) {
+    var owPnl = document.getElementById("p-offerwall");
+    if (!owPnl || !owPnl.classList.contains("show")) return;
+    var btn = ev.target.closest("button");
+    if (!btn || !owPnl.contains(btn)) return;
+    var oc = btn.getAttribute("onclick") || "";
+    var match = oc.match(/window\.open\(['"](https?:\/\/[^'"]+)['"]/);
+    if (match && match[1]) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var cardTitle = btn.parentElement ? (btn.parentElement.querySelector("b")?.textContent || "Offerwall") : "Offerwall";
+      openOfferwallInAppViewer(match[1], cardTitle);
+    }
+  }, true);
+
+  // Pastikan tombol Back HP menutup viewer dulu -> lalu tutup Offerwall -> lalu ke Home
+  window.addEventListener("popstate", function() {
+    var viewer = document.getElementById("owInAppViewerMdl");
+    if (viewer && viewer.style.display === "flex") {
+      document.getElementById("owViewerFrame").src = "about:blank";
+      viewer.style.display = "none";
+      history.pushState({ papuaStay: true }, "", window.location.href);
+      return;
+    }
+    var owPnl = document.getElementById("p-offerwall");
+    if (owPnl && owPnl.classList.contains("show")) {
+      if (typeof closeOfferwallPage === "function") closeOfferwallPage();
+      history.pushState({ papuaStay: true }, "", window.location.href);
+    }
+  });
+
+  if (typeof openOfferwallPage === "function") {
+    var _origOpenOw = openOfferwallPage;
+    openOfferwallPage = function() {
+      _origOpenOw();
+      history.pushState({ papuaStay: true, owPage: true }, "", window.location.href);
+    };
+  }
+
+  setInterval(function() {
+    window.updAdTaskUI();
+  }, 1000);
+})();
+      </script>
 </body>
 </html>
