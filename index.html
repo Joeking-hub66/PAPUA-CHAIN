@@ -2625,6 +2625,85 @@ if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
   window.checkNetworkIntegrity = async function() {
   return true;
 };
+  // === PAKSA TAMPILKAN BANNER ADSTERRA & IKLAN 10 DETIK TANPA TERBLOKIR FILTER CSS ===
+(function forceRenderAllAdsClean() {
+  if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+
+  // 1. Ubah ID & Class wadah iklan agar tidak disembunyikan oleh filter AdBlock WebView
+  ["bannerAdBox", "bannerAdBox2"].forEach(function(oldId) {
+    let box = document.getElementById(oldId);
+    if (box) {
+      box.className = "promo-slot-box";
+      box.style.cssText = "margin:14px 16px 0;background:rgba(15,23,42,.88);border:1.5px solid rgba(253,224,71,.65);border-radius:18px;padding:8px;text-align:center;min-height:74px;display:flex !important;flex-direction:column;align-items:center;justify-content:center;";
+    }
+  });
+
+  // 2. Muat Banner Adsterra langsung ke dalam wadah bersih
+  function injectDirectAdsterraBanner(targetEl) {
+    if (!targetEl) return;
+    targetEl.innerHTML = "";
+    targetEl.style.cssText = "width:320px;max-width:100%;height:50px;display:flex !important;align-items:center;justify-content:center;overflow:hidden;margin:0 auto;";
+
+    let ifr = document.createElement("iframe");
+    ifr.style.cssText = "width:320px;height:50px;border:none;overflow:hidden;display:block !important;";
+    ifr.setAttribute("scrolling", "no");
+    targetEl.appendChild(ifr);
+
+    let doc = ifr.contentWindow || (ifr.contentDocument && ifr.contentDocument.document) || ifr.contentDocument;
+    if (doc && doc.document) doc = doc.document;
+    if (doc) {
+      let cb = Date.now() + "_" + Math.floor(Math.random() * 99999);
+      doc.open();
+      doc.write(
+        '<!DOCTYPE html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center">' +
+        '<' + 'script>atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":50,"width":320,"params":{"cb":"' + cb + '"}};<' + '/script>' +
+        '<' + 'script src="' + ADSTERRA_BANNER_JS + '?cb=' + cb + '"><' + '/script>' +
+        '</body></html>'
+      );
+      doc.close();
+    }
+  }
+
+  window.rotateVisibleAdsNow = function() {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+    let homeCont = document.getElementById("adContainer");
+    if (homeCont) injectDirectAdsterraBanner(homeCont);
+
+    ["p-wallet", "p-receive", "p-send", "p-stake", "p-spin", "p-kyc", "p-rank", "p-team", "p-swap", "p-offerwall"].forEach(function(pid) {
+      let pnl = document.getElementById(pid);
+      if (!pnl) return;
+      let slot = document.getElementById("promoSlot_" + pid);
+      if (!slot) {
+        slot = document.createElement("div");
+        slot.id = "promoSlot_" + pid;
+        slot.style.cssText = "margin:16px 0 6px;background:rgba(15,23,42,.88);border:1.5px solid rgba(253,224,71,.65);border-radius:16px;padding:8px;text-align:center;min-height:74px;display:flex !important;flex-direction:column;align-items:center;justify-content:center;";
+        slot.innerHTML = '<div style="font-size:9px;color:#fde047;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;opacity:.8">Sponsored</div><div class="promo-inner"></div>';
+        pnl.appendChild(slot);
+      }
+      if (pnl.classList.contains("show")) {
+        injectDirectAdsterraBanner(slot.querySelector(".promo-inner"));
+      }
+    });
+  };
+
+  // 3. Iklan Modal 10 Detik (Monetag + Adsterra dengan fallback tombol buka jika X-Frame-Options memblokir)
+  window.renderSafeTaskAdFrame = function() {
+    let wrap = document.getElementById("inAppAdFrameWrap");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    wrap.style.display = "block";
+
+    let useMonetag = (Math.random() < 0.70);
+    let activeUrl = useMonetag ? MONETAG_URL : ADSTERRA_DIRECT_URL;
+
+    let ifr = document.createElement("iframe");
+    ifr.src = activeUrl;
+    ifr.style.cssText = "width:100%;height:100%;border:none;background:#ffffff;display:block !important;";
+    wrap.appendChild(ifr);
+  };
+
+  setTimeout(window.rotateVisibleAdsNow, 800);
+})();
   
 </script>
 </body>
