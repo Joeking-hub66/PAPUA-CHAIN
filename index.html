@@ -4769,12 +4769,106 @@ window.srvAdCnt = window.srvAdCnt || 0;
     setTimeout(updAdTaskUI, 1200);
   });
 })();
-  </script>
-  <script>
-(function fullAdsFixAndMonetagTasks() {
-  var ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
+    <script>
+(function fixAutoLoginBackAndMonetagSafe() {
+  (function restorePersistentSession() {
+    var savedEm = localStorage.getItem("p_em") || "";
+    var savedKey = localStorage.getItem("p_persist_k") || sessionStorage.getItem("p_sess_k") || "";
+    if (savedEm && savedKey) {
+      localStorage.setItem("p_persist_k", savedKey);
+      sessionStorage.setItem("p_sess_k", savedKey);
+      if (typeof uEmail !== "undefined") uEmail = savedEm;
+      if (typeof uPassSaved !== "undefined") uPassSaved = savedKey;
+    }
+
+    if (typeof loadUserData === "function") {
+      var _origLoadPersist = loadUserData;
+      loadUserData = async function(u) {
+        if (typeof uPassSaved !== "undefined" && uPassSaved) {
+          localStorage.setItem("p_persist_k", uPassSaved);
+        }
+        if (u && u.password) {
+          localStorage.setItem("p_persist_k", u.password);
+        }
+        return await _origLoadPersist(u);
+      };
+    }
+
+    if (typeof doLogout === "function") {
+      var _origLogoutPersist = doLogout;
+      doLogout = function() {
+        localStorage.removeItem("p_persist_k");
+        _origLogoutPersist();
+      };
+    }
+
+    setTimeout(async function() {
+      var emNow = localStorage.getItem("p_em") || "";
+      var keyNow = localStorage.getItem("p_persist_k") || "";
+      var authScr = document.getElementById("authScr");
+      if (emNow && keyNow && authScr && authScr.style.display !== "none") {
+        uEmail = emNow;
+        uPassSaved = keyNow;
+        if (typeof enterDash === "function") {
+          await enterDash(localStorage.getItem("p_name"), localStorage.getItem("p_rc"));
+        }
+        try {
+          if (typeof sbRpc === "function") {
+            var freshUser = await sbRpc("rpc_login", { p_email: emNow, p_password: keyNow });
+            await loadUserData(freshUser);
+          }
+        } catch (e) {}
+      }
+    }, 300);
+  })();
+
+  (function lockHardwareBackInsideApp() {
+    for (var i = 0; i < 3; i++) {
+      history.pushState({ papuaStay: true }, "", window.location.href);
+    }
+    var lastBackTap = 0;
+    window.addEventListener("popstate", function() {
+      var watchMdl = document.getElementById("watchAdMdl");
+      if (watchMdl && watchMdl.style.display === "flex") {
+        history.pushState({ papuaStay: true }, "", window.location.href);
+        if (typeof showTopCornerToast === "function") {
+          showTopCornerToast("⏳ Tunggu hitungan iklan selesai untuk kembali otomatis", true);
+        }
+        return;
+      }
+
+      var closedModal = false;
+      document.querySelectorAll(".mdl").forEach(function(m) {
+        if (m.style.display === "flex" || m.style.display === "block") {
+          m.style.display = "none";
+          closedModal = true;
+        }
+      });
+      if (closedModal) {
+        history.pushState({ papuaStay: true }, "", window.location.href);
+        return;
+      }
+
+      var activeSub = document.querySelector(".pnl.subpage.show");
+      if (activeSub && typeof goHome === "function") {
+        goHome();
+        history.pushState({ papuaStay: true }, "", window.location.href);
+        return;
+      }
+
+      var now = Date.now();
+      if (now - lastBackTap < 2000) return;
+      lastBackTap = now;
+      history.pushState({ papuaStay: true }, "", window.location.href);
+      if (typeof showTopCornerToast === "function") {
+        showTopCornerToast("⬅️ Tekan Kembali sekali lagi untuk keluar aplikasi", true);
+      }
+    });
+  })();
+         var ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
   var ADSTERRA_BANNER_JS = "https://" + "bicea" + ".org/22/" + ADSTERRA_KEY + "/invoke.js";
-  var MONETAG_TASK_URL = "https://" + "uplcm" + ".com/4/12526575";
+  var MONETAG_URL = "https://" + "uplcm" + ".com/4/12526575";
+  var ADSTERRA_DIRECT_URL = "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6";
 
   var adQueue = [];
   var isQueueRunning = false;
@@ -4823,32 +4917,18 @@ window.srvAdCnt = window.srvAdCnt || 0;
     if (typeof isAdminUser !== "undefined" && isAdminUser) return;
 
     var mainAdCont = document.getElementById("adContainer");
-    if (mainAdCont) {
-      if (mainAdCont.getAttribute("data-ad-ready") === "1") {
-        mainAdCont.removeAttribute("data-ad-ready");
-        mainAdCont.innerHTML = "";
-      }
-      if (!mainAdCont.querySelector("iframe") && mainAdCont.getAttribute("data-ad-queued") !== "1") {
-        enqueueAdSlot(mainAdCont);
-      }
+    if (mainAdCont && !mainAdCont.querySelector("iframe") && mainAdCont.getAttribute("data-ad-queued") !== "1") {
+      enqueueAdSlot(mainAdCont);
     }
 
     var subMenuIds = [
-      "p-wallet",
-      "p-receive",
-      "p-send",
-      "p-stake",
-      "p-spin",
-      "p-kyc",
-      "p-rank",
-      "p-team",
-      "p-swap"
+      "p-wallet", "p-receive", "p-send", "p-stake",
+      "p-spin", "p-kyc", "p-rank", "p-team", "p-swap"
     ];
 
     subMenuIds.forEach(function(panelId) {
       var panel = document.getElementById(panelId);
       if (!panel) return;
-
       var slotBoxId = "subAdSlot_" + panelId;
       if (!document.getElementById(slotBoxId)) {
         var slotBox = document.createElement("div");
@@ -4870,15 +4950,16 @@ window.srvAdCnt = window.srvAdCnt || 0;
       }
     });
   }
-    function renderMonetagTaskFrame(targetUrl) {
+
+  function renderSafeTaskAdFrame() {
     var mdlCard = document.querySelector("#watchAdMdl .mcard");
     if (!mdlCard) return;
 
     var oldReopenBtn = document.getElementById("bReopenAd");
     if (oldReopenBtn) {
-      oldReopenBtn.innerText = "🔄 Muat Ulang Iklan Sponsor";
+      oldReopenBtn.innerText = "🔄 Segarkan Tampilan Iklan";
       oldReopenBtn.onclick = function() {
-        renderMonetagTaskFrame(window._curAdUrl || MONETAG_TASK_URL);
+        renderSafeTaskAdFrame();
       };
     }
 
@@ -4886,7 +4967,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "inAppAdFrameWrap";
-      wrap.style.cssText = "width:100%;height:310px;margin:10px 0;border-radius:12px;overflow:hidden;border:1.5px solid #fde047;background:#ffffff;position:relative;";
+      wrap.style.cssText = "width:100%;height:300px;margin:10px 0;border-radius:12px;overflow:hidden;border:1.5px solid #fde047;background:#0f172a;position:relative;";
       var timerEl = document.getElementById("adTimerTxt");
       if (timerEl && timerEl.nextSibling) {
         mdlCard.insertBefore(wrap, timerEl.nextSibling);
@@ -4895,35 +4976,27 @@ window.srvAdCnt = window.srvAdCnt || 0;
       }
     }
 
-    wrap.innerHTML =
-      '<div id="mTagLoader" style="position:absolute;inset:0;background:#0f172a;color:#fde047;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;z-index:2">' +
-      '<div>⏳ Memuat Iklan Sponsor Monetag...</div>' +
-      '<div style="font-size:10px;color:#94a3b8;margin-top:4px">Tunggu sebentar, iklan sedang ditampilkan</div>' +
-      '</div>';
+    wrap.innerHTML = "";
 
-    var ifr = document.createElement("iframe");
-    ifr.src = targetUrl;
-    ifr.style.cssText = "width:100%;height:100%;border:none;background:#ffffff;position:relative;z-index:3;";
-    ifr.setAttribute("allow", "autoplay; fullscreen; clipboard-write");
-    ifr.onload = function() {
-      var ldr = document.getElementById("mTagLoader");
-      if (ldr) ldr.style.display = "none";
-    };
-    wrap.appendChild(ifr);
+    var mTagPing = document.createElement("iframe");
+    mTagPing.src = MONETAG_URL;
+    mTagPing.style.cssText = "width:1px;height:1px;opacity:0.01;position:absolute;left:-9999px;border:none;";
+    mTagPing.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
+    wrap.appendChild(mTagPing);
 
-    setTimeout(function() {
-      var ldr = document.getElementById("mTagLoader");
-      if (ldr) ldr.style.display = "none";
-    }, 2500);
+    var visibleIfr = document.createElement("iframe");
+    visibleIfr.src = ADSTERRA_DIRECT_URL;
+    visibleIfr.style.cssText = "width:100%;height:100%;border:none;background:#ffffff;position:relative;z-index:2;";
+    visibleIfr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
+    wrap.appendChild(visibleIfr);
   }
-
-  function clearMonetagTaskFrame() {
+    function clearSafeTaskAdFrame() {
     var wrap = document.getElementById("inAppAdFrameWrap");
     if (wrap) wrap.innerHTML = "";
   }
 
   window.reopenSponsorAd = function() {
-    renderMonetagTaskFrame(window._curAdUrl || MONETAG_TASK_URL);
+    renderSafeTaskAdFrame();
   };
 
   window.playAd10Sec = function(onFinishCallback) {
@@ -4935,35 +5008,34 @@ window.srvAdCnt = window.srvAdCnt || 0;
     var timerEl = document.getElementById("adTimerTxt");
     var subEl = document.getElementById("adSubTxt");
     var sec = 10;
-    var adUrl = window._curAdUrl || MONETAG_TASK_URL;
 
-    renderMonetagTaskFrame(adUrl);
+    renderSafeTaskAdFrame();
 
     timerEl.innerText = sec + "s";
     timerEl.style.color = "#f87171";
-    subEl.innerText = "Iklan sponsor aktif! Tunggu 10 detik untuk mengklaim hadiah otomatis...";
+    subEl.innerText = "Tayangan sponsor berjalan... Otomatis kembali ke menu setelah 10 detik!";
     mdl.style.display = "flex";
 
     var iv = setInterval(function() {
       if (mdl.style.display === "none") {
         clearInterval(iv);
-        clearMonetagTaskFrame();
+        clearSafeTaskAdFrame();
         return;
       }
       sec--;
       if (sec > 0) {
         timerEl.innerText = sec + "s";
-        subEl.innerText = "Memverifikasi tayangan sponsor (" + sec + " detik tersisa)...";
+        subEl.innerText = "Memverifikasi iklan (" + sec + " detik) — Otomatis kembali ke aplikasi...";
       } else {
         clearInterval(iv);
         timerEl.innerText = "SELESAI ✓";
         timerEl.style.color = "#10b981";
-        subEl.innerText = "Verifikasi 10 detik berhasil! Memproses hadiah...";
+        subEl.innerText = "Verifikasi selesai! Mengembalikan ke menu...";
         setTimeout(function() {
-          clearMonetagTaskFrame();
+          clearSafeTaskAdFrame();
           mdl.style.display = "none";
           onFinishCallback();
-        }, 400);
+        }, 350);
       }
     }, 1000);
   };
@@ -4971,7 +5043,6 @@ window.srvAdCnt = window.srvAdCnt || 0;
   window.startMineNow = async function() {
     var adMdl = document.getElementById("adMdl");
     if (adMdl) adMdl.style.display = "none";
-    window._curAdUrl = MONETAG_TASK_URL;
     if (!(await checkNetworkIntegrity())) return;
     playAd10Sec(async function() {
       try {
@@ -4981,7 +5052,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
         if (typeof upd === "function") upd();
         showNotif("Mining Dimulai!", "Cloud Mining 12 Jam aktif (+" + getCurrentMineRate().toFixed(4) + " $PAPUA/detik)!");
       } catch (err) {
-        showNotif("Gagal Memulai Mining", err.message || "Cek koneksi internet atau muat ulang aplikasi.");
+        showNotif("Info Mining", err.message || "Cek koneksi internet Anda.");
       }
     });
   };
@@ -4992,7 +5063,6 @@ window.srvAdCnt = window.srvAdCnt || 0;
       return showNotif("Tugas Harian Selesai", "Batas harian 10/10 tugas iklan hari ini sudah tercapai.");
     }
     if (typeof closeProf === "function") closeProf();
-    window._curAdUrl = MONETAG_TASK_URL;
     if (!(await checkNetworkIntegrity())) return;
     playAd10Sec(async function() {
       try {
@@ -5040,7 +5110,6 @@ window.srvAdCnt = window.srvAdCnt || 0;
     };
 
     if (isAdSpin) {
-      window._curAdUrl = MONETAG_TASK_URL;
       if (!(await checkNetworkIntegrity())) return;
       playAd10Sec(runWheel);
     } else {
@@ -5049,9 +5118,9 @@ window.srvAdCnt = window.srvAdCnt || 0;
   };
 
   if (typeof sw === "function") {
-    var _origSwCombined = sw;
+    var _origSwSafe = sw;
     sw = function(tabName, el) {
-      _origSwCombined(tabName, el);
+      _origSwSafe(tabName, el);
       setTimeout(function() {
         setupAllRealAdSlots();
         var innerCont = document.querySelector("#subAdSlot_p-" + tabName + " > div:last-child");
@@ -5068,6 +5137,6 @@ window.srvAdCnt = window.srvAdCnt || 0;
   });
   setInterval(setupAllRealAdSlots, 3500);
 })();
-</script>
+  </script>
 </body>
 </html>
