@@ -2755,6 +2755,83 @@ if (window.self !== window.top) {
 
   setTimeout(window.rotateVisibleAdsNow, 700);
 }
+  // === PULIHKAN FUNGSI ADMIN CONTROL PANEL SECARA UTUH ===
+window.loadAdmin = async function() {
+  if (!isAdminUser) return;
+  try {
+    let all = await sbRpc("rpc_admin_get_data", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+    if (Array.isArray(all)) {
+      document.getElementById("admTotU").innerText = all.length.toLocaleString("en-US");
+      document.getElementById("admTotB").innerText = all.reduce((s, x) => s + (parseFloat(x.balance) || 0), 0).toFixed(4) + " $PAPUA";
+      let pend = all.filter(u => u.kyc_status === "pending");
+      document.getElementById("admKycList").innerHTML = pend.length ? pend.map(u =>
+        '<div class="kyc-card"><b>' + (u.name || "Miner") + '</b> • ' + u.email + '<br>' +
+        '<span style="font-size:10px;color:#94a3b8">' + (u.wallet || "-") + '</span>' +
+        '<div style="display:flex;gap:6px;margin-top:6px">' +
+        '<button onclick="setKycUser(\'' + u.email + '\',\'kyc_approve\')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Approve ✓</button>' +
+        '<button onclick="setKycUser(\'' + u.email + '\',\'kyc_reject\')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-weight:700;font-size:11px;cursor:pointer">Reject ✕</button>' +
+        '</div></div>'
+      ).join("") : '<p style="font-size:11px;color:#94a3b8">No pending KYC applications.</p>';
+    }
+  } catch (err) {
+    // Fallback baca langsung tabel miners jika RPC belum tersedia
+    try {
+      let rows = await sbFetch("miners?select=email,name,balance,wallet,kyc_status&limit=1000");
+      if (Array.isArray(rows)) {
+        document.getElementById("admTotU").innerText = rows.length.toLocaleString("en-US");
+        document.getElementById("admTotB").innerText = rows.reduce((s, x) => s + (parseFloat(x.balance) || 0), 0).toFixed(4) + " $PAPUA";
+      }
+    } catch (e2) {}
+  }
+
+  try {
+    let usdtList = await sbRpc("rpc_admin_get_usdt_wd", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+    document.getElementById("admUsdtWdList").innerHTML = (Array.isArray(usdtList) && usdtList.length) ? usdtList.map(w =>
+      '<div class="kyc-card"><b>$' + parseFloat(w.amount).toFixed(4) + ' USDT</b> • ' + w.email + '<br>' +
+      '<span style="font-size:10px;color:#fde047;word-break:break-all">' + w.wallet + '</span>' +
+      '<div style="display:flex;gap:6px;margin-top:6px">' +
+      '<button onclick="copySafeText(\'' + w.wallet + '\');showNotif(\'Copied\',\'' + w.wallet + '\')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer">Copy 0x</button>' +
+      '<button onclick="processUsdtWdAdmin(' + w.id + ',\'approved\')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer">Approve ✓</button>' +
+      '<button onclick="processUsdtWdAdmin(' + w.id + ',\'rejected\')" style="flex:1;padding:6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:700;cursor:pointer">Reject ✕</button>' +
+      '</div></div>'
+    ).join("") : '<p style="font-size:11px;color:#94a3b8">No pending USDT withdrawals.</p>';
+  } catch (err) {}
+};
+
+window.setMaxAdminOnChain = function() {
+  let maxVal = Math.floor((parseFloat(cachedOnChainPapua) || 0) * 10000) / 10000;
+  document.getElementById("admTxAmt").value = maxVal > 0 ? maxVal.toFixed(4) : "";
+};
+
+window.adminSendOnChain = async function() {
+  if (!isAdminUser || typeof ethers === "undefined") return;
+  let toAddr = document.getElementById("admTxTo").value.trim();
+  let amt = parseFloat(document.getElementById("admTxAmt").value);
+  let stEl = document.getElementById("admTxStatus");
+  if (!toAddr.startsWith("0x") || toAddr.length !== 42) return showNotif("Invalid Address", "Enter valid 42-char BSC 0x... address.");
+  if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Enter amount > 0.");
+  let seed = await getDecryptedSeed();
+  if (!seed) return showNotif("Wallet Required", "Unlock your Web3 Wallet in Wallet menu first.");
+  stEl.innerText = "Sending " + amt + " $PAPUA on BSC Mainnet...";
+  try {
+    let provider = new ethers.JsonRpcProvider(BSC_RPC);
+    let wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
+    let contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, wallet);
+    let dec = await contract.decimals();
+    let tx = await contract.transfer(toAddr, ethers.parseUnits(amt.toString(), dec));
+    stEl.innerText = "Tx sent! Waiting confirmation: " + tx.hash;
+    await tx.wait();
+    stEl.innerText = "✅ Confirmed! TxHash: " + tx.hash;
+    loadOnChainBalances();
+  } catch (err) {
+    stEl.innerText = "❌ " + (err.shortMessage || err.message);
+  }
+};
+
+// Muat ulang data Admin segera jika panel Admin sedang terbuka
+if (document.getElementById("p-admin") && document.getElementById("p-admin").classList.contains("show")) {
+  window.loadAdmin();
+}
   
 </script>
 </body>
