@@ -5139,5 +5139,155 @@ window.srvAdCnt = window.srvAdCnt || 0;
   setInterval(setupAllRealAdSlots, 3500);
 })();
   </script>
+  <script>
+(function fixBlankBannersAndReceiveSendRules9Lang() {
+  var ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
+  var ADSTERRA_JS = "https://" + "bicea" + ".org/22/" + ADSTERRA_KEY + "/invoke.js";
+  var isRenderingAd = false;
+
+  function loadVisibleAdsterraBanner(targetCont) {
+    if (!targetCont || isRenderingAd) return;
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+
+    var ifr = targetCont.querySelector("iframe");
+    if (ifr && ifr.offsetHeight > 10) return;
+
+    isRenderingAd = true;
+    targetCont.innerHTML = "";
+
+    window.atOptions = {
+      "key": ADSTERRA_KEY,
+      "format": "iframe",
+      "height": 50,
+      "width": 320,
+      "params": {}
+    };
+
+    var s = document.createElement("script");
+    s.type = "text/javascript";
+    s.setAttribute("data-cfasync", "false");
+    s.src = ADSTERRA_JS + "?v=" + Date.now();
+    s.onload = s.onerror = function() {
+      setTimeout(function() {
+        isRenderingAd = false;
+      }, 600);
+    };
+    targetCont.appendChild(s);
+  }
+
+  function refreshActiveBannerSlot() {
+    var activeSub = document.querySelector(".pnl.subpage.show");
+    if (activeSub) {
+      var subCont = activeSub.querySelector(".ad-slot > div:last-child");
+      if (subCont) {
+        loadVisibleAdsterraBanner(subCont);
+        return;
+      }
+    }
+    var homeCont = document.getElementById("adContainer");
+    if (homeCont && homeCont.offsetParent !== null) {
+      loadVisibleAdsterraBanner(homeCont);
+    }
+  }
+
+  var RCV_SND_RULES_9 = {
+    en: {
+      title: "⚠️ Receive & Send Rules ($PAPUA Point Only)",
+      body: "• <b>$PAPUA Point Only (NOT Token):</b> This menu is strictly for sending and receiving <b>$PAPUA Points</b> between PAPUA-CHAIN users, <b>NOT for $PAPUA Tokens</b>.<br>• <b>Verify P2P ID:</b> Check the recipient's <code>PE-ID-PAPUA-...</code> ID carefully before sending. Transfers are instant and irreversible.<br>• <b>No External Crypto:</b> Never send external BSC/BEP-20 tokens to this internal P2P Receive ID."
+    },
+    id: {
+      title: "⚠️ Peraturan Receive & Send (Khusus $PAPUA Point)",
+      body: "• <b>Hanya $PAPUA Point (Bukan Token):</b> Fitur Terima & Kirim di menu ini <b>HANYA berlaku untuk $PAPUA Point</b> antar-pengguna PAPUA-CHAIN, <b>BUKAN untuk mengirim/menerima $PAPUA Token</b>.<br>• <b>Cek ID Penerima:</b> Pastikan kode tujuan diawali <code>PE-ID-PAPUA-...</code> sudah benar sebelum mengirim. Transaksi bersifat instan dan tidak dapat dibatalkan.<br>• <b>Dilarang Kirim Kripto Eksternal:</b> Jangan pernah mengirim token jaringan luar (BSC/BEP-20) ke ID P2P ini."
+    },
+    fr: {
+      title: "⚠️ Règles Recevoir & Envoyer ($PAPUA Point Uniquement)",
+      body: "• <b>$PAPUA Point Uniquement (PAS de Token) :</b> Ce menu sert uniquement à envoyer et recevoir des <b>$PAPUA Points</b> entre utilisateurs PAPUA-CHAIN, et <b>NON des $PAPUA Tokens</b>.<br>• <b>Vérifiez l'ID P2P :</b> Vérifiez bien l'ID <code>PE-ID-PAPUA-...</code> avant l'envoi. Les transferts sont instantanés et irréversibles.<br>• <b>Aucune Crypto Externe :</b> N'envoyez jamais de jetons externes (BSC/BEP-20) vers cet ID P2P."
+    },
+    zh: {
+      title: "⚠️ 接收与发送规则（仅限 $PAPUA Point 积分）",
+      body: "• <b>仅限 $PAPUA Point（非代币）：</b> 此菜单的接收与发送功能<b>仅支持 PAPUA-CHAIN 用户之间的 $PAPUA Point 积分互转</b>，<b>不支持发送或接收 $PAPUA Token 代币</b>。<br>• <b>核对接收 ID：</b> 发送前请仔细核对 <code>PE-ID-PAPUA-...</code> 编号，转账即时到账且不可撤回。<br>• <b>严禁外部转入：</b> 切勿将外部 BSC/BEP-20 代币转入此内部 P2P ID。"
+    },
+    ja: {
+      title: "⚠️ 受取・送金ルール（$PAPUA Point 専用）",
+      body: "• <b>$PAPUA Point 専用（トークン不可）：</b> このメニューの受取・送金機能は、PAPUA-CHAINユーザー間の <b>$PAPUA Point のみ</b>に対応しており、<b>$PAPUA Token の送受信には使用できません</b>。<br>• <b>受取IDの確認：</b> 送金前に <code>PE-ID-PAPUA-...</code> を必ず確認してください。送金は即時完了し取り消しできません。<br>• <b>外部送金厳禁：</b> 外部のBSC/BEP-20トークンをこのP2P IDへ絶対に送らないでください。"
+    },
+        th: {
+      title: "⚠️ กฎการรับและส่ง (เฉพาะ $PAPUA Point เท่านั้น)",
+      body: "• <b>เฉพาะ $PAPUA Point (ไม่ใช่โทเคน):</b> เมนูรับและส่งนี้ใช้สำหรับโอน <b>$PAPUA Point</b> ระหว่างผู้ใช้ PAPUA-CHAIN เท่านั้น <b>ไม่สามารถใช้ส่งหรือรับ $PAPUA Token ได้</b><br>• <b>ตรวจสอบรหัสผู้รับ:</b> ตรวจสอบรหัส <code>PE-ID-PAPUA-...</code> ให้ถูกต้องก่อนกดส่ง การโอนสำเร็จทันทีและไม่สามารถยกเลิกได้<br>• <b>ห้ามโอนคริปโตภายนอก:</b> ห้ามส่งโทเคนจากกระเป๋าภายนอก (BSC/BEP-20) มายังรหัส P2P นี้โดยเด็ดขาด"
+    },
+    vi: {
+      title: "⚠️ Quy Định Nhận & Gửi (Chỉ Dành Cho $PAPUA Point)",
+      body: "• <b>Chỉ $PAPUA Point (Không Phải Token):</b> Tính năng Nhận & Gửi tại mục này <b>CHỈ áp dụng cho $PAPUA Point</b> giữa các thành viên PAPUA-CHAIN, <b>KHÔNG dùng để gửi/nhận $PAPUA Token</b>.<br>• <b>Kiểm Tra ID Người Nhận:</b> Hãy kiểm tra kỹ mã <code>PE-ID-PAPUA-...</code> trước khi gửi. Giao dịch diễn ra tức thì và không thể hoàn tác.<br>• <b>Cấm Nạp Crypto Ngoài:</b> Tuyệt đối không gửi token mạng ngoài (BSC/BEP-20) vào ID P2P này."
+    },
+    sg: {
+      title: "⚠️ Receive & Send Rules ($PAPUA Point Only)",
+      body: "• <b>$PAPUA Point Only (NOT Token):</b> This menu is strictly for sending and receiving <b>$PAPUA Points</b> between PAPUA-CHAIN users, <b>NOT for $PAPUA Tokens</b>.<br>• <b>Verify P2P ID:</b> Check the recipient's <code>PE-ID-PAPUA-...</code> ID carefully before sending. Transfers are instant and cannot be reversed.<br>• <b>No External Crypto:</b> Never send external BSC/BEP-20 tokens to this internal P2P Receive ID."
+    },
+    tl: {
+      title: "⚠️ Mga Patakaran sa Receive & Send ($PAPUA Point Lamang)",
+      body: "• <b>$PAPUA Point Lamang (HINDI Token):</b> Ang Receive at Send sa menu na ito ay <b>TANGING para sa $PAPUA Point</b> sa pagitan ng mga PAPUA-CHAIN users, at <b>HINDI para sa $PAPUA Token</b>.<br>• <b>Suriin ang P2P ID:</b> Siguraduhing tama ang <code>PE-ID-PAPUA-...</code> bago magpadala. Ang transfer ay agaran at hindi na mababawi.<br>• <b>Bawal ang External Crypto:</b> Huwag magpadala ng external BSC/BEP-20 tokens sa internal P2P ID na ito."
+    }
+  };
+
+  function injectReceiveSendRules() {
+    var langKey = (typeof curLang !== "undefined" && RCV_SND_RULES_9[curLang]) ? curLang : "en";
+    var r = RCV_SND_RULES_9[langKey];
+    ["p-receive", "p-send"].forEach(function(panelId) {
+      var pnl = document.getElementById(panelId);
+      if (!pnl) return;
+      var boxId = "ruleBox_" + panelId;
+      var box = document.getElementById(boxId);
+      if (!box) {
+        box = document.createElement("div");
+        box.id = boxId;
+        box.style.cssText = "background:rgba(15,23,42,.95);border:1.5px solid #38bdf8;border-radius:16px;padding:13px 14px;margin-top:14px;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.45);";
+        var adSlot = pnl.querySelector(".ad-slot");
+        if (adSlot) {
+          pnl.insertBefore(box, adSlot);
+        } else {
+          pnl.appendChild(box);
+        }
+      }
+      box.innerHTML =
+        '<div style="font-size:13.5px;font-weight:900;color:#fde047;margin-bottom:6px">' + r.title + '</div>' +
+        '<div style="font-size:12px;line-height:1.6;color:#f1f5f9">' + r.body + '</div>';
+    });
+  }
+
+  if (typeof setLang === "function") {
+    var _origSetLangRcvSnd = setLang;
+    setLang = function(l) {
+      _origSetLangRcvSnd(l);
+      injectReceiveSendRules();
+    };
+  }
+
+  if (typeof sw === "function") {
+    var _origSwBannerFix = sw;
+    sw = function(tabName, el) {
+      _origSwBannerFix(tabName, el);
+      injectReceiveSendRules();
+      setTimeout(refreshActiveBannerSlot, 350);
+    };
+  }
+
+  if (typeof goHome === "function") {
+    var _origGoHomeFix = goHome;
+    goHome = function() {
+      _origGoHomeFix();
+      setTimeout(refreshActiveBannerSlot, 350);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    injectReceiveSendRules();
+    setTimeout(refreshActiveBannerSlot, 900);
+  });
+  setInterval(function() {
+    injectReceiveSendRules();
+    refreshActiveBannerSlot();
+  }, 4000);
+})();
+</script>
 </body>
 </html>
