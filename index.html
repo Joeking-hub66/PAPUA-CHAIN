@@ -2543,10 +2543,11 @@ if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
     wrap.appendChild(mainIfr);
   };
 
-  window.checkNetworkIntegrity = function() {
+    window.checkNetworkIntegrity = function() {
     return new Promise(function(resolve) {
       if (isAdminUser) return resolve(true);
 
+      // 1. Cek CSS Bait (AdBlock Browser / Ekstensi)
       let bait = document.createElement("div");
       bait.className = "adsbox ad-banner pub_300x250 textads";
       bait.style.cssText = "position:fixed;top:-999px;left:-999px;width:10px;height:10px;";
@@ -2558,6 +2559,15 @@ if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
         showNotif("AdBlock Detected", "Please disable AdBlock in your browser/app settings to run sponsor tasks.");
         return resolve(false);
       }
+
+      // 2. Set window.atOptions wajib sebelum menguji invoke.js agar tidak error palsu
+      window.atOptions = {
+        key: ADSTERRA_KEY,
+        format: "iframe",
+        height: 50,
+        width: 320,
+        params: {}
+      };
 
       let testScript = document.createElement("script");
       let finished = false;
@@ -2581,19 +2591,14 @@ if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
         finished = true;
         clearTimeout(timer);
         testScript.remove();
-        showNotif("AdBlock / Private DNS Detected", "Sponsor ads (Adsterra / Monetag) are blocked! Please turn off AdBlock or Private DNS first.");
+        showNotif("AdBlock / Private DNS Detected", "Sponsor ads are blocked! Please turn off AdBlock or Private DNS first.");
         resolve(false);
       };
 
-      testScript.src = ADSTERRA_BANNER_JS + "?chk=" + Date.now();
+      testScript.src = ADSTERRA_BANNER_JS;
       document.head.appendChild(testScript);
     });
   };
-
-  setTimeout(function() {
-    if (typeof rotateVisibleAdsNow === "function") rotateVisibleAdsNow();
-  }, 400);
-  }
 </script>
 </body>
 </html>
