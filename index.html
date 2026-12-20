@@ -5651,5 +5651,96 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 2500);
 })();
 </script>
+  <script>
+(function forceFreshRotatingAdsterraBanners() {
+  var ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
+  var ADSTERRA_JS = "https://" + "bicea" + ".org/22/" + ADSTERRA_KEY + "/invoke.js";
+  var GITHUB_AD_HOST = "https://" + "joeking-hub66" + ".github.io/PAPUA-CHAIN/";
+
+  // 1. Jika dalam mode render banner iframe, paksa muat script baru tanpa cache browser
+  if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
+    var rnd = Date.now() + "_" + Math.floor(Math.random() * 999999);
+    document.documentElement.innerHTML =
+      '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+      '<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">' +
+      '<meta http-equiv="Pragma" content="no-cache">' +
+      '<meta http-equiv="Expires" content="0">' +
+      '<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style>' +
+      '</head><body>' +
+      '<' + 'script>var atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":50,"width":320,"params":{"cb":"' + rnd + '"}};<' + '/script>' +
+      '<' + 'script type="text/javascript" data-cfasync="false" src="' + ADSTERRA_JS + '?cb=' + rnd + '"><' + '/script>' +
+      '</body></html>';
+    return;
+  }
+
+  // 2. Fungsi untuk mengganti isi iframe iklan dengan parameter acak baru (Anti-Stuck)
+  function reloadSlotWithFreshAd(containerEl, slotName) {
+    if (!containerEl) return;
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+
+    var uniqueSeed = Date.now() + "_" + Math.random().toString(36).substring(2, 8);
+    containerEl.setAttribute("data-real-ad-mounted", "1");
+    containerEl.innerHTML = "";
+
+    var ifr = document.createElement("iframe");
+    ifr.src = GITHUB_AD_HOST + "?render_ad_slot=1&slot=" + encodeURIComponent(slotName) + "&nocache=" + uniqueSeed;
+    ifr.style.cssText = "width:320px;max-width:100%;height:50px;border:none;overflow:hidden;display:block;margin:0 auto;background:transparent;";
+    ifr.setAttribute("scrolling", "no");
+    ifr.setAttribute("allow", "autoplay; popups");
+    containerEl.appendChild(ifr);
+  }
+
+  // 3. Paksa ganti semua iklan yang terlihat saat baru buka APK & setiap pindah menu
+  function rotateVisibleAdsNow() {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+
+    // Segarkan banner utama di Home jika sedang terlihat
+    var homeCont = document.getElementById("adContainer");
+    if (homeCont && homeCont.offsetParent !== null) {
+      reloadSlotWithFreshAd(homeCont, "home_main");
+    }
+
+    // Segarkan banner di sub-menu yang sedang dibuka
+    var activeSub = document.querySelector(".pnl.subpage.show");
+    if (activeSub) {
+      var subCont = activeSub.querySelector(".ad-slot > div:last-child");
+      if (subCont) {
+        reloadSlotWithFreshAd(subCont, activeSub.id);
+      }
+    }
+  }
+
+  // Kaitkan dengan perpindahan tab menu agar selalu dapat iklan baru
+  if (typeof sw === "function") {
+    var _origSwRotate = sw;
+    sw = function(tabName, el) {
+      _origSwRotate(tabName, el);
+      setTimeout(rotateVisibleAdsNow, 250);
+    };
+  }
+
+  if (typeof goHome === "function") {
+    var _origGoHomeRotate = goHome;
+    goHome = function() {
+      _origGoHomeRotate();
+      setTimeout(rotateVisibleAdsNow, 250);
+    };
+  }
+
+  // Segarkan otomatis saat APK baru dibuka atau kembali dari latar belakang (resume)
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(rotateVisibleAdsNow, 700);
+  });
+
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden) {
+      rotateVisibleAdsNow();
+    }
+  });
+
+  // Rotasi otomatis setiap 25 detik selama pengguna berada di dalam aplikasi
+  setInterval(rotateVisibleAdsNow, 25000);
+})();
+  </script>
 </body>
 </html>
