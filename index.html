@@ -5289,5 +5289,367 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 4000);
 })();
 </script>
+  <script>
+(function fixBannerAndDualAddressP2P() {
+  var ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
+  var ADSTERRA_JS = "https://" + "bicea" + ".org/22/" + ADSTERRA_KEY + "/invoke.js";
+  var GITHUB_AD_HOST = "https://" + "joeking-hub66" + ".github.io/PAPUA-CHAIN/";
+
+  if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
+    document.documentElement.innerHTML =
+      '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style>' +
+      '</head><body>' +
+      '<' + 'script>var atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":50,"width":320,"params":{}};<' + '/script>' +
+      '<' + 'script type="text/javascript" data-cfasync="false" src="' + ADSTERRA_JS + '"><' + '/script>' +
+      '</body></html>';
+    return;
+  }
+
+  function mountCleanAdIframe(containerEl, slotName) {
+    if (!containerEl) return;
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+    if (containerEl.getAttribute("data-real-ad-mounted") === "1") return;
+
+    containerEl.setAttribute("data-real-ad-mounted", "1");
+    containerEl.innerHTML = "";
+
+    var ifr = document.createElement("iframe");
+    ifr.src = GITHUB_AD_HOST + "?render_ad_slot=1&slot=" + encodeURIComponent(slotName) + "&t=" + Date.now();
+    ifr.style.cssText = "width:320px;max-width:100%;height:50px;border:none;overflow:hidden;display:block;margin:0 auto;background:transparent;";
+    ifr.setAttribute("scrolling", "no");
+    ifr.setAttribute("allow", "autoplay; popups");
+    containerEl.appendChild(ifr);
+  }
+
+  function refreshAllCleanAdSlots() {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return;
+
+    var homeCont = document.getElementById("adContainer");
+    if (homeCont) {
+      mountCleanAdIframe(homeCont, "home_main");
+    }
+
+    var subMenuIds = [
+      "p-wallet", "p-receive", "p-send", "p-stake",
+      "p-spin", "p-kyc", "p-rank", "p-team", "p-swap"
+    ];
+
+    subMenuIds.forEach(function(panelId) {
+      var panel = document.getElementById(panelId);
+      if (!panel) return;
+      var slotBoxId = "subAdSlot_" + panelId;
+      var slotBox = document.getElementById(slotBoxId);
+
+      if (!slotBox) {
+        slotBox = document.createElement("div");
+        slotBox.id = slotBoxId;
+        slotBox.className = "ad-slot";
+        slotBox.style.cssText = "margin:16px 0 6px;background:rgba(15,23,42,.88);border:1.5px solid rgba(253,224,71,.65);border-radius:16px;padding:8px;text-align:center;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.45);";
+
+        var lbl = document.createElement("div");
+        lbl.className = "ad-lbl";
+        lbl.innerText = "Sponsored";
+
+        var innerCont = document.createElement("div");
+        innerCont.style.cssText = "width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden;";
+
+        slotBox.appendChild(lbl);
+        slotBox.appendChild(innerCont);
+        panel.appendChild(slotBox);
+      }
+
+      var targetInner = slotBox.querySelector("div:last-child");
+      if (targetInner) {
+        mountCleanAdIframe(targetInner, panelId);
+      }
+    });
+  }
+
+  window._p2pAssetType = "point";
+
+  function setupDualAddressUI() {
+    var ptVal = (typeof b !== "undefined" ? parseFloat(b) || 0 : 0).toFixed(4);
+    var tkVal = (typeof tokBal !== "undefined" ? parseFloat(tokBal) || 0 : 0).toFixed(4);
+    var user0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
+
+    var pRcv = document.getElementById("p-receive");
+    if (pRcv) {
+      var tokRcvBox = document.getElementById("rcvToken0xCard");
+      if (!tokRcvBox) {
+        tokRcvBox = document.createElement("div");
+        tokRcvBox.id = "rcvToken0xCard";
+        tokRcvBox.className = "w3-box";
+        tokRcvBox.style.marginTop = "12px";
+        var refBtn = document.getElementById("bRefBal");
+        if (refBtn && refBtn.nextSibling) {
+          pRcv.insertBefore(tokRcvBox, refBtn.nextSibling);
+        } else {
+          pRcv.appendChild(tokRcvBox);
+        }
+      }
+
+      tokRcvBox.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+        '<b style="font-size:12.5px;color:#10b981">💎 Receive $PAPUA Token (Alamat 0x...)</b>' +
+        '<span style="font-size:11px;font-weight:800;color:#fde047">' + tkVal + ' $PAPUA</span></div>' +
+        '<p style="font-size:10.5px;color:#cbd5e1;margin-bottom:6px">Khusus menerima <b>Unlocked $PAPUA Token</b> dari sesama dompet internal PAPUA-CHAIN (wajib alamat <code>0x...</code>):</p>' +
+        '<input id="rcvTok0xInput" readonly value="' + (user0x || "Belum ada alamat 0x... (Buat di menu Wallet)") + '" style="font-weight:800;text-align:center;color:' + (user0x ? '#10b981' : '#f87171') + ';background:#09111e;font-size:11.5px">' +
+        '<button type="button" class="btn" style="margin-top:6px;background:linear-gradient(135deg,#0284c7,#0369a1)" onclick="copyInternalToken0x()">📋 Salin Alamat 0x... ($PAPUA Token)</button>';
+    }
+
+    var pSnd = document.getElementById("p-send");
+    if (pSnd) {
+      var sndCard = document.getElementById("sndDualSelector");
+      if (!sndCard) {
+        sndCard = document.createElement("div");
+        sndCard.id = "sndDualSelector";
+        sndCard.className = "abox";
+        sndCard.style.marginTop = "4px";
+        var sndToInput = document.getElementById("sndTo");
+        if (sndToInput) pSnd.insertBefore(sndCard, sndToInput);
+        else pSnd.appendChild(sndCard);
+      }
+
+      var isTok = window._p2pAssetType === "token";
+      sndCard.innerHTML =
+        '<div style="font-size:11px;color:#bae6fd;margin-bottom:6px;font-weight:700">Pilih Jenis Aset yang Akan Dikirim:</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
+        '<button type="button" onclick="selectP2PAsset(\'point\')" style="padding:8px 6px;border-radius:10px;border:1.5px solid ' + (!isTok ? '#fde047' : 'rgba(255,255,255,.2)') + ';background:' + (!isTok ? '#0284c7' : '#0f172a') + ';color:#fff;font-size:11px;font-weight:800;cursor:pointer">🟡 $PAPUA Point<br><span style="font-size:10px;color:#fde047">' + ptVal + ' (PE-ID)</span></button>' +
+        '<button type="button" onclick="selectP2PAsset(\'token\')" style="padding:8px 6px;border-radius:10px;border:1.5px solid ' + (isTok ? '#10b981' : 'rgba(255,255,255,.2)') + ';background:' + (isTok ? '#059669' : '#0f172a') + ';color:#fff;font-size:11px;font-weight:800;cursor:pointer">💎 $PAPUA Token<br><span style="font-size:10px;color:#6ee7b7">' + tkVal + ' (0x...)</span></button>' +
+        '</div>' +
+        '<div style="font-size:10.5px;color:#fde047;font-weight:700">' +
+        (isTok ? 'Alamat Tujuan Wajib 0x... (Dompet Web3 Pengguna PAPUA-CHAIN)' : 'Alamat Tujuan Wajib PE-ID-PAPUA-... (ID Point Pengguna)') +
+        '</div>';
+
+      var toInput = document.getElementById("sndTo");
+      var amtInput = document.getElementById("sndAmt");
+      var sndBtn = document.getElementById("sndBtn");
+
+      if (toInput) {
+        toInput.placeholder = isTok ? "Alamat 0x... Pengguna PAPUA-CHAIN (42 karakter)" : "Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)";
+      }
+      if (amtInput) {
+        amtInput.placeholder = isTok ? "Jumlah $PAPUA Token (misal: 5.0000)" : "Amount $PAPUA Point (e.g. 10.5000)";
+      }
+      if (sndBtn && !sndBtn.disabled) {
+        sndBtn.innerText = isTok ? "Send $PAPUA Token (0x...) Now" : "Send $PAPUA Point (PE-ID) Now";
+      }
+    }
+  }
+          window.copyInternalToken0x = function() {
+    var user0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
+    if (!user0x) {
+      return showNotif("Alamat 0x... Belum Ada", "Silakan buka menu Wallet dan buat Dompet Web3 12 kata terlebih dahulu untuk mendapatkan alamat 0x... Anda.");
+    }
+    if (typeof copySafeText === "function") copySafeText(user0x);
+    else if (navigator.clipboard) navigator.clipboard.writeText(user0x);
+    showNotif("Alamat 0x... Disalin!", "Alamat Web3 " + user0x.slice(0, 8) + "..." + user0x.slice(-6) + " disalin! Gunakan khusus untuk menerima $PAPUA Token antar-pengguna PAPUA-CHAIN.");
+  };
+
+  window.selectP2PAsset = function(type) {
+    window._p2pAssetType = type === "token" ? "token" : "point";
+    var toInput = document.getElementById("sndTo");
+    var amtInput = document.getElementById("sndAmt");
+    if (toInput) toInput.value = "";
+    if (amtInput) amtInput.value = "";
+    setupDualAddressUI();
+  };
+
+  window.setMaxSend = function() {
+    var sourceBal = (window._p2pAssetType === "token")
+      ? (typeof tokBal !== "undefined" ? parseFloat(tokBal) || 0 : 0)
+      : (typeof b !== "undefined" ? parseFloat(b) || 0 : 0);
+    var maxVal = Math.floor(sourceBal * 10000) / 10000;
+    var amtInput = document.getElementById("sndAmt");
+    if (amtInput) amtInput.value = maxVal > 0 ? maxVal.toFixed(4) : "";
+  };
+
+  window.sendP2P = async function() {
+    var rawTo = (document.getElementById("sndTo")?.value || "").trim();
+    var amt = parseFloat(document.getElementById("sndAmt")?.value);
+    var btn = document.getElementById("sndBtn");
+    var isTok = window._p2pAssetType === "token";
+
+    if (isTok) {
+      if (!rawTo.toLowerCase().startsWith("0x") || rawTo.length !== 42) {
+        return showNotif("Alamat 0x... Tidak Valid", "Untuk mengirim $PAPUA Token, alamat tujuan wajib diawali 0x (42 karakter) milik pengguna PAPUA-CHAIN.");
+      }
+    } else {
+      if (!rawTo.toUpperCase().startsWith("PE-ID-")) {
+        return showNotif("Receive ID Tidak Valid", "Untuk mengirim $PAPUA Point, ID tujuan wajib diawali PE-ID-PAPUA-...");
+      }
+    }
+
+    if (isNaN(amt) || amt <= 0) {
+      return showNotif("Jumlah Tidak Valid", "Masukkan jumlah lebih dari 0.");
+    }
+
+    btn.disabled = true;
+    btn.innerText = isTok ? "Mengirim $PAPUA Token..." : "Mengirim $PAPUA Point...";
+
+    try {
+      var user;
+      if (isTok) {
+        user = await sbRpc("rpc_send_p2p_token_0x", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_to_wallet: rawTo,
+          p_amount: amt
+        });
+      } else {
+        user = await sbRpc("rpc_send_p2p", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_to_id: rawTo.toUpperCase(),
+          p_amount: amt
+        });
+      }
+
+      await loadUserData(user);
+      setupDualAddressUI();
+      if (typeof loadTxHistory === "function") loadTxHistory();
+      document.getElementById("sndTo").value = "";
+      document.getElementById("sndAmt").value = "";
+      showNotif(
+        "Transfer Berhasil!",
+        isTok
+          ? ("Berhasil mengirim " + amt.toFixed(4) + " $PAPUA Token ke " + rawTo.slice(0, 8) + "..." + rawTo.slice(-6) + "!")
+          : ("Berhasil mengirim " + amt.toFixed(4) + " $PAPUA Point ke " + rawTo.toUpperCase() + "!")
+      );
+    } catch (err) {
+      showNotif("Transfer Ditolak", err.message);
+    }
+
+    btn.disabled = false;
+    btn.innerText = isTok ? "Send $PAPUA Token (0x...) Now" : "Send $PAPUA Point (PE-ID) Now";
+  };
+
+  window.loadTxHistory = async function() {
+    var myPtId = document.getElementById("rcvId")?.value || "";
+    var my0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
+    if (!myPtId && !my0x) return;
+
+    try {
+      var filters = [];
+      if (myPtId) {
+        filters.push("sender_id.eq." + encodeURIComponent(myPtId));
+        filters.push("receiver_id.eq." + encodeURIComponent(myPtId));
+      }
+      if (my0x) {
+        var tokTag = my0x + " [TOKEN]";
+        filters.push("sender_id.eq." + encodeURIComponent(tokTag));
+        filters.push("receiver_id.eq." + encodeURIComponent(tokTag));
+      }
+
+      var q = "tx_history?or=(" + filters.join(",") + ")&order=id.desc&limit=15";
+      var txs = await sbFetch(q);
+      var html = "";
+      if (Array.isArray(txs) && txs.length > 0) {
+        txs.forEach(function(t) {
+          var isTokenTx = (t.sender_id || "").indexOf("[TOKEN]") !== -1 || (t.receiver_id || "").indexOf("[TOKEN]") !== -1;
+          var cleanSender = (t.sender_id || "").replace(" [TOKEN]", "");
+          var cleanReceiver = (t.receiver_id || "").replace(" [TOKEN]", "");
+          var isIn = isTokenTx
+            ? (cleanReceiver.toLowerCase() === my0x.toLowerCase())
+            : (cleanReceiver === myPtId);
+          var peer = isIn ? cleanSender : cleanReceiver;
+          var peerShort = peer.startsWith("0x") ? (peer.slice(0, 8) + "..." + peer.slice(-6)) : peer;
+          var color = isIn ? "#10b981" : "#f87171";
+          var sign = isIn ? "+" : "-";
+          var label = isIn ? "Received from" : "Sent to";
+          var unit = isTokenTx ? " $PAPUA Token" : " $PAPUA Point";
+          html += '<div class="txrow"><div><b>' + label + '</b><br><span style="font-size:10px;color:#94a3b8">' + peerShort + '</span></div>' +
+                  '<div style="color:' + color + '"><b>' + sign + parseFloat(t.amount).toFixed(4) + unit + '</b></div></div>';
+        });
+      } else {
+        html = '<p style="font-size:11px;color:#94a3b8">No internal P2P transactions yet.</p>';
+      }
+      if (document.getElementById("txList1")) document.getElementById("txList1").innerHTML = html;
+      if (document.getElementById("txList2")) document.getElementById("txList2").innerHTML = html;
+    } catch (err) {}
+  };
+  var RCV_SND_SPLIT_RULES = {
+    en: {
+      title: "⚠️ Receive & Send Rules (Separate Addresses)",
+      body: "• <b>🟡 $PAPUA Point (PE-ID):</b> Use <code>PE-ID-PAPUA-...</code> to send/receive Points between users.<br>• <b>💎 $PAPUA Token (0x...):</b> Use your internal Web3 <code>0x...</code> address to send/receive Unlocked Tokens <b>strictly between registered PAPUA-CHAIN users</b> (external wallets blocked)."
+    },
+    id: {
+      title: "⚠️ Peraturan Receive & Send (Alamat Terpisah)",
+      body: "• <b>🟡 $PAPUA Point (PE-ID):</b> Gunakan kode <code>PE-ID-PAPUA-...</code> untuk kirim & terima Point sesama pengguna.<br>• <b>💎 $PAPUA Token (0x...):</b> Gunakan alamat Web3 <code>0x...</code> untuk kirim & terima Unlocked Token <b>khusus antar-pengguna terdaftar PAPUA-CHAIN</b> (wallet luar otomatis ditolak)."
+    },
+    fr: {
+      title: "⚠️ Règles Recevoir & Envoyer (Adresses Séparées)",
+      body: "• <b>🟡 $PAPUA Point (PE-ID) :</b> Utilisez <code>PE-ID-PAPUA-...</code> pour les Points.<br>• <b>💎 $PAPUA Token (0x...) :</b> Utilisez votre adresse Web3 <code>0x...</code> pour les Tokens <b>uniquement entre utilisateurs PAPUA-CHAIN</b>."
+    },
+    zh: {
+      title: "⚠️ 接收与发送规则（双地址独立验证）",
+      body: "• <b>🟡 $PAPUA Point（PE-ID）：</b> 使用 <code>PE-ID-PAPUA-...</code> 互转积分。<br>• <b>💎 $PAPUA Token（0x...）：</b> 使用 Web3 地址 <code>0x...</code> <b>仅限 PAPUA-CHAIN 注册用户之间</b>互转代币（拒绝外部钱包）。"
+    },
+    ja: {
+      title: "⚠️ 受取・送金ルール（アドレス別）",
+      body: "• <b>🟡 $PAPUA Point (PE-ID)：</b> <code>PE-ID-PAPUA-...</code> を使用します。<br>• <b>💎 $PAPUA Token (0x...)：</b> <b>PAPUA-CHAIN登録ユーザー間限定</b>で <code>0x...</code> アドレスを使用します。"
+    },
+    th: {
+      title: "⚠️ กฎการรับและส่ง (แยกที่อยู่ตามประเภท)",
+      body: "• <b>🟡 $PAPUA Point (PE-ID):</b> ใช้รหัส <code>PE-ID-PAPUA-...</code> สำหรับโอน Point<br>• <b>💎 $PAPUA Token (0x...):</b> ใช้ที่อยู่ Web3 <code>0x...</code> <b>เฉพาะระหว่างผู้ใช้ PAPUA-CHAIN เท่านั้น</b>"
+    },
+    vi: {
+      title: "⚠️ Quy Định Nhận & Gửi (Tách Biệt Địa Chỉ)",
+      body: "• <b>🟡 $PAPUA Point (PE-ID):</b> Dùng mã <code>PE-ID-PAPUA-...</code> để chuyển Point.<br>• <b>💎 $PAPUA Token (0x...):</b> Dùng địa chỉ Web3 <code>0x...</code> <b>chỉ giữa các thành viên PAPUA-CHAIN</b>."
+    },
+    sg: {
+      title: "⚠️ Receive & Send Rules (Separate Addresses)",
+      body: "• <b>🟡 $PAPUA Point (PE-ID):</b> Use <code>PE-ID-PAPUA-...</code> for Points.<br>• <b>💎 $PAPUA Token (0x...):</b> Use your Web3 <code>0x...</code> address <b>strictly between registered PAPUA-CHAIN users</b>."
+    },
+    tl: {
+      title: "⚠️ Mga Patakaran sa Receive & Send (Magkahiwalay na Address)",
+      body: "• <b>🟡 $PAPUA Point (PE-ID):</b> Gamitin ang <code>PE-ID-PAPUA-...</code> para sa Points.<br>• <b>💎 $PAPUA Token (0x...):</b> Gamitin ang Web3 <code>0x...</code> address <b>para lamang sa mga rehistradong PAPUA-CHAIN users</b>."
+    }
+  };
+
+  function updateSplitRulesBox() {
+    var langKey = (typeof curLang !== "undefined" && RCV_SND_SPLIT_RULES[curLang]) ? curLang : "en";
+    var r = RCV_SND_SPLIT_RULES[langKey];
+    ["p-receive", "p-send"].forEach(function(panelId) {
+      var pnl = document.getElementById(panelId);
+      if (!pnl) return;
+      var box = document.getElementById("ruleBox_" + panelId);
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "ruleBox_" + panelId;
+        box.style.cssText = "background:rgba(15,23,42,.95);border:1.5px solid #38bdf8;border-radius:16px;padding:13px 14px;margin-top:14px;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.45);";
+        var adSlot = pnl.querySelector(".ad-slot");
+        if (adSlot) pnl.insertBefore(box, adSlot);
+        else pnl.appendChild(box);
+      }
+      box.innerHTML =
+        '<div style="font-size:13.5px;font-weight:900;color:#fde047;margin-bottom:6px">' + r.title + '</div>' +
+        '<div style="font-size:12px;line-height:1.6;color:#f1f5f9">' + r.body + '</div>';
+    });
+  }
+
+  if (typeof sw === "function") {
+    var _origSwAll = sw;
+    sw = function(tabName, el) {
+      _origSwAll(tabName, el);
+      setupDualAddressUI();
+      updateSplitRulesBox();
+      setTimeout(refreshAllCleanAdSlots, 250);
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    setupDualAddressUI();
+    updateSplitRulesBox();
+    setTimeout(refreshAllCleanAdSlots, 500);
+  });
+  setInterval(function() {
+    setupDualAddressUI();
+    updateSplitRulesBox();
+    refreshAllCleanAdSlots();
+  }, 2500);
+})();
+</script>
 </body>
 </html>
