@@ -6986,6 +6986,206 @@ window.srvAdCnt = window.srvAdCnt || 0;
     convertFirstTileToOfferwall();
     renderOfferwallPage();
   });
+    window.processUsdtWdAdmin = async function(wdId, newStatus) {
+    try {
+      await sbRpc("rpc_admin_set_usdt_wd", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_wd_id: wdId,
+        p_status: newStatus
+      });
+      showNotif(
+        newStatus === "approved" ? "USDT Disetujui ✓" : "USDT Ditolak ✕",
+        newStatus === "approved"
+          ? "Status penarikan USDT #" + wdId + " ditandai lunas!"
+          : "Penarikan #" + wdId + " ditolak & saldo dikembalikan ke user."
+      );
+      if (typeof loadAdmin === "function") loadAdmin();
+    } catch (err) {
+      showNotif("Error Admin", err.message);
+    }
+  };
+
+  if (typeof loadAdmin === "function") {
+    var _origLoadAdminUsdt = loadAdmin;
+    loadAdmin = async function() {
+      await _origLoadAdminUsdt();
+      if (!isAdminUser) return;
+      var admPanel = document.getElementById("p-admin");
+      if (!admPanel) return;
+
+      var wrap = document.getElementById("admUsdtWdWrap");
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.id = "admUsdtWdWrap";
+        wrap.style.marginTop = "14px";
+        admPanel.appendChild(wrap);
+      }
+      wrap.textContent = "";
+
+      var hr = document.createElement("hr");
+      hr.style.cssText = "border:none;border-top:1px solid rgba(255,255,255,.15);margin:12px 0;";
+      wrap.appendChild(hr);
+
+      var heading = document.createElement("b");
+      heading.style.cssText = "font-size:12.5px;color:#38bdf8;display:block;margin-bottom:8px;";
+      heading.textContent = "💵 Pending USDT Withdrawals (Offerwall)";
+      wrap.appendChild(heading);
+
+      try {
+        var list = await sbRpc("rpc_admin_get_usdt_wd", {
+          p_admin_email: uEmail,
+          p_admin_password: uPassSaved
+        });
+
+        if (!Array.isArray(list) || list.length === 0) {
+          var emptyMsg = document.createElement("p");
+          emptyMsg.style.cssText = "font-size:11px;color:#94a3b8;";
+          emptyMsg.textContent = "Belum ada permintaan penarikan USDT.";
+          wrap.appendChild(emptyMsg);
+          return;
+        }
+
+        list.forEach(function(item) {
+          var card = document.createElement("div");
+          card.className = "kyc-card";
+
+          var info = document.createElement("div");
+          info.innerHTML =
+            "<b>$" + parseFloat(item.amount).toFixed(4) + " USDT</b> • " + item.email + "<br>" +
+            "<span style='font-size:10px;color:#fde047;word-break:break-all'>" + item.wallet + "</span>";
+
+          var btnRow = document.createElement("div");
+          btnRow.style.cssText = "display:flex;gap:6px;margin-top:6px;";
+
+          var btnCopy = document.createElement("button");
+          btnCopy.type = "button";
+          btnCopy.style.cssText = "flex:1;padding:6px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;font-size:10.5px;cursor:pointer;";
+          btnCopy.textContent = "Salin 0x";
+          btnCopy.onclick = function() {
+            if (typeof copySafeText === "function") copySafeText(item.wallet);
+            showNotif("Wallet Disalin", item.wallet);
+          };
+
+          var btnOk = document.createElement("button");
+          btnOk.type = "button";
+          btnOk.style.cssText = "flex:1;padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;cursor:pointer;";
+          btnOk.textContent = "Approve ✓";
+          btnOk.onclick = function() { processUsdtWdAdmin(item.id, "approved"); };
+
+          var btnNo = document.createElement("button");
+          btnNo.type = "button";
+          btnNo.style.cssText = "flex:1;padding:6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-weight:700;font-size:10.5px;cursor:pointer;";
+          btnNo.textContent = "Reject ✕";
+          btnNo.onclick = function() { processUsdtWdAdmin(item.id, "rejected"); };
+
+          btnRow.appendChild(btnCopy);
+          btnRow.appendChild(btnOk);
+          btnRow.appendChild(btnNo);
+          card.appendChild(info);
+          card.appendChild(btnRow);
+          wrap.appendChild(card);
+        });
+      } catch (err) {
+        var errP = document.createElement("p");
+        errP.style.cssText = "font-size:11px;color:#f87171;";
+        errP.textContent = err.message;
+        wrap.appendChild(errP);
+      }
+    };
+        }
+    window.adminCreditUsdtUser = async function() {
+    if (!isAdminUser) return;
+    var targetEm = (document.getElementById("admUsdtEmail")?.value || "").trim().toLowerCase();
+    var amt = parseFloat(document.getElementById("admUsdtAmt")?.value);
+    var btn = document.getElementById("admUsdtAddBtn");
+
+    if (!targetEm.includes("@")) {
+      return showNotif("Email Tidak Valid", "Masukkan alamat email user yang terdaftar.");
+    }
+    if (isNaN(amt) || amt <= 0) {
+      return showNotif("Nominal Tidak Valid", "Masukkan jumlah USDT lebih dari 0 (misal: 0.50).");
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Menambahkan USDT...";
+    try {
+      var res = await sbRpc("rpc_admin_add_usdt", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_target_email: targetEm,
+        p_amount: amt
+      });
+      document.getElementById("admUsdtEmail").value = "";
+      document.getElementById("admUsdtAmt").value = "";
+      if (targetEm === uEmail.toLowerCase()) {
+        await loadUserData(res);
+      }
+      showNotif(
+        "Saldo USDT Ditambahkan!",
+        "Berhasil menambah +$" + amt.toFixed(4) + " USDT ke akun " + targetEm + " (Total sekarang: $" + parseFloat(res.usdt_bal).toFixed(4) + ")."
+      );
+      if (typeof loadAdmin === "function") loadAdmin();
+    } catch (err) {
+      showNotif("Gagal Menambah USDT", err.message);
+    }
+    btn.disabled = false;
+    btn.textContent = "➕ Kirim Saldo USDT ke User";
+  };
+
+  if (typeof loadAdmin === "function") {
+    var _origLoadAdminCredit = loadAdmin;
+    loadAdmin = async function() {
+      await _origLoadAdminCredit();
+      if (!isAdminUser) return;
+      var admPanel = document.getElementById("p-admin");
+      if (!admPanel) return;
+
+      if (!document.getElementById("admCreditUsdtBox")) {
+        var box = document.createElement("div");
+        box.id = "admCreditUsdtBox";
+        box.className = "w3-box";
+        box.style.marginTop = "12px";
+
+        var title = document.createElement("b");
+        title.style.cssText = "font-size:12.5px;color:#10b981;display:block;margin-bottom:4px;";
+        title.textContent = "💵 Tambah Saldo USDT Reward User";
+
+        var desc = document.createElement("p");
+        desc.style.cssText = "font-size:10.5px;color:#cbd5e1;margin-bottom:6px;";
+        desc.textContent = "Kreditkan saldo USDT Offerwall secara manual ke akun user:";
+
+        var inMail = document.createElement("input");
+        inMail.id = "admUsdtEmail";
+        inMail.type = "email";
+        inMail.placeholder = "Email User (misal: user@gmail.com)";
+
+        var inAmt = document.createElement("input");
+        inAmt.id = "admUsdtAmt";
+        inAmt.type = "number";
+        inAmt.step = "0.0001";
+        inAmt.placeholder = "Jumlah USDT (misal: 0.5000)";
+
+        var btnAdd = document.createElement("button");
+        btnAdd.id = "admUsdtAddBtn";
+        btnAdd.type = "button";
+        btnAdd.className = "btn";
+        btnAdd.style.background = "linear-gradient(135deg,#059669,#0284c7)";
+        btnAdd.textContent = "➕ Kirim Saldo USDT ke User";
+        btnAdd.onclick = adminCreditUsdtUser;
+
+        box.appendChild(title);
+        box.appendChild(desc);
+        box.appendChild(inMail);
+        box.appendChild(inAmt);
+        box.appendChild(btnAdd);
+
+        var wdWrap = document.getElementById("admUsdtWdWrap");
+        if (wdWrap) admPanel.insertBefore(box, wdWrap);
+        else admPanel.appendChild(box);
+      }
+    };
+  }
 })();
 </script>
 </body>
