@@ -5742,5 +5742,601 @@ window.srvAdCnt = window.srvAdCnt || 0;
   setInterval(rotateVisibleAdsNow, 25000);
 })();
   </script>
+  <script>
+(function setupVipPassAndExchangeAffiliate() {
+  // =========================================================================
+  // KONFIGURASI WALLET ADMIN & LINK AFILIASI EXCHANGE (GANTI SESUAI AKUN ANDA)
+  // =========================================================================
+  var ADMIN_RECEIVE_WALLET = "0x47d5dd20b255ba53cef455abefd11120f441c806"; // <-- GANTI DENGAN ALAMAT BSC (0x...) ANDA
+  var BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955"; // Kontrak Resmi USDT BEP-20 (BSC)
+
+  var EXCHANGE_PARTNERS = [
+    {
+      name: "OKX Exchange",
+      badge: "GLOBAL • BONUS MYSTERY BOX",
+      desc: "Siapkan akun OKX & verifikasi KYC untuk persiapan trading $PAPUA.",
+      url: "https://" + "www.okx" + ".com/join", // <-- Ganti dengan link referral OKX Anda
+      color: "#10b981"
+    },
+    {
+      name: "Bitget Wallet & Exchange",
+      badge: "WEB3 • FEE REBATE 20%",
+      desc: "Simpan aset BEP-20 & klaim voucher trading pengguna baru.",
+      url: "https://" + "www.bitget" + ".com/referral", // <-- Ganti dengan link referral Bitget Anda
+      color: "#38bdf8"
+    },
+    {
+      name: "Tokocrypto (Indonesia)",
+      badge: "RESMI BAPPEBTI • CAIR KE RUPIAH",
+      desc: "Tarik USDT/BNB ke rekening bank lokal Indonesia dengan cepat.",
+      url: "https://" + "www.tokocrypto" + ".com/account/signup", // <-- Ganti dengan link referral Tokocrypto Anda
+      color: "#f59e0b"
+    },
+    {
+      name: "Pintu Crypto",
+      badge: "PEMULA • INSTAN IDR",
+      desc: "Beli BNB untuk biaya gas BSC dengan mudah via QRIS & E-Wallet.",
+      url: "https://" + "pintu.co" + ".id", // <-- Ganti dengan link referral Pintu Anda
+      color: "#a855f7"
+    }
+  ];
+
+  window.vipTier = "free";
+  window.vipEnd = parseInt(localStorage.getItem("p_vip_end")) || 0;
+
+  // Kaitkan dengan data user dari Supabase
+  if (typeof loadUserData === "function") {
+    var _origLoadVip = loadUserData;
+    loadUserData = async function(u) {
+      if (u) {
+        window.vipTier = u.vip_tier || "free";
+        window.vipEnd = parseInt(u.vip_end) || 0;
+        localStorage.setItem("p_vip_tier", window.vipTier);
+        localStorage.setItem("p_vip_end", window.vipEnd);
+      }
+      return await _origLoadVip(u);
+    };
+  }
+
+  // Perbarui kalkulasi kecepatan mining agar memperhitungkan status VIP
+  if (typeof getCurrentMineRate === "function") {
+    var _origRateBeforeVip = getCurrentMineRate;
+    getCurrentMineRate = function() {
+      var baseCalc = _origRateBeforeVip();
+      var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+      if (window.vipEnd > now) {
+        var vipMult = (window.vipTier === "gold") ? 4.0 : 2.5;
+        return baseCalc * vipMult;
+      }
+      return baseCalc;
+    };
+  }
+    // =========================================================================
+  // 1. BANNER CAROUSEL AFILIASI EXCHANGE DI BERANDA (OFFICIAL ECOSYSTEM)
+  // =========================================================================
+  var exIdx = 0;
+  function renderExchangeAffiliateBanner() {
+    var box2 = document.getElementById("adContainer2");
+    if (!box2) return;
+    var p = EXCHANGE_PARTNERS[exIdx % EXCHANGE_PARTNERS.length];
+
+    box2.innerHTML =
+      '<div style="text-align:left;flex:1;min-width:0;padding-right:6px">' +
+      '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">' +
+      '<b style="font-size:11.5px;color:#fde047;white-space:nowrap">' + p.name + '</b>' +
+      '<span style="background:rgba(255,255,255,.12);color:' + p.color + ';font-size:8px;font-weight:800;padding:1px 5px;border-radius:5px">' + p.badge + '</span>' +
+      '</div>' +
+      '<div style="font-size:9.5px;color:#cbd5e1;line-height:1.3;overflow:hidden;text-overflow:ellipsis">' + p.desc + '</div>' +
+      '</div>' +
+      '<button type="button" onclick="window.open(\'' + p.url + '\', \'_blank\')" style="border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:7px 11px;border-radius:9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(16,185,129,.35)">Daftar ↗</button>';
+  }
+
+  setInterval(function() {
+    exIdx++;
+    renderExchangeAffiliateBanner();
+  }, 8000);
+
+  // =========================================================================
+  // 2. KARTU & MODAL PEMBELIAN VIP MINER PASS (SILVER & GOLD ON-CHAIN)
+  // =========================================================================
+  function injectVipPassUI() {
+    var walletPnl = document.getElementById("p-wallet");
+    if (walletPnl && !document.getElementById("vipPassWalletCard")) {
+      var vipCard = document.createElement("div");
+      vipCard.id = "vipPassWalletCard";
+      vipCard.style.cssText = "background:linear-gradient(145deg,#1e1b4b,#312e81);border:1.5px solid #fde047;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 22px rgba(0,0,0,.5);";
+      vipCard.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<b style="font-size:13.5px;color:#fde047">👑 VIP Miner Pass (Fast-Track)</b>' +
+        '<span id="vipStatusBadge" style="background:#334155;color:#cbd5e1;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:800">FREE TIER</span>' +
+        '</div>' +
+        '<p style="font-size:11px;color:#e0e7ff;line-height:1.45;margin-bottom:8px">' +
+        'Tingkatkan kecepatan mining hingga <b>4x lipat</b> + bonus langsung <b>$PAPUA Token</b> menggunakan pembayaran <b>USDT / BNB (BEP-20)</b>!' +
+        '</p>' +
+        '<div id="vipActiveTimerTxt" style="font-size:10.5px;color:#34d399;font-weight:700;margin-bottom:8px"></div>' +
+        '<button type="button" class="btn" style="margin-top:0;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900" onclick="openVipModal()">👑 Upgrade VIP Miner Pass Sekarang</button>';
+
+      var boostBox = walletPnl.querySelector(".boost-box");
+      if (boostBox) walletPnl.insertBefore(vipCard, boostBox);
+      else walletPnl.appendChild(vipCard);
+    }
+
+    // Tambahkan juga shortcut tombol VIP di Halaman Utama (di bawah kartu Daily Check-in)
+    var homePnl = document.getElementById("p-airdrop");
+    if (homePnl && !document.getElementById("homeVipPromoBtn")) {
+      var hBtn = document.createElement("button");
+      hBtn.id = "homeVipPromoBtn";
+      hBtn.type = "button";
+      hBtn.className = "btn";
+      hBtn.style.cssText = "margin-top:8px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border:1px solid #fde047;color:#fde047;font-size:12px;font-weight:800;";
+      hBtn.innerText = "👑 VIP Miner Pass (Speed 2.5x – 4x + Bonus Token)";
+      hBtn.onclick = function() { openVipModal(); };
+      homePnl.appendChild(hBtn);
+    }
+
+    // Buat Modal Pembelian VIP Pass
+    if (!document.getElementById("vipBuyMdl")) {
+      var mdl = document.createElement("div");
+      mdl.id = "vipBuyMdl";
+      mdl.className = "mdl";
+      mdl.innerHTML =
+        '<div class="mcard" style="max-width:360px;text-align:left">' +
+        '<div style="text-align:center;margin-bottom:10px">' +
+        '<h3 style="font-size:16px;color:#fde047">👑 Upgrade VIP Miner Pass</h3>' +
+        '<p style="font-size:11px;color:#cbd5e1">Pembayaran On-Chain Instan • Jaringan BSC (BEP-20)</p>' +
+        '</div>' +
+
+        '<div style="background:rgba(30,41,59,.9);border:1.5px solid #38bdf8;border-radius:14px;padding:11px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="font-size:13px;color:#38bdf8">🥈 SILVER PASS (14 Hari)</b>' +
+        '<b style="font-size:13px;color:#fde047">$1.00 USDT</b>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:#e2e8f0;margin:5px 0 8px;line-height:1.4">' +
+        '• Kecepatan Mining <b>2.5x Lipat</b> selama 14 hari<br>' +
+        '• Prioritas antrean distribusi TGE</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#059669" onclick="buyVipOnChain(\'silver\',\'USDT\',1)">Bayar 1 USDT</button>' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#0284c7" onclick="buyVipOnChain(\'silver\',\'BNB\',0.0016)">Bayar 0.0016 BNB</button>' +
+        '</div></div>' +
+
+        '<div style="background:rgba(69,26,3,.65);border:1.5px solid #fde047;border-radius:14px;padding:11px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="font-size:13px;color:#fde047">🥇 GOLD PASS (30 Hari)</b>' +
+        '<b style="font-size:13px;color:#10b981">$3.00 USDT</b>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:#fef3c7;margin:5px 0 8px;line-height:1.4">' +
+        '• Kecepatan Mining <b>4.0x Lipat</b> selama 30 hari<br>' +
+        '• Bonus langsung <b>+5.0000 $PAPUA Token</b> (Unlocked)<br>' +
+        '• Lencana <b>👑 VIP GOLD</b> di profil & Top 10</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#059669" onclick="buyVipOnChain(\'gold\',\'USDT\',3)">Bayar 3 USDT</button>' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#d97706" onclick="buyVipOnChain(\'gold\',\'BNB\',0.0048)">Bayar 0.0048 BNB</button>' +
+        '</div></div>' +
+
+        '<div id="vipPayStatus" style="font-size:11px;color:#fde047;text-align:center;margin-bottom:6px;word-break:break-all"></div>' +
+        '<button type="button" class="btn" style="margin-top:4px;background:#334155" onclick="document.getElementById(\'vipBuyMdl\').style.display=\'none\'">Tutup</button>' +
+        '</div>';
+      document.body.appendChild(mdl);
+    }
+
+    updateVipBadges();
+  }
+    function updateVipBadges() {
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var bdg = document.getElementById("vipStatusBadge");
+    var tmr = document.getElementById("vipActiveTimerTxt");
+    if (!bdg || !tmr) return;
+
+    if (window.vipEnd > now) {
+      var daysLeft = Math.max(1, Math.ceil((window.vipEnd - now) / 86400000));
+      var isGold = window.vipTier === "gold";
+      bdg.innerText = isGold ? "👑 GOLD VIP (4x)" : "🥈 SILVER VIP (2.5x)";
+      bdg.style.background = isGold ? "#f59e0b" : "#0284c7";
+      bdg.style.color = isGold ? "#0f172a" : "#ffffff";
+      tmr.innerText = "Status Aktif • Sisa masa berlaku: " + daysLeft + " hari";
+    } else {
+      bdg.innerText = "FREE TIER (1x)";
+      bdg.style.background = "#334155";
+      bdg.style.color = "#cbd5e1";
+      tmr.innerText = "Belum berlangganan VIP Pass.";
+    }
+  }
+
+  window.openVipModal = function() {
+    injectVipPassUI();
+    var st = document.getElementById("vipPayStatus");
+    if (st) st.innerText = "";
+    document.getElementById("vipBuyMdl").style.display = "flex";
+  };
+
+  // =========================================================================
+  // 3. PROSES PEMBAYARAN VIP ON-CHAIN (OTOMATIS KE WALLET ADMIN ANDA)
+  // =========================================================================
+  window.buyVipOnChain = async function(tier, currency, amount) {
+    var stEl = document.getElementById("vipPayStatus");
+    if (!ADMIN_RECEIVE_WALLET || ADMIN_RECEIVE_WALLET === "0x0000000000000000000000000000000000000000") {
+      return showNotif("Konfigurasi Admin", "Alamat wallet penerima Admin belum diisi oleh developer.");
+    }
+    if (typeof ethers === "undefined") {
+      return showNotif("Web3 Memuat", "Library Web3 sedang disiapkan, coba beberapa detik lagi.");
+    }
+
+    var seed = await getDecryptedSeed();
+    if (!seed) {
+      document.getElementById("vipBuyMdl").style.display = "none";
+      if (typeof sw === "function") sw("wallet");
+      return showNotif(
+        "Dompet Web3 Diperlukan",
+        "Buat atau impor Dompet Web3 12 kata di menu Wallet terlebih dahulu dan isi saldo " + amount + " " + currency + " (BSC BEP-20)."
+      );
+    }
+
+    if (stEl) stEl.innerText = "Menghubungkan ke BNB Smart Chain (BEP-20)...";
+
+    try {
+      var provider = new ethers.JsonRpcProvider(BSC_RPC);
+      var wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
+      var txHash = "";
+
+      if (currency === "BNB") {
+        var bnbWei = await provider.getBalance(wallet.address);
+        var needWei = ethers.parseEther((amount + 0.0003).toFixed(6));
+        if (bnbWei < needWei) {
+          if (stEl) stEl.innerText = "❌ Saldo BNB tidak mencukupi (butuh ~" + (amount + 0.0003).toFixed(4) + " BNB termasuk gas).";
+          return;
+        }
+        if (stEl) stEl.innerText = "Mengirim " + amount + " BNB ke sistem VIP...";
+        var txBnb = await wallet.sendTransaction({
+          to: ADMIN_RECEIVE_WALLET,
+          value: ethers.parseEther(amount.toString())
+        });
+        if (stEl) stEl.innerText = "Menunggu konfirmasi jaringan BSC... TX: " + txBnb.hash.slice(0, 14) + "...";
+        await txBnb.wait();
+        txHash = txBnb.hash;
+      } else {
+        // Pembayaran menggunakan USDT BEP-20
+        var usdtAbi = [
+          "function balanceOf(address owner) view returns (uint256)",
+          "function transfer(address to, uint256 amount) returns (bool)"
+        ];
+        var usdtContract = new ethers.Contract(BSC_USDT_CONTRACT, usdtAbi, wallet);
+        var bnbGas = await provider.getBalance(wallet.address);
+        if (bnbGas < ethers.parseEther("0.0003")) {
+          if (stEl) stEl.innerText = "❌ Butuh sedikit BNB (~0.0003 BNB) untuk biaya gas pengiriman USDT.";
+          return;
+        }
+        var usdtBal = await usdtContract.balanceOf(wallet.address);
+        var parsedUsdt = ethers.parseUnits(amount.toString(), 18);
+        if (usdtBal < parsedUsdt) {
+          if (stEl) stEl.innerText = "❌ Saldo USDT (BEP-20) Anda tidak mencukupi (butuh " + amount + " USDT).";
+          return;
+        }
+        if (stEl) stEl.innerText = "Mengirim " + amount + " USDT (BEP-20)...";
+        var txUsdt = await usdtContract.transfer(ADMIN_RECEIVE_WALLET, parsedUsdt);
+        if (stEl) stEl.innerText = "Menunggu konfirmasi blockchain... TX: " + txUsdt.hash.slice(0, 14) + "...";
+        await txUsdt.wait();
+        txHash = txUsdt.hash;
+      }
+
+      if (stEl) stEl.innerText = "Mengaktifkan paket " + tier.toUpperCase() + " VIP di akun Anda...";
+      var updatedUser = await sbRpc("rpc_activate_vip", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_tier: tier,
+        p_amount: amount,
+        p_currency: currency,
+        p_tx_hash: txHash
+      });
+
+      await loadUserData(updatedUser);
+      updateVipBadges();
+      if (typeof loadOnChainBalances === "function") loadOnChainBalances();
+      document.getElementById("vipBuyMdl").style.display = "none";
+
+      showNotif(
+        "👑 VIP Miner Pass Aktif!",
+        "Selamat! Paket " + tier.toUpperCase() + " VIP aktif. Kecepatan mining Anda langsung meningkat otomatis!"
+      );
+    } catch (err) {
+      if (stEl) stEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    renderExchangeAffiliateBanner();
+    injectVipPassUI();
+  });
+  setInterval(function() {
+    injectVipPassUI();
+    updateVipBadges();
+  }, 3000);
+})();
+</script>
+  <script>
+(function setupVipPassAndExchangeAffiliate() {
+  var ADMIN_RECEIVE_WALLET = "0x47d5dd20b255ba53cef455abefd11120f441c806";
+  var BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+
+  var EXCHANGE_PARTNERS = [
+    {
+      name: "OKX Exchange & Web3",
+      badge: "GLOBAL WEB3 • KODE: JN6VZPPP",
+      desc: "Daftar OKX & siapkan Web3 Wallet BSC untuk $PAPUA + klaim Mystery Box!",
+      url: "https://" + "okx" + ".ac/join/JN6VZPPP",
+      color: "#10b981"
+    },
+    {
+      name: "Tokocrypto (Indonesia)",
+      badge: "CAIR KE RUPIAH • REF: A6419P97",
+      desc: "Beli BNB untuk gas VIP & tarik USDT/BNB ke rekening bank lokal Indonesia.",
+      url: "https://" + "www.tokocrypto" + ".com/app?scope=register&ref=A6419P97",
+      color: "#f59e0b"
+    },
+    {
+      name: "Indodax Exchange",
+      badge: "BERIZIN OJK • ID: AndreJoeking",
+      desc: "Tukar aset kripto ke Rupiah & tarik langsung ke bank atau E-Wallet.",
+      url: "https://" + "indodax" + ".com/deeplink?page=register&id=AndreJoeking",
+      color: "#38bdf8"
+    }
+  ];
+
+  window.vipTier = "free";
+  window.vipEnd = parseInt(localStorage.getItem("p_vip_end")) || 0;
+
+  if (typeof loadUserData === "function") {
+    var _origLoadVip = loadUserData;
+    loadUserData = async function(u) {
+      if (u) {
+        window.vipTier = u.vip_tier || "free";
+        window.vipEnd = parseInt(u.vip_end) || 0;
+        localStorage.setItem("p_vip_tier", window.vipTier);
+        localStorage.setItem("p_vip_end", window.vipEnd);
+      }
+      return await _origLoadVip(u);
+    };
+  }
+
+  if (typeof getCurrentMineRate === "function") {
+    var _origRateBeforeVip = getCurrentMineRate;
+    getCurrentMineRate = function() {
+      var baseCalc = _origRateBeforeVip();
+      var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+      if (window.vipEnd > now) {
+        var vipMult = (window.vipTier === "gold") ? 4.0 : 2.5;
+        return baseCalc * vipMult;
+      }
+      return baseCalc;
+    };
+  }
+        var exIdx = 0;
+  function renderExchangeAffiliateBanner() {
+    var box2 = document.getElementById("adContainer2");
+    if (!box2) return;
+    var p = EXCHANGE_PARTNERS[exIdx % EXCHANGE_PARTNERS.length];
+
+    box2.innerHTML =
+      '<div style="text-align:left;flex:1;min-width:0;padding-right:6px">' +
+      '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">' +
+      '<b style="font-size:11.5px;color:#fde047;white-space:nowrap">' + p.name + '</b>' +
+      '<span style="background:rgba(255,255,255,.12);color:' + p.color + ';font-size:8px;font-weight:800;padding:1px 5px;border-radius:5px">' + p.badge + '</span>' +
+      '</div>' +
+      '<div style="font-size:9.5px;color:#cbd5e1;line-height:1.3;overflow:hidden;text-overflow:ellipsis">' + p.desc + '</div>' +
+      '</div>' +
+      '<button type="button" onclick="window.open(\'' + p.url + '\', \'_blank\')" style="border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;padding:7px 11px;border-radius:9px;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(16,185,129,.35)">Daftar ↗</button>';
+  }
+
+  setInterval(function() {
+    exIdx++;
+    renderExchangeAffiliateBanner();
+  }, 8000);
+
+  function injectVipPassUI() {
+    var walletPnl = document.getElementById("p-wallet");
+    if (walletPnl && !document.getElementById("vipPassWalletCard")) {
+      var vipCard = document.createElement("div");
+      vipCard.id = "vipPassWalletCard";
+      vipCard.style.cssText = "background:linear-gradient(145deg,#1e1b4b,#312e81);border:1.5px solid #fde047;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 22px rgba(0,0,0,.5);";
+      vipCard.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<b style="font-size:13.5px;color:#fde047">👑 VIP Miner Pass (Fast-Track)</b>' +
+        '<span id="vipStatusBadge" style="background:#334155;color:#cbd5e1;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:800">FREE TIER</span>' +
+        '</div>' +
+        '<p style="font-size:11px;color:#e0e7ff;line-height:1.45;margin-bottom:8px">' +
+        'Tingkatkan kecepatan mining hingga <b>4x lipat</b> + bonus langsung <b>$PAPUA Token</b> menggunakan pembayaran <b>USDT / BNB (BEP-20)</b>!' +
+        '</p>' +
+        '<div id="vipActiveTimerTxt" style="font-size:10.5px;color:#34d399;font-weight:700;margin-bottom:8px"></div>' +
+        '<button type="button" class="btn" style="margin-top:0;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:900" onclick="openVipModal()">👑 Upgrade VIP Miner Pass Sekarang</button>';
+
+      var boostBox = walletPnl.querySelector(".boost-box");
+      if (boostBox) walletPnl.insertBefore(vipCard, boostBox);
+      else walletPnl.appendChild(vipCard);
+    }
+
+    var homePnl = document.getElementById("p-airdrop");
+    if (homePnl && !document.getElementById("homeVipPromoBtn")) {
+      var hBtn = document.createElement("button");
+      hBtn.id = "homeVipPromoBtn";
+      hBtn.type = "button";
+      hBtn.className = "btn";
+      hBtn.style.cssText = "margin-top:8px;background:linear-gradient(135deg,#4f46e5,#7c3aed);border:1px solid #fde047;color:#fde047;font-size:12px;font-weight:800;";
+      hBtn.innerText = "👑 VIP Miner Pass (Speed 2.5x – 4x + Bonus Token)";
+      hBtn.onclick = function() { openVipModal(); };
+      homePnl.appendChild(hBtn);
+    }
+
+    if (!document.getElementById("vipBuyMdl")) {
+      var mdl = document.createElement("div");
+      mdl.id = "vipBuyMdl";
+      mdl.className = "mdl";
+      mdl.innerHTML =
+        '<div class="mcard" style="max-width:360px;text-align:left">' +
+        '<div style="text-align:center;margin-bottom:10px">' +
+        '<h3 style="font-size:16px;color:#fde047">👑 Upgrade VIP Miner Pass</h3>' +
+        '<p style="font-size:11px;color:#cbd5e1">Pembayaran On-Chain Instan • Jaringan BSC (BEP-20)</p>' +
+        '</div>' +
+
+        '<div style="background:rgba(30,41,59,.9);border:1.5px solid #38bdf8;border-radius:14px;padding:11px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="font-size:13px;color:#38bdf8">🥈 SILVER PASS (14 Hari)</b>' +
+        '<b style="font-size:13px;color:#fde047">$1.00 USDT</b>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:#e2e8f0;margin:5px 0 8px;line-height:1.4">' +
+        '• Kecepatan Mining <b>2.5x Lipat</b> selama 14 hari<br>' +
+        '• Prioritas antrean distribusi TGE</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#059669" onclick="buyVipOnChain(\'silver\',\'USDT\',1)">Bayar 1 USDT</button>' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#0284c7" onclick="buyVipOnChain(\'silver\',\'BNB\',0.0016)">Bayar 0.0016 BNB</button>' +
+        '</div></div>' +
+
+        '<div style="background:rgba(69,26,3,.65);border:1.5px solid #fde047;border-radius:14px;padding:11px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<b style="font-size:13px;color:#fde047">🥇 GOLD PASS (30 Hari)</b>' +
+        '<b style="font-size:13px;color:#10b981">$3.00 USDT</b>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:#fef3c7;margin:5px 0 8px;line-height:1.4">' +
+        '• Kecepatan Mining <b>4.0x Lipat</b> selama 30 hari<br>' +
+        '• Bonus langsung <b>+5.0000 $PAPUA Token</b> (Unlocked)<br>' +
+        '• Lencana <b>👑 VIP GOLD</b> di profil & Top 10</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#059669" onclick="buyVipOnChain(\'gold\',\'USDT\',3)">Bayar 3 USDT</button>' +
+        '<button type="button" class="btn" style="margin-top:0;padding:8px;font-size:11px;background:#d97706" onclick="buyVipOnChain(\'gold\',\'BNB\',0.0048)">Bayar 0.0048 BNB</button>' +
+        '</div></div>' +
+
+        '<div id="vipPayStatus" style="font-size:11px;color:#fde047;text-align:center;margin-bottom:6px;word-break:break-all"></div>' +
+        '<button type="button" class="btn" style="margin-top:4px;background:#334155" onclick="document.getElementById(\'vipBuyMdl\').style.display=\'none\'">Tutup</button>' +
+        '</div>';
+      document.body.appendChild(mdl);
+    }
+
+    updateVipBadges();
+  }
+    function updateVipBadges() {
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var bdg = document.getElementById("vipStatusBadge");
+    var tmr = document.getElementById("vipActiveTimerTxt");
+    if (!bdg || !tmr) return;
+
+    if (window.vipEnd > now) {
+      var daysLeft = Math.max(1, Math.ceil((window.vipEnd - now) / 86400000));
+      var isGold = window.vipTier === "gold";
+      bdg.innerText = isGold ? "👑 GOLD VIP (4x)" : "🥈 SILVER VIP (2.5x)";
+      bdg.style.background = isGold ? "#f59e0b" : "#0284c7";
+      bdg.style.color = isGold ? "#0f172a" : "#ffffff";
+      tmr.innerText = "Status Aktif • Sisa masa berlaku: " + daysLeft + " hari";
+    } else {
+      bdg.innerText = "FREE TIER (1x)";
+      bdg.style.background = "#334155";
+      bdg.style.color = "#cbd5e1";
+      tmr.innerText = "Belum berlangganan VIP Pass.";
+    }
+  }
+
+  window.openVipModal = function() {
+    injectVipPassUI();
+    var st = document.getElementById("vipPayStatus");
+    if (st) st.innerText = "";
+    document.getElementById("vipBuyMdl").style.display = "flex";
+  };
+
+  window.buyVipOnChain = async function(tier, currency, amount) {
+    var stEl = document.getElementById("vipPayStatus");
+    if (!ADMIN_RECEIVE_WALLET || ADMIN_RECEIVE_WALLET === "0x0000000000000000000000000000000000000000") {
+      return showNotif("Konfigurasi Admin", "Alamat wallet penerima Admin belum diisi oleh developer.");
+    }
+    if (typeof ethers === "undefined") {
+      return showNotif("Web3 Memuat", "Library Web3 sedang disiapkan, coba beberapa detik lagi.");
+    }
+
+    var seed = await getDecryptedSeed();
+    if (!seed) {
+      document.getElementById("vipBuyMdl").style.display = "none";
+      if (typeof sw === "function") sw("wallet");
+      return showNotif(
+        "Dompet Web3 Diperlukan",
+        "Buat atau impor Dompet Web3 12 kata di menu Wallet terlebih dahulu dan isi saldo " + amount + " " + currency + " (BSC BEP-20)."
+      );
+    }
+
+    if (stEl) stEl.innerText = "Menghubungkan ke BNB Smart Chain (BEP-20)...";
+
+    try {
+      var provider = new ethers.JsonRpcProvider(BSC_RPC);
+      var wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
+      var txHash = "";
+
+      if (currency === "BNB") {
+        var bnbWei = await provider.getBalance(wallet.address);
+        var needWei = ethers.parseEther((amount + 0.0003).toFixed(6));
+        if (bnbWei < needWei) {
+          if (stEl) stEl.innerText = "❌ Saldo BNB tidak mencukupi (butuh ~" + (amount + 0.0003).toFixed(4) + " BNB termasuk gas).";
+          return;
+        }
+        if (stEl) stEl.innerText = "Mengirim " + amount + " BNB ke sistem VIP...";
+        var txBnb = await wallet.sendTransaction({
+          to: ADMIN_RECEIVE_WALLET,
+          value: ethers.parseEther(amount.toString())
+        });
+        if (stEl) stEl.innerText = "Menunggu konfirmasi jaringan BSC... TX: " + txBnb.hash.slice(0, 14) + "...";
+        await txBnb.wait();
+        txHash = txBnb.hash;
+      } else {
+        var usdtAbi = [
+          "function balanceOf(address owner) view returns (uint256)",
+          "function transfer(address to, uint256 amount) returns (bool)"
+        ];
+        var usdtContract = new ethers.Contract(BSC_USDT_CONTRACT, usdtAbi, wallet);
+        var bnbGas = await provider.getBalance(wallet.address);
+        if (bnbGas < ethers.parseEther("0.0003")) {
+          if (stEl) stEl.innerText = "❌ Butuh sedikit BNB (~0.0003 BNB) untuk biaya gas pengiriman USDT.";
+          return;
+        }
+        var usdtBal = await usdtContract.balanceOf(wallet.address);
+        var parsedUsdt = ethers.parseUnits(amount.toString(), 18);
+        if (usdtBal < parsedUsdt) {
+          if (stEl) stEl.innerText = "❌ Saldo USDT (BEP-20) Anda tidak mencukupi (butuh " + amount + " USDT).";
+          return;
+        }
+        if (stEl) stEl.innerText = "Mengirim " + amount + " USDT (BEP-20)...";
+        var txUsdt = await usdtContract.transfer(ADMIN_RECEIVE_WALLET, parsedUsdt);
+        if (stEl) stEl.innerText = "Menunggu konfirmasi blockchain... TX: " + txUsdt.hash.slice(0, 14) + "...";
+        await txUsdt.wait();
+        txHash = txUsdt.hash;
+      }
+
+      if (stEl) stEl.innerText = "Mengaktifkan paket " + tier.toUpperCase() + " VIP di akun Anda...";
+      var updatedUser = await sbRpc("rpc_activate_vip", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_tier: tier,
+        p_amount: amount,
+        p_currency: currency,
+        p_tx_hash: txHash
+      });
+
+      await loadUserData(updatedUser);
+      updateVipBadges();
+      if (typeof loadOnChainBalances === "function") loadOnChainBalances();
+      document.getElementById("vipBuyMdl").style.display = "none";
+
+      showNotif(
+        "👑 VIP Miner Pass Aktif!",
+        "Selamat! Paket " + tier.toUpperCase() + " VIP aktif. Kecepatan mining Anda langsung meningkat otomatis!"
+      );
+    } catch (err) {
+      if (stEl) stEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", function() {
+    renderExchangeAffiliateBanner();
+    injectVipPassUI();
+  });
+  setInterval(function() {
+    injectVipPassUI();
+    updateVipBadges();
+  }, 3000);
+})();
+</script>
 </body>
 </html>
