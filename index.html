@@ -7476,5 +7476,58 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 1000);
 })();
   </script>
+  <script>
+(function lockAdTaskCounterSync() {
+  window._lockedAdCnt = parseInt(localStorage.getItem("p_ad_cnt_lock")) || 0;
+  window._lockedAdRst = parseInt(localStorage.getItem("p_ad_rst_lock")) || 0;
+
+  // Tangkap setiap hasil loadUserData dari login maupun setelah selesai iklan
+  if (typeof loadUserData === "function") {
+    var _origLoadLock = loadUserData;
+    loadUserData = async function(u) {
+      var out = await _origLoadLock(u);
+      if (u && typeof u.ad_task_count !== "undefined") {
+        window._lockedAdCnt = parseInt(u.ad_task_count) || 0;
+        window._lockedAdRst = parseInt(u.ad_task_reset) || 0;
+        window.srvAdCnt = window._lockedAdCnt;
+        window.srvAdReset = window._lockedAdRst;
+        localStorage.setItem("p_ad_cnt_lock", window._lockedAdCnt);
+        localStorage.setItem("p_ad_rst_lock", window._lockedAdRst);
+      }
+      return out;
+    };
+  }
+
+  // Pastikan pengecekan kuota selalu memakai data terbaru
+  window.getAdTaskCountNow = function() {
+    var now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    var rst = Number(window._lockedAdRst) || 0;
+    if (rst <= 0 || rst > now || (now - rst) >= 21600000) {
+      return 0;
+    }
+    return Math.min(10, Math.max(0, Number(window._lockedAdCnt) || 0));
+  };
+
+  // Kunci teks tombol Watch Ad Task agar tidak pernah balik ke 0/10 secara palsu
+  setInterval(function() {
+    var btn = document.getElementById("adTaskBtn");
+    if (!btn) return;
+    var cnt = window.getAdTaskCountNow();
+    var now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    var rst = Number(window._lockedAdRst) || 0;
+
+    if (cnt >= 10 && rst > 0 && (now - rst) < 21600000) {
+      var mins = Math.max(1, Math.min(360, Math.ceil(((rst + 21600000) - now) / 60000)));
+      btn.disabled = true;
+      btn.style.opacity = "0.65";
+      btn.textContent = "10/10 Selesai • Reset " + mins + " menit lagi";
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.textContent = "▶ Watch Ad Task (+20 Point) • " + cnt + "/10";
+    }
+  }, 500);
+})();
+  </script>
 </body>
 </html>
