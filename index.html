@@ -6569,5 +6569,165 @@ window.srvAdCnt = window.srvAdCnt || 0;
   setInterval(injectBioSettingIntoProfile, 2000);
 })();
 </script>
+  <script>
+(function extendFingerprintToSensitiveActions() {
+  var BIO_ENABLED_KEY = "papua_bio_lock_enabled";
+  var BIO_CRED_ID_KEY = "papua_bio_cred_id";
+  var BIO_PIN_KEY = "papua_bio_backup_pin";
+  var pendingBioResolve = null;
+
+  function b64ToBuf(b64) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  // Fungsi verifikasi sidik jari / PIN khusus untuk konfirmasi transaksi & seed phrase
+  window.requireActionFingerprint = function(actionTitle) {
+    return new Promise(async function(resolve) {
+      if (localStorage.getItem(BIO_ENABLED_KEY) !== "1") {
+        resolve(true);
+        return;
+      }
+
+      var mdl = document.getElementById("bioActionVerifyMdl");
+      if (!mdl) {
+        mdl = document.createElement("div");
+        mdl.id = "bioActionVerifyMdl";
+        mdl.className = "mdl";
+        mdl.style.zIndex = "999999";
+        mdl.innerHTML =
+          '<div class="mcard" style="max-width:340px;text-align:center">' +
+          '<div style="width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:rgba(56,189,248,.15);border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center">' +
+          '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/>' +
+          '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>' +
+          '</svg></div>' +
+          '<h3 id="bioActTitle" style="font-size:15px;color:#fde047;margin-bottom:4px">Verifikasi Keamanan</h3>' +
+          '<p style="font-size:11px;color:#cbd5e1;margin-bottom:10px">Konfirmasi identitas Anda dengan <b>Sidik Jari</b> atau <b>PIN 4-Digit</b> sebelum melanjutkan.</p>' +
+          '<div id="bioActStatus" style="font-size:11px;color:#38bdf8;font-weight:700;min-height:16px;margin-bottom:10px"></div>' +
+          '<button type="button" class="btn" style="margin-top:0;margin-bottom:10px" onclick="triggerActionBioScan()">👆 Pindai Sidik Jari</button>' +
+          '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+          '<input id="bioActPinInp" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4-Digit" style="flex:1;text-align:center;letter-spacing:4px;font-weight:800">' +
+          '<button type="button" onclick="confirmActionPin()" style="padding:8px 14px;border-radius:10px;border:none;background:#10b981;color:#fff;font-size:12px;font-weight:800;cursor:pointer">OK</button>' +
+          '</div>' +
+          '<button type="button" class="btn" style="margin-top:0;background:#334155" onclick="cancelActionBio()">Batal</button>' +
+          '</div>';
+        document.body.appendChild(mdl);
+      }
+
+      document.getElementById("bioActTitle").innerText = "🔒 " + (actionTitle || "Verifikasi Keamanan");
+      document.getElementById("bioActStatus").innerText = "Menunggu verifikasi...";
+      document.getElementById("bioActPinInp").value = "";
+      mdl.style.display = "flex";
+      pendingBioResolve = resolve;
+
+      setTimeout(function() {
+        window.triggerActionBioScan();
+      }, 250);
+    });
+  };
+
+  window.triggerActionBioScan = async function() {
+    var stEl = document.getElementById("bioActStatus");
+    var savedCredId = localStorage.getItem(BIO_CRED_ID_KEY);
+    if (window.PublicKeyCredential && navigator.credentials && savedCredId) {
+      if (stEl) stEl.innerText = "👆 Tempelkan jari ke sensor...";
+      try {
+        var challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        var assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{
+              id: b64ToBuf(savedCredId),
+              type: "public-key",
+              transports: ["internal"]
+            }],
+            userVerification: "required",
+            timeout: 45000
+          }
+        });
+        if (assertion) {
+          finishActionBio(true);
+          return;
+        }
+      } catch (e) {
+        if (stEl) stEl.innerHTML = "<span style='color:#f87171'>Gagal/Dibatalkan. Gunakan PIN 4-Digit di bawah.</span>";
+      }
+    } else {
+      if (stEl) stEl.innerHTML = "<span style='color:#fde047'>Masukkan PIN 4-Digit Anda untuk melanjutkan:</span>";
+    }
+  };
+
+  window.confirmActionPin = function() {
+    var val = (document.getElementById("bioActPinInp")?.value || "").trim();
+    var savedPin = localStorage.getItem(BIO_PIN_KEY) || "";
+    var stEl = document.getElementById("bioActStatus");
+    if (val === savedPin) {
+      finishActionBio(true);
+    } else {
+      if (stEl) stEl.innerHTML = "<span style='color:#f87171'>❌ PIN salah!</span>";
+    }
+  };
+
+  window.cancelActionBio = function() {
+    finishActionBio(false);
+  };
+
+  function finishActionBio(isOk) {
+    var mdl = document.getElementById("bioActionVerifyMdl");
+    if (mdl) mdl.style.display = "none";
+    if (typeof pendingBioResolve === "function") {
+      var fn = pendingBioResolve;
+      pendingBioResolve = null;
+      fn(isOk);
+    }
+  }
+
+  // 1. Kunci pembukaan 12 Kata Pemulihan (Backup Seed Phrase)
+  setTimeout(function() {
+    if (typeof window.revealSeed === "function") {
+      var _origRevealSeed = window.revealSeed;
+      window.revealSeed = async function() {
+        var ok = await window.requireActionFingerprint("Buka 12 Kata Pemulihan (Seed Phrase)");
+        if (!ok) return;
+        return await _origRevealSeed();
+      };
+    }
+
+    // 2. Kunci pengiriman aset di menu Send ($PAPUA Point & $PAPUA Token 0x)
+    if (typeof window.sendP2P === "function") {
+      var _origSendP2P = window.sendP2P;
+      window.sendP2P = async function() {
+        var ok = await window.requireActionFingerprint("Konfirmasi Pengiriman Aset");
+        if (!ok) return;
+        return await _origSendP2P();
+      };
+    }
+
+    // 3. Kunci pembelian VIP Miner Pass On-Chain
+    if (typeof window.buyVipOnChain === "function") {
+      var _origBuyVip = window.buyVipOnChain;
+      window.buyVipOnChain = async function(tier, currency, amount) {
+        var ok = await window.requireActionFingerprint("Konfirmasi Pembayaran VIP " + tier.toUpperCase());
+        if (!ok) return;
+        return await _origBuyVip(tier, currency, amount);
+      };
+    }
+
+    // 4. Kunci Klaim / Withdraw USDT Reward
+    if (typeof window.claimUsdtReward === "function") {
+      var _origClaimUsdt = window.claimUsdtReward;
+      window.claimUsdtReward = async function() {
+        var ok = await window.requireActionFingerprint("Konfirmasi Klaim USDT");
+        if (!ok) return;
+        return await _origClaimUsdt();
+      };
+    }
+  }, 1200);
+})();
+  </script>
 </body>
 </html>
