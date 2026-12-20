@@ -7751,5 +7751,65 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 500);
 })();
 </script>
+  <script>
+(function translateVipAndBurnParagraphs() {
+  var VIP_BURN_9 = {
+    vipDesc: {
+      en: "Boost your mining speed up to <b>4x</b> + instant <b>$PAPUA Token</b> bonus using <b>USDT / BNB (BEP-20)</b> payment!",
+      id: "Tingkatkan kecepatan mining hingga <b>4x lipat</b> + bonus langsung <b>$PAPUA Token</b> menggunakan pembayaran <b>USDT / BNB (BEP-20)</b>!",
+      fr: "Augmentez votre vitesse de minage jusqu'à <b>4x</b> + bonus instantané en jetons <b>$PAPUA</b> via <b>USDT / BNB (BEP-20)</b> !",
+      zh: "使用 <b>USDT / BNB (BEP-20)</b> 支付，最高提升 <b>4 倍</b>挖矿速度 + 立即获赠 <b>$PAPUA 代币</b>！",
+      ja: "<b>USDT / BNB (BEP-20)</b> 決済で採掘速度を最大<b>4倍</b>にアップ＋<b>$PAPUAトークン</b>即時ボーナス！",
+      th: "เพิ่มความเร็วการขุดสูงสุด <b>4 เท่า</b> + โบนัส <b>$PAPUA Token</b> ทันทีด้วยการชำระเงิน <b>USDT / BNB (BEP-20)</b>!",
+      vi: "Tăng tốc độ đào lên đến <b>4x</b> + thưởng ngay <b>$PAPUA Token</b> khi thanh toán bằng <b>USDT / BNB (BEP-20)</b>!",
+      sg: "Boost your mining speed up to <b>4x</b> + instant <b>$PAPUA Token</b> bonus using <b>USDT / BNB (BEP-20)</b> payment!",
+      tl: "Pabilisin ang pagmimina nang hanggang <b>4x</b> + instant <b>$PAPUA Token</b> bonus gamit ang <b>USDT / BNB (BEP-20)</b>!"
+    },
+    burnDesc: {
+      en: "Permanently burn <b>10 $PAPUA Tokens</b> on-chain to the Dead Wallet (<code>0x000...dEaD</code>) to double your mining speed to <b>2x (+0.0050/sec)</b> for 7 days!",
+      id: "Bakar (Burn) <b>10 $PAPUA Token</b> on-chain secara permanen ke Dead Wallet (<code>0x000...dEaD</code>) untuk menggandakan kecepatan mining menjadi <b>2x (+0.0050/dtk)</b> selama 7 hari!",
+      fr: "Brûlez définitivement <b>10 jetons $PAPUA</b> on-chain vers le Dead Wallet (<code>0x000...dEaD</code>) pour doubler votre vitesse (<b>2x</b>) pendant 7 jours !",
+      zh: "将 <b>10 个 $PAPUA 代币</b>永久销毁至黑洞地址 (<code>0x000...dEaD</code>)，即可在 7 天内获得 <b>2 倍挖矿速度 (+0.0050/秒)</b>！",
+      ja: "<b>10 $PAPUA トークン</b>をデッドウォレット (<code>0x000...dEaD</code>) に永久バーンすると、7日間採掘速度が<b>2倍 (+0.0050/秒)</b>になります！",
+      th: "เผา <b>10 $PAPUA Token</b> ถาวรไปยัง Dead Wallet (<code>0x000...dEaD</code>) เพื่อเพิ่มความเร็วขุดเป็น <b>2 เท่า (+0.0050/วินาที)</b> นาน 7 วัน!",
+      vi: "Đốt vĩnh viễn <b>10 $PAPUA Token</b> vào ví Dead Wallet (<code>0x000...dEaD</code>) để nhân đôi tốc độ đào lên <b>2x (+0.0050/giây)</b> trong 7 ngày!",
+      sg: "Permanently burn <b>10 $PAPUA Tokens</b> on-chain to the Dead Wallet (<code>0x000...dEaD</code>) to double your mining speed to <b>2x (+0.0050/sec)</b> for 7 days!",
+      tl: "Permanenteng i-burn ang <b>10 $PAPUA Tokens</b> sa Dead Wallet (<code>0x000...dEaD</code>) para madoble ang bilis (<b>2x</b>) sa loob ng 7 araw!"
+    },
+    vipSubNone: {
+      en: "No active VIP Pass subscription.", id: "Belum berlangganan VIP Pass.", fr: "Aucun abonnement VIP actif.",
+      zh: "尚未订阅 VIP 通行证。", ja: "VIPパス未加入。", th: "ยังไม่ได้สมัครสมาชิก VIP Pass",
+      vi: "Chưa đăng ký gói VIP Pass.", sg: "No active VIP Pass subscription.", tl: "Wala pang aktibong VIP Pass."
+    }
+  };
+
+  setInterval(function() {
+    var lang = (typeof curLang !== "undefined" && VIP_BURN_9.vipDesc[curLang]) ? curLang : "en";
+
+    var vipP = document.querySelector("#vipPassWalletCard p");
+    if (vipP && vipP.innerHTML !== VIP_BURN_9.vipDesc[lang]) {
+      vipP.innerHTML = VIP_BURN_9.vipDesc[lang];
+    }
+
+    var vipTmr = document.getElementById("vipActiveTimerTxt");
+    if (vipTmr && vipTmr.textContent.indexOf("Belum berlangganan") !== -1 && lang !== "id") {
+      vipTmr.textContent = VIP_BURN_9.vipSubNone[lang];
+    }
+
+    var burnP = document.querySelector(".boost-box p");
+    if (burnP && burnP.innerHTML !== VIP_BURN_9.burnDesc[lang]) {
+      burnP.innerHTML = VIP_BURN_9.burnDesc[lang];
+    }
+
+    var boostInfo = document.getElementById("boostInfoTxt");
+    if (boostInfo && lang !== "id" && boostInfo.textContent.indexOf("Kecepatan saat ini") !== -1) {
+      boostInfo.textContent = boostInfo.textContent
+        .replace("Status: Kecepatan saat ini", "Status: Current speed")
+        .replace("/dtk", "/sec");
+    }
+  }, 500);
+})();
+  </script>
+  
 </body>
 </html>
