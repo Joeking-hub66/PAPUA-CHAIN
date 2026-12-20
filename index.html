@@ -7426,5 +7426,55 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 1000);
 })();
       </script>
+  <script>
+(function forceRealtimeMiningCounter() {
+  setInterval(function() {
+    var now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    var endTs = (typeof e !== "undefined" && Number(e) > 0)
+      ? Number(e)
+      : (Number(localStorage.getItem("pe")) || 0);
+
+    var balEl = document.getElementById("bal");
+    var rtEl = document.getElementById("rt");
+    var wBalEl = document.getElementById("wBal");
+    var swPtEl = document.getElementById("swPtBal");
+
+    if (!balEl || endTs <= now) return;
+
+    // Hitung kecepatan mining per detik saat ini
+    var rate = (typeof getCurrentMineRate === "function") ? getCurrentMineRate() : 0.0025;
+    if (!rate || isNaN(rate) || rate <= 0) rate = 0.0025;
+
+    // Hitung detik berjalan dari sesi 12 jam (43.200 detik)
+    var remSec = (endTs - now) / 1000;
+    var elapsedSec = Math.max(0, 43200 - remSec);
+    var minedLive = elapsedSec * rate;
+
+    var baseBal = (typeof b !== "undefined" && !isNaN(Number(b)))
+      ? Number(b)
+      : (parseFloat(localStorage.getItem("pb")) || 0);
+    var totalLive = baseBal + minedLive;
+
+    // Format sisa waktu JJ:MM:DD
+    var diff = endTs - now;
+    var hh = String(Math.floor(diff / 3600000)).padStart(2, "0");
+    var mm = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    var ss = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+
+    // Perbarui layar setiap 1 detik secara langsung
+    balEl.textContent = totalLive.toFixed(4);
+    if (rtEl) {
+      rtEl.textContent = "Mining: +" + minedLive.toFixed(4) + " $PAPUA (+" + rate.toFixed(4) + "/s) • " + hh + ":" + mm + ":" + ss;
+    }
+    if (wBalEl) {
+      var tk = (typeof tokBal !== "undefined" ? Number(tokBal) : 0).toFixed(4);
+      wBalEl.textContent = totalLive.toFixed(4) + " Point | " + tk + " Token";
+    }
+    if (swPtEl) {
+      swPtEl.textContent = totalLive.toFixed(4) + " Point";
+    }
+  }, 1000);
+})();
+  </script>
 </body>
 </html>
