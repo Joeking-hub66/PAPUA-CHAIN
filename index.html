@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+(function preventNullDomErrors() {
+  var _origGetById = document.getElementById.bind(document);
+  var ghostPool = {};
+  document.getElementById = function(id) {
+    var el = _origGetById(id);
+    if (el) return el;
+    // Kembalikan elemen bayangan tersembunyi untuk ID yang dihapus/belum siap agar tidak pernah error null
+    if (id === "mLbl" || id === "mTag" || id === "adTaskSub" || id === "tAdTaskSub" || id === "adTaskCnt" || id === "spinCntTxt") {
+      if (!ghostPool[id]) {
+        var span = document.createElement("span");
+        span.id = id + "_ghost";
+        span.style.display = "none";
+        ghostPool[id] = span;
+      }
+      return ghostPool[id];
+    }
+    return null;
+  };
+})();
+  </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06182c">
