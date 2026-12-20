@@ -6602,5 +6602,196 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 1000);
 })();
   </script>
+  <style id="papuaCenterOverlayCoinStyle">
+  @keyframes papuaCoinPulseOverlay {
+    0%, 100% {
+      transform: translate(-50%, -50%) scale(1);
+      filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.55));
+    }
+    50% {
+      transform: translate(-50%, -56%) scale(1.07);
+      filter: drop-shadow(0 0 32px rgba(253, 224, 71, 0.90));
+    }
+  }
+
+  #papuaCenterTapCoinOverlay {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    animation: papuaCoinPulseOverlay 2.2s ease-in-out infinite;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  #papuaCenterTapCoinOverlay.hiding {
+    opacity: 0 !important;
+    transform: translate(-50%, -50%) scale(0.5) !important;
+    pointer-events: none !important;
+  }
+
+  #papuaCenterTapCoinImg {
+    width: 136px;
+    height: 136px;
+    border-radius: 50%;
+    object-fit: cover;
+    opacity: 0.78;
+    border: 3px solid rgba(253, 224, 71, 0.85);
+    box-shadow: 0 0 28px rgba(253, 224, 71, 0.5);
+  }
+
+  #papuaCenterTapCoinOverlay:active #papuaCenterTapCoinImg {
+    transform: scale(0.92);
+    opacity: 0.95;
+  }
+
+  #papuaCenterTapCoinLabel {
+    margin-top: -12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(9, 17, 34, 0.92);
+    border: 1.5px solid #fde047;
+    color: #fde047;
+    font-size: 11.5px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+</style>
+
+<script>
+(function setupCenterOverlayCoinMiner() {
+  var TAP_COIN_DICT_9 = {
+    en: "👆 Tap to start mining",
+    id: "👆 Tekan untuk mulai mining",
+    fr: "👆 Appuyez pour démarrer le minage",
+    zh: "👆 点击开始挖矿",
+    ja: "👆 タップしてマイニング開始",
+    th: "👆 แตะเพื่อเริ่มขุดเหรียญ",
+    vi: "👆 Nhấn để bắt đầu khai thác",
+    sg: "👆 Tap to start mining",
+    tl: "👆 Pindutin upang simulan ang mining"
+  };
+
+  function getPapuaCoinLogoSrc() {
+    var topLogo = document.querySelector(".hdr img, #dashScr img");
+    if (topLogo && topLogo.src) return topLogo.src;
+    return "";
+  }
+
+  function isMiningCurrentlyActive() {
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var mEnd = (typeof mineEnd !== "undefined" ? parseInt(mineEnd) : 0) || (parseInt(localStorage.getItem("p_mend")) || 0);
+    if (mEnd > now) return true;
+
+    var activeBadge = document.querySelector("#p-airdrop .mining-active, #mineBtn");
+    if (activeBadge && activeBadge.innerText && activeBadge.innerText.toUpperCase().indexOf("MINING") !== -1 && activeBadge.innerText.indexOf(":") !== -1) {
+      return true;
+    }
+    return false;
+  }
+
+  function findBalanceHeroContainer() {
+    // Cari elemen yang membungkus angka Total Saldo $PAPUA Point
+    var balEl = document.getElementById("balTxt") || document.getElementById("uBal") || document.querySelector("#p-airdrop h1, #p-airdrop .bal-num");
+    if (balEl && balEl.parentElement) {
+      return balEl.parentElement;
+    }
+    var homePnl = document.getElementById("p-airdrop");
+    return homePnl ? (homePnl.querySelector(".bal-box, .hero-card") || homePnl.children[0]) : null;
+  }
+
+  function ensureCenterCoinOverlay() {
+    var container = findBalanceHeroContainer();
+    if (!container) return null;
+
+    if (window.getComputedStyle(container).position === "static") {
+      container.style.position = "relative";
+    }
+
+    var ov = document.getElementById("papuaCenterTapCoinOverlay");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "papuaCenterTapCoinOverlay";
+      ov.onclick = function(e) {
+        e.stopPropagation();
+        ov.classList.add("hiding");
+        setTimeout(function() {
+          ov.style.display = "none";
+        }, 320);
+
+        if (typeof window.startMineNow === "function") {
+          window.startMineNow();
+        } else if (typeof window.openAdMdl === "function") {
+          window.openAdMdl();
+        }
+      };
+
+      var img = document.createElement("img");
+      img.id = "papuaCenterTapCoinImg";
+      img.alt = "$PAPUA Coin";
+      img.src = getPapuaCoinLogoSrc();
+
+      var lbl = document.createElement("div");
+      lbl.id = "papuaCenterTapCoinLabel";
+
+      ov.appendChild(img);
+      ov.appendChild(lbl);
+      container.appendChild(ov);
+    }
+
+    var imgEl = document.getElementById("papuaCenterTapCoinImg");
+    if (imgEl && !imgEl.src) {
+      imgEl.src = getPapuaCoinLogoSrc();
+    }
+
+    var langKey = (typeof curLang !== "undefined" && TAP_COIN_DICT_9[curLang]) ? curLang : "id";
+    var lblEl = document.getElementById("papuaCenterTapCoinLabel");
+    if (lblEl) {
+      lblEl.innerText = TAP_COIN_DICT_9[langKey];
+    }
+
+    return ov;
+  }
+
+  function syncCenterCoinVisibility() {
+    var ov = ensureCenterCoinOverlay();
+    if (!ov) return;
+
+    if (isMiningCurrentlyActive()) {
+      if (ov.style.display !== "none") {
+        ov.classList.add("hiding");
+        setTimeout(function() {
+          ov.style.display = "none";
+        }, 320);
+      }
+    } else {
+      ov.classList.remove("hiding");
+      ov.style.display = "flex";
+    }
+  }
+
+  if (typeof setLang === "function") {
+    var _origSetLangCenter = setLang;
+    setLang = function(l) {
+      _origSetLangCenter(l);
+      syncCenterCoinVisibility();
+    };
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(syncCenterCoinVisibility, 400);
+  });
+  setInterval(syncCenterCoinVisibility, 1200);
+})();
+</script>
 </body>
 </html>
