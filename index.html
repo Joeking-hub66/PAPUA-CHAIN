@@ -7188,5 +7188,118 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }
 })();
 </script>
+  <script>
+(function quickOfferwall9LangPatch() {
+  var OW_LANG = {
+    en: { tile: "Offerwall", tap: "👆 Tap to start mining", title: "🎁 USDT Reward Offerwall", back: "← Back", wd: "Withdraw USDT (Min $1.00)" },
+    id: { tile: "Offerwall", tap: "👆 Tekan untuk mulai mining", title: "🎁 Offerwall Reward USDT", back: "← Kembali", wd: "Withdraw USDT (Min $1.00)" },
+    fr: { tile: "Offres USDT", tap: "👆 Appuyez pour miner", title: "🎁 Mur d'Offres USDT", back: "← Retour", wd: "Retirer USDT (Min $1.00)" },
+    zh: { tile: "任务墙", tap: "👆 点击开始挖矿", title: "🎁 USDT 奖励任务墙", back: "← 返回", wd: "提现 USDT (最低 $1.00)" },
+    ja: { tile: "オファーウォール", tap: "👆 タップして採掘開始", title: "🎁 USDT 報酬オファーウォール", back: "← 戻る", wd: "USDTを出金 (最小 $1.00)" },
+    th: { tile: "ภารกิจ USDT", tap: "👆 แตะเพื่อเริ่มขุด", title: "🎁 กำแพงภารกิจรับ USDT", back: "← กลับ", wd: "ถอน USDT (ขั้นต่ำ $1.00)" },
+    vi: { tile: "Nhiệm Vụ", tap: "👆 Nhấn để bắt đầu đào", title: "🎁 Tường Nhiệm Vụ USDT", back: "← Quay lại", wd: "Rút USDT (Tối thiểu $1.00)" },
+    sg: { tile: "Offerwall", tap: "👆 Tap to start mining", title: "🎁 USDT Reward Offerwall", back: "← Back", wd: "Withdraw USDT (Min $1.00)" },
+    tl: { tile: "Offerwall", tap: "👆 Pindutin para magmina", title: "🎁 USDT Reward Offerwall", back: "← Bumalik", wd: "I-withdraw ang USDT (Min $1.00)" }
+  };
+
+  setInterval(function() {
+    var lang = (typeof curLang !== "undefined" && OW_LANG[curLang]) ? curLang : "id";
+    var tr = OW_LANG[lang];
+
+    // 1. Lepas ID #mLbl dari kotak pertama supaya tidak ditimpa jam mundur, lalu isi teks 9 bahasa
+    var firstLbl = document.querySelector(".card .grid .it:first-child .lbl");
+    if (firstLbl) {
+      if (firstLbl.id === "mLbl") firstLbl.removeAttribute("id");
+      if (firstLbl.textContent !== tr.tile) {
+        firstLbl.textContent = tr.tile;
+        firstLbl.style.color = "#10b981";
+        firstLbl.style.fontWeight = "800";
+      }
+    }
+
+    // 2. Pastikan badge OFFLINE/MINING tetap tersembunyi
+    var tag = document.getElementById("mTag");
+    if (tag && tag.style.display !== "none") tag.style.display = "none";
+
+    // 3. Terjemahkan tombol koin tengah sesuai bahasa aktif
+    var tapLbl = document.getElementById("papuaCenterTapCoinLabel");
+    if (tapLbl && tapLbl.textContent !== tr.tap) {
+      tapLbl.textContent = tr.tap;
+    }
+
+    // 4. Terjemahkan header halaman Offerwall jika sedang terbuka
+    var owPnl = document.getElementById("p-offerwall");
+    if (owPnl && owPnl.classList.contains("show")) {
+      var bBtn = owPnl.querySelector(".back-btn");
+      var hTit = owPnl.querySelector(".sub-hdr b");
+      if (bBtn && bBtn.textContent !== tr.back) bBtn.textContent = tr.back;
+      if (hTit && hTit.textContent !== tr.title) hTit.textContent = tr.title;
+    }
+  }, 250);
+})();
+  </script>
+  <script>
+(function addUsdtBadgeOnOfferwallGift() {
+  var OW_LANG = {
+    en: { tile: "Offerwall", tap: "👆 Tap to start mining", title: "🎁 USDT Reward Offerwall", back: "← Back" },
+    id: { tile: "Offerwall", tap: "👆 Tekan untuk mulai mining", title: "🎁 Offerwall Reward USDT", back: "← Kembali" },
+    fr: { tile: "Offres USDT", tap: "👆 Appuyez pour miner", title: "🎁 Mur d'Offres USDT", back: "← Retour" },
+    zh: { tile: "任务墙", tap: "👆 点击开始挖矿", title: "🎁 USDT 奖励任务墙", back: "← 返回" },
+    ja: { tile: "オファーウォール", tap: "👆 タップして採掘開始", title: "🎁 USDT 報酬オファーウォール", back: "← 戻る" },
+    th: { tile: "ภารกิจ USDT", tap: "👆 แตะเพื่อเริ่มขุด", title: "🎁 กำแพงภารกิจรับ USDT", back: "← กลับ" },
+    vi: { tile: "Nhiệm Vụ", tap: "👆 Nhấn để bắt đầu đào", title: "🎁 Tường Nhiệm Vụ USDT", back: "← Quay lại" },
+    sg: { tile: "Offerwall", tap: "👆 Tap to start mining", title: "🎁 USDT Reward Offerwall", back: "← Back" },
+    tl: { tile: "Offerwall", tap: "👆 Pindutin para magmina", title: "🎁 USDT Reward Offerwall", back: "← Bumalik" }
+  };
+
+  setInterval(function() {
+    var lang = (typeof curLang !== "undefined" && OW_LANG[curLang]) ? curLang : "id";
+    var tr = OW_LANG[lang];
+
+    // 1. Tambahkan tulisan $USDT tepat di tengah kotak kado Offerwall
+    var icoBox = document.getElementById("mIco");
+    if (icoBox) {
+      icoBox.style.position = "relative";
+      if (!document.getElementById("owUsdtCenterBadge")) {
+        var bdg = document.createElement("span");
+        bdg.id = "owUsdtCenterBadge";
+        bdg.textContent = "$USDT";
+        bdg.style.cssText =
+          "position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);" +
+          "background:rgba(6,18,36,.92);color:#fde047;border:1px solid #fde047;" +
+          "font-size:8px;font-weight:900;padding:1px 4px;border-radius:4px;" +
+          "letter-spacing:.3px;line-height:1;pointer-events:none;" +
+          "box-shadow:0 2px 6px rgba(0,0,0,.85);";
+        icoBox.appendChild(bdg);
+      }
+    }
+
+    // 2. Kunci label Offerwall & terjemahkan ke 9 bahasa
+    var firstLbl = document.querySelector(".card .grid .it:first-child .lbl");
+    if (firstLbl) {
+      if (firstLbl.id === "mLbl") firstLbl.removeAttribute("id");
+      if (firstLbl.textContent !== tr.tile) {
+        firstLbl.textContent = tr.tile;
+        firstLbl.style.color = "#10b981";
+        firstLbl.style.fontWeight = "800";
+      }
+    }
+
+    var tag = document.getElementById("mTag");
+    if (tag && tag.style.display !== "none") tag.style.display = "none";
+
+    var tapLbl = document.getElementById("papuaCenterTapCoinLabel");
+    if (tapLbl && tapLbl.textContent !== tr.tap) tapLbl.textContent = tr.tap;
+
+    var owPnl = document.getElementById("p-offerwall");
+    if (owPnl && owPnl.classList.contains("show")) {
+      var bBtn = owPnl.querySelector(".back-btn");
+      var hTit = owPnl.querySelector(".sub-hdr b");
+      if (bBtn && bBtn.textContent !== tr.back) bBtn.textContent = tr.back;
+      if (hTit && hTit.textContent !== tr.title) hTit.textContent = tr.title;
+    }
+  }, 250);
+})();
+      </script>
 </body>
 </html>
