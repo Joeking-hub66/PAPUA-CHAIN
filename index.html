@@ -6785,10 +6785,52 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 1500);
 })();
 </script>
-  <script>
-(function setupAllInOneOfferwallAndHistory() {
+      <style id="papuaFinalFixStyle">
+  @keyframes papuaCoinPulseFinal {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 16px rgba(253,224,71,.55)); }
+    50% { transform: translate(-50%, -56%) scale(1.07); filter: drop-shadow(0 0 30px rgba(253,224,71,.95)); }
+  }
+  #papuaCenterTapCoinOverlay {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 90;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    animation: papuaCoinPulseFinal 2.2s ease-in-out infinite;
+  }
+  #papuaCenterTapCoinImg {
+    width: 116px;
+    height: 116px;
+    border-radius: 50%;
+    object-fit: cover;
+    opacity: 0.72;
+    border: 2.5px solid rgba(253, 224, 71, 0.85);
+  }
+  #papuaCenterTapCoinLabel {
+    margin-top: -12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(9, 17, 34, 0.95);
+    border: 1.5px solid #fde047;
+    color: #fde047;
+    font-size: 11px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+  }
+</style>
+
+<script>
+(function papuaMasterFixOfferwallAndCoin() {
   var GITHUB_AD_HOST = "https://" + "joeking-hub66" + ".github.io/PAPUA-CHAIN/";
   var LOG_KEY = "papua_all_asset_logs_v2";
+  var manualHideUntil = 0;
   window.uUsdtBal = parseFloat(localStorage.getItem("p_usdt_bal")) || 0;
 
   if (typeof loadUserData === "function") {
@@ -6801,24 +6843,15 @@ window.srvAdCnt = window.srvAdCnt || 0;
       return await _origLoadAll(u);
     };
   }
-
-  var LINKS = [
-    { url: "https://" + "freecash" + ".com/r/PAPUA_CHAIN", color: "#10b981" },
-    { url: "https://" + "cointiply" + ".mobi/YE9oNW", color: "#38bdf8" },
-    { url: "https://" + "www.rewardjoy" + ".com/?r=4Jv226JJXpMR", color: "#fde047" },
-    { url: "https://" + "uplcm" + ".com/4/12526575", color: "#f472b6" }
-  ];
-
-  var DICT9 = {
+    var DICT = {
     en: {
-      tile: "Offerwall", back: "← Back", title: "🎁 USDT Reward Offerwall",
-      balTitle: "💵 Your USDT Reward Balance",
-      wdNote: "Withdraw to PAPUA-CHAIN Web3 Wallet (0x...) • Min: <b>$1.00 USDT</b>",
+      tap: "👆 Tap to start mining", tile: "Offerwall", back: "← Back", title: "🎁 USDT Reward Offerwall",
+      balTitle: "💵 Your USDT Reward Balance", wdNote: "Withdraw to Web3 Wallet (0x...) • Min: <b>$1.00 USDT</b>",
       wdBtn: "Withdraw USDT (Min $1.00)",
-      tip: "💡 <b>Tip:</b> Copy your <b>PAPUA-CHAIN Web3 Wallet (0x...)</b> address from Wallet menu to cash out USDT/crypto from Freecash, Cointiply, or CoinPayU—or withdraw to your own preferred wallet!",
-      cards: [
-        ["Freecash Offers", "SIGNUP BONUS • WD USDT", "Play games & try new apps for instant USDT.", "Open Freecash ↗"],
-        ["Cointiply Surveys", "SURVEYS & FAUCET • CRYPTO", "Short surveys & daily tasks paid in crypto.", "Open Cointiply ↗"],
+      tip: "💡 <b>Tip:</b> Copy your <b>PAPUA-CHAIN Web3 Wallet (0x...)</b> from Wallet menu to withdraw rewards from Freecash, Cointiply, or CoinPayU—or to your own wallet!",
+      c: [
+        ["Freecash Offers", "SIGNUP BONUS • WD USDT", "Play games & try apps for instant USDT.", "Open Freecash ↗"],
+        ["Cointiply Surveys", "SURVEYS & FAUCET • CRYPTO", "Short surveys & tasks paid in crypto.", "Open Cointiply ↗"],
         ["CoinPayU Tasks", "PTC ADS & SURVEYS • USDT", "View sponsor ads & surveys for free USDT.", "Open CoinPayU ↗"],
         ["Sponsor Bonus", "FAST TASK • CLICK & VISIT", "Visit daily sponsor offers for extra bonus.", "Visit Sponsor ↗"]
       ],
@@ -6826,17 +6859,15 @@ window.srvAdCnt = window.srvAdCnt || 0;
       hSub: "12h Mining • Spin • Ad Tasks • Check-in • Referral • P2P • Swap • Staking",
       hEmpty: "No asset or bonus activity recorded yet.",
       mine12h: "⛏️ 12h Mining Reward", spinTxt: "🎡 Lucky Spin", adTaskTxt: "📺 Ad Task Bonus",
-      checkinTxt: "📅 Daily Check-in", refTxt: "👥 Referral Bonus", burnTxt: "🔥 2x Speed Burn",
-      swapTxt: "🔄 Swap Point→Token", stakeTxt: "🔒 Staking / Claim", vipTxt: "👑 VIP Pass",
-      usdtWdTxt: "💵 USDT Withdraw", scanBtn: "View On-Chain BSC ↗"
+      checkinTxt: "📅 Daily Check-in", refTxt: "👥 Referral Bonus", swapTxt: "🔄 Swap Point→Token",
+      stakeTxt: "🔒 Staking / Claim", usdtWdTxt: "💵 USDT Withdraw", scanBtn: "View On-Chain BSC ↗"
     },
     id: {
-      tile: "Offerwall", back: "← Kembali", title: "🎁 Offerwall Reward USDT",
-      balTitle: "💵 Saldo USDT Reward Anda",
-      wdNote: "Tarik ke Dompet Web3 PAPUA-CHAIN (0x...) • Min: <b>$1.00 USDT</b>",
+      tap: "👆 Tekan untuk mulai mining", tile: "Offerwall", back: "← Kembali", title: "🎁 Offerwall Reward USDT",
+      balTitle: "💵 Saldo USDT Reward Anda", wdNote: "Tarik ke Dompet Web3 (0x...) • Min: <b>$1.00 USDT</b>",
       wdBtn: "Withdraw USDT (Min $1.00)",
-      tip: "💡 <b>Tips:</b> Salin alamat <b>Dompet Web3 PAPUA-CHAIN (0x...)</b> di menu Wallet untuk menarik hadiah USDT/kripto dari Freecash, Cointiply, atau CoinPayU—atau tarik ke dompet pilihan Anda sendiri!",
-      cards: [
+      tip: "💡 <b>Tips:</b> Salin alamat <b>Dompet Web3 PAPUA-CHAIN (0x...)</b> di menu Wallet untuk menarik hadiah dari Freecash, Cointiply, atau CoinPayU—atau ke dompet pilihan Anda!",
+      c: [
         ["Freecash Game & App", "BONUS DAFTAR • WD USDT", "Main game & coba aplikasi berhadiah USDT instan.", "Buka Freecash ↗"],
         ["Cointiply Survei", "SURVEI & FAUCET • KRIPTO", "Survei singkat & tugas harian dibayar kripto.", "Buka Cointiply ↗"],
         ["CoinPayU Misi", "KLIK IKLAN & SURVEI • USDT", "Lihat iklan sponsor & survei untuk USDT gratis.", "Buka CoinPayU ↗"],
@@ -6846,142 +6877,124 @@ window.srvAdCnt = window.srvAdCnt || 0;
       hSub: "Mining 12 Jam • Spin • Tugas Iklan • Absen • Referral • P2P • Swap • Staking",
       hEmpty: "Belum ada riwayat aset atau bonus tercatat.",
       mine12h: "⛏️ Hasil Mining 12 Jam", spinTxt: "🎡 Lucky Spin", adTaskTxt: "📺 Bonus Tugas Iklan",
-      checkinTxt: "📅 Absen Harian", refTxt: "👥 Bonus Referral", burnTxt: "🔥 Burn 2x Speed",
-      swapTxt: "🔄 Swap Point→Token", stakeTxt: "🔒 Staking / Klaim", vipTxt: "👑 VIP Miner Pass",
-      usdtWdTxt: "💵 Withdraw USDT", scanBtn: "Cek On-Chain BSC ↗"
+      checkinTxt: "📅 Absen Harian", refTxt: "👥 Bonus Referral", swapTxt: "🔄 Swap Point→Token",
+      stakeTxt: "🔒 Staking / Klaim", usdtWdTxt: "💵 Withdraw USDT", scanBtn: "Cek On-Chain BSC ↗"
     },
     fr: {
-      tile: "Offerwall", back: "← Retour", title: "🎁 Offerwall Récompenses USDT",
-      balTitle: "💵 Solde Récompense USDT",
-      wdNote: "Retrait vers Portefeuille Web3 (0x...) • Min : <b>1,00 $ USDT</b>",
+      tap: "👆 Appuyez pour miner", tile: "Offerwall", back: "← Retour", title: "🎁 Offerwall USDT",
+      balTitle: "💵 Solde USDT", wdNote: "Retrait vers Web3 (0x...) • Min : <b>1,00 $ USDT</b>",
       wdBtn: "Retirer USDT (Min 1,00 $)",
-      tip: "💡 <b>Astuce :</b> Copiez votre adresse <b>Web3 PAPUA-CHAIN (0x...)</b> dans Wallet pour retirer vos gains Freecash, Cointiply ou CoinPayU, ou vers votre propre portefeuille !",
-      cards: [
-        ["Freecash Offres", "BONUS • RETRAIT USDT", "Jouez et testez des applis contre des USDT.", "Ouvrir Freecash ↗"],
-        ["Cointiply Sondages", "SONDAGES • CRYPTO", "Sondages courts et tâches payés en crypto.", "Ouvrir Cointiply ↗"],
-        ["CoinPayU Tâches", "PUBS & SONDAGES • USDT", "Pubs sponsorisées et sondages contre USDT.", "Ouvrir CoinPayU ↗"],
-        ["Bonus Sponsor", "TÂCHE RAPIDE • CLIQUER", "Visitez les offres sponsors du jour.", "Voir Sponsor ↗"]
+      tip: "💡 <b>Astuce :</b> Copiez votre adresse <b>Web3 PAPUA-CHAIN (0x...)</b> dans Wallet pour retirer vos gains Freecash, Cointiply ou CoinPayU !",
+      c: [
+        ["Freecash Offres", "BONUS • USDT", "Jouez et testez des applis contre des USDT.", "Ouvrir Freecash ↗"],
+        ["Cointiply Sondages", "SONDAGES • CRYPTO", "Sondages courts payés en crypto.", "Ouvrir Cointiply ↗"],
+        ["CoinPayU Tâches", "PUBS • USDT", "Pubs sponsorisées contre USDT.", "Ouvrir CoinPayU ↗"],
+        ["Bonus Sponsor", "TÂCHE RAPIDE", "Visitez les offres sponsors du jour.", "Voir Sponsor ↗"]
       ],
-      hTitle: "📜 Historique Complet Actifs & Bonus",
-      hSub: "Minage 12h • Spin • Pubs • Check-in • Parrainage • P2P • Swap • Staking",
-      hEmpty: "Aucune activité enregistrée.",
-      mine12h: "⛏️ Minage 12h", spinTxt: "🎡 Lucky Spin", adTaskTxt: "📺 Bonus Pub",
-      checkinTxt: "📅 Check-in Quotidien", refTxt: "👥 Bonus Parrainage", burnTxt: "🔥 Burn Vitesse 2x",
-      swapTxt: "🔄 Swap Point→Token", stakeTxt: "🔒 Staking / Gain", vipTxt: "👑 VIP Pass",
-      usdtWdTxt: "💵 Retrait USDT", scanBtn: "Voir BscScan ↗"
-    },
-    zh: {
-      tile: "USDT任务", back: "← 返回", title: "🎁 USDT 奖励任务墙",
-      balTitle: "💵 您的 USDT 奖励余额",
-      wdNote: "提现至 PAPUA-CHAIN Web3 钱包 (0x...) • 最低: <b>$1.00 USDT</b>",
-      wdBtn: "提现 USDT (最低 $1.00)",
-      tip: "💡 <b>提示：</b> 复制钱包菜单中的 <b>PAPUA-CHAIN Web3 (0x...)</b> 地址，即可将 Freecash、Cointiply 或 CoinPayU 的奖励提现至此或您自己的钱包！",
-      cards: [
-        ["Freecash 任务", "注册奖励 • 支持 USDT", "玩游戏与体验新应用立即赚取 USDT。", "打开 Freecash ↗"],
-        ["Cointiply 问卷", "高额问卷 • 加密货币", "完成简短问卷与每日任务直接提现。", "打开 Cointiply ↗"],
-        ["CoinPayU 广告", "点击广告与问卷 • USDT", "浏览赞助广告与问卷免费赚 USDT。", "打开 CoinPayU ↗"],
-        ["赞助商奖励", "快速任务 • 点击访问", "访问每日赞助优惠页面获取额外奖励。", "访问赞助商 ↗"]
-      ],
-      hTitle: "📜 完整资产与奖励记录",
-      hSub: "12小时挖矿 • 转盘 • 广告 • 签到 • 邀请 • 转账 • 兑换 • 质押",
-      hEmpty: "暂无资产或奖励记录。",
-      mine12h: "⛏️ 12小时挖矿收益", spinTxt: "🎡 幸运转盘", adTaskTxt: "📺 广告任务奖励",
-      checkinTxt: "📅 每日签到", refTxt: "👥 邀请奖励", burnTxt: "🔥 销毁加速 2x",
-      swapTxt: "🔄 积分兑换代币", stakeTxt: "🔒 质押 / 领取", vipTxt: "👑 VIP 通行证",
-      usdtWdTxt: "💵 USDT 提现", scanBtn: "查看链上记录 ↗"
-    },
-    ja: {
-      tile: "USDTタスク", back: "← 戻る", title: "🎁 USDT 報酬オファーウォール",
-      balTitle: "💵 USDT 報酬残高",
-      wdNote: "PAPUA-CHAIN Web3 (0x...) へ出金 • 最低: <b>$1.00 USDT</b>",
-      wdBtn: "USDT出金 (最低 $1.00)",
-      tip: "💡 <b>ヒント：</b> Walletから <b>PAPUA-CHAIN Web3 (0x...)</b> をコピーして、Freecash・Cointiply・CoinPayUの報酬を受け取るか、お好みのウォレットへ出金できます！",
-      cards: [
-        ["Freecash 案件", "登録ボーナス • USDT出金", "ゲームや新アプリで即座に USDT を獲得。", "Freecash を開く ↗"],
-        ["Cointiply 調査", "アンケート • 暗号資産", "短いアンケートと毎日タスクで暗号資産獲得。", "Cointiply を開く ↗"],
-        ["CoinPayU 広告", "広告クリック • USDT", "広告閲覧と調査で無料 USDT を獲得。", "CoinPayU を開く ↗"],
-        ["スポンサー特典", "簡単タスク • クリック", "毎日のスポンサーページ訪問で追加特典。", "スポンサーを見る ↗"]
-      ],
-      hTitle: "📜 全資産・ボーナス履歴",
-      hSub: "12hマイニング • スピン • 広告 • ログイン • 招待 • 送受信 • 交換",
-      hEmpty: "まだ履歴がありません。",
-      mine12h: "⛏️ 12hマイニング報酬", spinTxt: "🎡 ラッキースピン", adTaskTxt: "📺 広告タスク報酬",
-      checkinTxt: "📅 毎日ログイン", refTxt: "👥 招待ボーナス", burnTxt: "🔥 2倍速度バーン",
-      swapTxt: "🔄 ポイント交換", stakeTxt: "🔒 ステーキング", vipTxt: "👑 VIP パス",
-      usdtWdTxt: "💵 USDT 出金", scanBtn: "BscScan 確認 ↗"
+      hTitle: "📜 Historique Actifs & Bonus", hSub: "Minage 12h • Spin • Pubs • Check-in • Parrainage • P2P • Swap",
+      hEmpty: "Aucune activité enregistrée.", mine12h: "⛏️ Minage 12h", spinTxt: "🎡 Lucky Spin",
+      adTaskTxt: "📺 Bonus Pub", checkinTxt: "📅 Check-in", refTxt: "👥 Parrainage",
+      swapTxt: "🔄 Swap", stakeTxt: "🔒 Staking", usdtWdTxt: "💵 Retrait USDT", scanBtn: "Voir BscScan ↗"
     }
   };
-        DICT9.th = {
-    tile: "รับ USDT", back: "← กลับ", title: "🎁 ภารกิจรับรางวัล USDT",
-    balTitle: "💵 ยอดเงินรางวัล USDT",
-    wdNote: "ถอนเข้ากระเป๋า Web3 (0x...) • ขั้นต่ำ: <b>$1.00 USDT</b>",
+    DICT.zh = {
+    tap: "👆 点击开始挖矿", tile: "USDT任务", back: "← 返回", title: "🎁 USDT 奖励任务墙",
+    balTitle: "💵 您的 USDT 奖励余额", wdNote: "提现至 Web3 钱包 (0x...) • 最低: <b>$1.00 USDT</b>",
+    wdBtn: "提现 USDT (最低 $1.00)",
+    tip: "💡 <b>提示：</b> 复制钱包中的 <b>PAPUA-CHAIN Web3 (0x...)</b> 地址即可提现 Freecash、Cointiply 或 CoinPayU 奖励！",
+    c: [
+      ["Freecash 任务", "注册奖励 • USDT", "玩游戏与体验应用赚取 USDT。", "打开 Freecash ↗"],
+      ["Cointiply 问卷", "问卷 • 加密货币", "完成简短问卷直接提现。", "打开 Cointiply ↗"],
+      ["CoinPayU 广告", "广告 • USDT", "浏览广告免费赚 USDT。", "打开 CoinPayU ↗"],
+      ["赞助商奖励", "快速任务", "访问每日赞助优惠页面。", "访问赞助商 ↗"]
+    ],
+    hTitle: "📜 完整资产与奖励记录", hSub: "12h挖矿 • 转盘 • 广告 • 签到 • 邀请 • 转账 • 兑换",
+    hEmpty: "暂无记录。", mine12h: "⛏️ 12h挖矿收益", spinTxt: "🎡 转盘",
+    adTaskTxt: "📺 广告奖励", checkinTxt: "📅 每日签到", refTxt: "👥 邀请奖励",
+    swapTxt: "🔄 兑换", stakeTxt: "🔒 质押", usdtWdTxt: "💵 USDT提现", scanBtn: "查看链上 ↗"
+  };
+
+  DICT.ja = {
+    tap: "👆 タップしてマイニング開始", tile: "USDTタスク", back: "← 戻る", title: "🎁 USDT 報酬オファーウォール",
+    balTitle: "💵 USDT 報酬残高", wdNote: "Web3 (0x...) へ出金 • 最低: <b>$1.00 USDT</b>",
+    wdBtn: "USDT出金 (最低 $1.00)",
+    tip: "💡 <b>ヒント：</b> Walletから <b>PAPUA-CHAIN Web3 (0x...)</b> をコピーして、Freecash・Cointiply・CoinPayUの報酬を受け取れます！",
+    c: [
+      ["Freecash 案件", "ボーナス • USDT", "ゲームやアプリで USDT を獲得。", "Freecash を開く ↗"],
+      ["Cointiply 調査", "アンケート • 暗号資産", "短いアンケートで暗号資産獲得。", "Cointiply を開く ↗"],
+      ["CoinPayU 広告", "広告 • USDT", "広告閲覧で無料 USDT を獲得。", "CoinPayU を開く ↗"],
+      ["スポンサー特典", "簡単タスク", "毎日のスポンサーページ訪問。", "スポンサーを見る ↗"]
+    ],
+    hTitle: "📜 全資産・ボーナス履歴", hSub: "12hマイニング • スピン • 広告 • ログイン • 招待 • 送受信",
+    hEmpty: "履歴はありません。", mine12h: "⛏️ 12h報酬", spinTxt: "🎡 スピン",
+    adTaskTxt: "📺 広告報酬", checkinTxt: "📅 ログイン", refTxt: "👥 招待",
+    swapTxt: "🔄 交換", stakeTxt: "🔒 ステーキング", usdtWdTxt: "💵 USDT出金", scanBtn: "BscScan ↗"
+  };
+
+  DICT.th = {
+    tap: "👆 แตะเพื่อเริ่มขุดเหรียญ", tile: "รับ USDT", back: "← กลับ", title: "🎁 ภารกิจรับรางวัล USDT",
+    balTitle: "💵 ยอดเงินรางวัล USDT", wdNote: "ถอนเข้า Web3 (0x...) • ขั้นต่ำ: <b>$1.00 USDT</b>",
     wdBtn: "ถอน USDT (ขั้นต่ำ $1.00)",
-    tip: "💡 <b>เคล็ดลับ:</b> คัดลอกที่อยู่ <b>Web3 PAPUA-CHAIN (0x...)</b> จากเมนู Wallet เพื่อรับรางวัลจาก Freecash, Cointiply, CoinPayU หรือถอนเข้ากระเป๋าส่วนตัวของคุณเอง!",
-    cards: [
-      ["Freecash ภารกิจ", "โบนัส • ถอน USDT", "เล่นเกมและทดลองแอปเพื่อรับ USDT ทันที", "เปิด Freecash ↗"],
-      ["Cointiply สำรวจ", "แบบสอบถาม • คริปโต", "ทำแบบสอบถามสั้นๆ รับคริปโตเข้ากระเป๋า", "เปิด Cointiply ↗"],
-      ["CoinPayU งานคลิก", "คลิกโฆษณา • USDT", "ดูโฆษณาและทำแบบสำรวจรับ USDT ฟรี", "เปิด CoinPayU ↗"],
-      ["โบนัสผู้สนับสนุน", "งานด่วน • คลิกเข้าชม", "เข้าชมหน้าข้อเสนอพิเศษประจำวัน", "เยี่ยมชม ↗"]
+    tip: "💡 <b>เคล็ดลับ:</b> คัดลอกที่อยู่ <b>Web3 PAPUA-CHAIN (0x...)</b> จากเมนู Wallet เพื่อรับรางวัลจาก Freecash, Cointiply หรือ CoinPayU!",
+    c: [
+      ["Freecash ภารกิจ", "โบนัส • USDT", "เล่นเกมและทดลองแอปเพื่อรับ USDT", "เปิด Freecash ↗"],
+      ["Cointiply สำรวจ", "แบบสอบถาม • คริปโต", "ทำแบบสอบถามสั้นๆ รับคริปโต", "เปิด Cointiply ↗"],
+      ["CoinPayU งานคลิก", "คลิกโฆษณา • USDT", "ดูโฆษณาและทำแบบสำรวจรับ USDT", "เปิด CoinPayU ↗"],
+      ["โบนัสผู้สนับสนุน", "งานด่วน", "เข้าชมหน้าข้อเสนอพิเศษประจำวัน", "เยี่ยมชม ↗"]
     ],
-    hTitle: "📜 ประวัติสินทรัพย์และโบนัสทั้งหมด",
-    hSub: "ขุด 12 ชม. • สปิน • โฆษณา • เช็คอิน • แนะนำ • โอน • สวอป • สเตกกิ้ง",
-    hEmpty: "ยังไม่มีประวัติธุรกรรม",
-    mine12h: "⛏️ รางวัลขุด 12 ชม.", spinTxt: "🎡 วงล้อนำโชค", adTaskTxt: "📺 โบนัสดูโฆษณา",
-    checkinTxt: "📅 เช็คอินรายวัน", refTxt: "👥 โบนัสแนะนำเพื่อน", burnTxt: "🔥 เผาเหรียญ 2x",
-    swapTxt: "🔄 แลก Point→Token", stakeTxt: "🔒 สเตกกิ้ง", vipTxt: "👑 VIP Pass",
-    usdtWdTxt: "💵 ถอน USDT", scanBtn: "ดูบน BscScan ↗"
+    hTitle: "📜 ประวัติสินทรัพย์และโบนัส", hSub: "ขุด 12 ชม. • สปิน • โฆษณา • เช็คอิน • แนะนำ • โอน • สวอป",
+    hEmpty: "ยังไม่มีประวัติ", mine12h: "⛏️ รางวัลขุด 12 ชม.", spinTxt: "🎡 สปิน",
+    adTaskTxt: "📺 งานโฆษณา", checkinTxt: "📅 เช็คอิน", refTxt: "👥 แนะนำเพื่อน",
+    swapTxt: "🔄 สวอป", stakeTxt: "🔒 สเตกกิ้ง", usdtWdTxt: "💵 ถอน USDT", scanBtn: "BscScan ↗"
   };
 
-  DICT9.vi = {
-    tile: "Kiếm USDT", back: "← Quay lại", title: "🎁 Nhiệm Vụ Nhận Thưởng USDT",
-    balTitle: "💵 Số Dư Thưởng USDT",
-    wdNote: "Rút về Ví Web3 PAPUA-CHAIN (0x...) • Tối thiểu: <b>$1.00 USDT</b>",
+  DICT.vi = {
+    tap: "👆 Nhấn để bắt đầu khai thác", tile: "Kiếm USDT", back: "← Quay lại", title: "🎁 Nhiệm Vụ USDT",
+    balTitle: "💵 Số Dư Thưởng USDT", wdNote: "Rút về Ví Web3 (0x...) • Tối thiểu: <b>$1.00 USDT</b>",
     wdBtn: "Rút USDT (Tối thiểu $1.00)",
-    tip: "💡 <b>Mẹo:</b> Sao chép địa chỉ <b>Ví Web3 PAPUA-CHAIN (0x...)</b> trong mục Wallet để rút thưởng từ Freecash, Cointiply, CoinPayU—hoặc rút về ví riêng của bạn!",
-    cards: [
-      ["Freecash Nhiệm Vụ", "THƯỞNG • RÚT USDT", "Chơi game & thử ứng dụng nhận USDT tức thì.", "Mở Freecash ↗"],
-      ["Cointiply Khảo Sát", "KHẢO SÁT • CRYPTO", "Làm khảo sát ngắn nhận thưởng crypto.", "Mở Cointiply ↗"],
-      ["CoinPayU Quảng Cáo", "XEM QUẢNG CÁO • USDT", "Xem quảng cáo & khảo sát nhận USDT miễn phí.", "Mở CoinPayU ↗"],
-      ["Thưởng Tài Trợ", "NHIỆM VỤ NHANH • XEM", "Truy cập ưu đãi tài trợ hàng ngày.", "Xem Tài Trợ ↗"]
+    tip: "💡 <b>Mẹo:</b> Sao chép địa chỉ <b>Ví Web3 PAPUA-CHAIN (0x...)</b> trong Wallet để rút thưởng từ Freecash, Cointiply, CoinPayU!",
+    c: [
+      ["Freecash Nhiệm Vụ", "THƯỞNG • USDT", "Chơi game & thử ứng dụng nhận USDT.", "Mở Freecash ↗"],
+      ["Cointiply Khảo Sát", "KHẢO SÁT • CRYPTO", "Làm khảo sát ngắn nhận crypto.", "Mở Cointiply ↗"],
+      ["CoinPayU Quảng Cáo", "QUẢNG CÁO • USDT", "Xem quảng cáo nhận USDT miễn phí.", "Mở CoinPayU ↗"],
+      ["Thưởng Tài Trợ", "NHIỆM VỤ NHANH", "Truy cập ưu đãi tài trợ hàng ngày.", "Xem Tài Trợ ↗"]
     ],
-    hTitle: "📜 Lịch Sử Tài Sản & Phần Thưởng",
-    hSub: "Đào 12h • Vòng Quay • Quảng Cáo • Điểm Danh • Giới Thiệu • Swap",
-    hEmpty: "Chưa có lịch sử hoạt động.",
-    mine12h: "⛏️ Thưởng Đào 12h", spinTxt: "🎡 Vòng Quay", adTaskTxt: "📺 Thưởng Quảng Cáo",
-    checkinTxt: "📅 Điểm Danh", refTxt: "👥 Thưởng Giới Thiệu", burnTxt: "🔥 Đốt Tăng Tốc 2x",
-    swapTxt: "🔄 Đổi Point→Token", stakeTxt: "🔒 Staking", vipTxt: "👑 VIP Pass",
-    usdtWdTxt: "💵 Rút USDT", scanBtn: "Xem BscScan ↗"
+    hTitle: "📜 Lịch Sử Tài Sản & Thưởng", hSub: "Đào 12h • Vòng Quay • Quảng Cáo • Điểm Danh • Giới Thiệu",
+    hEmpty: "Chưa có lịch sử.", mine12h: "⛏️ Thưởng Đào 12h", spinTxt: "🎡 Vòng Quay",
+    adTaskTxt: "📺 Quảng Cáo", checkinTxt: "📅 Điểm Danh", refTxt: "👥 Giới Thiệu",
+    swapTxt: "🔄 Swap", stakeTxt: "🔒 Staking", usdtWdTxt: "💵 Rút USDT", scanBtn: "BscScan ↗"
   };
 
-  DICT9.sg = DICT9.en;
-
-  DICT9.tl = {
-    tile: "Offerwall", back: "← Bumalik", title: "🎁 USDT Reward Offerwall",
-    balTitle: "💵 Iyong USDT Reward Balance",
-    wdNote: "I-withdraw sa PAPUA-CHAIN Web3 (0x...) • Min: <b>$1.00 USDT</b>",
+  DICT.tl = {
+    tap: "👆 Pindutin upang mag-mining", tile: "Offerwall", back: "← Bumalik", title: "🎁 USDT Offerwall",
+    balTitle: "💵 USDT Reward Balance", wdNote: "I-withdraw sa Web3 (0x...) • Min: <b>$1.00 USDT</b>",
     wdBtn: "Withdraw USDT (Min $1.00)",
-    tip: "💡 <b>Tip:</b> Kopyahin ang iyong <b>PAPUA-CHAIN Web3 (0x...)</b> address sa Wallet menu upang makuha ang rewards mula sa Freecash, Cointiply, o CoinPayU—o sa sarili mong wallet!",
-    cards: [
-      ["Freecash Offers", "BONUS • WD USDT", "Maglaro at sumubok ng apps para sa USDT.", "Buksan Freecash ↗"],
-      ["Cointiply Surveys", "SURVEYS • CRYPTO", "Maikling survey at daily tasks para sa crypto.", "Buksan Cointiply ↗"],
+    tip: "💡 <b>Tip:</b> Kopyahin ang iyong <b>PAPUA-CHAIN Web3 (0x...)</b> address sa Wallet upang makuha ang rewards mula sa Freecash, Cointiply, o CoinPayU!",
+    c: [
+      ["Freecash Offers", "BONUS • USDT", "Maglaro at sumubok ng apps para sa USDT.", "Buksan Freecash ↗"],
+      ["Cointiply Surveys", "SURVEYS • CRYPTO", "Maikling survey para sa crypto.", "Buksan Cointiply ↗"],
       ["CoinPayU Tasks", "PTC ADS • USDT", "Manood ng sponsor ads para sa libreng USDT.", "Buksan CoinPayU ↗"],
-      ["Sponsor Bonus", "FAST TASK • VISIT", "Bisitahin ang daily sponsor offers.", "Bisitahin ↗"]
+      ["Sponsor Bonus", "FAST TASK", "Bisitahin ang daily sponsor offers.", "Bisitahin ↗"]
     ],
-    hTitle: "📜 Kasaysayan ng Asset at Bonus",
-    hSub: "12h Mining • Spin • Ad Tasks • Check-in • Referral • P2P • Swap • Staking",
-    hEmpty: "Wala pang naitalang aktibidad.",
-    mine12h: "⛏️ 12h Mining Reward", spinTxt: "🎡 Lucky Spin", adTaskTxt: "📺 Ad Task Bonus",
-    checkinTxt: "📅 Daily Check-in", refTxt: "👥 Referral Bonus", burnTxt: "🔥 2x Speed Burn",
-    swapTxt: "🔄 Swap Point→Token", stakeTxt: "🔒 Staking / Claim", vipTxt: "👑 VIP Pass",
-    usdtWdTxt: "💵 USDT Withdraw", scanBtn: "Tingnan BscScan ↗"
+    hTitle: "📜 Kasaysayan ng Asset at Bonus", hSub: "12h Mining • Spin • Ad Tasks • Check-in • Referral • P2P • Swap",
+    hEmpty: "Wala pang naitalang aktibidad.", mine12h: "⛏️ 12h Mining", spinTxt: "🎡 Lucky Spin",
+    adTaskTxt: "📺 Ad Task", checkinTxt: "📅 Check-in", refTxt: "👥 Referral",
+    swapTxt: "🔄 Swap", stakeTxt: "🔒 Staking", usdtWdTxt: "💵 USDT Withdraw", scanBtn: "BscScan ↗"
   };
+  DICT.sg = DICT.en;
 
-  function getLangPack() {
-    var k = (typeof curLang !== "undefined" && DICT9[curLang]) ? curLang : "id";
-    return DICT9[k];
+  var LINKS = [
+    { url: "https://" + "freecash" + ".com/r/PAPUA_CHAIN", color: "#10b981" },
+    { url: "https://" + "cointiply" + ".mobi/YE9oNW", color: "#38bdf8" },
+    { url: "https://" + "www.rewardjoy" + ".com/?r=4Jv226JJXpMR", color: "#fde047" },
+    { url: "https://" + "uplcm" + ".com/4/12526575", color: "#f472b6" }
+  ];
+
+  function getL() {
+    var k = (typeof curLang !== "undefined" && DICT[curLang]) ? curLang : "id";
+    return DICT[k];
   }
-
-  function getUserLogKey() {
+    function getUserLogKey() {
     var em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase().trim() : (localStorage.getItem("p_em") || "guest");
     return LOG_KEY + "_" + em;
   }
@@ -6994,55 +7007,113 @@ window.srvAdCnt = window.srvAdCnt || 0;
       list.unshift({ type: typeKey, amt: amountText, pos: !!isPositive, detail: detailText || "", time: nowStr });
       if (list.length > 60) list = list.slice(0, 60);
       localStorage.setItem(k, JSON.stringify(list));
-      renderAllHistoryBoxes();
     } catch (e) {}
   };
 
-  function track12hMiningCycle() {
-    var curBal = (typeof b !== "undefined") ? (parseFloat(b) || 0) : 0;
-    var curMEnd = (typeof mineEnd !== "undefined") ? (parseInt(mineEnd) || 0) : 0;
-    if (curBal <= 0) return;
-    var snapKey = "papua_snap12h_" + getUserLogKey();
-    var snap = null;
-    try { snap = JSON.parse(localStorage.getItem(snapKey) || "null"); } catch (e) {}
-    if (!snap) {
-      localStorage.setItem(snapKey, JSON.stringify({ bal: curBal, mEnd: curMEnd }));
-      return;
-    }
-    if (curMEnd > snap.mEnd && snap.mEnd > 0) {
-      var diff = curBal - snap.bal;
-      if (diff > 0.0001) window.recordPapuaAssetLog("mine12h", "+" + diff.toFixed(4) + " Point", true, "12h Cycle");
-    }
-    localStorage.setItem(snapKey, JSON.stringify({ bal: curBal, mEnd: curMEnd }));
-      }
-          function replaceAxeWithOfferwall() {
+  function updateCenterTapCoin() {
+    var oldLowerCoin = document.getElementById("papuaBigTapCoinWrap");
+    if (oldLowerCoin) oldLowerCoin.remove();
+
     var homePnl = document.getElementById("p-airdrop");
     if (!homePnl) return;
-    var firstTile = document.getElementById("mineTile") || homePnl.querySelector(".grid > div:first-child, .ggrid > div:first-child, [class*='grid'] > div:first-child");
-    if (!firstTile) return;
+    if (window.getComputedStyle(homePnl).position === "static") homePnl.style.position = "relative";
 
-    var d = getLangPack();
-    if (firstTile.getAttribute("data-ow-done") !== "1") {
-      firstTile.setAttribute("data-ow-done", "1");
-      firstTile.querySelectorAll("span, div").forEach(function(el) {
+    var ov = document.getElementById("papuaCenterTapCoinOverlay");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "papuaCenterTapCoinOverlay";
+      ov.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        manualHideUntil = Date.now() + 20000;
+        ov.style.display = "none";
+        if (typeof window.openAdMdl === "function") window.openAdMdl();
+        else if (typeof window.startMine === "function") window.startMine();
+        else if (typeof window.startMineNow === "function") window.startMineNow();
+      };
+
+      var topImg = document.querySelector(".hdr img, #dashScr img");
+      var img = document.createElement("img");
+      img.id = "papuaCenterTapCoinImg";
+      img.src = (topImg && topImg.src) ? topImg.src : "";
+
+      var lbl = document.createElement("div");
+      lbl.id = "papuaCenterTapCoinLabel";
+
+      ov.appendChild(img);
+      ov.appendChild(lbl);
+      homePnl.appendChild(ov);
+    }
+
+    var d = getL();
+    var lblEl = document.getElementById("papuaCenterTapCoinLabel");
+    if (lblEl) lblEl.innerText = d.tap;
+
+    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
+    var mEnd = (typeof mineEnd !== "undefined" ? parseInt(mineEnd) : 0) || (parseInt(localStorage.getItem("p_mend")) || 0);
+    var isMining = (Date.now() < manualHideUntil) || (mEnd > now) || /Mining:\s*\+[0-9.]+/i.test(homePnl.innerText || "");
+
+    if (isMining) {
+      ov.style.display = "none";
+    } else {
+      ov.style.display = "flex";
+      var balEl = document.getElementById("balTxt") || document.getElementById("uBal") || homePnl.querySelector("h1");
+      if (balEl) {
+        var r1 = homePnl.getBoundingClientRect();
+        var r2 = balEl.getBoundingClientRect();
+        if (r2.height > 0) ov.style.top = Math.round((r2.top - r1.top) + (r2.height / 2)) + "px";
+        else ov.style.top = "66px";
+      } else {
+        ov.style.top = "66px";
+      }
+    }
+  }
+
+  function convertFirstTileToOfferwall() {
+    var homePnl = document.getElementById("p-airdrop");
+    if (!homePnl) return;
+
+    var targetTile = document.getElementById("mineTile");
+    if (!targetTile) {
+      var candidateTiles = homePnl.querySelectorAll("div");
+      for (var i = 0; i < candidateTiles.length; i++) {
+        var t = candidateTiles[i];
+        if (t.innerText && t.innerText.indexOf("MINING") !== -1 && t.parentElement && t.parentElement.children.length === 4) {
+          targetTile = t;
+          break;
+        }
+      }
+    }
+    if (!targetTile) return;
+
+    var d = getL();
+    if (targetTile.getAttribute("data-ow-converted") !== "1") {
+      targetTile.setAttribute("data-ow-converted", "1");
+      targetTile.removeAttribute("onclick");
+
+      targetTile.querySelectorAll("span, div").forEach(function(el) {
         if (el.innerText && el.innerText.trim().toUpperCase() === "MINING") el.style.display = "none";
       });
-      var icoBox = firstTile.querySelector("div");
-      if (icoBox) {
-        icoBox.innerHTML =
+
+      var svgBox = targetTile.querySelector("svg");
+      if (svgBox && svgBox.parentElement) {
+        svgBox.parentElement.innerHTML =
           '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
           '<polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect>' +
           '<line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>' +
           '<path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>';
       }
-      var allTexts = firstTile.querySelectorAll("div, span, p");
-      if (allTexts.length > 0) allTexts[allTexts.length - 1].id = "offerwallTileLabel";
-      firstTile.onclick = function(e) {
+
+      var txts = targetTile.querySelectorAll("div, span, p");
+      if (txts.length > 0) txts[txts.length - 1].id = "offerwallTileLabel";
+
+      targetTile.addEventListener("click", function(e) {
         e.preventDefault();
         e.stopPropagation();
-        openOfferwallSubPage();
-      };
+        openOfferwallPage();
+      }, true);
     }
+
     var lbl = document.getElementById("offerwallTileLabel");
     if (lbl) {
       lbl.innerText = d.tile;
@@ -7050,8 +7121,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
       lbl.style.fontWeight = "800";
     }
   }
-
-  function renderOfferwallSubPage() {
+    function renderOfferwallPage() {
     var homePnl = document.getElementById("p-airdrop");
     if (!homePnl || !homePnl.parentElement) return;
     var pnl = document.getElementById("p-offerwall");
@@ -7063,37 +7133,31 @@ window.srvAdCnt = window.srvAdCnt || 0;
       homePnl.parentElement.appendChild(pnl);
     }
 
-    var d = getLangPack();
+    var d = getL();
     var user0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
     var balStr = (parseFloat(window.uUsdtBal) || 0).toFixed(4);
 
-    var cardsHtml = d.cards.map(function(c, i) {
+    var cardsHtml = d.c.map(function(c, i) {
       var lnk = LINKS[i];
-      return (
-        '<div style="background:rgba(15,23,42,.92);border:1.5px solid ' + lnk.color + ';border-radius:16px;padding:12px;margin-bottom:10px;text-align:left">' +
+      return '<div style="background:rgba(15,23,42,.92);border:1.5px solid ' + lnk.color + ';border-radius:16px;padding:12px;margin-bottom:10px;text-align:left">' +
         '<b style="font-size:13px;color:#fde047;display:block;margin-bottom:3px">' + c[0] + '</b>' +
         '<span style="display:inline-block;background:rgba(255,255,255,.1);color:' + lnk.color + ';font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px;margin-bottom:6px">' + c[1] + '</span>' +
         '<p style="font-size:11px;color:#cbd5e1;margin-bottom:8px">' + c[2] + '</p>' +
-        '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:12px;background:linear-gradient(135deg,#059669,#0284c7)" onclick="window.open(\'' + lnk.url + '\', \'_blank\')">' + c[3] + '</button>' +
-        '</div>'
-      );
+        '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:12px;background:linear-gradient(135deg,#059669,#0284c7)" onclick="window.open(\'' + lnk.url + '\', \'_blank\')">' + c[3] + '</button></div>';
     }).join("");
 
-    var oldAd = document.getElementById("subAdSlot_p-offerwall");
     var oldHist = document.getElementById("univHist_p-offerwall");
+    var oldAd = document.getElementById("subAdSlot_p-offerwall");
 
     pnl.innerHTML =
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">' +
-      '<button type="button" onclick="closeOfferwallSubPage()" style="padding:7px 13px;border-radius:10px;border:1.5px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px;font-weight:800;cursor:pointer">' + d.back + '</button>' +
+      '<button type="button" onclick="closeOfferwallPage()" style="padding:7px 13px;border-radius:10px;border:1.5px solid #38bdf8;background:#0f172a;color:#38bdf8;font-size:12px;font-weight:800;cursor:pointer">' + d.back + '</button>' +
       '<b style="font-size:15px;color:#fde047">' + d.title + '</b><span style="width:60px"></span></div>' +
-
       '<div class="abox" style="margin-bottom:10px;border:1.5px solid #fde047;background:linear-gradient(145deg,#0f172a,#1e3a8a)">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
       '<b style="font-size:12.5px;color:#fde047">' + d.balTitle + '</b><b style="font-size:15px;color:#10b981">$' + balStr + ' USDT</b></div>' +
-      '<div style="font-size:10.5px;color:#e0f2fe;margin-bottom:8px">' + d.wdNote + '<br>' +
-      'Web3: <code>' + (user0x ? (user0x.slice(0, 8) + "..." + user0x.slice(-6)) : "0x... (Wallet)") + '</code></div>' +
+      '<div style="font-size:10.5px;color:#e0f2fe;margin-bottom:8px">' + d.wdNote + '<br>Web3: <code>' + (user0x ? (user0x.slice(0, 8) + "..." + user0x.slice(-6)) : "0x... (Wallet)") + '</code></div>' +
       '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:12px;background:linear-gradient(135deg,#10b981,#059669)" onclick="requestUsdtWd()">' + d.wdBtn + '</button></div>' +
-
       '<div style="background:rgba(16,185,129,.14);border:1.5px solid #10b981;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:11px;line-height:1.5;color:#ecfdf5;text-align:left">' + d.tip + '</div>' +
       cardsHtml;
 
@@ -7109,9 +7173,10 @@ window.srvAdCnt = window.srvAdCnt || 0;
       slot.innerHTML = '<div class="ad-lbl">Sponsored</div><iframe src="' + GITHUB_AD_HOST + '?render_ad_slot=1&slot=p-offerwall&nocache=' + seed + '" style="width:320px;max-width:100%;height:50px;border:none;overflow:hidden" scrolling="no"></iframe>';
       pnl.appendChild(slot);
     }
-        }
-    window.openOfferwallSubPage = function() {
-    renderOfferwallSubPage();
+  }
+
+  window.openOfferwallPage = function() {
+    renderOfferwallPage();
     document.querySelectorAll(".pnl").forEach(function(p) { p.classList.remove("show"); p.style.display = "none"; });
     var pnl = document.getElementById("p-offerwall");
     if (pnl) { pnl.style.display = "block"; pnl.classList.add("show"); }
@@ -7119,7 +7184,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  window.closeOfferwallSubPage = function() {
+  window.closeOfferwallPage = function() {
     var pnl = document.getElementById("p-offerwall");
     if (pnl) { pnl.classList.remove("show"); pnl.style.display = "none"; }
     if (typeof goHome === "function") goHome();
@@ -7135,41 +7200,16 @@ window.srvAdCnt = window.srvAdCnt || 0;
     try {
       var u = await sbRpc("rpc_request_usdt_wd", { p_email: uEmail, p_password: uPassSaved, p_amount: amt });
       await loadUserData(u);
-      window.recordPapuaAssetLog("usdtWdTxt", "-$" + amt.toFixed(4) + " USDT", false, "Ke Web3 0x...");
-      renderOfferwallSubPage();
+      window.recordPapuaAssetLog("usdtWdTxt", "-$" + amt.toFixed(4) + " USDT", false, "");
+      renderOfferwallPage();
       showNotif("Withdraw Diproses!", "Penarikan $" + amt.toFixed(4) + " USDT ke Dompet Web3 Anda sedang diproses Admin.");
     } catch (err) { showNotif("Gagal", err.message); }
   };
 
   async function renderAllHistoryBoxes() {
-    var d = getLangPack();
+    var d = getL();
     var logs = [];
     try { logs = JSON.parse(localStorage.getItem(getUserLogKey()) || "[]"); } catch (e) {}
-
-    var p2pHtml = "";
-    var myPtId = document.getElementById("rcvId")?.value || "";
-    var my0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
-    try {
-      var f = [];
-      if (myPtId) { f.push("sender_id.eq." + encodeURIComponent(myPtId)); f.push("receiver_id.eq." + encodeURIComponent(myPtId)); }
-      if (my0x) { var t = my0x + " [TOKEN]"; f.push("sender_id.eq." + encodeURIComponent(t)); f.push("receiver_id.eq." + encodeURIComponent(t)); }
-      if (f.length > 0) {
-        var txs = await sbFetch("tx_history?or=(" + f.join(",") + ")&order=id.desc&limit=10");
-        if (Array.isArray(txs)) {
-          txs.forEach(function(tx) {
-            var isTok = (tx.sender_id || "").indexOf("[TOKEN]") !== -1 || (tx.receiver_id || "").indexOf("[TOKEN]") !== -1;
-            var rClean = (tx.receiver_id || "").replace(" [TOKEN]", "");
-            var sClean = (tx.sender_id || "").replace(" [TOKEN]", "");
-            var isIn = isTok ? (rClean.toLowerCase() === my0x.toLowerCase()) : (rClean === myPtId);
-            var peer = isIn ? sClean : rClean;
-            var shortP = peer.startsWith("0x") ? (peer.slice(0, 7) + "..." + peer.slice(-5)) : peer;
-            p2pHtml += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px">' +
-              '<div><b>' + (isIn ? "📥 Receive" : "📤 Send") + '</b><br><span style="font-size:9.5px;color:#94a3b8">' + shortP + '</span></div>' +
-              '<div style="color:' + (isIn ? "#10b981" : "#f87171") + ';font-weight:800">' + (isIn ? "+" : "-") + parseFloat(tx.amount).toFixed(4) + (isTok ? " Token" : " Point") + '</div></div>';
-          });
-        }
-      }
-    } catch (e) {}
 
     var localHtml = logs.slice(0, 20).map(function(it) {
       return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px">' +
@@ -7177,8 +7217,9 @@ window.srvAdCnt = window.srvAdCnt || 0;
         '<div style="color:' + (it.pos ? "#10b981" : "#f59e0b") + ';font-weight:800">' + it.amt + '</div></div>';
     }).join("");
 
+    var my0x = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x")) ? myWl : "";
     var bscLink = my0x ? '<a href="https://' + 'bscscan' + '.com/address/' + my0x + '" target="_blank" style="display:inline-block;margin-top:8px;font-size:10.5px;color:#38bdf8;text-decoration:underline;font-weight:700">' + d.scanBtn + '</a>' : '';
-    var content = (localHtml || p2pHtml) ? (localHtml + p2pHtml + bscLink) : ('<p style="font-size:11px;color:#94a3b8;margin:6px 0">' + d.hEmpty + '</p>' + bscLink);
+    var content = localHtml ? (localHtml + bscLink) : ('<p style="font-size:11px;color:#94a3b8;margin:6px 0">' + d.hEmpty + '</p>' + bscLink);
 
     ["p-wallet", "p-receive", "p-send", "p-swap", "p-stake", "p-offerwall", "p-spin", "p-team"].forEach(function(pid) {
       var pnl = document.getElementById(pid);
@@ -7194,267 +7235,20 @@ window.srvAdCnt = window.srvAdCnt || 0;
       }
       box.innerHTML = '<div style="font-size:12.5px;font-weight:900;color:#fde047;margin-bottom:2px">' + d.hTitle + '</div>' +
         '<div style="font-size:9.5px;color:#93c5fd;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12)">' + d.hSub + '</div>' +
-        '<div style="max-height:220px;overflow-y:auto">' + content + '</div>';
+        '<div style="max-height:210px;overflow-y:auto">' + content + '</div>';
     });
-  }
-
-  setTimeout(function() {
-    var hooks = [
-      ["doSpin", "spinTxt", 4500],
-      ["doAdTask", "adTaskTxt", 11000],
-      ["claimCheckin", "checkinTxt", 1200],
-      ["claimRefBal", "refTxt", 1200],
-      ["doSwap", "swapTxt", 1200],
-      ["doStake", "stakeTxt", 1200],
-      ["claimStake", "stakeTxt", 1200]
-    ];
-    hooks.forEach(function(h) {
-      if (typeof window[h[0]] === "function") {
-        var orig = window[h[0]];
-        window[h[0]] = async function() {
-          var b0 = (typeof b !== "undefined") ? (parseFloat(b) || 0) : 0;
-          var r = await orig.apply(this, arguments);
-          setTimeout(function() {
-            var b1 = (typeof b !== "undefined") ? (parseFloat(b) || 0) : 0;
-            var diff = b1 - b0;
-            if (Math.abs(diff) > 0.0001) {
-              window.recordPapuaAssetLog(h[1], (diff > 0 ? "+" : "") + diff.toFixed(4) + " Point", diff > 0, "");
-            }
-          }, h[2]);
-          return r;
-        };
-      }
-    });
-  }, 1500);
-
-  if (typeof setLang === "function") {
-    var _origLangAll = setLang;
-    setLang = function(l) { _origLangAll(l); replaceAxeWithOfferwall(); renderOfferwallSubPage(); renderAllHistoryBoxes(); };
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    replaceAxeWithOfferwall(); renderOfferwallSubPage(); track12hMiningCycle(); renderAllHistoryBoxes();
+    updateCenterTapCoin();
+    convertFirstTileToOfferwall();
+    renderOfferwallPage();
+    renderAllHistoryBoxes();
   });
   setInterval(function() {
-    replaceAxeWithOfferwall(); track12hMiningCycle(); renderAllHistoryBoxes();
-  }, 4000);
-})();
-</script>
-  <style id="papuaCenterOverlayCoinStyle">
-  @keyframes papuaCoinPulseOverlay {
-    0%, 100% {
-      transform: translate(-50%, -50%) scale(1);
-      filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.55));
-    }
-    50% {
-      transform: translate(-50%, -55%) scale(1.06);
-      filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.90));
-    }
-  }
-
-  #papuaCenterTapCoinOverlay {
-    position: absolute;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 60;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    animation: papuaCoinPulseOverlay 2.2s ease-in-out infinite;
-    transition: opacity 0.3s ease, transform 0.3s ease;
-  }
-
-  #papuaCenterTapCoinOverlay.hiding {
-    opacity: 0 !important;
-    transform: translate(-50%, -50%) scale(0.4) !important;
-    pointer-events: none !important;
-  }
-
-  #papuaCenterTapCoinImg {
-    width: 118px;
-    height: 118px;
-    border-radius: 50%;
-    object-fit: cover;
-    opacity: 0.72;
-    border: 2.5px solid rgba(253, 224, 71, 0.85);
-    box-shadow: 0 0 24px rgba(253, 224, 71, 0.45);
-  }
-
-  #papuaCenterTapCoinOverlay:active #papuaCenterTapCoinImg {
-    transform: scale(0.92);
-    opacity: 0.95;
-  }
-
-  #papuaCenterTapCoinLabel {
-    margin-top: -10px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: rgba(9, 17, 34, 0.94);
-    border: 1.5px solid #fde047;
-    color: #fde047;
-    font-size: 11px;
-    font-weight: 900;
-    white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
-  }
-</style>
-
-<script>
-(function setupCenterOverlayCoinMinerFixed() {
-  var TAP_COIN_DICT_9 = {
-    en: "👆 Tap to start mining",
-    id: "👆 Tekan untuk mulai mining",
-    fr: "👆 Appuyez pour démarrer le minage",
-    zh: "👆 点击开始挖矿",
-    ja: "👆 タップしてマイニング開始",
-    th: "👆 แตะเพื่อเริ่มขุดเหรียญ",
-    vi: "👆 Nhấn để bắt đầu khai thác",
-    sg: "👆 Tap to start mining",
-    tl: "👆 Pindutin upang simulan ang mining"
-  };
-
-  var manualHideUntil = 0;
-
-  function getPapuaCoinLogoSrc() {
-    var topLogo = document.querySelector(".hdr img, #dashScr img");
-    return (topLogo && topLogo.src) ? topLogo.src : "";
-  }
-
-  // Deteksi 100% akurat apakah mining sedang aktif (dari variabel, storage, maupun teks timer)
-  function isMiningCurrentlyActive() {
-    if (Date.now() < manualHideUntil) return true;
-
-    var now = typeof nowSrv === "function" ? nowSrv() : Date.now();
-    var mEndVar = (typeof mineEnd !== "undefined") ? (parseInt(mineEnd) || 0) : 0;
-    var mEndStorage = parseInt(localStorage.getItem("p_mend")) || 0;
-    if (mEndVar > now || mEndStorage > now) return true;
-
-    // Cek teks "Mining: +..." atau timer aktif di layar beranda
-    var homePnl = document.getElementById("p-airdrop");
-    if (homePnl) {
-      var txt = homePnl.innerText || "";
-      if (/Mining:\s*\+[0-9.]+/i.test(txt)) return true;
-      var statusEl = document.getElementById("mineSt") || document.getElementById("mineSub");
-      if (statusEl && /\d{2}:\d{2}:\d{2}/.test(statusEl.innerText || "")) return true;
-    }
-    return false;
-  }
-
-  // Hitung koordinat vertikal persis di tengah angka saldo (1098.8792)
-  function positionCoinOverBalanceNumber(homePnl, ov) {
-    var balEl =
-      document.getElementById("balTxt") ||
-      document.getElementById("uBal") ||
-      document.getElementById("mainBal") ||
-      homePnl.querySelector("h1, .bal-val, .bal-num");
-
-    if (balEl) {
-      var pnlRect = homePnl.getBoundingClientRect();
-      var balRect = balEl.getBoundingClientRect();
-      if (balRect.height > 0 && pnlRect.height > 0) {
-        var centerTop = (balRect.top - pnlRect.top) + (balRect.height / 2);
-        ov.style.top = Math.round(centerTop) + "px";
-        return;
-      }
-    }
-    // Fallback presisi di area atas kartu saldo jika ID angka belum terdeteksi
-    ov.style.top = "68px";
-  }
-
-  // Jalankan alur mining asli aplikasi tanpa error iklan
-  function triggerSafeMiningStart() {
-    manualHideUntil = Date.now() + 15000; // Sembunyikan seketika saat ditekan
-
-    // 1. Panggil fungsi modal iklan mining bawaan jika tersedia
-    if (typeof window.openAdMdl === "function") {
-      window.openAdMdl();
-      return;
-    }
-    // 2. Panggil fungsi startMine bawaan aplikasi
-    if (typeof window.startMine === "function") {
-      window.startMine();
-      return;
-    }
-    if (typeof window.startMineNow === "function") {
-      window.startMineNow();
-      return;
-    }
-    // 3. Fallback: klik tombol/elemen pemicu mining tersembunyi jika ada
-    var hiddenMineTrigger = document.querySelector("[onclick*='openAdMdl'], [onclick*='startMine']");
-    if (hiddenMineTrigger && hiddenMineTrigger.id !== "papuaCenterTapCoinOverlay") {
-      hiddenMineTrigger.click();
-    }
-  }
-
-  function syncCenterCoinOverlay() {
-    var homePnl = document.getElementById("p-airdrop");
-    if (!homePnl) return;
-
-    if (window.getComputedStyle(homePnl).position === "static") {
-      homePnl.style.position = "relative";
-    }
-
-    var ov = document.getElementById("papuaCenterTapCoinOverlay");
-    if (!ov) {
-      ov = document.createElement("div");
-      ov.id = "papuaCenterTapCoinOverlay";
-      ov.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        ov.classList.add("hiding");
-        setTimeout(function() {
-          ov.style.display = "none";
-        }, 280);
-        triggerSafeMiningStart();
-      };
-
-      var img = document.createElement("img");
-      img.id = "papuaCenterTapCoinImg";
-      img.alt = "$PAPUA Coin";
-      img.src = getPapuaCoinLogoSrc();
-
-      var lbl = document.createElement("div");
-      lbl.id = "papuaCenterTapCoinLabel";
-
-      ov.appendChild(img);
-      ov.appendChild(lbl);
-      homePnl.appendChild(ov);
-    }
-
-    var imgEl = document.getElementById("papuaCenterTapCoinImg");
-    if (imgEl && !imgEl.src) imgEl.src = getPapuaCoinLogoSrc();
-
-    var langKey = (typeof curLang !== "undefined" && TAP_COIN_DICT_9[curLang]) ? curLang : "id";
-    var lblEl = document.getElementById("papuaCenterTapCoinLabel");
-    if (lblEl) lblEl.innerText = TAP_COIN_DICT_9[langKey];
-
-    if (isMiningCurrentlyActive()) {
-      ov.classList.add("hiding");
-      ov.style.display = "none";
-    } else {
-      ov.classList.remove("hiding");
-      ov.style.display = "flex";
-      positionCoinOverBalanceNumber(homePnl, ov);
-    }
-  }
-
-  if (typeof setLang === "function") {
-    var _origSetLangCoinFix = setLang;
-    setLang = function(l) {
-      _origSetLangCoinFix(l);
-      syncCenterCoinOverlay();
-    };
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    setTimeout(syncCenterCoinOverlay, 350);
-  });
-  window.addEventListener("resize", syncCenterCoinOverlay);
-  setInterval(syncCenterCoinOverlay, 1000);
+    updateCenterTapCoin();
+    convertFirstTileToOfferwall();
+  }, 800);
 })();
 </script>
 </body>
