@@ -4960,53 +4960,7 @@ window.srvAdCnt = window.srvAdCnt || 0;
       sec--;
       if (sec > 0) {
         timerEl.innerText = sec + "s";
-        subEl.innerText = "Memverifikasi iklan sponsor (" + sec + " detik tersisa)...";
-      } else {
-        clearInterval(iv);
-        timerEl.innerText = "SELESAI ✓";
-        timerEl.style.color = "#10b981";
-        subEl.innerText = "Verifikasi berhasil! Memproses hadiah...";
-        setTimeout(function() {
-          mdl.style.display = "none";
-          onFinishCallback();
-        }, 400);
-      }
-    }, 1000);
-  };
-
-  // 1. Start Mine (Setiap 12 Jam) -> 100% Monetag SmartLink
-  window.startMineNow = async function() {
-    var adMdl = document.getElementById("adMdl");
-    if (adMdl) adMdl.style.display = "none";
-
-    window._curAdUrl = MONETAG_DIRECT;
-    if (!isAdminUser) {
-      window.activeAdWin = window.open(window._curAdUrl, "_blank");
-    }
-
-    var okNet = await checkNetworkIntegrity();
-    if (!okNet) {
-      if (window.activeAdWin && !window.activeAdWin.closed) window.activeAdWin.close();
-      return;
-    }
-
-    playAd10Sec(async function() {
-      try {
-        var user = await sbRpc("rpc_mine", { p_email: uEmail, p_password: uPassSaved, p_start_new: true });
-        localStorage.removeItem("p_sent");
-        await loadUserData(user);
-        if (typeof upd === "function") upd();
-        showNotif("Mining Dimulai!", "Cloud Mining 12 Jam aktif (+" + getCurrentMineRate().toFixed(4) + " $PAPUA/detik)!");
-      } catch (err) {
-        showNotif("Gagal Memulai Mining", err.message || "Cek koneksi internet atau coba muat ulang aplikasi.");
-      }
-    });
-  };
-
-  // 2. Watch Ad Task (+20 Point, 10x/hari) -> Rotasi 80% Monetag + 20% Adsterra
-  window.doAdTask = async function() {
-    var cnt = getAdTaskCountNow();
-    if (cnt >= 10) {
+        </script>
 <script>
 (function fixInAppAdAndMining() {
   var MONETAG_DIRECT = "https://uplcm.com" + "/4/12526575";
