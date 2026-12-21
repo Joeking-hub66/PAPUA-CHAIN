@@ -900,10 +900,10 @@ body{position:relative;overflow-x:hidden}
 
 <script>
 const ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
-const ADSTERRA_BANNER_JS = "https://bicea" + ".org/22/" + ADSTERRA_KEY + "/invoke.js";
-const MONETAG_URL = "https://uplcm" + ".com/4/12526575";
-const ADSTERRA_DIRECT_URL = "https://asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6";
-const GITHUB_AD_HOST = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/";
+const ADSTERRA_BANNER_JS = "https://bicea.org" + ADSTERRA_KEY + "/invoke.js";
+const MONETAG_URL = "https://uplcm.com/4/12540508";
+const ADSTERRA_DIRECT_URL = "https://asiafilm.org/4/c216720e21251d8a9052f19bed878616";
+const GITHUB_AD_HOST = "https://github.io";
 
 if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
   var rnd = Date.now() + "_" + Math.floor(Math.random() * 999999);
@@ -1683,43 +1683,41 @@ function goHome() {
   mountCleanAdIframe(document.getElementById("adContainer"), "home_main");
 }
 
-function renderSafeTaskAdFrame(customUrl) {
+function renderSafeTaskAdFrame() {
   let wrap = document.getElementById("inAppAdFrameWrap");
   if (!wrap) return;
-  let targetUrl = customUrl || ADSTERRA_DIRECT_URL;
   wrap.innerHTML = "";
-  wrap.style.position = "relative";
-
-  // Background sponsor visual agar kotak verifikasi tidak pernah putih kosong
-  let bgCard = document.createElement("div");
-  bgCard.style.cssText = "position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;background:radial-gradient(circle at center,#1E2329 0%,#0B0E11 100%);";
-  bgCard.innerHTML =
-    '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);margin-bottom:10px">' +
-    '<b style="font-size:13px;color:var(--gold);margin-bottom:4px">Official Sponsor Verification</b>' +
-    '<p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;line-height:1.4">Keep this window open until countdown finishes, or tap below to visit sponsor directly.</p>' +
-    '<button type="button" onclick="window.open(\'' + targetUrl + '\',\'_blank\')" class="btn btn-green" style="width:auto;padding:8px 16px;font-size:11.5px">Visit Sponsor Page ↗</button>';
-  wrap.appendChild(bgCard);
-
-  // Iframe sponsor di atasnya
   let visibleIfr = document.createElement("iframe");
-  visibleIfr.src = targetUrl;
-  visibleIfr.style.cssText = "position:relative;z-index:2;width:100%;height:100%;border:none;background:transparent;";
-  visibleIfr.setAttribute("allow", "autoplay; popups");
+  visibleIfr.src = GITHUB_AD_HOST + "?render_ad_slot=1&slot=modal_sponsor&nocache=" + Date.now();
+  visibleIfr.style.cssText = "width:320px;height:50px;border:none;margin:110px auto 0;display:block;background:transparent;";
+  visibleIfr.setAttribute("scrolling", "no");
   wrap.appendChild(visibleIfr);
 }
-function reopenSponsorAd() { renderSafeTaskAdFrame(window._curAdUrl); }
+
+function reopenSponsorAd() {
+  if (window._curAdUrl) {
+    window.open(window._curAdUrl, "_blank", "noopener,noreferrer");
+  }
+}
 
 function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
+  if (isAdminUser) { onFinishCallback(); return; }
   window._curAdUrl = customUrl || ADSTERRA_DIRECT_URL;
+
+  // Buka Direct Link Adsterra / Monetag di tab baru tepat saat tombol diklik pengguna
+  window.open(window._curAdUrl, "_blank", "noopener,noreferrer");
+
   let mdl = document.getElementById("watchAdMdl");
   let timerEl = document.getElementById("adTimerTxt");
   let subEl = document.getElementById("adSubTxt");
   let sec = secTotal;
-  renderSafeTaskAdFrame(window._curAdUrl);
+
+  renderSafeTaskAdFrame();
   timerEl.innerText = sec + "s";
   timerEl.style.color = "var(--red)";
-  subEl.innerText = "Sponsor verification running (" + sec + "s)...";
+  subEl.innerText = "Halaman sponsor terbuka di tab baru. Jangan tutup aplikasi (" + sec + "s)...";
   mdl.style.display = "flex";
+
   let iv = setInterval(() => {
     if (mdl.style.display === "none") {
       clearInterval(iv);
@@ -1729,7 +1727,7 @@ function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
     sec--;
     if (sec > 0) {
       timerEl.innerText = sec + "s";
-      subEl.innerText = "Verifying sponsor (" + sec + "s remaining)...";
+      subEl.innerText = "Verifikasi sponsor berjalan (" + sec + "s tersisa)...";
     } else {
       clearInterval(iv);
       timerEl.innerText = "DONE ✓";
@@ -1742,7 +1740,6 @@ function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
     }
   }, 1000);
 }
-
 
 function clkM() {
   let curRate = getCurrentMineRate().toFixed(4);
@@ -1779,7 +1776,8 @@ function updAdTaskUI() {
 async function doAdTask() {
   if (getAdTaskCountNow() >= 10) return showNotif("Task Completed", "10/10 ad tasks completed for this 6-hour cycle!");
   closeProf();
-  let chosenUrl = Math.random() < 0.7 ? MONETAG_URL : ADSTERRA_DIRECT_URL;
+  // Bergantian 50:50 (ganjil ke Monetag, genap ke Adsterra)
+  let chosenUrl = (getAdTaskCountNow() % 2 === 0) ? MONETAG_URL : ADSTERRA_DIRECT_URL;
   playAd10Sec(async () => {
     try {
       let user = await sbRpc("rpc_ad_task", { p_email: uEmail, p_password: uPassSaved, p_reward: 20 });
@@ -1787,7 +1785,7 @@ async function doAdTask() {
       showNotif("Reward Claimed!", "Task " + srvAdCnt + "/10 completed! +20.0000 $PAPUA Point added!");
     } catch (err) { showNotif("Ad Task Info", err.message); }
   }, 10, chosenUrl);
-    }
+}
        function syncLocalOnly() {
   localStorage.setItem("pb", b); localStorage.setItem("p_mine", pendingMine);
   localStorage.setItem("pe", e); localStorage.setItem("ps", st); localStorage.setItem("plt", lt);
