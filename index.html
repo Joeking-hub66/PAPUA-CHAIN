@@ -2388,20 +2388,78 @@ async function loadAdmin() {
       document.getElementById("admSupply").innerText = totB.toFixed(4) + " $PAPUA";
       let pend = all.filter(u => u.kyc_status === "pending");
       document.getElementById("admKycList").innerHTML = pend.length === 0
-        ? `<p style="font-size:11px;color:var(--text-muted)">No pending KYC applications.</p>`
-        : pend.map(u => `<div class="kyc-card"><b>${u.name}</b> • ${u.email}<br><span style="font-size:10px;color:var(--text-muted)">Wallet: ${u.wallet || "-"}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser('${u.email}','kyc_approve')" class="btn btn-green" style="margin-top:0;padding:6px;font-size:11px">Approve</button><button onclick="setKycUser('${u.email}','kyc_reject')" class="btn" style="margin-top:0;padding:6px;font-size:11px;background:var(--red);color:#fff">Reject</button></div></div>`).join("");
+        ? `<p style="font-size:11px;color:var(--text-muted)">Tidak ada antrean KYC.</p>`
+        : pend.map(u => `<div class="kyc-card"><b>${u.name}</b> • ${u.email}<br><span style="font-size:10px;color:var(--text-muted)">Wallet: ${u.wallet || "-"}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser('${u.email}','kyc_approve')" class="btn btn-green" style="margin-top:0;padding:6px;font-size:11px">Approve ✓</button><button onclick="setKycUser('${u.email}','kyc_reject')" class="btn" style="margin-top:0;padding:6px;font-size:11px;background:var(--red);color:#fff">Reject ✕</button></div></div>`).join("");
     }
-    let st = await sbRpc("rpc_admin_papua_stats", { p_admin_email: uEmail, p_admin_password: uPassSaved });
-    document.getElementById("admPapuaSwapMonitorBox").innerHTML =
-      `<div class="abox"><b style="font-size:12px;color:var(--gold)">Token Swap & Reserve Monitor</b><div style="font-size:11px;margin-top:4px;color:var(--text-muted)">Swapped: <b style="color:var(--green)">${parseFloat(st.total_swapped_papua || 0).toFixed(2)} $PAPUA</b> | Pending WD: <b style="color:var(--gold)">${parseFloat(st.pending_wd_papua || 0).toFixed(2)} $PAPUA</b></div></div>`;
-    let wdList = await sbRpc("rpc_admin_get_withdrawals", { p_admin_email: uEmail, p_admin_password: uPassSaved });
-    document.getElementById("admPapuaWdBox").innerHTML = `<b style="font-size:12px;color:var(--gold);display:block;margin:10px 0 6px">Pending $PAPUA Withdrawals</b>` +
-      ((Array.isArray(wdList) && wdList.length > 0) ? wdList.map(w => `<div class="kyc-card"><b>${parseFloat(w.amount).toFixed(4)} $PAPUA</b> • ${w.email}<br><span style="font-size:10px;color:var(--gold);word-break:break-all">${w.wallet}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="document.getElementById('admTxTo').value='${w.wallet}';document.getElementById('admTxAmt').value='${w.amount}'" class="btn btn-sec" style="margin-top:0;padding:6px;font-size:10.5px">Fill Form</button><button onclick="processPapuaWdAdmin(${w.id},'paid')" class="btn btn-green" style="margin-top:0;padding:6px;font-size:10.5px">Mark Paid</button></div></div>`).join("") : `<p style="font-size:11px;color:var(--text-muted)">No pending token withdrawals.</p>`);
-    let uList = await sbRpc("rpc_admin_get_usdt_wd", { p_admin_email: uEmail, p_admin_password: uPassSaved });
-    document.getElementById("admUsdtWdWrap").innerHTML = `<b style="font-size:12px;color:var(--green);display:block;margin:10px 0 6px">Pending USDT Withdrawals</b>` +
-      ((Array.isArray(uList) && uList.length > 0) ? uList.map(item => `<div class="kyc-card"><b>$${parseFloat(item.amount).toFixed(4)} USDT</b> • ${item.email}<br><span style="font-size:10px;color:var(--gold);word-break:break-all">${item.wallet}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="copySafeText('${item.wallet}');showNotif('Copied','Wallet copied')" class="btn btn-sec" style="margin-top:0;padding:6px;font-size:10.5px">Copy 0x</button><button onclick="processUsdtWdAdmin(${item.id},'approved')" class="btn btn-green" style="margin-top:0;padding:6px;font-size:10.5px">Approve</button><button onclick="processUsdtWdAdmin(${item.id},'rejected')" class="btn" style="margin-top:0;padding:6px;font-size:10.5px;background:var(--red);color:#fff">Reject</button></div></div>`).join("") : `<p style="font-size:11px;color:var(--text-muted)">No pending USDT withdrawals.</p>`);
-  } catch (err) { showNotif("Admin Error", err.message); }
+
+    // 1. Kotak Monitoring Swap & Cadangan Token $PAPUA
+    let monBox = document.getElementById("admPapuaSwapMonitorBox");
+    if (monBox) {
+      try {
+        let st = await sbRpc("rpc_admin_papua_stats", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+        let swp = parseFloat(st.total_swapped_papua || 0);
+        let pts = parseFloat(st.total_unswapped_points || 0);
+        let pnd = parseFloat(st.pending_wd_papua || 0);
+        let pid = parseFloat(st.paid_wd_papua || 0);
+        let wajibReserve = swp + pnd;
+        monBox.innerHTML =
+          `<div class="abox" style="border-color:var(--gold)">` +
+          `<b style="font-size:12.5px;color:var(--gold);display:block;margin-bottom:8px">Monitoring Swap & Cadangan Token $PAPUA</b>` +
+          `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">` +
+          `<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)"><span style="color:var(--text-muted);display:block">Sudah Di-Swap User</span><b style="color:var(--green);font-size:12.5px">${swp.toFixed(2)} $PAPUA</b></div>` +
+          `<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)"><span style="color:var(--text-muted);display:block">Poin Belum Di-Swap</span><b style="color:var(--text-main);font-size:12.5px">${pts.toFixed(0)} Pts</b></div>` +
+          `<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)"><span style="color:var(--text-muted);display:block">Antrean Withdraw</span><b style="color:var(--gold);font-size:12.5px">${pnd.toFixed(2)} $PAPUA</b></div>` +
+          `<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)"><span style="color:var(--text-muted);display:block">Sudah Terkirim (Paid)</span><b style="color:var(--text-main);font-size:12.5px">${pid.toFixed(2)} $PAPUA</b></div>` +
+          `</div>` +
+          `<div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--bg-main);border:1px solid var(--border);font-size:10.5px;color:var(--gold)">` +
+          `Wajib Siapkan di Wallet Eksternal: <b>${wajibReserve.toFixed(2)} $PAPUA</b> (Saldo Swap + Antrean WD)</div></div>`;
+      } catch (eMon) {
+        monBox.innerHTML = `<div class="abox"><span style="font-size:11px;color:var(--red)">Gagal memuat monitoring: ${eMon.message}</span></div>`;
       }
+    }
+
+    // 2. Menu ACC & Kirim On-Chain Withdraw Token $PAPUA
+    let wdBox = document.getElementById("admPapuaWdBox");
+    if (wdBox) {
+      let wdList = await sbRpc("rpc_admin_get_withdrawals", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      wdBox.innerHTML = `<b style="font-size:12.5px;color:var(--gold);display:block;margin:12px 0 6px">Pending Withdraw Token $PAPUA (On-Chain BSC)</b>` +
+        ((Array.isArray(wdList) && wdList.length > 0)
+          ? wdList.map(w =>
+              `<div class="kyc-card" style="border-color:var(--gold)">` +
+              `<b>${parseFloat(w.amount).toFixed(4)} $PAPUA</b> • ${w.email}<br>` +
+              `<span style="font-size:10px;color:var(--gold);word-break:break-all">${w.wallet}</span>` +
+              `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px">` +
+              `<button type="button" onclick="document.getElementById('admTxTo').value='${w.wallet}';document.getElementById('admTxAmt').value='${w.amount}';document.getElementById('p-admin').scrollTo({top:0,behavior:'smooth'})" class="btn btn-sec" style="margin-top:0;padding:6px;font-size:10.5px">1. Isi Form Kirim</button>` +
+              `<button type="button" onclick="copySafeText('${w.wallet}');showNotif('Disalin','Alamat wallet 0x disalin')" class="btn btn-sec" style="margin-top:0;padding:6px;font-size:10.5px">Salin Alamat 0x</button>` +
+              `<button type="button" onclick="processPapuaWdAdmin(${w.id},'paid')" class="btn btn-green" style="margin-top:0;padding:6px;font-size:10.5px">2. ACC Terkirim ✓</button>` +
+              `<button type="button" onclick="processPapuaWdAdmin(${w.id},'rejected')" class="btn" style="margin-top:0;padding:6px;font-size:10.5px;background:var(--red);color:#fff">Tolak & Refund ✕</button>` +
+              `</div></div>`
+            ).join("")
+          : `<p style="font-size:11px;color:var(--text-muted)">Belum ada permintaan withdraw token $PAPUA.</p>`);
+    }
+
+    // 3. Menu ACC Withdraw USDT (Offerwall)
+    let uWrap = document.getElementById("admUsdtWdWrap");
+    if (uWrap) {
+      let uList = await sbRpc("rpc_admin_get_usdt_wd", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      uWrap.innerHTML = `<b style="font-size:12.5px;color:var(--green);display:block;margin:12px 0 6px">Pending Withdraw USDT (Offerwall)</b>` +
+        ((Array.isArray(uList) && uList.length > 0)
+          ? uList.map(item =>
+              `<div class="kyc-card">` +
+              `<b>$${parseFloat(item.amount).toFixed(4)} USDT</b> • ${item.email}<br>` +
+              `<span style="font-size:10px;color:var(--gold);word-break:break-all">${item.wallet}</span>` +
+              `<div style="display:flex;gap:6px;margin-top:6px">` +
+              `<button type="button" onclick="copySafeText('${item.wallet}');showNotif('Disalin','Alamat 0x disalin')" class="btn btn-sec" style="margin-top:0;padding:6px;font-size:10.5px">Salin 0x</button>` +
+              `<button type="button" onclick="processUsdtWdAdmin(${item.id},'approved')" class="btn btn-green" style="margin-top:0;padding:6px;font-size:10.5px">Approve ✓</button>` +
+              `<button type="button" onclick="processUsdtWdAdmin(${item.id},'rejected')" class="btn" style="margin-top:0;padding:6px;font-size:10.5px;background:var(--red);color:#fff">Reject ✕</button>` +
+              `</div></div>`
+            ).join("")
+          : `<p style="font-size:11px;color:var(--text-muted)">Belum ada permintaan withdraw USDT.</p>`);
+    }
+  } catch (err) {
+    showNotif("Admin Error", err.message);
+  }
+  }
   async function setKycUser(targetEmail, status) {
   await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_kyc_status: status });
   loadAdmin();
