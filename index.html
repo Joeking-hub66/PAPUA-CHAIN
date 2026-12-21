@@ -1330,7 +1330,6 @@ async function sbRpc(fnName, params = {}) {
     cache: "no-store",
     headers: {
       "apikey": SB_KEY,
-      "Authorization": "Bearer " + SB_KEY,
       "Content-Type": "application/json"
     },
     body: JSON.stringify(params)
@@ -2486,7 +2485,7 @@ setInterval(() => {
   }
 }, 25000);
 </script>
-<script type="module">
+  <script type="module">
 import { EthereumProvider } from "https://esm.sh";
 const WC_PROJECT_ID = "7b910300836f975f064159502b891e8b";
 window.connectWithWalletConnect = async function() {
@@ -2502,10 +2501,12 @@ window.connectWithWalletConnect = async function() {
     return;
   }
   try {
+    const bscChainList = new Array(1);
+    bscChainList[0] = 56;
     const wcProvider = await EthereumProvider.init({
       projectId: WC_PROJECT_ID,
-      chains:,
-      optionalChains:,
+      chains: bscChainList,
+      optionalChains: bscChainList,
       showQrModal: true,
       qrModalOptions: { themeMode: "dark", themeVariables: { "--wcm-z-index": "10010", "--wcm-accent-color": "#F0B90B" } }
     });
@@ -2517,8 +2518,10 @@ window.connectWithWalletConnect = async function() {
     }
   } catch (err) { showNotif("WalletConnect Info", err.message || "Canceled"); }
 };
-      </script>
-  
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
