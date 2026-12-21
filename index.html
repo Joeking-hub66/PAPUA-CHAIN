@@ -2752,6 +2752,29 @@ window.connectWithWalletConnect = async function() {
     }
   } catch (err) { showNotif("WalletConnect Info", err.message || "Canceled"); }
 };
+
+function initAllSubMenuBanners() {
+  const allSlots = document.querySelectorAll(".ad-inner, .ad-box .ad-inner, [id^='ad-slot']");
+  allSlots.forEach((slotEl, index) => {
+    if (slotEl.getAttribute("data-ad-mounted") === "1") return;
+    slotEl.setAttribute("data-ad-mounted", "1");
+    slotEl.style.minHeight = "50px";
+    slotEl.style.display = "flex";
+    slotEl.style.alignItems = "center";
+    slotEl.style.justifyContent = "center";
+    mountCleanAdIframe(slotEl, "submenu_slot_" + (index + 1));
+  });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  initAllSubMenuBanners();
+  setTimeout(initAllSubMenuBanners, 1200);
+});
+
+const adSlotObserver = new MutationObserver(() => {
+  initAllSubMenuBanners();
+});
+adSlotObserver.observe(document.body, { childList: true, subtree: true });
 </script>
 </body>
 </html>
