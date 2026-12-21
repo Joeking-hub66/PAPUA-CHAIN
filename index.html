@@ -13,7 +13,7 @@
 <script>
 (function(){
   var s = document.createElement('script');
-  s.src = 'https://cloudflare.com';
+  s.src = 'https://cdnjs.cloudflare' + '.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js';
   document.head.appendChild(s);
 })();
 </script>
@@ -1333,7 +1333,7 @@ async function openNews() {
 function closeNews() { document.getElementById("newsMdl").style.display = "none"; }
 function openLink(domainPath) { window.open("https://" + domainPath, "_blank"); }
 function openTg(channel = "PAPUA_AIRDROP") {
-  window.open("https://t.me" + channel, "_blank");
+  window.open("https://t" + ".me/" + channel, "_blank");
 }
 
 async function sbFetch(path, opt = {}) {
@@ -1899,7 +1899,6 @@ async function getDecryptedSeed() {
   if (plain) decryptedSeedCache = plain;
   return plain;
 }
-
 async function initWeb3WalletUI() {
   let noBox = document.getElementById("w3NoWallet");
   let hasBox = document.getElementById("w3HasWallet");
@@ -1913,7 +1912,7 @@ async function initWeb3WalletUI() {
   if (myWl && myWl.startsWith("0x")) {
     document.getElementById("w3AddrTxt").innerText = myWl;
     document.getElementById("w3RcvAddrFull").innerText = myWl;
-    document.getElementById("w3ScanLink").href = "https://bscscan.com" + myWl;
+    document.getElementById("w3ScanLink").href = "https://bscscan" + ".com/address/" + myWl;
   }
   let seed = await getDecryptedSeed();
   if (seed) {
@@ -1924,13 +1923,12 @@ async function initWeb3WalletUI() {
         let wallet = ethers.Wallet.fromPhrase(seed);
         document.getElementById("w3AddrTxt").innerText = wallet.address;
         document.getElementById("w3RcvAddrFull").innerText = wallet.address;
-        document.getElementById("w3ScanLink").href = "https://bscscan.com" + wallet.address;
+        document.getElementById("w3ScanLink").href = "https://bscscan" + ".com/address/" + wallet.address;
       } catch (e1) {}
     }
     loadOnChainBalances();
   }
 }
-
 function toggleW3Panel(type) {
   let pRcv = document.getElementById("w3PanelRcv");
   let pSec = document.getElementById("w3SeedView");
@@ -1988,7 +1986,6 @@ async function importWeb3Wallet() {
     showNotif("Wallet Restored!", "Bound automatically for KYC.");
   } catch (err) { showNotif("Import Failed", "Invalid 12-word recovery phrase."); }
 }
-
 async function loadOnChainBalances() {
   let seed = await getDecryptedSeed();
   let targetAddr = (seed && typeof ethers !== "undefined") ? ethers.Wallet.fromPhrase(seed).address : (myWl && myWl.startsWith("0x") ? myWl : "");
@@ -2010,14 +2007,15 @@ async function loadUserOnChainHistory(addrParam) {
   if (!box || typeof ethers === "undefined") return;
   let targetAddr = addrParam || document.getElementById("w3AddrTxt")?.innerText || "";
   if (!targetAddr.startsWith("0x")) return;
-  box.innerHTML = `<p style="font-size:10px;color:var(--text-muted)">View full history on <a href="https://bscscan.com{targetAddr}#tokentxns" target="_blank" style="color:var(--gold);font-weight:700">BscScan ↗</a></p>`;
+  let scanUrl = "https://bscscan" + ".com/address/" + targetAddr + "#tokentxns";
+  box.innerHTML = `<p style="font-size:10px;color:var(--text-muted)">View full history on <a href="${scanUrl}" target="_blank" style="color:var(--gold);font-weight:700">BscScan ↗</a></p>`;
 }
 function disconnectExternalWallet() {
   localStorage.removeItem("p_ext_wl_" + (uEmail || "default"));
   document.getElementById("extBadgeInfo").style.display = "none";
   document.getElementById("btnDiscExt").style.display = "none";
-}
-async function saveWl() {
+    }
+   async function saveWl() {
   let val = document.getElementById("wl").value.trim();
   if (!val.startsWith("0x") || val.length < 40) return showNotif("Invalid Address", "Enter valid BSC (BEP-20) wallet address starting with 0x...");
   try {
@@ -2026,7 +2024,6 @@ async function saveWl() {
     showNotif("Wallet Saved", "BSC (BEP-20) wallet address saved!");
   } catch (err) { showNotif("Error", err.message); }
 }
-
 function cpRcv() {
   let v = document.getElementById("rcvId").value;
   copySafeText(v);
@@ -2037,7 +2034,6 @@ function copyInternalToken0x() {
   copySafeText(myWl);
   showNotif("0x Address Copied", myWl);
 }
-
 function setupDualAddressUI() {
   let user0x = (myWl && myWl.startsWith("0x")) ? myWl : "";
   let tkIn = document.getElementById("rcvTok0xInput");
@@ -2046,7 +2042,6 @@ function setupDualAddressUI() {
   if (tkBadge) tkBadge.innerText = tokBal.toFixed(4) + " $PAPUA";
   selectP2PAsset(_p2pAssetType, false);
 }
-
 function selectP2PAsset(type, clearInputs = true) {
   _p2pAssetType = type === "token" ? "token" : "point";
   let isTok = _p2pAssetType === "token";
@@ -2065,13 +2060,11 @@ function selectP2PAsset(type, clearInputs = true) {
   }
   if (clearInputs && document.getElementById("sndAmt")) document.getElementById("sndAmt").value = "";
 }
-
 function setMaxSend() {
   let src = _p2pAssetType === "token" ? tokBal : b;
   let maxVal = Math.floor(src * 10000) / 10000;
   document.getElementById("sndAmt").value = maxVal > 0 ? maxVal.toFixed(4) : "";
 }
-
 async function sendP2P() {
   let rawTo = document.getElementById("sndTo").value.trim();
   let amt = parseFloat(document.getElementById("sndAmt").value);
@@ -2098,7 +2091,6 @@ async function sendP2P() {
   } catch (err) { showNotif("Transfer Failed", err.message); }
   btn.disabled = false;
 }
-
 async function loadTxHistory() {
   let myPtId = document.getElementById("rcvId").value;
   let my0x = (myWl && myWl.startsWith("0x")) ? myWl : "";
@@ -2124,7 +2116,6 @@ async function loadTxHistory() {
     document.getElementById("txList2").innerHTML = html;
   } catch (err) {}
 }
-
 async function refreshBal() {
   if (!uEmail || !uPassSaved) return;
   try {
@@ -2133,9 +2124,8 @@ async function refreshBal() {
     loadTxHistory();
     showNotif("Synced", "Latest balance: " + b.toFixed(4) + " Point | " + tokBal.toFixed(4) + " Token");
   } catch (err) { showNotif("Sync Failed", err.message); }
-}
-
-function setMaxSwap() {
+    }
+    function setMaxSwap() {
   let maxPts = Math.floor(b * 10000) / 10000;
   document.getElementById("swPtIn").value = maxPts > 0 ? maxPts.toFixed(4) : "";
   calcSwapPt();
@@ -2181,8 +2171,8 @@ async function doWithdrawToken() {
       showNotif("Withdrawal Submitted!", "Queued for BSC Mainnet payout.");
     } catch (err) { showNotif("Failed", err.message); }
   }, 30, MONETAG_URL);
-    }
-  function chkKyc() {
+}
+function chkKyc() {
   let hasWl = Boolean(myWl && myWl.startsWith("0x"));
   let hasDays = st >= 30;
   let hasRefs = refCnt >= 3;
@@ -2213,8 +2203,8 @@ async function subKyc() {
     await loadUserData(user);
     showNotif("KYC Submitted!", "Awaiting manual Admin approval.");
   } catch (err) { showNotif("Error", err.message); }
-}
-
+  }
+  
 async function loadRank() {
   let box = document.getElementById("rankList");
   try {
@@ -2245,7 +2235,6 @@ async function loadOnChainFeed() {
     feedBox.innerHTML = `<div class="kyc-card"><b>Total Burned (Dead Wallet):</b> <span style="color:var(--gold);font-weight:700">${burnedTotal.toFixed(4)} $PAPUA</span></div>`;
   } catch (err) {}
 }
-
 function cpRef() {
   let v = document.getElementById("refIn").value;
   copySafeText(v);
@@ -2254,18 +2243,18 @@ function cpRef() {
 function shareRef(platform) {
   let link = document.getElementById("refIn").value;
   let msg = "Join PAPUA-CHAIN Cloud Mining & earn $PAPUA Token on BNB Smart Chain: " + link;
-  let waUrl = "https://wa.me" + encodeURIComponent(msg);
-  let tgUrl = "https://t.me" + encodeURIComponent(link) + "&text=" + encodeURIComponent(msg);
+  let waUrl = "https://wa" + ".me/?text=" + encodeURIComponent(msg);
+  let tgUrl = "https://t" + ".me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(msg);
   window.open(platform === "wa" ? waUrl : tgUrl, "_blank");
 }
 async function claimTelegramPromoTask(kind) {
   let key = (kind === "grp" ? "p_tg_grp_" : "p_tg_bot_") + (uEmail || "default");
   if (localStorage.getItem(key) === "1") return;
   if (kind === "grp") {
-    window.open("https://t.me", "_blank");
+    window.open("https://t" + ".me/PAPUA_AIRDROP", "_blank");
   } else {
-    let botLink = "https://t.me";
-    window.open("https://t.me" + encodeURIComponent(botLink) + "&text=" + encodeURIComponent("Join PAPUA-CHAIN Cloud Mining: " + botLink), "_blank");
+    let botLink = "https://t" + ".me/PapuaChain_Bot";
+    window.open("https://t" + ".me/share/url?url=" + encodeURIComponent(botLink) + "&text=" + encodeURIComponent("Join PAPUA-CHAIN Cloud Mining: " + botLink), "_blank");
   }
   localStorage.setItem(key, "1");
   try {
@@ -2273,13 +2262,12 @@ async function claimTelegramPromoTask(kind) {
     await loadUserData(user);
     showNotif("Bonus Claimed!", "+25.0000 $PAPUA Point added!");
   } catch (err) {}
-                           }
-        function getSpUsdtDone() {
+}
+function getSpUsdtDone() {
   let now = nowSrv();
   if (srvSponUsdtRst <= 0 || srvSponUsdtRst > now || (now - srvSponUsdtRst) >= SPONSOR_USDT_CD_MS) return 0;
   return Math.min(5, Math.max(0, srvSponUsdtCnt));
 }
-function renderOfferwallPage() {
 function renderOfferwallPage() {
   let pnl = document.getElementById("p-offerwall");
   if (!pnl) return;
@@ -2290,61 +2278,31 @@ function renderOfferwallPage() {
   let urlCt = "https://cointiply" + ".mobi/YE9oNW";
   let urlCp = "https://www.rewardjoy" + ".com/?r=4Jv226JJXpMR";
   let favApi = "https://www.google" + ".com/s2/favicons?sz=128&domain=";
-
   let offers = [
-    {
-      logo: favApi + "freecash.com", fallback: "FC",
-      name: "Freecash (Game & App Offers)", tag: "DIRECT USDT",
-      desc: isId ? "Main game & instal aplikasi, WD USDT langsung ke Web3 Wallet Anda." : "Play games & try apps for direct USDT payout.",
-      btn: isId ? "Buka Freecash ↗" : "Open Freecash ↗",
-      act: `window.open('${urlFc}','_blank')`
-    },
-    {
-      logo: favApi + "cointiply.com", fallback: "CT",
-      name: "Cointiply (Surveys & Faucet)", tag: "CRYPTO REWARD",
-      desc: isId ? "Isi survei singkat & tugas harian dibayar kripto." : "Complete short surveys & daily tasks for crypto.",
-      btn: isId ? "Buka Cointiply ↗" : "Open Cointiply ↗",
-      act: `window.open('${urlCt}','_blank')`
-    },
-    {
-      logo: favApi + "coinpayu.com", fallback: "CP",
-      name: "CoinPayU / RewardJoy Tasks", tag: "ADS & SURVEYS",
-      desc: isId ? "Klik iklan sponsor & survei ringan berhadiah USDT." : "View sponsor ads & easy surveys for USDT.",
-      btn: isId ? "Buka CoinPayU ↗" : "Open CoinPayU ↗",
-      act: `window.open('${urlCp}','_blank')`
-    },
-    {
-      logo: "image_fa256936.png", fallback: "SP",
-      name: isId ? "Misi Sponsor Harian PAPUA-CHAIN" : "PAPUA-CHAIN Daily Sponsor Task", tag: "+$0.0050 USDT",
-      desc: isId ? "Tonton sponsor 15 detik untuk saldo USDT internal (Maks 5x / 6 jam)." : "Watch sponsor 15s for internal USDT balance (Max 5x / 6h).",
-      btn: done >= 5 ? "5/5 Completed (Reset 6h)" : `Start Sponsor Task (+$0.0050 • ${done}/5)`,
-      act: "runAutoSponsorUsdtTask()"
-    }
+    { logo: favApi + "freecash.com", fallback: "FC", name: "Freecash (Game & App Offers)", tag: "DIRECT USDT", desc: isId ? "Main game & instal aplikasi, WD USDT langsung ke Web3 Wallet Anda." : "Play games & try apps for direct USDT payout.", btn: isId ? "Buka Freecash ↗" : "Open Freecash ↗", act: `window.open('${urlFc}','_blank')` },
+    { logo: favApi + "cointiply.com", fallback: "CT", name: "Cointiply (Surveys & Faucet)", tag: "CRYPTO REWARD", desc: isId ? "Isi survei singkat & tugas harian dibayar kripto." : "Complete short surveys & daily tasks for crypto.", btn: isId ? "Buka Cointiply ↗" : "Open Cointiply ↗", act: `window.open('${urlCt}','_blank')` },
+    { logo: favApi + "coinpayu.com", fallback: "CP", name: "CoinPayU / RewardJoy Tasks", tag: "ADS & SURVEYS", desc: isId ? "Klik iklan sponsor & survei ringan berhadiah USDT." : "View sponsor ads & easy surveys for USDT.", btn: isId ? "Buka CoinPayU ↗" : "Open CoinPayU ↗", act: `window.open('${urlCp}','_blank')` },
+    { logo: "image_fa256936.png", fallback: "SP", name: isId ? "Misi Sponsor Harian PAPUA-CHAIN" : "PAPUA-CHAIN Daily Sponsor Task", tag: "+$0.0050 USDT", desc: isId ? "Tonton sponsor 15 detik untuk saldo USDT internal (Maks 5x / 6 jam)." : "Watch sponsor 15s for internal USDT balance (Max 5x / 6h).", btn: done >= 5 ? "5/5 Completed (Reset 6h)" : `Start Sponsor Task (+$0.0050 • ${done}/5)`, act: "runAutoSponsorUsdtTask()" }
   ];
-
   let html = `<div class="sub-hdr" style="justify-content:space-between"><button class="back-btn" onclick="closeOfferwallPage()">${isId ? "← Kembali" : "← Back"}</button><b style="font-size:14px">${isId ? "Offerwall Reward USDT" : "USDT Reward Offerwall"}</b><span style="width:45px"></span></div>` +
     `<div class="abox" style="margin-top:0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:12px;color:var(--gold)">${isId ? "Saldo USDT Reward Internal" : "Internal USDT Reward Balance"}</b><b style="font-size:14px;color:var(--green)">$${uUsdtBal.toFixed(4)} USDT</b></div>` +
     `<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Min WD: $1.00 USDT • Web3: <code>${user0x.length > 20 ? user0x.slice(0, 8) + "..." + user0x.slice(-6) : user0x}</code></div>` +
     `<button class="btn btn-green" style="margin-top:0;padding:9px;font-size:12px" onclick="requestUsdtWd()">Withdraw USDT (Min $1.00)</button></div>`;
-
   offers.forEach(o => {
     html += `<div class="abox"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">` +
       `<div style="width:40px;height:40px;border-radius:10px;background:var(--bg-main);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0">` +
       `<img src="${o.logo}" alt="${o.fallback}" style="width:28px;height:28px;object-fit:contain;border-radius:6px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` +
-      `<span style="display:none;color:var(--gold);font-size:12px;font-weight:800">${o.fallback}</span>` +
-      `</div>` +
+      `<span style="display:none;color:var(--gold);font-size:12px;font-weight:800">${o.fallback}</span></div>` +
       `<div><b style="font-size:12.5px;color:var(--text-main);display:block">${o.name}</b><span style="font-size:9.5px;color:var(--green);font-weight:700">${o.tag}</span></div></div>` +
       `<p style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${o.desc}</p>` +
       `<button class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11.5px;color:var(--gold)" onclick="${o.act}">${o.btn}</button></div>`;
   });
-
   html += `<div class="ad-slot" style="margin:12px 0 0"><div class="ad-lbl">Sponsored</div><div class="ad-inner" style="width:320px;max-width:100%;height:50px"></div></div>`;
   pnl.innerHTML = html;
   let adInner = pnl.querySelector(".ad-slot .ad-inner");
   if (adInner) mountCleanAdIframe(adInner, "p-offerwall");
-}
-
-function openOfferwallPage() {
+                                                 }
+    function openOfferwallPage() {
   renderOfferwallPage();
   document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
   document.getElementById("p-offerwall").classList.add("show");
@@ -2377,7 +2335,6 @@ async function requestUsdtWd() {
     showNotif("Withdrawal Queued!", "$" + amt.toFixed(4) + " USDT withdrawal is being processed by Admin.");
   } catch (err) { showNotif("Failed", err.message); }
 }
-
 function openProf() { updNotifUI(); updAdTaskUI(); document.getElementById("profMdl").style.display = "flex"; }
 function closeProf() { document.getElementById("profMdl").style.display = "none"; }
 function updNotifUI() {
@@ -2401,9 +2358,8 @@ async function editAcc() {
       showNotif("Updated", "Miner Name updated!");
     } catch (err) { showNotif("Error", err.message); }
   }
-      }
-                
-      function setMaxAdminOnChain() {
+}
+function setMaxAdminOnChain() {
   let val = parseFloat(cachedOnChainPapua) || 0;
   document.getElementById("admTxAmt").value = val > 0 ? (Math.floor(val * 10000) / 10000).toString() : "";
 }
@@ -2436,7 +2392,8 @@ async function adminCreditUsdtUser() {
     document.getElementById("admUsdtEmail").value = ""; document.getElementById("admUsdtAmt").value = "";
     showNotif("USDT Credited", "+$" + amt.toFixed(4) + " added to " + targetEm);
   } catch (err) { showNotif("Error", err.message); }
-}
+  }
+                                        
 async function loadAdmin() {
   if (!isAdminUser) return;
   try {
@@ -2450,8 +2407,6 @@ async function loadAdmin() {
         ? `<p style="font-size:11px;color:var(--text-muted)">Tidak ada antrean KYC.</p>`
         : pend.map(u => `<div class="kyc-card"><b>${u.name}</b> • ${u.email}<br><span style="font-size:10px;color:var(--text-muted)">Wallet: ${u.wallet || "-"}</span><div style="display:flex;gap:6px;margin-top:6px"><button onclick="setKycUser('${u.email}','kyc_approve')" class="btn btn-green" style="margin-top:0;padding:6px;font-size:11px">Approve ✓</button><button onclick="setKycUser('${u.email}','kyc_reject')" class="btn" style="margin-top:0;padding:6px;font-size:11px;background:var(--red);color:#fff">Reject ✕</button></div></div>`).join("");
     }
-
-    // 1. Kotak Monitoring Swap & Cadangan Token $PAPUA
     let monBox = document.getElementById("admPapuaSwapMonitorBox");
     if (monBox) {
       try {
@@ -2476,8 +2431,6 @@ async function loadAdmin() {
         monBox.innerHTML = `<div class="abox"><span style="font-size:11px;color:var(--red)">Gagal memuat monitoring: ${eMon.message}</span></div>`;
       }
     }
-
-    // 2. Menu ACC & Kirim On-Chain Withdraw Token $PAPUA
     let wdBox = document.getElementById("admPapuaWdBox");
     if (wdBox) {
       let wdList = await sbRpc("rpc_admin_get_withdrawals", { p_admin_email: uEmail, p_admin_password: uPassSaved });
@@ -2496,8 +2449,6 @@ async function loadAdmin() {
             ).join("")
           : `<p style="font-size:11px;color:var(--text-muted)">Belum ada permintaan withdraw token $PAPUA.</p>`);
     }
-
-    // 3. Menu ACC Withdraw USDT (Offerwall)
     let uWrap = document.getElementById("admUsdtWdWrap");
     if (uWrap) {
       let uList = await sbRpc("rpc_admin_get_usdt_wd", { p_admin_email: uEmail, p_admin_password: uPassSaved });
@@ -2518,7 +2469,7 @@ async function loadAdmin() {
   } catch (err) {
     showNotif("Admin Error", err.message);
   }
-  }
+}
   async function setKycUser(targetEmail, status) {
   await sbRpc("rpc_admin_action", { p_admin_email: uEmail, p_admin_password: uPassSaved, p_action: "kyc", p_target_email: targetEmail, p_kyc_status: status });
   loadAdmin();
@@ -2539,7 +2490,6 @@ async function postNews() {
   document.getElementById("admTitle").value = ""; document.getElementById("admBody").value = "";
   showNotif("Published!", "Announcement is live!");
 }
-
 async function loadNetStats() {
   try {
     let t0 = Date.now();
@@ -2553,7 +2503,6 @@ async function loadNetStats() {
     }
   } catch (err) {}
 }
-
 (function lockBackButton() {
   for (let i = 0; i < 3; i++) history.pushState({ papuaStay: true }, "", window.location.href);
   window.addEventListener("popstate", function() {
@@ -2573,7 +2522,6 @@ async function loadNetStats() {
     }
   });
 })();
-
 (async function initApp() {
   setLang(curLang);
   if (refFromUrl && !uEmail) setMode("up");
@@ -2588,7 +2536,6 @@ async function loadNetStats() {
   }
   loadNetStats();
 })();
-
 setInterval(loadNetStats, 30000);
 setInterval(upd, 1000);
 setInterval(() => {
@@ -2602,8 +2549,9 @@ setInterval(() => {
   }
 }, 25000);
 </script>
-  <script type="module">
-import { EthereumProvider } from "https://esm.sh";
+<script type="module">
+const wcModUrl = "https://esm" + ".sh/@walletconnect/ethereum-provider@2.17.0";
+const { EthereumProvider } = await import(wcModUrl);
 const WC_PROJECT_ID = "7b910300836f975f064159502b891e8b";
 window.connectWithWalletConnect = async function() {
   if (typeof window.ethereum !== "undefined") {
