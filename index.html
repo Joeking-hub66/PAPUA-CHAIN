@@ -122,9 +122,41 @@ input:focus,textarea:focus{border-color:var(--gold)}
 .bal{position:relative;text-align:center;padding:12px 0;overflow:hidden}
 .bal-coin-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:155px;height:155px;border-radius:50%;background:url('image_fa256936.png') center/cover no-repeat;opacity:0.14;pointer-events:none;z-index:0}
 .bal > *:not(.bal-coin-bg){position:relative;z-index:2}
+body{position:relative;overflow-x:hidden}
+.papua-hero-bg{
+  position:absolute;
+  top:22px;
+  left:50%;
+  transform:translateX(-50%);
+  width:325px;
+  height:325px;
+  border-radius:50%;
+  background:url('image_fa256936.png') center/cover no-repeat;
+  opacity:0.62;
+  pointer-events:none;
+  z-index:0;
+  filter:drop-shadow(0 0 28px rgba(240,185,11,.25));
+}
+.bal-coin-bg{display:none}
+.top{background:rgba(22,26,30,.58);backdrop-filter:blur(2px);position:relative;z-index:1;border-bottom:1px solid rgba(240,185,11,.35);box-shadow:0 4px 20px rgba(240,185,11,.10)}
+.bnum{text-shadow:0 2px 12px rgba(0,0,0,.95),0 0 20px rgba(0,0,0,.85)}
+#rt{text-shadow:0 1px 8px rgba(0,0,0,.95)}
+.stat-strip,.card{background:rgba(22,26,30,.72);backdrop-filter:blur(4px);position:relative;z-index:2}
+.stat-strip,.card,.pnl,.abox,.w3-box,.boost-box,.rule-box,.kyc-card,.rkrow,.mitem,.acard,.mcard,.ad-slot,.ico{
+  border-color:rgba(240,185,11,.32);
+  box-shadow:0 0 14px rgba(240,185,11,.12),inset 0 0 8px rgba(240,185,11,.04);
+}
+.ico{background:rgba(30,35,41,.82)}
+.pnl.subpage{background:var(--bg-main)}
+.pnl.subpage .abox,.pnl.subpage .w3-box,.pnl.subpage .boost-box,.pnl.subpage .rule-box,.pnl.subpage .kyc-card,.pnl.subpage .rkrow{
+  background:var(--bg-card);
+  border-color:rgba(240,185,11,.35);
+  box-shadow:0 0 15px rgba(240,185,11,.13);
+}
 </style>
 </head>
 <body>
+  <div class="papua-hero-bg"></div>
   <div class="splash-scr" id="splashScr">
   <div class="splash-coin-wrap">
     <img src="image_fa256936.png" alt="PAPUA-CHAIN">
