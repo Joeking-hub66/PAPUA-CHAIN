@@ -2892,6 +2892,75 @@ adSlotObserver.observe(document.body, { childList: true, subtree: true });
   const obs = new MutationObserver(() => sweepAll(document.body));
   obs.observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
+  (function autoTranslateAnnouncements() {
+  const annCache = {};
+  const langMap = {
+    en: "en", id: "id", fr: "fr", zh: "zh-CN",
+    ja: "ja", th: "th", vi: "vi", sg: "en", tl: "tl"
+  };
+
+  async function translateText(text, targetLang) {
+    if (!text || !targetLang || targetLang === "id") return text;
+    const key = targetLang + "::" + text;
+    if (annCache[key]) return annCache[key];
+
+    try {
+      const url = "https://googleapis.com" +
+                  encodeURIComponent(targetLang) + "&dt=t&q=" + encodeURIComponent(text);
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data && data[0]) {
+        const translated = data[0].map(item => item[0]).join("");
+        annCache[key] = translated;
+        return translated;
+      }
+    } catch (e) {}
+    return text;
+  }
+
+  async function processAnnElements() {
+    const activeLang = (typeof curLang !== "undefined" ? curLang : "en");
+    const targetCode = langMap[activeLang] || "en";
+
+    // Targetkan modal notifikasi/pengumuman dan daftar pengumuman di dalam aplikasi
+    const selectors = [
+      "#annModal .ann-item", "#annList > div", "#notifList > div",
+      ".ann-title", ".ann-msg", "[data-ann-text]"
+    ];
+    const nodes = document.querySelectorAll(selectors.join(","));
+
+    for (const el of nodes) {
+      // Simpan teks asli Bahasa Indonesia pertama kali
+      if (!el.dataset.origIdText) {
+        const raw = el.innerText.trim();
+        if (!raw) continue;
+        el.dataset.origIdText = raw;
+      }
+
+      if (targetCode === "id") {
+        if (el.innerText !== el.dataset.origIdText) {
+          el.innerText = el.dataset.origIdText;
+        }
+      } else if (el.dataset.translatedTo !== targetCode) {
+        el.dataset.translatedTo = targetCode;
+        const result = await translateText(el.dataset.origIdText, targetCode);
+        if (result) el.innerText = result;
+      }
+    }
+  }
+
+  // Jalankan saat pengumuman dibuka atau saat user mengganti bahasa
+  const obs = new MutationObserver(() => processAnnElements());
+  obs.observe(document.body, { childList: true, subtree: true });
+
+  if (typeof window.setLang === "function") {
+    const origSetLang = window.setLang;
+    window.setLang = function(l) {
+      origSetLang(l);
+      setTimeout(processAnnElements, 150);
+    };
+  }
+})();
   
 </script>
 </body>
