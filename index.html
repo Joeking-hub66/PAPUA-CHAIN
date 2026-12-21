@@ -287,6 +287,10 @@ body{position:relative;overflow-x:hidden}
       <span id="centerTapLbl">Tap to start mining</span>
     </div>
     <div style="font-size:11px;color:var(--green);font-weight:600;margin-top:4px" id="rt">Tap coin above to start (12 Hours)</div>
+     <div id="poolWrap" style="margin-top:8px;display:inline-block;background:rgba(11,14,17,0.72);border:1px solid rgba(240,185,11,0.45);border-radius:10px;padding:5px 12px;backdrop-filter:blur(2px)">
+      <div style="font-size:10px;color:var(--text-muted);font-weight:600" id="tRemPool">Remaining Mining Pool Supply</div>
+      <div style="font-size:13px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:1px" id="remPoolVal">449,999,990,816.5000 $PAPUA</div>
+     </div>
   </div>
 </div>
 <div class="stat-strip">
@@ -939,6 +943,11 @@ const ADMIN_RECEIVE_WALLET = "0x47d5dd20b255ba53cef455abefd11120f441c806";
 const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
 const TGE_OPEN = false;
 const BASE_MINE_RATE = 0.0025;
+const MAX_POINT_SUPPLY = 450000000000;
+let globalMinedBase = 0;
+let globalRatePerSec = 0;
+let lastNetSyncTs = Date.now();
+  
 const SPIN_CD_MS = 7200000;
 const AD_TASK_CD_MS = 21600000;
 const SPONSOR_USDT_CD_MS = 21600000;
@@ -1859,6 +1868,15 @@ function upd() {
   }
   document.getElementById("swTkBal").innerText = tokBal.toFixed(4) + " $PAPUA";
   document.getElementById("swVestBal").innerText = vestBal.toFixed(4) + " $PAPUA";
+  if (globalMinedBase > 0) {
+    let secPassed = Math.max(0, (now - lastNetSyncTs) / 1000);
+    let liveGlobalMined = globalMinedBase + (secPassed * globalRatePerSec);
+    let remainingPool = Math.max(0, MAX_POINT_SUPPLY - liveGlobalMined);
+    let poolEl = document.getElementById("remPoolVal");
+    if (poolEl) {
+      poolEl.innerText = remainingPool.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + " $PAPUA";
+    }
+  }
 }
 
 function updBoostUI() {
@@ -2667,8 +2685,14 @@ async function loadNetStats() {
     if (srvDate) serverOffset = new Date(srvDate).getTime() - Math.round((t0 + Date.now()) / 2);
     let data = await res.json();
     if (data) {
-      document.getElementById("netMiners").innerText = Number(data.total_miners || 0).toLocaleString("en-US") + " Miners";
-      document.getElementById("netSupply").innerText = Number(data.total_mined || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $PAPUA";
+      let minersCount = Number(data.total_miners || 0);
+      let minedTotal = Number(data.total_mined || 0);
+      document.getElementById("netMiners").innerText = minersCount.toLocaleString("en-US") + " Miners";
+      document.getElementById("netSupply").innerText = minedTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " $PAPUA";
+      globalMinedBase = minedTotal;
+      lastNetSyncTs = nowSrv();
+      let activeEst = Math.max(1, Math.round(minersCount * 0.6));
+      globalRatePerSec = Math.max(getCurrentMineRate(), activeEst * BASE_MINE_RATE);
     }
   } catch (err) {}
 }
