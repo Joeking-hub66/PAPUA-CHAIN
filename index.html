@@ -1711,71 +1711,6 @@ function goHome() {
   document.querySelectorAll(".nit").forEach((n, idx) => n.classList.toggle("on", idx === 0));
   mountCleanAdIframe(document.getElementById("adContainer"), "home_main");
 }
-
-function renderSafeTaskAdFrame() {
-  let wrap = document.getElementById("inAppAdFrameWrap");
-  if (!wrap) return;
-  wrap.innerHTML = "";
-  wrap.style.position = "relative";
-
-  let fallbackBox = document.createElement("div");
-  fallbackBox.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;z-index:1;";
-  fallbackBox.innerHTML =
-    '<div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px">SPONSOR VERIFICATION</div>' +
-    '<p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Jika halaman sponsor tidak terbuka otomatis, tekan tombol di bawah ini:</p>' +
-    '<button type="button" onclick="reopenSponsorAd()" class="btn btn-green" style="width:auto;padding:8px 16px;font-size:11.5px">Buka Halaman Sponsor ↗</button>';
-  wrap.appendChild(fallbackBox);
-
-  let visibleIfr = document.createElement("iframe");
-  visibleIfr.src = GITHUB_AD_HOST + "?render_ad_slot=1&slot=modal_sponsor&nocache=" + Date.now();
-  visibleIfr.style.cssText = "position:relative;z-index:2;width:320px;height:50px;border:none;margin:18px auto 0;display:block;background:transparent;";
-  visibleIfr.setAttribute("scrolling", "no");
-  visibleIfr.setAttribute("frameborder", "0");
-  visibleIfr.setAttribute("allowtransparency", "true");
-  visibleIfr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-  wrap.appendChild(visibleIfr);
-}
-
-function reopenSponsorAd() {
-  if (window._curAdUrl) {
-    window.open(window._curAdUrl, "_blank", "noopener,noreferrer");
-  }
-}
-
-function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
-  if (isAdminUser) { onFinishCallback(); return; }
-  window._curAdUrl = customUrl || ADSTERRA_DIRECT_URL;
-
-  // Buka Direct Link Adsterra / Monetag di tab baru tepat saat tombol diklik pengguna
-  window.open(window._curAdUrl, "_blank", "noopener,noreferrer");
-
-  let mdl = document.getElementById("watchAdMdl");
-  let timerEl = document.getElementById("adTimerTxt");
-  let subEl = document.getElementById("adSubTxt");
-  let sec = secTotal;
-
-  renderSafeTaskAdFrame();
-  timerEl.innerText = sec + "s";
-  timerEl.style.color = "var(--red)";
-  subEl.innerText = "Halaman sponsor terbuka di tab baru. Jangan tutup aplikasi (" + sec + "s)...";
-  mdl.style.display = "flex";
-
-  let iv = setInterval(() => {
-    if (mdl.style.display === "none") {
-      clearInterval(iv);
-      document.getElementById("inAppAdFrameWrap").innerHTML = "";
-      return;
-    }
-    sec--;
-    if (sec > 0) {
-      timerEl.innerText = sec + "s";
-      subEl.innerText = "Verifikasi sponsor berjalan (" + sec + "s tersisa)...";
-    } else {
-      clearInterval(iv);
-      timerEl.innerText = "DONE ✓";
-      timerEl.style.color = "var(--green)";
-      setTimeout(() => {
-        document.getElementById("inAppAdFrameWrap").innerHTML = "";
 function renderSafeTaskAdFrame() {
   let wrap = document.getElementById("inAppAdFrameWrap");
   if (!wrap) return;
@@ -1878,7 +1813,7 @@ async function doAdTask() {
     } catch (err) { showNotif("Ad Task Info", err.message); }
   }, 15, chosenUrl);
 }
-       function syncLocalOnly() {
+function syncLocalOnly() {
   localStorage.setItem("pb", b); localStorage.setItem("p_mine", pendingMine);
   localStorage.setItem("pe", e); localStorage.setItem("ps", st); localStorage.setItem("plt", lt);
   localStorage.setItem("pw", myWl); localStorage.setItem("kycSt", kycStatus);
