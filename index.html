@@ -153,6 +153,46 @@ body{position:relative;overflow-x:hidden}
   border-color:rgba(240,185,11,.38);
   box-shadow:0 0 15px rgba(240,185,11,.14);
 }
+  /* Roda Lucky Spin 100% Koin Emas PAPUA Utuh & Angka Timbul 3D */
+.wheel-box{
+  position:relative;
+  width:215px;
+  height:215px;
+  border-radius:50%;
+  margin:12px auto;
+  border:3px solid var(--gold);
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255,235,150,.55) 0deg 1deg,
+      rgba(11,14,17,.14) 1deg 59deg,
+      rgba(255,235,150,.55) 59deg 60deg
+    ),
+    url('image_fa256936.png') center/cover no-repeat;
+  box-shadow:0 8px 26px rgba(0,0,0,.85),0 0 24px rgba(240,185,11,.38);
+}
+.w-num{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding-top:14px;
+  font-size:15.5px;
+  font-weight:900;
+  color:#FFF9D2;
+  letter-spacing:.3px;
+  transform:rotate(calc(var(--i) * 60deg + 30deg));
+  text-shadow:
+    0 1px 0 #9E7200,
+    0 2px 0 #6E4E00,
+    0 3px 0 #3D2B00,
+    0 4px 6px rgba(0,0,0,1),
+    0 0 10px rgba(240,185,11,.8);
+}
+.wheel-in{
+  display:none;
+}
   
 </style>
 </head>
@@ -1572,16 +1612,39 @@ function handleAvatarUpload(input) {
   reader.readAsDataURL(input.files[0]);
 }
 function mountCleanAdIframe(containerEl, slotName) {
-  if (!containerEl || isAdminUser) return;
+  if (!containerEl) return;
   let uniqueSeed = Date.now() + "_" + Math.random().toString(36).substring(2, 8);
   containerEl.innerHTML = "";
+
+  // 1. Wadah Iklan Adsterra 320x50 Langsung + Fallback Partner Aktif
+  let wrap = document.createElement("div");
+  wrap.style.cssText = "position:relative;width:320px;max-width:100%;height:50px;margin:0 auto;overflow:hidden;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;";
+
+  // Layer Dasar: Banner Sponsor Aktif (Selalu muncul jika Adsterra sedang loading / diblokir ISP)
+  let fbLink = document.createElement("a");
+  fbLink.href = ADSTERRA_DIRECT_URL;
+  fbLink.target = "_blank";
+  fbLink.rel = "noopener noreferrer";
+  fbLink.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;text-decoration:none;color:var(--text-main);z-index:1;";
+  fbLink.innerHTML =
+    '<div style="text-align:left">' +
+      '<div style="font-size:11px;font-weight:800;color:var(--gold)">CLAIM BONUS & AIRDROP REWARD</div>' +
+      '<div style="font-size:9.5px;color:var(--text-muted)">Tap here to visit official sponsor partner</div>' +
+    '</div>' +
+    '<span style="background:var(--gold);color:#0B0E11;font-size:10px;font-weight:800;padding:5px 9px;border-radius:6px">OPEN ↗</span>';
+  wrap.appendChild(fbLink);
+
+  // Layer Atas: Iframe Adsterra 320x50
   let ifr = document.createElement("iframe");
   ifr.src = GITHUB_AD_HOST + "?render_ad_slot=1&slot=" + encodeURIComponent(slotName) + "&nocache=" + uniqueSeed;
-  ifr.style.cssText = "width:320px;max-width:100%;height:50px;border:none;overflow:hidden;display:block;margin:0 auto;background:transparent;";
+  ifr.style.cssText = "position:relative;z-index:2;width:320px;max-width:100%;height:50px;border:none;overflow:hidden;display:block;background:transparent;";
   ifr.setAttribute("scrolling", "no");
-  ifr.setAttribute("allow", "autoplay; popups");
-  containerEl.appendChild(ifr);
+  ifr.setAttribute("allow", "autoplay; popups; popups-to-escape-sandbox");
+  wrap.appendChild(ifr);
+
+  containerEl.appendChild(wrap);
 }
+  
 
 function sw(id, el) {
   document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
@@ -1612,20 +1675,30 @@ function goHome() {
 function renderSafeTaskAdFrame(customUrl) {
   let wrap = document.getElementById("inAppAdFrameWrap");
   if (!wrap) return;
+  let targetUrl = customUrl || ADSTERRA_DIRECT_URL;
   wrap.innerHTML = "";
-  let mTagPing = document.createElement("iframe");
-  mTagPing.src = MONETAG_URL;
-  mTagPing.style.cssText = "width:1px;height:1px;opacity:0.01;position:absolute;left:-9999px;border:none;";
-  wrap.appendChild(mTagPing);
+  wrap.style.position = "relative";
+
+  // Background sponsor visual agar kotak verifikasi tidak pernah putih kosong
+  let bgCard = document.createElement("div");
+  bgCard.style.cssText = "position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;background:radial-gradient(circle at center,#1E2329 0%,#0B0E11 100%);";
+  bgCard.innerHTML =
+    '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);margin-bottom:10px">' +
+    '<b style="font-size:13px;color:var(--gold);margin-bottom:4px">Official Sponsor Verification</b>' +
+    '<p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;line-height:1.4">Keep this window open until countdown finishes, or tap below to visit sponsor directly.</p>' +
+    '<button type="button" onclick="window.open(\'' + targetUrl + '\',\'_blank\')" class="btn btn-green" style="width:auto;padding:8px 16px;font-size:11.5px">Visit Sponsor Page ↗</button>';
+  wrap.appendChild(bgCard);
+
+  // Iframe sponsor di atasnya
   let visibleIfr = document.createElement("iframe");
-  visibleIfr.src = customUrl || ADSTERRA_DIRECT_URL;
-  visibleIfr.style.cssText = "width:100%;height:100%;border:none;background:#ffffff;";
+  visibleIfr.src = targetUrl;
+  visibleIfr.style.cssText = "position:relative;z-index:2;width:100%;height:100%;border:none;background:transparent;";
+  visibleIfr.setAttribute("allow", "autoplay; popups");
   wrap.appendChild(visibleIfr);
 }
 function reopenSponsorAd() { renderSafeTaskAdFrame(window._curAdUrl); }
 
 function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
-  if (isAdminUser) { onFinishCallback(); return; }
   window._curAdUrl = customUrl || ADSTERRA_DIRECT_URL;
   let mdl = document.getElementById("watchAdMdl");
   let timerEl = document.getElementById("adTimerTxt");
@@ -1658,6 +1731,7 @@ function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
     }
   }, 1000);
 }
+
 
 function clkM() {
   let curRate = getCurrentMineRate().toFixed(4);
