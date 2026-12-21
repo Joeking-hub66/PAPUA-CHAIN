@@ -2799,6 +2799,68 @@ const adSlotObserver = new MutationObserver(() => {
   initAllSubMenuBanners();
 });
 adSlotObserver.observe(document.body, { childList: true, subtree: true });
+(function patchMiningPoolBox() {
+  const poolTranslations = {
+    en: "Remaining Mining Pool Supply",
+    id: "Sisa Alokasi Suplai Mining Pool",
+    fr: "Allocation Restante du Pool",
+    zh: "剩余挖矿池供应量",
+    ja: "マイニングプール残り供給量",
+    th: "ปริมาณพูลการขุดที่เหลืออยู่",
+    vi: "Nguồn Cung Pool Khai Thác Còn Lại",
+    sg: "Remaining Mining Pool Supply",
+    tl: "Natitirang Suplay ng Mining Pool"
+  };
+
+  Object.keys(poolTranslations).forEach(lang => {
+    if (typeof I18N !== "undefined" && I18N[lang]) {
+      I18N[lang].remPool = poolTranslations[lang];
+    }
+  });
+
+  function applyPoolBoxStyleAndText() {
+    const wrap = document.getElementById("poolWrap");
+    if (wrap) {
+      wrap.style.background = "rgba(22, 26, 30, 0.35)";
+      wrap.style.border = "1px solid rgba(240, 185, 11, 0.38)";
+      wrap.style.boxShadow = "0 0 14px rgba(240, 185, 11, 0.14), inset 0 0 8px rgba(240, 185, 11, 0.05)";
+    }
+    const lbl = document.getElementById("tRemPool");
+    if (lbl) {
+      lbl.innerText = poolTranslations[curLang] || poolTranslations.en;
+      lbl.style.textShadow = "0 1px 4px rgba(0,0,0,0.9)";
+    }
+    const val = document.getElementById("remPoolVal");
+    if (val) {
+      val.style.textShadow = "0 2px 8px rgba(0,0,0,0.95)";
+      if (val.innerText.endsWith(" $PAPUA")) {
+        val.innerText = val.innerText + " Point";
+      }
+    }
+  }
+
+  if (typeof window.setLang === "function") {
+    const origSetLang = window.setLang;
+    window.setLang = function(l) {
+      origSetLang(l);
+      applyPoolBoxStyleAndText();
+    };
+  }
+
+  if (typeof window.upd === "function") {
+    const origUpd = window.upd;
+    window.upd = function() {
+      origUpd();
+      const val = document.getElementById("remPoolVal");
+      if (val && val.innerText.endsWith(" $PAPUA")) {
+        val.innerText = val.innerText + " Point";
+      }
+    };
+  }
+
+  applyPoolBoxStyleAndText();
+})();
+  
 </script>
 </body>
 </html>
