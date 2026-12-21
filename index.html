@@ -31,11 +31,25 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg-main);color:var(--text-main);min-height:100vh;padding-bottom:96px}
-.splash-scr{position:fixed;inset:0;z-index:20000;background:#0B0E11;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .4s ease,visibility .4s ease}
+.splash-scr{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at center,#181C23 0%,#0B0E11 75%);display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .6s ease,visibility .6s ease}
 .splash-scr.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-bar{width:180px;height:3px;background:var(--border);border-radius:99px;margin:16px auto 0;overflow:hidden}
-.splash-fill{height:100%;width:0%;background:var(--gold);animation:loadFill 2s ease forwards}
+.splash-coin-wrap{position:relative;width:128px;height:128px;border-radius:50%;margin-bottom:16px;overflow:hidden;box-shadow:0 0 32px rgba(240,185,11,.35);animation:papuaSpinZoom 5s cubic-bezier(.22,1,.36,1) forwards}
+.splash-coin-wrap img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.splash-coin-wrap::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 35%,rgba(255,250,210,.75) 50%,transparent 65%);transform:translateX(-120%);animation:goldShimmer 2.2s ease-in-out 0.4s 2}
+@keyframes papuaSpinZoom{
+  0%{transform:scale(.45) rotateY(0deg);opacity:0}
+  20%{transform:scale(.92) rotateY(360deg);opacity:1}
+  75%{transform:scale(1.04) rotateY(720deg);opacity:1}
+  100%{transform:scale(1.35) rotateY(720deg);opacity:0}
+}
+@keyframes goldShimmer{
+  0%{transform:translateX(-120%)}
+  100%{transform:translateX(120%)}
+}
+.splash-bar{width:190px;height:3px;background:var(--border);border-radius:99px;margin:16px auto 0;overflow:hidden}
+.splash-fill{height:100%;width:0%;background:linear-gradient(90deg,#B8860B,#F0B90B,#FFF3B0);animation:loadFill 4.8s ease forwards}
 @keyframes loadFill{to{width:100%}}
+
 .auth-scr{position:fixed;inset:0;background:var(--bg-main);display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
 .acard{background:var(--bg-card);border-radius:16px;padding:24px 20px;width:100%;max-width:350px;text-align:center;border:1px solid var(--border)}
 .acoin{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-bottom:10px;background:var(--bg-main)}
@@ -104,13 +118,18 @@ input:focus,textarea:focus{border-color:var(--gold)}
 #centerTapCoin{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;margin:8px auto 4px;cursor:pointer}
 #centerTapCoin img{width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);background:var(--bg-main);object-fit:cover}
 #centerTapCoin span{margin-top:6px;padding:3px 10px;border-radius:99px;background:var(--bg-elevated);border:1px solid var(--border);color:var(--gold);font-size:11px;font-weight:700}
+.bal{position:relative;text-align:center;padding:12px 0;overflow:hidden}
+.bal-coin-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:155px;height:155px;border-radius:50%;background:url('image_fa256936.png') center/cover no-repeat;opacity:0.14;pointer-events:none;z-index:0}
+.bal > *:not(.bal-coin-bg){position:relative;z-index:2}
 </style>
 </head>
 <body>
   <div class="splash-scr" id="splashScr">
-  <img src="image_fa256936.png" style="width:76px;height:76px;border-radius:50%;border:2px solid var(--gold);margin-bottom:12px;background:var(--bg-main)">
-  <h1 style="font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--text-main)">PAPUA-CHAIN</h1>
-  <p style="font-size:11px;color:var(--text-muted);margin-top:4px" id="tSplashSub">The Black Pearl of Raja Ampat • Papua</p>
+  <div class="splash-coin-wrap">
+    <img src="image_fa256936.png" alt="PAPUA-CHAIN">
+  </div>
+  <h1 style="font-size:21px;font-weight:800;letter-spacing:1.2px;color:var(--gold)">PAPUA-CHAIN</h1>
+  <p style="font-size:11.5px;color:var(--text-muted);margin-top:4px" id="tSplashSub">The Black Pearl of Raja Ampat • Papua</p>
   <div class="splash-bar"><div class="splash-fill"></div></div>
 </div>
 
@@ -178,6 +197,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
   </div>
 
   <div class="bal">
+    <div class="bal-coin-bg"></div>
     <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">
       <span id="tTotBal">Total Balance</span>
       <span style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);padding:2px 6px;border-radius:6px;font-weight:700;font-size:10px">$PAPUA Point</span>
@@ -1270,7 +1290,7 @@ async function buyVipOnChain(tier, currency, amount) {
     setTimeout(() => {
   let sp = document.getElementById("splashScr");
   if (sp) sp.classList.add("hide");
-}, 2400);
+}, 5000);
 
 function copySafeText(txt) {
   let val = String(txt || "").trim();
@@ -2259,32 +2279,70 @@ async function claimTelegramPromoTask(kind) {
   return Math.min(5, Math.max(0, srvSponUsdtCnt));
 }
 function renderOfferwallPage() {
+function renderOfferwallPage() {
   let pnl = document.getElementById("p-offerwall");
   if (!pnl) return;
   let isId = curLang === "id";
   let user0x = (myWl && myWl.startsWith("0x")) ? myWl : "0x... (Wallet)";
   let done = getSpUsdtDone();
   let urlFc = "https://freecash" + ".com/r/PAPUA_CHAIN";
-let urlCt = "https://cointiply" + ".mobi/YE9oNW";
-let urlCp = "https://www.rewardjoy" + ".com/?r=4Jv226JJXpMR";
+  let urlCt = "https://cointiply" + ".mobi/YE9oNW";
+  let urlCp = "https://www.rewardjoy" + ".com/?r=4Jv226JJXpMR";
+  let favApi = "https://www.google" + ".com/s2/favicons?sz=128&domain=";
+
   let offers = [
-    { badge: "FC", name: "Freecash (Game & App Offers)", tag: "DIRECT USDT", desc: isId ? "Main game & instal aplikasi, WD USDT langsung ke Web3 Wallet Anda." : "Play games & try apps for direct USDT payout.", btn: isId ? "Buka Freecash ↗" : "Open Freecash ↗", act: `window.open('${urlFc}','_blank')` },
-    { badge: "CT", name: "Cointiply (Surveys & Faucet)", tag: "CRYPTO REWARD", desc: isId ? "Isi survei singkat & tugas harian dibayar kripto." : "Complete short surveys & daily tasks for crypto.", btn: isId ? "Buka Cointiply ↗" : "Open Cointiply ↗", act: `window.open('${urlCt}','_blank')` },
-    { badge: "CP", name: "CoinPayU / RewardJoy Tasks", tag: "ADS & SURVEYS", desc: isId ? "Klik iklan sponsor & survei ringan berhadiah USDT." : "View sponsor ads & easy surveys for USDT.", btn: isId ? "Buka CoinPayU ↗" : "Open CoinPayU ↗", act: `window.open('${urlCp}','_blank')` },
-    { badge: "SP", name: isId ? "Misi Sponsor Harian PAPUA-CHAIN" : "PAPUA-CHAIN Daily Sponsor Task", tag: "+$0.0050 USDT", desc: isId ? "Tonton sponsor 15 detik untuk saldo USDT internal (Maks 5x / 6 jam)." : "Watch sponsor 15s for internal USDT balance (Max 5x / 6h).", btn: done >= 5 ? "5/5 Completed (Reset 6h)" : `Start Sponsor Task (+$0.0050 • ${done}/5)`, act: "runAutoSponsorUsdtTask()" }
+    {
+      logo: favApi + "freecash.com", fallback: "FC",
+      name: "Freecash (Game & App Offers)", tag: "DIRECT USDT",
+      desc: isId ? "Main game & instal aplikasi, WD USDT langsung ke Web3 Wallet Anda." : "Play games & try apps for direct USDT payout.",
+      btn: isId ? "Buka Freecash ↗" : "Open Freecash ↗",
+      act: `window.open('${urlFc}','_blank')`
+    },
+    {
+      logo: favApi + "cointiply.com", fallback: "CT",
+      name: "Cointiply (Surveys & Faucet)", tag: "CRYPTO REWARD",
+      desc: isId ? "Isi survei singkat & tugas harian dibayar kripto." : "Complete short surveys & daily tasks for crypto.",
+      btn: isId ? "Buka Cointiply ↗" : "Open Cointiply ↗",
+      act: `window.open('${urlCt}','_blank')`
+    },
+    {
+      logo: favApi + "coinpayu.com", fallback: "CP",
+      name: "CoinPayU / RewardJoy Tasks", tag: "ADS & SURVEYS",
+      desc: isId ? "Klik iklan sponsor & survei ringan berhadiah USDT." : "View sponsor ads & easy surveys for USDT.",
+      btn: isId ? "Buka CoinPayU ↗" : "Open CoinPayU ↗",
+      act: `window.open('${urlCp}','_blank')`
+    },
+    {
+      logo: "image_fa256936.png", fallback: "SP",
+      name: isId ? "Misi Sponsor Harian PAPUA-CHAIN" : "PAPUA-CHAIN Daily Sponsor Task", tag: "+$0.0050 USDT",
+      desc: isId ? "Tonton sponsor 15 detik untuk saldo USDT internal (Maks 5x / 6 jam)." : "Watch sponsor 15s for internal USDT balance (Max 5x / 6h).",
+      btn: done >= 5 ? "5/5 Completed (Reset 6h)" : `Start Sponsor Task (+$0.0050 • ${done}/5)`,
+      act: "runAutoSponsorUsdtTask()"
+    }
   ];
+
   let html = `<div class="sub-hdr" style="justify-content:space-between"><button class="back-btn" onclick="closeOfferwallPage()">${isId ? "← Kembali" : "← Back"}</button><b style="font-size:14px">${isId ? "Offerwall Reward USDT" : "USDT Reward Offerwall"}</b><span style="width:45px"></span></div>` +
     `<div class="abox" style="margin-top:0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:12px;color:var(--gold)">${isId ? "Saldo USDT Reward Internal" : "Internal USDT Reward Balance"}</b><b style="font-size:14px;color:var(--green)">$${uUsdtBal.toFixed(4)} USDT</b></div>` +
     `<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Min WD: $1.00 USDT • Web3: <code>${user0x.length > 20 ? user0x.slice(0, 8) + "..." + user0x.slice(-6) : user0x}</code></div>` +
     `<button class="btn btn-green" style="margin-top:0;padding:9px;font-size:12px" onclick="requestUsdtWd()">Withdraw USDT (Min $1.00)</button></div>`;
+
   offers.forEach(o => {
-    html += `<div class="abox"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="width:36px;height:36px;border-radius:8px;background:var(--bg-main);border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${o.badge}</div><div><b style="font-size:12.5px;color:var(--text-main);display:block">${o.name}</b><span style="font-size:9.5px;color:var(--green);font-weight:700">${o.tag}</span></div></div><p style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${o.desc}</p><button class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11.5px;color:var(--gold)" onclick="${o.act}">${o.btn}</button></div>`;
+    html += `<div class="abox"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">` +
+      `<div style="width:40px;height:40px;border-radius:10px;background:var(--bg-main);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0">` +
+      `<img src="${o.logo}" alt="${o.fallback}" style="width:28px;height:28px;object-fit:contain;border-radius:6px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` +
+      `<span style="display:none;color:var(--gold);font-size:12px;font-weight:800">${o.fallback}</span>` +
+      `</div>` +
+      `<div><b style="font-size:12.5px;color:var(--text-main);display:block">${o.name}</b><span style="font-size:9.5px;color:var(--green);font-weight:700">${o.tag}</span></div></div>` +
+      `<p style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${o.desc}</p>` +
+      `<button class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11.5px;color:var(--gold)" onclick="${o.act}">${o.btn}</button></div>`;
   });
+
   html += `<div class="ad-slot" style="margin:12px 0 0"><div class="ad-lbl">Sponsored</div><div class="ad-inner" style="width:320px;max-width:100%;height:50px"></div></div>`;
   pnl.innerHTML = html;
   let adInner = pnl.querySelector(".ad-slot .ad-inner");
   if (adInner) mountCleanAdIframe(adInner, "p-offerwall");
 }
+
 function openOfferwallPage() {
   renderOfferwallPage();
   document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
