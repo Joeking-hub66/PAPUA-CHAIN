@@ -1627,6 +1627,31 @@ function handleAvatarUpload(input) {
   };
   reader.readAsDataURL(input.files[0]);
 }
+function openInAppSponsorModal(url) {
+  let targetUrl = url || ADSTERRA_DIRECT_URL;
+  let oldMdl = document.getElementById("inAppSponsorViewerMdl");
+  if (oldMdl) oldMdl.remove();
+
+  let mdl = document.createElement("div");
+  mdl.id = "inAppSponsorViewerMdl";
+  mdl.className = "mdl";
+  mdl.style.cssText = "display:flex;z-index:10050;padding:10px;";
+
+  mdl.innerHTML =
+    '<div class="mcard" style="max-width:420px;width:100%;height:82vh;display:flex;flex-direction:column;padding:12px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border)">' +
+        '<span style="font-size:12px;font-weight:800;color:var(--gold)">SPONSOR AD VIEWER</span>' +
+        '<button type="button" onclick="document.getElementById(\'inAppSponsorViewerMdl\').remove()" style="background:var(--red);color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">Tutup Iklan ✕</button>' +
+      '</div>' +
+      '<div style="flex:1;width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:var(--bg-main);position:relative;">' +
+        '<iframe src="' + targetUrl + '" style="width:100%;height:100%;border:none;display:block;background:#fff;" allow="autoplay; fullscreen"></iframe>' +
+      '</div>' +
+      '<button type="button" class="btn btn-sec" style="margin-top:8px;padding:8px;font-size:11.5px" onclick="document.getElementById(\'inAppSponsorViewerMdl\').remove()">Kembali ke Aplikasi PAPUA-CHAIN</button>' +
+    '</div>';
+
+  document.body.appendChild(mdl);
+}
+
 function mountCleanAdIframe(containerEl, slotName) {
   if (!containerEl) return;
   let uniqueSeed = Date.now() + "_" + Math.random().toString(36).substring(2, 8);
@@ -1635,17 +1660,15 @@ function mountCleanAdIframe(containerEl, slotName) {
   let wrap = document.createElement("div");
   wrap.style.cssText = "position:relative;width:320px;max-width:100%;height:50px;margin:0 auto;overflow:hidden;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;";
 
-  let fbLink = document.createElement("a");
-  fbLink.href = ADSTERRA_DIRECT_URL;
-  fbLink.target = "_blank";
-  fbLink.rel = "noopener noreferrer";
-  fbLink.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;text-decoration:none;color:var(--text-main);z-index:1;";
+  let fbLink = document.createElement("div");
+  fbLink.onclick = function() { openInAppSponsorModal(ADSTERRA_DIRECT_URL); };
+  fbLink.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;cursor:pointer;color:var(--text-main);z-index:1;";
   fbLink.innerHTML =
     '<div style="text-align:left">' +
       '<div style="font-size:11px;font-weight:800;color:var(--gold)">CLAIM BONUS & AIRDROP REWARD</div>' +
-      '<div style="font-size:9.5px;color:var(--text-muted)">Tap here to visit official sponsor partner</div>' +
+      '<div style="font-size:9.5px;color:var(--text-muted)">Tap here to view sponsor inside app</div>' +
     '</div>' +
-    '<span style="background:var(--gold);color:#0B0E11;font-size:10px;font-weight:800;padding:5px 9px;border-radius:6px">OPEN ↗</span>';
+    '<span style="background:var(--gold);color:#0B0E11;font-size:10px;font-weight:800;padding:5px 9px;border-radius:6px">OPEN</span>';
   wrap.appendChild(fbLink);
 
   let ifr = document.createElement("iframe");
@@ -1655,7 +1678,7 @@ function mountCleanAdIframe(containerEl, slotName) {
   ifr.setAttribute("frameborder", "0");
   ifr.setAttribute("allowtransparency", "true");
   ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
-  ifr.setAttribute("allow", "autoplay; popups; popups-to-escape-sandbox");
+  ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
   ifr.onerror = function() {
     ifr.style.display = "none";
   };
@@ -1663,7 +1686,6 @@ function mountCleanAdIframe(containerEl, slotName) {
   wrap.appendChild(ifr);
   containerEl.appendChild(wrap);
 }
-
 function sw(id, el) {
   document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
   let target = document.getElementById("p-" + id);
@@ -1754,6 +1776,55 @@ function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
       timerEl.style.color = "var(--green)";
       setTimeout(() => {
         document.getElementById("inAppAdFrameWrap").innerHTML = "";
+function renderSafeTaskAdFrame() {
+  let wrap = document.getElementById("inAppAdFrameWrap");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  wrap.style.position = "relative";
+
+  let directIfr = document.createElement("iframe");
+  directIfr.src = window._curAdUrl || ADSTERRA_DIRECT_URL;
+  directIfr.style.cssText = "width:100%;height:100%;border:none;display:block;background:#fff;";
+  directIfr.setAttribute("allow", "autoplay");
+  wrap.appendChild(directIfr);
+}
+
+function reopenSponsorAd() {
+  renderSafeTaskAdFrame();
+}
+
+function playAd10Sec(onFinishCallback, secTotal = 15, customUrl = null) {
+  if (isAdminUser) { onFinishCallback(); return; }
+  window._curAdUrl = customUrl || ADSTERRA_DIRECT_URL;
+  let durasi = Math.max(15, secTotal || 15);
+
+  let mdl = document.getElementById("watchAdMdl");
+  let timerEl = document.getElementById("adTimerTxt");
+  let subEl = document.getElementById("adSubTxt");
+  let sec = durasi;
+
+  renderSafeTaskAdFrame();
+  timerEl.innerText = sec + "s";
+  timerEl.style.color = "var(--red)";
+  subEl.innerText = "Iklan sponsor tampil di dalam kotak aplikasi (" + sec + "s)...";
+  mdl.style.display = "flex";
+
+  let iv = setInterval(() => {
+    if (mdl.style.display === "none") {
+      clearInterval(iv);
+      document.getElementById("inAppAdFrameWrap").innerHTML = "";
+      return;
+    }
+    sec--;
+    if (sec > 0) {
+      timerEl.innerText = sec + "s";
+      subEl.innerText = "Verifikasi sponsor di dalam aplikasi (" + sec + "s tersisa)...";
+    } else {
+      clearInterval(iv);
+      timerEl.innerText = "DONE ✓";
+      timerEl.style.color = "var(--green)";
+      setTimeout(() => {
+        document.getElementById("inAppAdFrameWrap").innerHTML = "";
         mdl.style.display = "none";
         onFinishCallback();
       }, 400);
@@ -1764,7 +1835,7 @@ function playAd10Sec(onFinishCallback, secTotal = 10, customUrl = null) {
 function clkM() {
   let curRate = getCurrentMineRate().toFixed(4);
   if (e > nowSrv()) return showNotif("Mining Active", "Your 12-hour mining session is running (+" + curRate + " $PAPUA/sec).");
-  document.getElementById("tMineSponDesc").innerText = "Watch sponsor for 10 seconds to start 12h mining (+" + curRate + " $PAPUA Point/sec)!";
+  document.getElementById("tMineSponDesc").innerText = "Watch sponsor for 15 seconds to start 12h mining (+" + curRate + " $PAPUA Point/sec)!";
   document.getElementById("adMdl").style.display = "flex";
 }
 
@@ -1777,7 +1848,7 @@ async function startMineNow() {
       await loadUserData(user);
       showNotif("Mining Started!", "12-Hour Cloud Mining active (+" + getCurrentMineRate().toFixed(4) + " $PAPUA/sec)!");
     } catch (err) { showNotif("Mining Info", err.message); }
-  }, 10, MONETAG_URL);
+  }, 15, MONETAG_URL);
 }
 
 function getAdTaskCountNow() {
@@ -1785,6 +1856,7 @@ function getAdTaskCountNow() {
   if (srvAdReset <= 0 || srvAdReset > now || (now - srvAdReset) >= AD_TASK_CD_MS) return 0;
   return Math.min(10, Math.max(0, srvAdCnt));
 }
+
 function updAdTaskUI() {
   let cnt = getAdTaskCountNow();
   let bdg = document.getElementById("adTaskBadge");
@@ -1793,10 +1865,10 @@ function updAdTaskUI() {
   bdg.innerText = cnt + " / 10";
   btn.style.opacity = cnt >= 10 ? "0.6" : "1";
 }
+
 async function doAdTask() {
   if (getAdTaskCountNow() >= 10) return showNotif("Task Completed", "10/10 ad tasks completed for this 6-hour cycle!");
   closeProf();
-  // Bergantian 50:50 (ganjil ke Monetag, genap ke Adsterra)
   let chosenUrl = (getAdTaskCountNow() % 2 === 0) ? MONETAG_URL : ADSTERRA_DIRECT_URL;
   playAd10Sec(async () => {
     try {
@@ -1804,7 +1876,7 @@ async function doAdTask() {
       await loadUserData(user);
       showNotif("Reward Claimed!", "Task " + srvAdCnt + "/10 completed! +20.0000 $PAPUA Point added!");
     } catch (err) { showNotif("Ad Task Info", err.message); }
-  }, 10, chosenUrl);
+  }, 15, chosenUrl);
 }
        function syncLocalOnly() {
   localStorage.setItem("pb", b); localStorage.setItem("p_mine", pendingMine);
