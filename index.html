@@ -1323,11 +1323,25 @@ async function sbFetch(path, opt = {}) {
   return txt ? JSON.parse(txt) : [];
 }
 async function sbRpc(fnName, params = {}) {
-  let res = await fetch(SB_URL + "/rest/v1/rpc/" + fnName, {
+  let url = SB_URL + "/rest/v1/rpc/" + fnName;
+  let opt = {
     method: "POST",
-    headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+    mode: "cors",
+    cache: "no-store",
+    headers: {
+      "apikey": SB_KEY,
+      "Authorization": "Bearer " + SB_KEY,
+      "Content-Type": "application/json"
+    },
     body: JSON.stringify(params)
-  });
+  };
+  let res;
+  try {
+    res = await fetch(url, opt);
+  } catch (netErr) {
+    await new Promise(r => setTimeout(r, 800));
+    res = await fetch(url, opt);
+  }
   let txt = await res.text();
   let data = txt ? JSON.parse(txt) : {};
   if (!res.ok) throw new Error(data.message || data.hint || "Server rejected request");
@@ -2489,7 +2503,10 @@ window.connectWithWalletConnect = async function() {
   }
   try {
     const wcProvider = await EthereumProvider.init({
-      projectId: WC_PROJECT_ID, chains:, optionalChains:, showQrModal: true,
+      projectId: WC_PROJECT_ID,
+      chains:,
+      optionalChains:,
+      showQrModal: true,
       qrModalOptions: { themeMode: "dark", themeVariables: { "--wcm-z-index": "10010", "--wcm-accent-color": "#F0B90B" } }
     });
     const accounts = await wcProvider.enable();
@@ -2500,7 +2517,8 @@ window.connectWithWalletConnect = async function() {
     }
   } catch (err) { showNotif("WalletConnect Info", err.message || "Canceled"); }
 };
-</script>
+      </script>
+  
 </body>
 </html>
 
