@@ -897,25 +897,29 @@ body{position:relative;overflow-x:hidden}
     <button type="button" id="wpBtnClose" class="btn btn-sec" style="margin-top:10px" onclick="document.getElementById('wpAboutMdl').style.display='none'">Close</button>
   </div>
 </div>
-
 <script>
 const ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
 const ADSTERRA_BANNER_JS = "https://bicea.org" + "/22/" + ADSTERRA_KEY + "/invoke.js";
 const MONETAG_URL = "https://uplcm.com" + "/4/12540508";
 const ADSTERRA_DIRECT_URL = "https://asiafilm.org" + "/4/c216720e21251d8a9052f19bed878616";
 const ADSTERRA_DIRECT_URL_2 = "https://asiafilm.org" + "/4/31c3dd1043d73d6e8d26e3cde66d54c6";
-const GITHUB_AD_HOST = "https://github.io" + "/PAPUA-CHAIN/";
+const GITHUB_AD_HOST = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/";
 
 if (window.location.search.indexOf("render_ad_slot=1") !== -1) {
   var rnd = Date.now() + "_" + Math.floor(Math.random() * 999999);
-  document.documentElement.innerHTML =
+  document.open();
+  document.write(
     '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-    '<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">' +
-    '<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:100%;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style>' +
+    '<meta name="referrer" content="no-referrer-when-downgrade">' +
+    '<style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:320px;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style>' +
     '</head><body>' +
-    '<' + 'script>var atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":50,"width":320,"params":{"cb":"' + rnd + '"}};<' + '/script>' +
-    '<' + 'script type="text/javascript" data-cfasync="false" src="' + ADSTERRA_BANNER_JS + '?cb=' + rnd + '"><' + '/script>' +
-    '</body></html>';
+    '<script type="text/javascript">' +
+      'atOptions = {"key" : "' + ADSTERRA_KEY + '", "format" : "iframe", "height" : 50, "width" : 320, "params" : {}};' +
+    '<\/script>' +
+    '<script type="text/javascript" src="' + ADSTERRA_BANNER_JS + '?cb=' + rnd + '"><\/script>' +
+    '</body></html>'
+  );
+  document.close();
   throw new Error("AD_SLOT_RENDER_MODE");
 }
 
@@ -1628,11 +1632,9 @@ function mountCleanAdIframe(containerEl, slotName) {
   let uniqueSeed = Date.now() + "_" + Math.random().toString(36).substring(2, 8);
   containerEl.innerHTML = "";
 
-  // 1. Wadah Iklan Adsterra 320x50 Langsung + Fallback Partner Aktif
   let wrap = document.createElement("div");
   wrap.style.cssText = "position:relative;width:320px;max-width:100%;height:50px;margin:0 auto;overflow:hidden;border-radius:8px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:center;";
 
-  // Layer Dasar: Banner Sponsor Aktif (Selalu muncul jika Adsterra sedang loading / diblokir ISP)
   let fbLink = document.createElement("a");
   fbLink.href = ADSTERRA_DIRECT_URL;
   fbLink.target = "_blank";
@@ -1646,17 +1648,21 @@ function mountCleanAdIframe(containerEl, slotName) {
     '<span style="background:var(--gold);color:#0B0E11;font-size:10px;font-weight:800;padding:5px 9px;border-radius:6px">OPEN ↗</span>';
   wrap.appendChild(fbLink);
 
-  // Layer Atas: Iframe Adsterra 320x50
   let ifr = document.createElement("iframe");
   ifr.src = GITHUB_AD_HOST + "?render_ad_slot=1&slot=" + encodeURIComponent(slotName) + "&nocache=" + uniqueSeed;
-  ifr.style.cssText = "position:relative;z-index:2;width:320px;max-width:100%;height:50px;border:none;overflow:hidden;display:block;background:transparent;";
+  ifr.style.cssText = "position:relative;z-index:2;width:320px;height:50px;border:none;overflow:hidden;display:block;background:transparent;";
   ifr.setAttribute("scrolling", "no");
+  ifr.setAttribute("frameborder", "0");
+  ifr.setAttribute("allowtransparency", "true");
+  ifr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
   ifr.setAttribute("allow", "autoplay; popups; popups-to-escape-sandbox");
-  wrap.appendChild(ifr);
+  ifr.onerror = function() {
+    ifr.style.display = "none";
+  };
 
+  wrap.appendChild(ifr);
   containerEl.appendChild(wrap);
 }
-  
 
 function sw(id, el) {
   document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
@@ -1688,10 +1694,23 @@ function renderSafeTaskAdFrame() {
   let wrap = document.getElementById("inAppAdFrameWrap");
   if (!wrap) return;
   wrap.innerHTML = "";
+  wrap.style.position = "relative";
+
+  let fallbackBox = document.createElement("div");
+  fallbackBox.style.cssText = "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;z-index:1;";
+  fallbackBox.innerHTML =
+    '<div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px">SPONSOR VERIFICATION</div>' +
+    '<p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Jika halaman sponsor tidak terbuka otomatis, tekan tombol di bawah ini:</p>' +
+    '<button type="button" onclick="reopenSponsorAd()" class="btn btn-green" style="width:auto;padding:8px 16px;font-size:11.5px">Buka Halaman Sponsor ↗</button>';
+  wrap.appendChild(fallbackBox);
+
   let visibleIfr = document.createElement("iframe");
   visibleIfr.src = GITHUB_AD_HOST + "?render_ad_slot=1&slot=modal_sponsor&nocache=" + Date.now();
-  visibleIfr.style.cssText = "width:320px;height:50px;border:none;margin:110px auto 0;display:block;background:transparent;";
+  visibleIfr.style.cssText = "position:relative;z-index:2;width:320px;height:50px;border:none;margin:18px auto 0;display:block;background:transparent;";
   visibleIfr.setAttribute("scrolling", "no");
+  visibleIfr.setAttribute("frameborder", "0");
+  visibleIfr.setAttribute("allowtransparency", "true");
+  visibleIfr.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
   wrap.appendChild(visibleIfr);
 }
 
