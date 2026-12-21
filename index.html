@@ -34,14 +34,15 @@ body{background:var(--bg-main);color:var(--text-main);min-height:100vh;padding-b
 .splash-scr{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at center,#181C23 0%,#0B0E11 75%);display:flex;flex-direction:column;justify-content:center;align-items:center;animation:autoHideSplash .5s ease 5s forwards}
 @keyframes autoHideSplash{to{opacity:0;visibility:hidden;pointer-events:none}}
 .splash-scr.hide{opacity:0;visibility:hidden;pointer-events:none}
-.splash-coin-wrap{position:relative;width:128px;height:128px;border-radius:50%;margin-bottom:16px;overflow:hidden;box-shadow:0 0 32px rgba(240,185,11,.35);animation:papuaSpinZoom 5s cubic-bezier(.22,1,.36,1) forwards}
 .splash-coin-wrap img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .splash-coin-wrap::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 35%,rgba(255,250,210,.75) 50%,transparent 65%);transform:translateX(-120%);animation:goldShimmer 2.2s ease-in-out 0.4s 2}
+.splash-coin-wrap{position:relative;width:128px;height:128px;border-radius:50%;margin-bottom:16px;overflow:hidden;box-shadow:0 0 32px rgba(240,185,11,.35);z-index:10;animation:papuaSpinZoom 5s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes papuaSpinZoom{
   0%{transform:scale(.45) rotateY(0deg);opacity:0}
   20%{transform:scale(.92) rotateY(360deg);opacity:1}
-  75%{transform:scale(1.04) rotateY(720deg);opacity:1}
-  100%{transform:scale(1.35) rotateY(720deg);opacity:0}
+  72%{transform:scale(1.05) rotateY(720deg);opacity:1}
+  92%{transform:scale(9.5) rotateY(720deg);opacity:1}
+  100%{transform:scale(11) rotateY(720deg);opacity:0}
 }
 @keyframes goldShimmer{
   0%{transform:translateX(-120%)}
