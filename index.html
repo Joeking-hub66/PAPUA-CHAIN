@@ -2861,6 +2861,37 @@ adSlotObserver.observe(document.body, { childList: true, subtree: true });
 
   applyPoolBoxStyleAndText();
 })();
+  (function autoRenameToDollarPapuan() {
+  function cleanStr(str) {
+    if (!str) return str;
+    return str
+      .replace(/\$?PAPUA\s*Points?/gi, "$PAPUAN")
+      .replace(/(\d[\d,\.]*\s*)\$PAPUA(?!N|\s*Token)/g, "$1$PAPUAN");
+  }
+
+  function sweepAll(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const updated = cleanStr(node.nodeValue);
+      if (updated !== node.nodeValue) {
+        node.nodeValue = updated;
+      }
+    }
+    if (root.querySelectorAll) {
+      root.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+        const ph = el.getAttribute("placeholder");
+        const updatedPh = cleanStr(ph);
+        if (updatedPh !== ph) el.setAttribute("placeholder", updatedPh);
+      });
+    }
+  }
+
+  sweepAll(document.body);
+  const obs = new MutationObserver(() => sweepAll(document.body));
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
   
 </script>
 </body>
