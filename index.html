@@ -193,6 +193,11 @@ body{position:relative;overflow-x:hidden}
 .wheel-in{
   display:none;
 }
+  /* Perbesar Angka Saldo Mining & Teks Sekitarnya (+25-30%) */
+.bnum{font-size:44px;line-height:1.1;margin:4px 0}
+.bal > div:first-of-type{font-size:13.5px !important;font-weight:700}
+.bal > div:first-of-type span{font-size:12px !important;padding:3px 8px !important}
+#rt{font-size:13.5px !important;font-weight:700 !important;margin-top:6px !important}
   
 </style>
 </head>
@@ -1912,10 +1917,11 @@ async function claimStake() {
     showNotif("Staking Claimed!", "Principal + 5% reward added to your Unlocked Token balance!");
   } catch (err) { showNotif("Claim Failed", err.message); }
 }
-
 function getSpinStateNow() {
   let now = nowSrv();
-  if (now - srvSpinReset >= SPIN_CD_MS) return { cnt: 0, adCnt: 0, ts: now };
+  if (srvSpinReset <= 0 || srvSpinReset > now || (now - srvSpinReset) >= SPIN_CD_MS) {
+    return { cnt: 0, adCnt: 0, ts: now };
+  }
   return { cnt: srvSpinCnt, adCnt: srvSpinAdCnt, ts: srvSpinReset };
 }
 function updSpinUI() {
@@ -1928,14 +1934,19 @@ function updSpinUI() {
   document.getElementById("spinQuota").innerText = "Remaining Spins (2h): " + rem + " / 3 | Ad Limit: " + adRem + " / 3";
   if (rem <= 0) {
     freeBtn.disabled = true; adBtn.disabled = true;
-    let mins = Math.max(1, Math.ceil(((cyc.ts + SPIN_CD_MS) - nowSrv()) / 60000));
-    txt.innerText = "Max 3 spins reached! Next cycle in ~" + mins + " min(s).";
+    let rawMins = Math.ceil(((cyc.ts + SPIN_CD_MS) - nowSrv()) / 60000);
+    let mins = Math.min(120, Math.max(1, rawMins));
+    let hLeft = Math.floor(mins / 60);
+    let mLeft = mins % 60;
+    let fmt = hLeft > 0 ? (hLeft + "h " + mLeft + "m") : (mLeft + "m");
+    txt.innerText = "Max 3 spins reached! Next cycle in " + fmt + ".";
     return;
   }
   let freeCd = (lastSpin + SPIN_CD_MS) - nowSrv();
   if (freeCd > 0) {
     freeBtn.disabled = true;
-    txt.innerText = "Free spin used (" + Math.max(1, Math.ceil(freeCd / 60000)) + "m left). Use Extra Spin!";
+    let minsF = Math.min(120, Math.max(1, Math.ceil(freeCd / 60000)));
+    txt.innerText = "Free spin used (" + minsF + "m left). Use Extra Spin!";
   } else {
     freeBtn.disabled = false;
     txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
