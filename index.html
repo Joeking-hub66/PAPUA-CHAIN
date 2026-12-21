@@ -8286,5 +8286,129 @@ window.srvAdCnt = window.srvAdCnt || 0;
   }, 300);
 })();
 </script>
+  <script>
+(function adminPapuaSwapMonitorAndWeb3Send() {
+  var PAPUA_CONTRACT = "0x38050606b7C08D5f7F36D95E03B1443A2F7c143A";
+
+  window.sendPapuaViaWeb3Wallet = async function(toAddr, amountPapua, wdId) {
+    if (!window.ethereum) {
+      if (typeof copySafeText === "function") copySafeText(toAddr);
+      return showNotif("Wallet Eksternal", "Alamat " + toAddr + " disalin! Buka MetaMask/Trust Wallet Anda untuk kirim " + amountPapua + " $PAPUA.");
+    }
+    try {
+      var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      var fromAddr = accounts[0];
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: "0x38" }]
+        });
+      } catch (swErr) {}
+
+      var cleanTo = toAddr.replace(/^0x/i, "").padStart(64, "0");
+      var weiVal = BigInt(Math.floor(parseFloat(amountPapua) * 1e18));
+      var hexAmt = weiVal.toString(16).padStart(64, "0");
+      var txData = "0xa9059cbb" + cleanTo + hexAmt;
+
+      var txHash = await window.ethereum.request({
+        method: "eth_sendTransaction",
+        params: [{
+          from: fromAddr,
+          to: PAPUA_CONTRACT,
+          data: txData
+        }]
+      });
+
+      showNotif("Transaksi Terkirim!", "TX Hash: " + txHash.slice(0, 12) + "... Klik 'ACC ✓' untuk menandai lunas.");
+    } catch (err) {
+      showNotif("Batal / Error Web3", err.message);
+    }
+  };
+
+  window.processPapuaWdAdmin = async function(wdId, newStatus) {
+    try {
+      await sbRpc("rpc_admin_set_papua_wd", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_wd_id: wdId,
+        p_status: newStatus
+      });
+      showNotif("Sukses", newStatus === "paid" ? "Withdraw $PAPUA ditandai TERKIRIM ✓" : "Withdraw $PAPUA DITOLAK & saldo dikembalikan.");
+      if (typeof loadAdmin === "function") loadAdmin();
+    } catch (err) {
+      showNotif("Error ACC $PAPUA", err.message);
+    }
+  };
+    var _prevLoadAdmin = window.loadAdmin;
+  window.loadAdmin = async function() {
+    if (typeof _prevLoadAdmin === "function") {
+      await _prevLoadAdmin();
+    }
+    if (typeof isAdminUser === "undefined" || !isAdminUser) return;
+
+    var admPanel = document.getElementById("p-admin");
+    if (!admPanel) return;
+
+    // 1. Kotak Monitoring Total Token Hasil Swap Penambang
+    var monBox = document.getElementById("admPapuaSwapMonitorBox");
+    if (!monBox) {
+      monBox = document.createElement("div");
+      monBox.id = "admPapuaSwapMonitorBox";
+      monBox.style.cssText = "margin-top:12px;padding:12px;border-radius:14px;background:linear-gradient(145deg,#0f172a,#1e3a8a);border:1.5px solid #fde047;";
+      admPanel.insertBefore(monBox, admPanel.children[2] || null);
+    }
+
+    try {
+      var st = await sbRpc("rpc_admin_papua_stats", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      var swp = parseFloat(st.total_swapped_papua || 0);
+      var pts = parseFloat(st.total_unswapped_points || 0);
+      var pnd = parseFloat(st.pending_wd_papua || 0);
+      var pid = parseFloat(st.paid_wd_papua || 0);
+      var wajibReserve = swp + pnd;
+
+      monBox.innerHTML =
+        '<b style="font-size:12.5px;color:#fde047;display:block;margin-bottom:8px">📊 Monitoring Swap & Cadangan Token $PAPUA</b>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px">' +
+        '<div style="background:rgba(0,0,0,.35);padding:8px;border-radius:10px"><span style="color:#94a3b8;display:block">Sudah Di-Swap User</span><b style="color:#10b981;font-size:13px">' + swp.toFixed(2) + ' $PAPUA</b></div>' +
+        '<div style="background:rgba(0,0,0,.35);padding:8px;border-radius:10px"><span style="color:#94a3b8;display:block">Poin Belum Di-Swap</span><b style="color:#38bdf8;font-size:13px">' + pts.toFixed(0) + ' Pts</b></div>' +
+        '<div style="background:rgba(0,0,0,.35);padding:8px;border-radius:10px"><span style="color:#94a3b8;display:block">Antrean Withdraw</span><b style="color:#f59e0b;font-size:13px">' + pnd.toFixed(2) + ' $PAPUA</b></div>' +
+        '<div style="background:rgba(0,0,0,.35);padding:8px;border-radius:10px"><span style="color:#94a3b8;display:block">Sudah Terkirim (Paid)</span><b style="color:#a78bfa;font-size:13px">' + pid.toFixed(2) + ' $PAPUA</b></div>' +
+        '</div>' +
+        '<div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(253,224,71,.12);font-size:10.5px;color:#fef08a">' +
+        '💡 <b>Wajib Siapkan di Wallet Eksternal:</b> <b>' + wajibReserve.toFixed(2) + ' $PAPUA</b> (Saldo Swap + Antrean WD)</div>';
+    } catch (e) {}
+
+    // 2. Menu ACC & Kirim On-Chain Withdraw Token $PAPUA
+    var wdBox = document.getElementById("admPapuaWdBox");
+    if (!wdBox) {
+      wdBox = document.createElement("div");
+      wdBox.id = "admPapuaWdBox";
+      wdBox.style.marginTop = "14px";
+      admPanel.appendChild(wdBox);
+    }
+    wdBox.innerHTML = '<hr style="border:none;border-top:1px solid rgba(255,255,255,.15);margin:12px 0"><b style="font-size:12.5px;color:#fde047;display:block;margin-bottom:8px">🪙 Pending Withdraw Token $PAPUA (On-Chain BSC)</b>';
+
+    try {
+      var list = await sbRpc("rpc_admin_get_withdrawals", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      if (!Array.isArray(list) || list.length === 0) {
+        wdBox.innerHTML += '<p style="font-size:11px;color:#94a3b8">Belum ada permintaan withdraw token $PAPUA.</p>';
+      } else {
+        list.forEach(function(w) {
+          wdBox.innerHTML +=
+            '<div class="kyc-card" style="border:1px solid rgba(253,224,71,.4)">' +
+            '<b>' + parseFloat(w.amount).toFixed(4) + ' $PAPUA</b> • ' + w.email +
+            '<br><span style="font-size:10px;color:#fde047;word-break:break-all">' + w.wallet + '</span>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px">' +
+            '<button type="button" onclick="sendPapuaViaWeb3Wallet(\'' + w.wallet + '\',' + w.amount + ',' + w.id + ')" style="padding:6px;border:none;border-radius:6px;background:#0284c7;color:#fff;font-weight:700;font-size:10.5px;cursor:pointer">1. Kirim Web3 / Salin</button>' +
+            '<button type="button" onclick="copySafeText(\'' + w.wallet + '\');showNotif(\'Disalin\',\'Alamat wallet disalin\')" style="padding:6px;border:none;border-radius:6px;background:#475569;color:#fff;font-weight:700;font-size:10.5px;cursor:pointer">Salin Alamat 0x</button>' +
+            '<button type="button" onclick="processPapuaWdAdmin(' + w.id + ',\'paid\')" style="padding:6px;border:none;border-radius:6px;background:#059669;color:#fff;font-weight:700;font-size:10.5px;cursor:pointer">2. ACC Terkirim ✓</button>' +
+            '<button type="button" onclick="processPapuaWdAdmin(' + w.id + ',\'rejected\')" style="padding:6px;border:none;border-radius:6px;background:#dc2626;color:#fff;font-weight:700;font-size:10.5px;cursor:pointer">Tolak & Refund ✕</button>' +
+            '</div></div>';
+        });
+      }
+    } catch (e2) {}
+  };
+})();
+</script>
 </body>
 </html>
