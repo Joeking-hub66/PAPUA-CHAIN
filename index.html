@@ -687,7 +687,12 @@ body{position:relative;overflow-x:hidden}
       <span>Total Mined Supply:</span><b id="admSupply" style="color:var(--green)">0.0000 $PAPUA</b>
     </div>
   </div>
-  <div id="admPapuaSwapMonitorBox"></div>
+    <div id="admPapuaSwapMonitorBox"></div>
+  <div class="abox" style="border-color:var(--gold)">
+    <b style="font-size:12.5px;color:var(--gold);display:block;margin-bottom:4px">Distribusi Hadiah Leaderboard Top 10</b>
+    <p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Kirim otomatis +25.000 $PAPUA Point ke 10 peringkat teratas (akun Admin dikecualikan).</p>
+    <button type="button" class="btn" id="btnRewardTop10" style="margin-top:0" onclick="adminRewardTop10()">Kirim +25.000 Point ke Top 10 Sekarang</button>
+  </div>
   <div class="w3-box">
     <b style="font-size:12.5px;color:var(--gold)">Send $PAPUA Token On-Chain (BSC Mainnet)</b>
     <p style="font-size:10.5px;color:var(--text-muted);margin:3px 0 6px">Send $PAPUA directly from Admin Web3 wallet to user BEP-20 address:</p>
@@ -2326,9 +2331,9 @@ async function subKyc() {
 async function loadRank() {
   let box = document.getElementById("rankList");
   try {
-    let miners = await sbFetch("miners?select=name,balance,stake_amt,token_bal,vested_bal&limit=100");
+    let miners = await sbFetch("miners?select=name,balance,stake_amt,token_bal,vested_bal,is_admin&or=(is_admin.is.null,is_admin.eq.false)&limit=100");
     if (Array.isArray(miners) && miners.length > 0) {
-      let ranked = miners.map(u => {
+      let ranked = miners.filter(u => !u.is_admin).map(u => {
         let pt = parseFloat(u.balance) || 0;
         let stk = (parseFloat(u.stake_amt) || 0) * 1000;
         let tok = ((parseFloat(u.token_bal) || 0) + (parseFloat(u.vested_bal) || 0)) * 1000;
@@ -2341,6 +2346,7 @@ async function loadRank() {
     }
   } catch (err) { box.innerHTML = `<p style="font-size:11px;color:var(--red)">Failed to load leaderboard.</p>`; }
 }
+
 async function loadOnChainFeed() {
   let feedBox = document.getElementById("onChainFeed");
   if (!feedBox || typeof ethers === "undefined") return;
@@ -2511,7 +2517,27 @@ async function adminCreditUsdtUser() {
     showNotif("USDT Credited", "+$" + amt.toFixed(4) + " added to " + targetEm);
   } catch (err) { showNotif("Error", err.message); }
   }
-                                        
+     async function adminRewardTop10() {
+  if (!isAdminUser) return;
+  let ok = confirm("Kirim hadiah +25.000 $PAPUA Point ke masing-masing 10 pemenang Top 10 sekarang?");
+  if (!ok) return;
+  let btn = document.getElementById("btnRewardTop10");
+  if (btn) { btn.disabled = true; btn.innerText = "Mengirim hadiah..."; }
+  try {
+    let res = await sbRpc("rpc_admin_reward_top10", {
+      p_admin_email: uEmail,
+      p_admin_password: uPassSaved,
+      p_reward: 25000
+    });
+    await loadAdmin();
+    await loadNetStats();
+    showNotif("Hadiah Top 10 Terkirim!", "Berhasil membagikan +25.000 $PAPUA Point kepada " + (res.rewarded_count || 10) + " pemenang Top 10!");
+  } catch (err) {
+    showNotif("Gagal", err.message);
+  }
+  if (btn) { btn.disabled = false; btn.innerText = "Kirim +25.000 Point ke Top 10 Sekarang"; }
+     }
+  
 async function loadAdmin() {
   if (!isAdminUser) return;
   try {
