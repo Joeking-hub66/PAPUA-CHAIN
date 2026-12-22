@@ -2935,5 +2935,691 @@ async function installPWA() {
   if (btn) btn.style.display = "none";
 }
 </script>  
+  <script>
+(function fixShareAndTelegramTasks() {
+  /* 1. Reset status tugas Telegram yang sempat macet gagal klaim sebelumnya */
+  if (typeof uEmail !== "undefined" && uEmail) {
+    ["p_tg_grp_", "p_tg_bot_"].forEach(prefix => {
+      const k = prefix + uEmail;
+      if (localStorage.getItem(k) === "1" && localStorage.getItem(k + "_ok") !== "1") {
+        localStorage.removeItem(k);
+      }
+    });
+  }
+
+  /* 2. Perbaiki tombol Share WhatsApp & Telegram agar pakai Share Sheet di dalam aplikasi */
+  window.shareRef = async function(platform) {
+    const link = document.getElementById("refIn")?.value || "";
+    const msg = "Join PAPUA-CHAIN Cloud Mining & earn $PAPUA Token on BNB Smart Chain: " + link;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "PAPUA-CHAIN Cloud Mining",
+          text: msg,
+          url: link
+        });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const waUrl = "https://api.whatsapp" + ".com/send?text=" + encodeURIComponent(msg);
+    const tgUrl = "https://t" + ".me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(msg);
+    if (typeof openDappBrowser === "function") {
+      openDappBrowser(platform === "wa" ? waUrl : tgUrl, platform === "wa" ? "Share to WhatsApp" : "Share to Telegram");
+    } else {
+      window.open(platform === "wa" ? waUrl : tgUrl, "_blank");
+    }
+  };
+
+  /* 3. Perbaiki Klaim Tugas Telegram (+25 $PAPUAN): Klaim ke server DULU baru buka Telegram */
+  window.claimTelegramPromoTask = async function(kind) {
+    if (typeof verifyRealAdNetwork === "function") {
+      const adAllowed = await verifyRealAdNetwork();
+      if (!adAllowed && typeof showAdBlockWarning === "function") return showAdBlockWarning();
+    }
+    const userKey = (typeof uEmail !== "undefined" && uEmail) ? uEmail : "default";
+    const key = (kind === "grp" ? "p_tg_grp_" : "p_tg_bot_") + userKey;
+    if (localStorage.getItem(key + "_ok") === "1") {
+      return showNotif("Already Claimed", "Bonus +25.0000 $PAPUAN untuk tugas ini sudah diklaim.");
+    }
+
+    const btnId = kind === "grp" ? "btnTgGrpTask" : "btnTgBotTask";
+    const btnEl = document.getElementById(btnId);
+    const origText = btnEl ? btnEl.innerText : "";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerText = "Claiming +25 $PAPUAN...";
+    }
+
+    try {
+      const user = await sbRpc("rpc_ad_task", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_reward: 25
+      });
+      localStorage.setItem(key, "1");
+      localStorage.setItem(key + "_ok", "1");
+      await loadUserData(user);
+      if (btnEl) {
+        btnEl.innerText = "Claimed +25 $PAPUAN ✓";
+        btnEl.disabled = true;
+      }
+      showNotif("Bonus Claimed!", "+25.0000 $PAPUAN berhasil ditambahkan! Membuka Telegram...");
+
+      const targetTg = kind === "grp"
+        ? ("https://t" + ".me/PAPUA_AIRDROP")
+        : ("https://t" + ".me/PapuaChain_Bot");
+      setTimeout(() => {
+        if (typeof openDappBrowser === "function") {
+          openDappBrowser(targetTg, kind === "grp" ? "Telegram @PAPUA_AIRDROP" : "Bot @PapuaChain_Bot");
+        } else {
+          window.open(targetTg, "_blank");
+        }
+      }, 900);
+    } catch (err) {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerText = origText;
+      }
+      showNotif("Claim Info", err.message || "Gagal mengklaim bonus, silakan coba lagi.");
+    }
+  };
+})();
+  </script>
+  <script>
+window.openTg = function(channel = "PAPUA_AIRDROP") {
+  const tgUrl = "https://t" + ".me/" + channel;
+  if (typeof openDappBrowser === "function") {
+    openDappBrowser(tgUrl, "Telegram @" + channel);
+  } else {
+    window.open(tgUrl, "_blank");
+  }
+};
+  </script>
+  <script>
+(function optimizeAdsForValidRevenue() {
+  /* 1. Perbaiki sandbox iframe banner Adsterra agar klik iklan bisa terbuka & terhitung */
+  const origMount = window.mountCleanAdIframe;
+  window.mountCleanAdIframe = function(containerEl, slotName) {
+    if (typeof origMount === "function") origMount(containerEl, slotName);
+    if (!containerEl) return;
+    const ifr = containerEl.querySelector("iframe");
+    if (ifr) {
+      ifr.setAttribute(
+        "sandbox",
+        "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+      );
+    }
+  };
+
+  /* 2. Perbaiki tampilan Sponsor 15 detik agar anti-blank & klik Direct Link valid */
+  window.renderSafeTaskAdFrame = function() {
+    const wrap = document.getElementById("inAppAdFrameWrap");
+    if (!wrap) return;
+    const targetUrl = window._curAdUrl || ADSTERRA_DIRECT_URL;
+    wrap.innerHTML = "";
+    wrap.style.position = "relative";
+
+    /* Lapisan panduan klik jika advertiser memblokir iframe (X-Frame-Options) */
+    const guideBox = document.createElement("div");
+    guideBox.style.cssText =
+      "position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;background:var(--bg-elevated);";
+    guideBox.innerHTML =
+      '<div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:6px">SPONSORED OFFER</div>' +
+      '<p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;line-height:1.45">Klik tombol di bawah untuk membuka halaman sponsor di browser internal agar verifikasi cepat selesai:</p>' +
+      '<button type="button" onclick="openDappBrowser(\'' + targetUrl + '\', \'Sponsor Partner\')" class="btn btn-green" style="width:auto;padding:9px 16px;font-size:12px;margin-top:0">Buka Halaman Sponsor ↗</button>';
+    wrap.appendChild(guideBox);
+
+    /* Iframe iklan utama di lapisan atas */
+    const directIfr = document.createElement("iframe");
+    directIfr.src = targetUrl;
+    directIfr.style.cssText = "position:relative;z-index:2;width:100%;height:100%;border:none;display:block;background:transparent;";
+    directIfr.setAttribute("allow", "autoplay; fullscreen");
+    directIfr.setAttribute(
+      "sandbox",
+      "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+    );
+    wrap.appendChild(directIfr);
+  };
+})();
+</script>
+  <script>
+(function lockAllLinksInsideApk() {
+  /* 1. Cegat semua panggilan window.open() global agar masuk ke DApp Browser internal */
+  const nativeWindowOpen = window.open;
+  window.open = function(url, target, features) {
+    const clean = String(url || "").trim();
+    if (!clean || clean === "about:blank") return null;
+    if (clean.startsWith("http://") || clean.startsWith("https://")) {
+      if (typeof openDappBrowser === "function") {
+        openDappBrowser(clean, "PAPUA-CHAIN Browser");
+        return null;
+      }
+    }
+    return nativeWindowOpen ? nativeWindowOpen.call(window, url, target, features) : null;
+  };
+
+  /* 2. Cegat semua klik tag <a href="..."> (termasuk BscScan, Telegram, Offerwall, dll) */
+  document.addEventListener("click", function(ev) {
+    const a = ev.target.closest("a[href]");
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    if (href.startsWith("http://") || href.startsWith("https://")) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (typeof openDappBrowser === "function") {
+        openDappBrowser(href, "PAPUA-CHAIN Browser");
+      }
+    }
+  }, true);
+
+  /* 3. Perbaiki tombol kanan atas DApp Browser agar me-refresh/buka di dalam frame sendiri, bukan Chrome luar */
+  const origOpenDapp = window.openDappBrowser;
+  if (typeof origOpenDapp === "function") {
+    window.openDappBrowser = function(initialUrl, titleLabel) {
+      origOpenDapp(initialUrl, titleLabel);
+      const mdl = document.getElementById("dappBrowserMdl");
+      if (mdl) {
+        const btns = mdl.querySelectorAll("button");
+        btns.forEach(b => {
+          if (b.innerText.includes("Chrome")) {
+            b.innerText = "Reload ↻";
+            b.onclick = function() {
+              const frm = document.getElementById("dappWebFrame");
+              if (frm) frm.src = frm.src;
+            };
+          }
+        });
+      }
+    };
+  }
+})();
+ </script>
+  <script>
+(function finalIntegrationSync() {
+  /* Otomatis tutup DApp Browser saat verifikasi sponsor 15 detik selesai agar popup hadiah langsung terlihat */
+  const origPlayAd = window.playAd10Sec;
+  if (typeof origPlayAd === "function") {
+    window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+      return origPlayAd(function() {
+        const dapp = document.getElementById("dappBrowserMdl");
+        if (dapp) dapp.remove();
+        if (typeof onFinishCallback === "function") onFinishCallback();
+      }, secTotal, customUrl);
+    };
+  }
+
+  /* Mencegah WebView APK keluar/blank saat kembali dari interaksi iklan atau tab luar */
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState === "visible") {
+      if (window.location.href.indexOf("http://error") === 0) {
+        window.location.replace(GITHUB_AD_HOST);
+      }
+      if (typeof upd === "function") upd();
+    }
+  });
+})();
+  </script>
+  <script>
+(function protectUserAndAdminFunds() {
+  /* 1. Konfirmasi Wajib Sebelum Kirim P2P (Cegah User Salah Kirim Saldo) */
+  const origSendP2P = window.sendP2P;
+  if (typeof origSendP2P === "function") {
+    window.sendP2P = async function() {
+      const toVal = (document.getElementById("sndTo")?.value || "").trim();
+      const amtVal = parseFloat(document.getElementById("sndAmt")?.value || "0");
+      const assetLbl = (_p2pAssetType === "token") ? "$PAPUA Token" : "$PAPUAN";
+      if (toVal && amtVal > 0) {
+        const ok = confirm(
+          "KONFIRMASI TRANSFER P2P:\n\n" +
+          "Jumlah: " + amtVal.toFixed(4) + " " + assetLbl + "\n" +
+          "Tujuan: " + toVal + "\n\n" +
+          "Transfer bersifat permanen dan tidak dapat dibatalkan. Lanjutkan?"
+        );
+        if (!ok) return;
+      }
+      return origSendP2P();
+    };
+  }
+
+  /* 2. Kunci Tombol Anti Double-Click (Cegah Transaksi Ganda saat Sinyal Lambat) */
+  function wrapSingleFlight(fnName, btnId) {
+    const origFn = window[fnName];
+    if (typeof origFn !== "function") return;
+    let busy = false;
+    window[fnName] = async function(...args) {
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById(btnId);
+      if (btn) btn.disabled = true;
+      try {
+        return await origFn.apply(this, args);
+      } finally {
+        busy = false;
+        if (btn) btn.disabled = false;
+      }
+    };
+  }
+  wrapSingleFlight("doSwapPoint", "bSwapPt");
+  wrapSingleFlight("claimVestedTokens", "bClaimVest");
+  wrapSingleFlight("doStake", "stkBtn");
+  wrapSingleFlight("claimStake", "unstkBtn");
+  wrapSingleFlight("subKyc", "kycBtn");
+  wrapSingleFlight("adminRewardTop10", "btnRewardTop10");
+
+  /* 3. Catat Timestamp Mulai Iklan untuk Validasi Durasi Nyata */
+  const origPlayAd2 = window.playAd10Sec;
+  if (typeof origPlayAd2 === "function") {
+    window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+      const startedAt = Date.now();
+      const minMs = Math.max(14000, (secTotal - 1) * 1000);
+      return origPlayAd2(function() {
+        if ((Date.now() - startedAt) < minMs) {
+          if (typeof showNotif === "function") {
+            showNotif("Verifikasi Gagal", "Durasi sponsor terlalu singkat. Jangan menutup atau mempercepat timer iklan.");
+          }
+          return;
+        }
+        if (typeof onFinishCallback === "function") onFinishCallback();
+      }, secTotal, customUrl);
+    };
+  }
+})();
+  </script>
+  <script>
+(function fixRemainingAssetDetails() {
+  /* 1. Pastikan Total Mined di Stat Strip memakai satuan $PAPUAN */
+  const origNetStats = window.loadNetStats;
+  if (typeof origNetStats === "function") {
+    window.loadNetStats = async function() {
+      await origNetStats();
+      const supEl = document.getElementById("netSupply");
+      if (supEl && supEl.innerText.endsWith(" $PAPUA")) {
+        supEl.innerText = supEl.innerText.replace(/ \$PAPUA$/, " $PAPUAN");
+      }
+    };
+  }
+
+  /* 2. Perjelas label aset di Judul Receive, Send, Menu Profil & Preview Swap */
+  function syncAssetTitles() {
+    const map = {
+      tRcvTitle: "Receive $PAPUAN & $PAPUA Token (P2P)",
+      tSndTitle: "Send $PAPUAN / $PAPUA Token (P2P)",
+      tProfSnd: "Send $PAPUAN / $PAPUA (P2P)",
+      tSwapTitle: "Swap $PAPUAN to $PAPUA Token",
+      bSwapPt: "Swap $PAPUAN to $PAPUA Token"
+    };
+    Object.keys(map).forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.innerText !== map[id]) el.innerText = map[id];
+    });
+    const swIn = document.getElementById("swPtIn");
+    if (swIn) swIn.placeholder = "Enter $PAPUAN Amount (Min 1000.0000)";
+  }
+
+  /* 3. Perjelas teks kalkulasi di halaman Swap */
+  window.calcSwapPt = function() {
+    const pts = parseFloat(document.getElementById("swPtIn")?.value) || 0;
+    const tot = pts / 1000;
+    const prevEl = document.getElementById("swPreview");
+    if (prevEl) {
+      prevEl.innerText =
+        "You will receive: " + tot.toFixed(4) + " $PAPUA Token (" +
+        (tot * 0.3).toFixed(4) + " Liquid + " + (tot * 0.7).toFixed(4) + " Vesting)";
+    }
+  };
+
+  syncAssetTitles();
+  if (typeof window.setLang === "function") {
+    const prevSetLang = window.setLang;
+    window.setLang = function(l) {
+      prevSetLang(l);
+      syncAssetTitles();
+    };
+  }
+})();
+  </script>
+  <script>
+(function finalAssetLossShield() {
+  /* 1. Cegah User Menimpa Wallet Lama yang Sudah Terdaftar di Akun */
+  const origCreateW3 = window.createWeb3Wallet;
+  if (typeof origCreateW3 === "function") {
+    window.createWeb3Wallet = async function() {
+      if (typeof myWl === "string" && myWl.startsWith("0x") && myWl.length >= 40) {
+        const warnOk = confirm(
+          "PERINGATAN KEAMANAN ASET!\n\n" +
+          "Akun Anda sudah memiliki alamat wallet terdaftar:\n" + myWl + "\n\n" +
+          "Jika Anda membuat wallet baru tanpa menyimpan 12 kata pemulihan wallet lama, seluruh aset di wallet lama akan HILANG PERMANEN.\n\n" +
+          "Tekan OK hanya jika Anda yakin ingin membuat wallet baru, atau BATAL untuk menggunakan 'Import 12 Words'."
+        );
+        if (!warnOk) return;
+      }
+      return origCreateW3();
+    };
+  }
+
+  /* 2. Kunci Tombol Pembayaran On-Chain (VIP Pass & Admin Send) Anti Transaksi Ganda */
+  let onChainBusy = false;
+  const origBuyVip = window.buyVipOnChain;
+  if (typeof origBuyVip === "function") {
+    window.buyVipOnChain = async function(tier, currency, amount) {
+      if (onChainBusy) return;
+      onChainBusy = true;
+      const btns = document.querySelectorAll("#vipBuyMdl button");
+      btns.forEach(b => b.disabled = true);
+      try {
+        return await origBuyVip(tier, currency, amount);
+      } finally {
+        onChainBusy = false;
+        btns.forEach(b => b.disabled = false);
+      }
+    };
+  }
+
+  const origAdmSend = window.adminSendOnChain;
+  if (typeof origAdmSend === "function") {
+    window.adminSendOnChain = async function() {
+      if (onChainBusy) return;
+      const toAddr = (document.getElementById("admTxTo")?.value || "").trim();
+      const amtStr = (document.getElementById("admTxAmt")?.value || "").trim();
+      if (!confirm("Kirim " + amtStr + " $PAPUA On-Chain BSC ke:\n" + toAddr + "\n\nTransaksi blockchain tidak dapat dibatalkan. Lanjutkan?")) return;
+      onChainBusy = true;
+      const btn = document.getElementById("admSendOnChainBtn");
+      if (btn) btn.disabled = true;
+      try {
+        return await origAdmSend();
+      } finally {
+        onChainBusy = false;
+        if (btn) btn.disabled = false;
+      }
+    };
+  }
+})();
+ </script>
+  <script>
+(function updateVestingTo5050() {
+  /* 1. Perbarui kalkulator preview di halaman Swap menjadi 50% Liquid + 50% Vesting */
+  window.calcSwapPt = function() {
+    const pts = parseFloat(document.getElementById("swPtIn")?.value) || 0;
+    const tot = pts / 1000;
+    const liq = tot * 0.5;
+    const vst = tot - liq;
+    const prevEl = document.getElementById("swPreview");
+    if (prevEl) {
+      prevEl.innerText =
+        "You will receive: " + tot.toFixed(4) + " $PAPUA Token (" +
+        liq.toFixed(4) + " Liquid 50% + " + vst.toFixed(4) + " Vesting 50%)";
+    }
+  };
+
+  /* 2. Perbarui teks label statis 30/70 menjadi 50/50 di Swap, Rules & Whitepaper */
+  function sync5050Labels() {
+    const map = {
+      tSwUnlTk: "Unlocked $PAPUA Token (50%):",
+      tSwVestTk: "Vesting Locked (50% • 30 Days):",
+      tSwRateNote: "Rate: 1,000 $PAPUAN = 1 $PAPUA Token (50% Liquid, 50% Vesting)",
+      tWdWeb3Desc: "Withdraw unlocked swap tokens (50%) to your bound BSC BEP-20 wallet:"
+    };
+    Object.keys(map).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = map[id];
+    });
+    document.querySelectorAll("#ruleBoxSwap, #wpContentBox").forEach(box => {
+      if (box && box.innerHTML) {
+        box.innerHTML = box.innerHTML
+          .replace(/30\/70/g, "50/50")
+          .replace(/30%/g, "50%")
+          .replace(/70%/g, "50%");
+      }
+    });
+    if (typeof window.calcSwapPt === "function") window.calcSwapPt();
+  }
+
+  sync5050Labels();
+  if (typeof window.setLang === "function") {
+    const origSetLang = window.setLang;
+    window.setLang = function(l) {
+      origSetLang(l);
+      sync5050Labels();
+    };
+  }
+  if (typeof window.switchWpTab === "function") {
+    const origWpTab = window.switchWpTab;
+    window.switchWpTab = function(idx) {
+      origWpTab(idx);
+      sync5050Labels();
+    };
+  }
+})();
+  </script>
+  <script>
+(function injectAdminVestingControl() {
+  /* 1. Perbarui label Vesting di halaman Swap agar seragam dengan TGE Roadmap */
+  const vestLbl = document.getElementById("tSwVestTk");
+  if (vestLbl) vestLbl.innerText = "Vesting Locked (50% • Unlocks at TGE):";
+
+  /* 2. Render kotak tombol kontrol Vesting & TGE di dalam Panel Admin */
+  async function renderAdminVestingBox() {
+    const admPnl = document.getElementById("p-admin");
+    const top10Btn = document.getElementById("btnRewardTop10");
+    if (!admPnl || !top10Btn) return;
+
+    let box = document.getElementById("admVestingControlBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "admVestingControlBox";
+      box.className = "abox";
+      box.style.borderColor = "var(--green)";
+      top10Btn.parentElement.insertAdjacentElement("afterend", box);
+    }
+
+    let isUnlocked = false;
+    try {
+      const cfg = await sbFetch("app_config?id=eq.1&select=vesting_unlocked,tge_open");
+      if (Array.isArray(cfg) && cfg.length > 0) {
+        isUnlocked = Boolean(cfg[0].vesting_unlocked);
+      }
+    } catch (e) {}
+
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<b style="font-size:12.5px;color:var(--green)">Kontrol Vesting 50% & TGE Roadmap</b>' +
+        '<span class="mbadge ' + (isUnlocked ? 'on' : '') + '">' + (isUnlocked ? 'UNLOCKED ✓' : 'LOCKED') + '</span>' +
+      '</div>' +
+      '<p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">' +
+        'Status saat ini: <b>' + (isUnlocked ? 'TERBUKA (User bisa klaim 50% Vesting & TGE)' : 'TERKUNCI (Menunggu jadwal TGE resmi)') + '</b>' +
+      '</p>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+        '<button type="button" class="btn btn-green" style="margin-top:0;padding:8px;font-size:11px" onclick="adminSetVestingState(true)">Unlock Vesting (50%)</button>' +
+        '<button type="button" class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11px;color:var(--red)" onclick="adminSetVestingState(false)">Lock Vesting</button>' +
+      '</div>';
+  }
+
+  /* 3. Eksekusi tombol Unlock / Lock oleh Admin */
+  window.adminSetVestingState = async function(shouldUnlock) {
+    if (!isAdminUser) return;
+    const msg = shouldUnlock
+      ? "BUKA KUNCI VESTING (50%) & TGE sekarang untuk seluruh user PAPUA-CHAIN?"
+      : "KUNCI KEMBALI Vesting (50%) & TGE?";
+    if (!confirm(msg)) return;
+    try {
+      await sbRpc("rpc_admin_toggle_vesting", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_unlock: shouldUnlock
+      });
+      await renderAdminVestingBox();
+      showNotif(
+        shouldUnlock ? "Vesting & TGE Unlocked!" : "Vesting & TGE Locked",
+        shouldUnlock
+          ? "Seluruh user sekarang dapat mengklaim saldo Vesting 50% mereka secara otomatis!"
+          : "Klaim Vesting 50% telah dikunci kembali."
+      );
+    } catch (err) {
+      showNotif("Admin Error", err.message);
+    }
+  };
+
+  /* Muat kotak kontrol setiap kali Admin membuka Panel Admin */
+  const origLoadAdmin = window.loadAdmin;
+  if (typeof origLoadAdmin === "function") {
+    window.loadAdmin = async function() {
+      await origLoadAdmin();
+      await renderAdminVestingBox();
+    };
+  }
+})();
+  </script>
+  <script>
+(function syncLiveTgeWithdrawState() {
+  let _liveTgeOpen = false;
+
+  /* 1. Cek status tge_open dari Supabase dan perbarui tampilan tombol Withdraw */
+  async function refreshTgeStatusFromDb() {
+    try {
+      const cfg = await sbFetch("app_config?id=eq.1&select=tge_open,vesting_unlocked");
+      if (Array.isArray(cfg) && cfg.length > 0) {
+        _liveTgeOpen = Boolean(cfg[0].tge_open);
+      }
+    } catch (e) {}
+
+    const wdBtn = document.getElementById("bWdTok");
+    if (wdBtn) {
+      if (_liveTgeOpen) {
+        wdBtn.innerText = "Withdraw to Web3 Wallet (BSC)";
+        wdBtn.className = "btn btn-green";
+        wdBtn.style.color = "#0B0E11";
+      } else {
+        wdBtn.innerText = "Withdraw to Web3 (Opens at TGE)";
+        wdBtn.className = "btn btn-sec";
+        wdBtn.style.color = "var(--text-muted)";
+      }
+    }
+  }
+
+  /* 2. Ganti fungsi doWithdrawToken agar memakai status _liveTgeOpen dari server */
+  window.doWithdrawToken = async function() {
+    await refreshTgeStatusFromDb();
+    if (!_liveTgeOpen) {
+      return showNotif(
+        "Waiting for TGE",
+        "External withdrawals unlock when official TGE opens. Stake your tokens (+5% / 7 days) while waiting!"
+      );
+    }
+    if (kycStatus !== "approved") {
+      return showNotif("KYC Required", "Your account must be KYC Approved first.");
+    }
+    const amt = parseFloat(document.getElementById("wdTokIn")?.value);
+    if (isNaN(amt) || amt < 1 || amt > tokBal) {
+      return showNotif("Invalid Amount", "Check your Unlocked $PAPUA Token balance (Min 1.0000).");
+    }
+    if (!confirm("Withdraw " + amt.toFixed(4) + " $PAPUA Token ke wallet BSC Anda:\n" + myWl + "\n\nLanjutkan?")) {
+      return;
+    }
+    playAd10Sec(async () => {
+      try {
+        const user = await sbRpc("rpc_withdraw_token", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_amount: amt,
+          p_wallet: myWl
+        });
+        document.getElementById("wdTokIn").value = "";
+        await loadUserData(user);
+        showNotif("Withdrawal Submitted!", "Permintaan withdraw " + amt.toFixed(4) + " $PAPUA Token masuk antrean BSC Mainnet.");
+      } catch (err) {
+        showNotif("Failed", err.message);
+      }
+    }, 30, MONETAG_URL);
+  };
+
+  /* 3. Perbarui otomatis saat user masuk, membuka tab Swap, atau Admin mengubah status TGE */
+  const origSw = window.sw;
+  if (typeof origSw === "function") {
+    window.sw = function(id, el) {
+      origSw(id, el);
+      if (id === "swap") refreshTgeStatusFromDb();
+    };
+  }
+
+  const origAdminSet = window.adminSetVestingState;
+  if (typeof origAdminSet === "function") {
+    window.adminSetVestingState = async function(shouldUnlock) {
+      await origAdminSet(shouldUnlock);
+      await refreshTgeStatusFromDb();
+    };
+  }
+
+  refreshTgeStatusFromDb();
+})();
+  </script>
+  <script>
+(function syncVestingTgeTextsEverywhere() {
+  function applyVestingTgeTexts() {
+    const isId = (typeof curLang !== "undefined" && curLang === "id");
+
+    /* 1. Perbarui label di halaman Swap */
+    const vestLbl = document.getElementById("tSwVestTk");
+    if (vestLbl) {
+      vestLbl.innerText = isId
+        ? "Vesting Terkunci (50% • Cair saat TGE):"
+        : "Vesting Locked (50% • Unlocks at TGE):";
+    }
+
+    const rateNote = document.getElementById("tSwRateNote");
+    if (rateNote) {
+      rateNote.innerText = isId
+        ? "Kurs: 1.000 $PAPUAN = 1 $PAPUA Token (50% Cair, 50% Vesting hingga TGE)"
+        : "Rate: 1,000 $PAPUAN = 1 $PAPUA Token (50% Liquid, 50% Vesting until TGE)";
+    }
+
+    /* 2. Perbarui teks di kotak Peraturan Swap & isi Whitepaper */
+    const targets = [
+      document.getElementById("ruleBoxSwap"),
+      document.getElementById("wpContentBox")
+    ];
+    targets.forEach(box => {
+      if (!box || !box.innerHTML) return;
+      box.innerHTML = box.innerHTML
+        .replace(/30\/70/g, "50/50")
+        .replace(/30%/g, "50%")
+        .replace(/70%/g, "50%")
+        .replace(/vests over 30 days/gi, "unlocks at official TGE")
+        .replace(/30-Day Vesting/gi, "Unlocks at TGE")
+        .replace(/masuk vesting 30 hari/gi, "terkunci vesting hingga jadwal TGE resmi")
+        .replace(/Vesting 30 Hari/gi, "Vesting hingga TGE");
+    });
+  }
+
+  /* Jalankan saat pertama kali dimuat, saat ganti bahasa, dan saat tab Whitepaper dibuka */
+  applyVestingTgeTexts();
+
+  if (typeof window.setLang === "function") {
+    const origSetLang = window.setLang;
+    window.setLang = function(l) {
+      origSetLang(l);
+      applyVestingTgeTexts();
+    };
+  }
+
+  if (typeof window.switchWpTab === "function") {
+    const origWpTab = window.switchWpTab;
+    window.switchWpTab = function(idx) {
+      origWpTab(idx);
+      applyVestingTgeTexts();
+    };
+  }
+
+  if (typeof window.openWhitepaperModal === "function") {
+    const origOpenWp = window.openWhitepaperModal;
+    window.openWhitepaperModal = function(tabIdx) {
+      origOpenWp(tabIdx);
+      applyVestingTgeTexts();
+    };
+  }
+})();
+  </script>
+  
 </body>
 </html>
