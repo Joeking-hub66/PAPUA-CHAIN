@@ -5023,6 +5023,82 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   };
 })();
     </script>
+    <script>
+(function fixOnePiecePosterZoomClick() {
+  window.openFullOnePiecePoster = function(imgSrc) {
+    const finalSrc = imgSrc || "onepiece-banner.png";
+    let modal = document.getElementById("onePieceFullPosterModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "onePieceFullPosterModal";
+      modal.style.cssText =
+        "position:fixed;inset:0;z-index:2147483647;background:rgba(11,14,17,0.94);" +
+        "display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px);";
+      modal.addEventListener("click", function(e) {
+        if (e.target === modal) modal.style.display = "none";
+      });
+
+      modal.innerHTML =
+        '<div style="position:relative;width:100%;max-width:390px;background:#161A1E;border:1.5px solid var(--gold);border-radius:16px;padding:12px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.9)">' +
+          '<button type="button" id="closeOnePieceModalBtn" ' +
+            'style="position:absolute;top:-12px;right:-12px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;border:2px solid #0B0E11;font-weight:900;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2">✕</button>' +
+          '<img id="onePieceFullImgEl" src="' + finalSrc + '" alt="ONE PIECE $1PC Poster" style="width:100%;max-height:68vh;object-fit:contain;border-radius:10px;border:1px solid rgba(240,185,11,.45)">' +
+          '<div style="margin-top:10px">' +
+            '<div style="font-size:13.5px;font-weight:800;color:var(--gold)">ONE PIECE: Pirates of the Blockchain ($1PC)</div>' +
+            '<div style="font-size:11px;color:var(--text-muted);margin-top:3px">Pra-Rilis Airdrop • Tukar <b>1 $BERRY = 0.5 $1PC</b> otomatis saat APK rilis!</div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">' +
+            '<button type="button" id="claimFromOnePieceModalBtn" ' +
+              'style="background:var(--green);color:#0B0E11;border:none;border-radius:8px;padding:10px;font-size:11.5px;font-weight:800;cursor:pointer">🎁 Klaim +50 $BERRY</button>' +
+            '<button type="button" id="closeOnePieceModalBtn2" ' +
+              'style="background:var(--bg-elevated);color:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:11.5px;font-weight:700;cursor:pointer">Tutup</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+
+      document.getElementById("closeOnePieceModalBtn").onclick = () => { modal.style.display = "none"; };
+      document.getElementById("closeOnePieceModalBtn2").onclick = () => { modal.style.display = "none"; };
+      document.getElementById("claimFromOnePieceModalBtn").onclick = () => {
+        modal.style.display = "none";
+        if (typeof window.claimPreReleaseBerry === "function") window.claimPreReleaseBerry();
+      };
+    }
+
+    const imgEl = document.getElementById("onePieceFullImgEl");
+    if (imgEl) imgEl.src = finalSrc;
+    modal.style.display = "flex";
+  };
+
+  /* Tangkap klik langsung di seluruh dokumen (capture phase) untuk gambar poster One Piece */
+  document.addEventListener("click", function(e) {
+    const img = e.target && e.target.closest ? e.target.closest("img") : null;
+    if (!img) return;
+    if (img.closest("#onePieceFullPosterModal")) return;
+
+    const srcAttr = (img.getAttribute("src") || "").toLowerCase();
+    const altAttr = (img.getAttribute("alt") || "").toLowerCase();
+    if (srcAttr.includes("onepiece") || altAttr.includes("one piece") || altAttr.includes("1pc")) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.openFullOnePiecePoster(img.src || img.getAttribute("src"));
+    }
+  }, true);
+
+  /* Tambahkan ikon kaca pembesar kecil di sudut gambar poster agar user tahu bisa diklik */
+  function markOnePieceZoomable() {
+    document.querySelectorAll("img").forEach(img => {
+      if (img.closest("#onePieceFullPosterModal")) return;
+      const srcAttr = (img.getAttribute("src") || "").toLowerCase();
+      if (srcAttr.includes("onepiece")) {
+        img.style.cursor = "zoom-in";
+        img.style.pointerEvents = "auto";
+      }
+    });
+  }
+  markOnePieceZoomable();
+  new MutationObserver(markOnePieceZoomable).observe(document.body, { childList: true, subtree: true });
+})();
+    </script>
   
 </body>
 </html>
