@@ -5383,6 +5383,94 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(ensureProfitWidgetsVisible, 15000);
 })();
     </script>
+    <script>
+(function replacePlayAdWithRockSolidPlayer() {
+  const MONETAG_URLS = [
+    "https://uplcm" + ".com/4/12540508",
+    "https://uplcm" + ".com/4/12545112",
+    "https://uplcm" + ".com/4/12545114",
+    "https://uplcm" + ".com/4/12526575"
+  ];
+  let _rot = Math.floor(Math.random() * MONETAG_URLS.length);
+  function nextMonetag() {
+    const u = MONETAG_URLS[_rot % MONETAG_URLS.length];
+    _rot++;
+    return u;
+  }
+
+  let _adRunning = false;
+
+  /* Timpa total playAd10Sec agar tidak memicu error "Durasi sponsor terlalu singkat" palsu */
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (_adRunning) return;
+
+    /* 1. Cek Anti-AdBlock di awal */
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const ok = await window.verifyRealAdNetwork();
+      if (!ok) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    _adRunning = true;
+    const duration = Math.max(10, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : nextMonetag();
+
+    /* 2. Buat overlay layar iklan internal yang rapi & anti-error */
+    let overlay = document.getElementById("rockSolidSponsorOverlay");
+    if (overlay) overlay.remove();
+
+    overlay = document.createElement("div");
+    overlay.id = "rockSolidSponsorOverlay";
+    overlay.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;display:flex;flex-direction:column;";
+
+    overlay.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161A1E;border-bottom:1px solid #2B3139;flex-shrink:0">' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+          '<span style="width:10px;height:10px;border-radius:50%;background:#0ECB81;display:inline-block"></span>' +
+          '<b style="font-size:12px;color:#F0B90B">SPONSORED AD</b>' +
+        '</div>' +
+        '<div id="rsAdTimerPill" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800">' +
+          'Tunggu ' + duration + 'd...' +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:6px 12px;background:#11151C;font-size:10.5px;color:#848E9C;text-align:center;border-bottom:1px solid #1E2329">' +
+        'Tonton iklan sponsor hingga hitung mundur selesai untuk klaim reward otomatis.' +
+      '</div>' +
+      '<iframe id="rsAdIframe" src="' + adUrl + '" style="flex:1;width:100%;border:none;background:#fff" allow="autoplay; fullscreen"></iframe>';
+
+    document.body.appendChild(overlay);
+
+    /* 3. Hitung mundur per detik berbasis interval yang pasti selesai */
+    let rem = duration;
+    const timerPill = document.getElementById("rsAdTimerPill");
+
+    const iv = setInterval(async () => {
+      rem--;
+      if (rem > 0) {
+        if (timerPill) timerPill.innerText = "Tunggu " + rem + "d...";
+      } else {
+        clearInterval(iv);
+        if (timerPill) {
+          timerPill.style.background = "#0ECB81";
+          timerPill.style.color = "#0B0E11";
+          timerPill.style.borderColor = "#0ECB81";
+          timerPill.innerText = "✓ Selesai!";
+        }
+        setTimeout(async () => {
+          overlay.remove();
+          _adRunning = false;
+          if (typeof onFinishCallback === "function") {
+            await onFinishCallback();
+          }
+        }, 400);
+      }
+    }, 1000);
+  };
+})();
+    </script>
   
 </body>
 </html>
