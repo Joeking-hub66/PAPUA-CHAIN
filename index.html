@@ -4887,6 +4887,62 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
       </script>
+    <script>
+(function syncTeamShareButtonsWithOnePiecePromo() {
+  function getPersonalRefUrl() {
+    const myCode = localStorage.getItem("p_rc") || "";
+    const inVal = document.getElementById("refIn")?.value || "";
+    if (inVal && inVal.includes("?ref=")) return inVal;
+    const base = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/?ref=";
+    return base + encodeURIComponent(myCode || "PAPUA-MINER");
+  }
+
+  /* 1. Perbarui deskripsi bonus di tab TEAM agar sesuai aturan terbaru */
+  const teamDescEl = document.getElementById("tTeamDesc");
+  if (teamDescEl) {
+    teamDescEl.innerText =
+      "Undang teman: dapatkan +150 $BERRY (≈ 75 $1PC), +100 $PAPUAN & +10% kecepatan mining per teman aktif yang lolos verifikasi 60 detik!";
+  }
+
+  /* 2. Hubungkan tombol Share WhatsApp & Share Telegram di tab TEAM */
+  window.shareRef = async function(platform) {
+    const personalLink = getPersonalRefUrl();
+    const myCode = localStorage.getItem("p_rc") || "";
+    const promoMsg =
+      "🏴‍☠️ PRA-RILIS AIRDROP ONE PIECE ($1PC) & PAPUA-CHAIN!\n\n" +
+      "Klaim gratis 200 $BERRY (= 100 $1PC) + 250 $PAPUAN sekarang sebelum listing!\n" +
+      "Kode Undangan: " + myCode + "\n" +
+      "Daftar & klaim hadiahmu lewat tautan resmi saya:\n" + personalLink;
+
+    /* Otomatis salin teks & link ke clipboard HP pengundang */
+    if (typeof copySafeText === "function") {
+      copySafeText(promoMsg);
+    }
+
+    if (platform === "wa") {
+      const waUrl = "https://api.whatsapp" + ".com/send?text=" + encodeURIComponent(promoMsg);
+      window.location.href = waUrl;
+      return;
+    }
+
+    if (platform === "tg") {
+      const tgShareUrl = "tg://msg_url?url=" + encodeURIComponent(personalLink) + "&text=" + encodeURIComponent(promoMsg);
+      window.location.href = tgShareUrl;
+      return;
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "ONE PIECE ($1PC) & PAPUA-CHAIN Airdrop",
+          text: promoMsg,
+          url: personalLink
+        });
+      } catch (e) {}
+    }
+  };
+})();
+    </script>
   
 </body>
 </html>
