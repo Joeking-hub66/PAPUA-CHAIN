@@ -4595,6 +4595,298 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
   </script>
+    <script>
+(function viralSocialShareAnd60sNewUserReward() {
+  /* === 1. UBAH TOMBOL TG DI KARTU ONE PIECE MENJADI SHARE SOSMED (+150 $BERRY) === */
+  function upgradeOnePieceCardToSocialShare() {
+    document.querySelectorAll("#adContainer button, .ad-slot .ad-inner button").forEach(btn => {
+      if (btn.innerText.includes("TG")) {
+        btn.innerText = "📢 Share (+150 $BERRY)";
+        btn.style.background = "var(--gold)";
+        btn.style.color = "#0B0E11";
+        btn.style.border = "none";
+        btn.onclick = function() {
+          shareOnePieceToSocialMedia();
+        };
+      }
+    });
+  }
+
+  /* Fungsi Share Viral ke WhatsApp, Facebook, X, & Sosmed Lainnya */
+  window.shareOnePieceToSocialMedia = async function() {
+    const refLink = document.getElementById("refIn")?.value || ("https://joeking-hub66" + ".github.io/PAPUA-CHAIN/");
+    const promoText =
+      "🏴‍☠️ PRA-RILIS AIRDROP ONE PIECE ($1PC) & PAPUA-CHAIN!\n\n" +
+      "Klaim gratis 200 $BERRY (= 100 $1PC) + 250 $PAPUAN sekarang sebelum listing!\n" +
+      "Daftar & klaim hadiahmu di sini:\n" + refLink;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "ONE PIECE ($1PC) & PAPUA-CHAIN Airdrop",
+          text: promoText,
+          url: refLink
+        });
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    } else if (typeof copySafeText === "function") {
+      copySafeText(promoText);
+      showNotif("Teks Promosi Disalin!", "Teks & tautan referral Anda sudah disalin. Silakan tempel dan bagikan ke grup WhatsApp, Facebook, atau X!");
+    }
+  };
+
+  /* === 2. KOTAK WELCOME BONUS PENGGUNA BARU (WAJIB IKLAN MONETAG 60 DETIK) === */
+  function renderNewUser60sMissionBox(userObj) {
+    const homePnl = document.getElementById("p-airdrop");
+    if (!homePnl) return;
+
+    let box = document.getElementById("newUser60sWelcomeBox");
+    const alreadyClaimed = userObj && Boolean(userObj.welcome_claimed);
+    const localDone = uEmail && localStorage.getItem("p_newuser_60s_ok_" + uEmail.toLowerCase()) === "1";
+
+    if (alreadyClaimed || localDone) {
+      if (box) box.remove();
+      return;
+    }
+
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "newUser60sWelcomeBox";
+      box.className = "abox";
+      box.style.cssText =
+        "border:1.5px solid var(--green);background:linear-gradient(145deg,rgba(14,203,129,.12),rgba(22,26,30,.95));margin-bottom:12px;";
+      homePnl.insertAdjacentElement("afterbegin", box);
+    }
+
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+        '<b style="font-size:12.5px;color:var(--green)">🎁 Misi Pengguna Baru (1x Klaim)</b>' +
+        '<span class="mbadge on">IKLAN 60 DETIK</span>' +
+      '</div>' +
+      '<p style="font-size:11px;color:var(--text-main);line-height:1.45;margin-bottom:8px">' +
+        'Selamat bergabung! Tonton sponsor selama <b>60 detik</b> untuk membuka paket hadiah awal:<br>' +
+        '<b style="color:var(--gold)">+200.00 $BERRY (≈ 100 $1PC)</b> + <b style="color:var(--green)">+250.00 $PAPUAN</b>!' +
+      '</p>' +
+      '<button type="button" id="btnClaimNewUser60s" onclick="claimNewUser60sReward()" class="btn btn-green" style="margin-top:0;font-size:12px">' +
+        '🎬 Tonton Iklan 60s & Klaim Hadiah' +
+      '</button>';
+  }
+
+  /* Eksekusi Klaim Pengguna Baru (Wajib Iklan 60 Detik + Anti-AdBlock) */
+  window.claimNewUser60sReward = async function() {
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const allowed = await window.verifyRealAdNetwork();
+      if (!allowed) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    const on60sComplete = async () => {
+      try {
+        const updatedUser = await sbRpc("rpc_claim_new_user_pack", {
+          p_email: uEmail,
+          p_password: uPassSaved
+        });
+        if (uEmail) {
+          localStorage.setItem("p_newuser_60s_ok_" + uEmail.toLowerCase(), "1");
+        }
+        await loadUserData(updatedUser);
+        const box = document.getElementById("newUser60sWelcomeBox");
+        if (box) box.remove();
+        showNotif(
+          "Paket Pengguna Baru Berhasil!",
+          "Selamat! Anda menerima:\n• +200.00 $BERRY (Setara 100 $1PC)\n• +250.00 $PAPUAN\n\nBagikan tautan referral Anda untuk bonus lebih besar!"
+        );
+      } catch (err) {
+        showNotif("Info Klaim", err.message || "Gagal mengklaim hadiah pengguna baru.");
+      }
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) {
+      return on60sComplete();
+    }
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(on60sComplete, 60);
+    }
+  };
+
+  /* Jalankan otomatis saat render banner & saat data user dimuat */
+  upgradeOnePieceCardToSocialShare();
+  const prevMount = window.mountCleanAdIframe;
+  if (typeof prevMount === "function") {
+    window.mountCleanAdIframe = function(el) {
+      prevMount(el);
+      upgradeOnePieceCardToSocialShare();
+    };
+  }
+
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await prevLoadUser(u);
+      upgradeOnePieceCardToSocialShare();
+      renderNewUser60sMissionBox(u);
+    };
+  }
+})();
+    </script>
+    <script>
+(function viralReferralAutoCopyAndVerifiedReward() {
+  /* Ambil tautan referral resmi milik akun yang sedang login */
+  function getMyPersonalRefLink() {
+    const myCode = localStorage.getItem("p_rc") || "";
+    const inVal = document.getElementById("refIn")?.value || "";
+    if (inVal && inVal.includes("?ref=")) return inVal;
+    const base = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/?ref=";
+    return base + encodeURIComponent(myCode || "PAPUA-MINER");
+  }
+
+  /* === 1. TOMBOL SHARE SOSMED (AUTO-COPY LINK PRIBADI + SHARE SHEET) === */
+  function upgradeOnePieceCardToSocialShare() {
+    document.querySelectorAll("#adContainer button, .ad-slot .ad-inner button").forEach(btn => {
+      if (btn.innerText.includes("TG") || btn.innerText.includes("Share")) {
+        btn.innerText = "📢 Share (+150 $BERRY)";
+        btn.style.background = "var(--gold)";
+        btn.style.color = "#0B0E11";
+        btn.style.border = "none";
+        btn.onclick = function() {
+          shareOnePieceToSocialMedia();
+        };
+      }
+    });
+  }
+
+  window.shareOnePieceToSocialMedia = async function() {
+    const personalLink = getMyPersonalRefLink();
+    const myCode = localStorage.getItem("p_rc") || "";
+    const promoText =
+      "🏴‍☠️ PRA-RILIS AIRDROP ONE PIECE ($1PC) & PAPUA-CHAIN!\n\n" +
+      "Klaim gratis 200 $BERRY (= 100 $1PC) + 250 $PAPUAN sekarang sebelum listing!\n" +
+      "Kode Undangan: " + myCode + "\n" +
+      "Daftar & klaim hadiahmu lewat tautan resmi saya:\n" + personalLink;
+
+    /* Otomatis salin tautan & teks promosi ke clipboard HP user */
+    if (typeof copySafeText === "function") {
+      copySafeText(promoText);
+    }
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "ONE PIECE ($1PC) & PAPUA-CHAIN Airdrop",
+          text: promoText,
+          url: personalLink
+        });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+
+    showNotif(
+      "Link Referral Otomatis Tersalin!",
+      "Tautan undangan pribadi Anda (" + personalLink + ") sudah otomatis disalin.\n\n" +
+      "Tempel & bagikan ke WhatsApp, Facebook, atau X! Anda otomatis mendapat +150 $BERRY & +100 $PAPUAN setiap teman baru selesai verifikasi 60 detik."
+    );
+  };
+
+  /* === 2. KOTAK VERIFIKASI PENGGUNA BARU (IKLAN 60 DETIK -> CAIRKAN BONUS PENGUNDANG) === */
+  function renderNewUser60sMissionBox(userObj) {
+    const homePnl = document.getElementById("p-airdrop");
+    if (!homePnl) return;
+
+    let box = document.getElementById("newUser60sWelcomeBox");
+    const alreadyClaimed = userObj && Boolean(userObj.welcome_claimed);
+    const localDone = uEmail && localStorage.getItem("p_newuser_60s_ok_" + uEmail.toLowerCase()) === "1";
+
+    if (alreadyClaimed || localDone) {
+      if (box) box.remove();
+      return;
+    }
+
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "newUser60sWelcomeBox";
+      box.className = "abox";
+      box.style.cssText =
+        "border:1.5px solid var(--green);background:linear-gradient(145deg,rgba(14,203,129,.12),rgba(22,26,30,.95));margin-bottom:12px;";
+      homePnl.insertAdjacentElement("afterbegin", box);
+    }
+
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+        '<b style="font-size:12.5px;color:var(--green)">🎁 Verifikasi Pengguna Baru (1x Klaim)</b>' +
+        '<span class="mbadge on">IKLAN 60 DETIK</span>' +
+      '</div>' +
+      '<p style="font-size:11px;color:var(--text-main);line-height:1.45;margin-bottom:8px">' +
+        'Selesaikan verifikasi sponsor <b>60 detik</b> untuk mengaktifkan akun & mengklaim:<br>' +
+        '<b style="color:var(--gold)">+200.00 $BERRY (≈ 100 $1PC)</b> + <b style="color:var(--green)">+250.00 $PAPUAN</b>!' +
+      '</p>' +
+      '<button type="button" id="btnClaimNewUser60s" onclick="claimNewUser60sReward()" class="btn btn-green" style="margin-top:0;font-size:12px">' +
+        '🎬 Verifikasi Iklan 60s & Klaim Hadiah' +
+      '</button>';
+  }
+
+  window.claimNewUser60sReward = async function() {
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const allowed = await window.verifyRealAdNetwork();
+      if (!allowed) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    const on60sComplete = async () => {
+      try {
+        const updatedUser = await sbRpc("rpc_claim_new_user_pack", {
+          p_email: uEmail,
+          p_password: uPassSaved
+        });
+        if (uEmail) {
+          localStorage.setItem("p_newuser_60s_ok_" + uEmail.toLowerCase(), "1");
+        }
+        await loadUserData(updatedUser);
+        const box = document.getElementById("newUser60sWelcomeBox");
+        if (box) box.remove();
+        showNotif(
+          "Akun Terverifikasi & Hadiah Cair!",
+          "Selamat! Anda menerima:\n• +200.00 $BERRY (Setara 100 $1PC)\n• +250.00 $PAPUAN\n\nInsentif pengundang Anda juga telah dikirim otomatis!"
+        );
+      } catch (err) {
+        showNotif("Info Verifikasi", err.message || "Gagal memproses klaim.");
+      }
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) {
+      return on60sComplete();
+    }
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(on60sComplete, 60);
+    }
+  };
+
+  /* Sinkronisasi otomatis saat render & login */
+  upgradeOnePieceCardToSocialShare();
+  const prevMount = window.mountCleanAdIframe;
+  if (typeof prevMount === "function") {
+    window.mountCleanAdIframe = function(el) {
+      prevMount(el);
+      upgradeOnePieceCardToSocialShare();
+    };
+  }
+
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await prevLoadUser(u);
+      upgradeOnePieceCardToSocialShare();
+      renderNewUser60sMissionBox(u);
+    };
+  }
+})();
+      </script>
   
 </body>
 </html>
