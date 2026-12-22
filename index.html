@@ -4153,6 +4153,448 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
     </script>
+    <script>
+(function finalUnifiedMonetagAndOnePieceConfig() {
+  /* === 1. DAFTAR LENGKAP 4 DIRECT LINK MONETAG (ROTASI OTOMATIS) === */
+  const MONETAG_LINKS = [
+    "https://uplcm" + ".com/4/12540508",
+    "https://uplcm" + ".com/4/12545112",
+    "https://uplcm" + ".com/4/12545114",
+    "https://uplcm" + ".com/4/12526575"
+  ];
+  let _mIdx = Math.floor(Math.random() * MONETAG_LINKS.length);
+  function getNextMonetagUrl() {
+    const url = MONETAG_LINKS[_mIdx % MONETAG_LINKS.length];
+    _mIdx++;
+    return url;
+  }
+
+  /* === 2. ANTI-ADBLOCK & PRIVATE DNS SHIELD (KHUSUS FITUR BERIKLAN) === */
+  window.verifyRealAdNetwork = async function() {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return true;
+    const bait = document.createElement("div");
+    bait.className = "adsbox ad-banner ad-placement pub_300x250";
+    bait.style.cssText = "width:1px;height:1px;position:absolute;left:-9999px;top:-9999px;";
+    document.body.appendChild(bait);
+    await new Promise(r => setTimeout(r, 120));
+    const domBlocked = (
+      bait.offsetParent === null ||
+      bait.offsetHeight === 0 ||
+      window.getComputedStyle(bait).display === "none"
+    );
+    bait.remove();
+    if (domBlocked) return false;
+
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4000);
+      await fetch(MONETAG_LINKS[0] + "?ping=" + Date.now(), {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  };
+
+  /* Paksa semua pemutar iklan memakai 4 link Monetag & cek AdBlock awal-akhir */
+  const basePlayAd = window.playAd10Sec;
+  if (typeof basePlayAd === "function") {
+    window.playAd10Sec = async function(onFinishCallback, secTotal = 15) {
+      const allowedStart = await window.verifyRealAdNetwork();
+      if (!allowedStart) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+      return basePlayAd(async function() {
+        const allowedEnd = await window.verifyRealAdNetwork();
+        if (!allowedEnd) {
+          if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+          return;
+        }
+        if (typeof onFinishCallback === "function") {
+          await onFinishCallback();
+        }
+      }, secTotal, getNextMonetagUrl());
+    };
+  }
+
+  window.openInAppSponsorModal = function() {
+    if (typeof openDappBrowser === "function") {
+      openDappBrowser(getNextMonetagUrl(), "Sponsor Verification");
+    }
+  };
+    /* === 3. PROMO PRA-RILIS ONE PIECE ($BERRY -> $1PC) + SINKRON SUPABASE === */
+  const ONE_PIECE_IMG = "onepiece-banner.png";
+  const ONE_PIECE_TG = "https://t" + ".me/ONE_PIECE_AIRDROP";
+  const BERRY_COOLDOWN_MS = 21600000; // 6 Jam
+
+  function getBerryKey() {
+    const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : "guest";
+    return "p_1pc_berry_bal_" + em;
+  }
+  function getBerryTsKey() {
+    const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : "guest";
+    return "p_1pc_berry_ts_" + em;
+  }
+  function getBerryBal() {
+    return parseFloat(localStorage.getItem(getBerryKey())) || 0;
+  }
+
+  function renderOnePieceAirdropCard(containerEl) {
+    if (!containerEl) return;
+    if (containerEl.parentElement) {
+      containerEl.parentElement.style.display = "flex";
+      const lbl = containerEl.parentElement.querySelector(".ad-lbl");
+      if (lbl) lbl.innerText = "PRE-RELEASE AIRDROP • ONE PIECE ($1PC)";
+    }
+
+    const berryBal = getBerryBal();
+    const est1pc = berryBal * 0.5;
+    const lastTs = parseInt(localStorage.getItem(getBerryTsKey())) || 0;
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const diff = (lastTs + BERRY_COOLDOWN_MS) - now;
+    const isReady = diff <= 0;
+
+    let cdText = "READY CLAIM (+50 $BERRY)";
+    if (!isReady) {
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      cdText = "NEXT CLAIM IN " + h + "H " + m + "M";
+    }
+
+    const boundWl = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x"))
+      ? (myWl.slice(0, 6) + "..." + myWl.slice(-4))
+      : "Auto-Sync Email/0x";
+
+    containerEl.onclick = null;
+    containerEl.style.cssText =
+      "width:100%;max-width:350px;height:auto;display:block;overflow:hidden;border-radius:12px;" +
+      "background:linear-gradient(145deg,#0f172a 0%,#161A1E 100%);border:1px solid rgba(240,185,11,.55);padding:10px;text-align:left;";
+
+    containerEl.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+        '<img src="' + ONE_PIECE_IMG + '" alt="ONE PIECE $1PC" style="width:68px;height:86px;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold);flex-shrink:0" onerror="this.style.display=\'none\'">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">' +
+            '<span style="background:var(--gold);color:#0B0E11;font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:4px">PRA-RILIS AIRDROP</span>' +
+            '<span style="color:var(--green);font-size:10px;font-weight:800">1 $BERRY = 0.5 $1PC</span>' +
+          '</div>' +
+          '<div style="font-size:12.5px;font-weight:800;color:#fff;line-height:1.25">ONE PIECE: Pirates of the Blockchain</div>' +
+          '<div style="font-size:10px;color:var(--text-muted);margin-top:3px;line-height:1.35">' +
+            'Kumpulkan <b>$BERRY</b> fase awal! Otomatis masuk ke dompet <b>$1PC</b> saat aplikasi rilis.' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="background:rgba(11,14,17,.75);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<span style="font-size:10px;color:var(--text-muted);font-weight:600">Saldo $BERRY (Fase Airdrop):</span>' +
+          '<span style="font-size:9.5px;color:var(--gold);font-weight:700">Wallet: ' + boundWl + '</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:3px">' +
+          '<b style="font-size:16px;color:var(--gold)">' + berryBal.toFixed(2) + ' $BERRY</b>' +
+          '<span style="font-size:11px;color:var(--green);font-weight:700">≈ ' + est1pc.toFixed(2) + ' $1PC</span>' +
+        '</div>' +
+        '<div style="font-size:9px;color:var(--text-muted);margin-top:2px">' +
+          '🔒 Locked Airdrop • Otomatis masuk wallet saat APK ONE PIECE ($1PC) rilis' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr auto;gap:6px">' +
+        '<button type="button" onclick="claimPreReleaseBerry()" style="background:' + (isReady ? 'var(--green)' : 'var(--bg-elevated)') + ';color:' + (isReady ? '#0B0E11' : 'var(--text-muted)') + ';border:' + (isReady ? 'none' : '1px solid var(--border)') + ';border-radius:8px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer">' +
+          (isReady ? '🎁 Klaim +50 $BERRY (Iklan 20s)' : '⏳ ' + cdText) +
+        '</button>' +
+        '<button type="button" onclick="openDappBrowser(\'' + ONE_PIECE_TG + '\', \'Telegram @ONE_PIECE_AIRDROP\')" style="background:var(--bg-elevated);color:var(--gold);border:1px solid rgba(240,185,11,.45);border-radius:8px;padding:8px 10px;font-size:10.5px;font-weight:700;cursor:pointer">' +
+          'TG ↗' +
+        '</button>' +
+      '</div>';
+  }
+
+  window.claimPreReleaseBerry = async function() {
+    const allowed = await window.verifyRealAdNetwork();
+    if (!allowed) {
+      if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+      return;
+    }
+    const rewardAction = async () => {
+      try {
+        const updatedUser = await sbRpc("rpc_claim_berry", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_reward: 50
+        });
+        const emKey = (uEmail || "guest").toLowerCase();
+        localStorage.setItem("p_1pc_berry_bal_" + emKey, parseFloat(updatedUser.berry_bal || 0).toFixed(4));
+        localStorage.setItem("p_1pc_berry_ts_" + emKey, String(updatedUser.last_berry_claim || Date.now()));
+        await loadUserData(updatedUser);
+        const balNow = parseFloat(updatedUser.berry_bal || 0);
+        showNotif(
+          "Airdrop $BERRY Tersimpan!",
+          "+50.00 $BERRY masuk ke akun server Anda!\n\nTotal: " +
+          balNow.toFixed(2) + " $BERRY (≈ " + (balNow * 0.5).toFixed(2) + " $1PC saat rilis)."
+        );
+      } catch (err) {
+        showNotif("Info Airdrop $BERRY", err.message || "Gagal memproses klaim.");
+      }
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return rewardAction();
+    window.playAd10Sec(rewardAction, 20);
+  };
+
+  function refreshAllOnePieceCards() {
+    renderOnePieceAirdropCard(document.getElementById("adContainer"));
+    document.querySelectorAll(".ad-slot .ad-inner").forEach(el => renderOnePieceAirdropCard(el));
+  }
+  window.mountCleanAdIframe = function(containerEl) {
+    renderOnePieceAirdropCard(containerEl);
+  };
+    /* === 4. FITUR BEBAS IKLAN & BEBAS ADBLOCK === */
+  /* A. Daily Check-in (+15 $PAPUAN) */
+  window.claim = async function() {
+    if ((nowSrv() - lt) < 86400000) return;
+    const btn = document.getElementById("cBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const user = await sbRpc("rpc_claim_checkin", { p_email: uEmail, p_password: uPassSaved });
+      await loadUserData(user);
+      showNotif("Check-in Success!", "Day #" + st + " completed! +15.0000 $PAPUAN added.");
+    } catch (err) {
+      if (btn) btn.disabled = false;
+      showNotif("Check-in Info", err.message);
+    }
+  };
+
+  /* B. Lucky Spin (Free Spin Bebas, Extra Spin Wajib Iklan) */
+  window.doSpin = async function(isAdSpin) {
+    if (isSpinning) return;
+    const cyc = getSpinStateNow();
+    if (cyc.cnt >= 4 || (isAdSpin && cyc.adCnt >= 3)) return updSpinUI();
+    if (!isAdSpin && nowSrv() < (lastSpin + SPIN_CD_MS)) return updSpinUI();
+
+    const runWheel = async () => {
+      try {
+        isSpinning = true;
+        document.getElementById("spinFreeBtn").disabled = true;
+        document.getElementById("spinAdBtn").disabled = true;
+        const res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
+        const targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+        wheelDeg += 1800 + ((targetAngle - (wheelDeg % 360) + 360) % 360);
+        document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+        setTimeout(async () => {
+          isSpinning = false;
+          await loadUserData(res.user);
+          showNotif("Lucky Spin Winner!", "You won +" + parseFloat(res.won).toFixed(4) + " $PAPUAN!");
+        }, 3100);
+      } catch (err) {
+        isSpinning = false;
+        updSpinUI();
+        showNotif("Spin Info", err.message);
+      }
+    };
+
+    if (isAdSpin) {
+      window.playAd10Sec(runWheel, 15);
+    } else {
+      runWheel();
+    }
+  };
+
+  /* C. Swap & Klaim Vesting */
+  window.doSwapPoint = async function() {
+    const pts = parseFloat(document.getElementById("swPtIn")?.value);
+    if (isNaN(pts) || pts < 1000) return showNotif("Minimum 1,000 $PAPUAN", "Masukkan minimal 1,000 $PAPUAN.");
+    const btn = document.getElementById("bSwapPt");
+    if (btn) btn.disabled = true;
+    try {
+      const user = await sbRpc("rpc_swap_point", { p_email: uEmail, p_password: uPassSaved, p_points: pts });
+      document.getElementById("swPtIn").value = "";
+      if (typeof calcSwapPt === "function") calcSwapPt();
+      await loadUserData(user);
+      showNotif("Swap Complete!", "Converted " + pts.toFixed(4) + " $PAPUAN to $PAPUA!");
+    } catch (err) {
+      showNotif("Swap Failed", err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.claimVestedTokens = async function() {
+    if (vestBal <= 0) return showNotif("No Vested $PAPUA", "Belum ada saldo vesting $PAPUA.");
+    const btn = document.getElementById("bClaimVest");
+    if (btn) btn.disabled = true;
+    try {
+      const user = await sbRpc("rpc_claim_vesting", { p_email: uEmail, p_password: uPassSaved });
+      await loadUserData(user);
+      showNotif("Vesting Claimed!", "Unlocked $PAPUA moved to your available balance!");
+    } catch (err) {
+      showNotif("Vesting Info", err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  /* D. Staking (Lock & Claim +5%) */
+  window.doStake = async function() {
+    const amt = parseFloat(document.getElementById("stkIn")?.value);
+    if (isNaN(amt) || amt < 1) return showNotif("Minimum 1 $PAPUA", "Masukkan minimal 1.0000 $PAPUA.");
+    const btn = document.getElementById("stkBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const user = await sbRpc("rpc_stake", { p_email: uEmail, p_password: uPassSaved, p_amount: amt });
+      document.getElementById("stkIn").value = "";
+      await loadUserData(user);
+      showNotif("Staking Active!", "Staked " + amt.toFixed(4) + " $PAPUA for 7 days (+5% reward)!");
+    } catch (err) {
+      showNotif("Staking Failed", err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.claimStake = async function() {
+    const btn = document.getElementById("unstkBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const user = await sbRpc("rpc_claim_stake", { p_email: uEmail, p_password: uPassSaved });
+      await loadUserData(user);
+      showNotif("Staking Claimed!", "Principal + 5% reward added to your Unlocked $PAPUA balance!");
+    } catch (err) {
+      showNotif("Claim Failed", err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+    /* E. Kirim P2P ($PAPUAN / $PAPUA) -> Bebas Iklan & AdBlock */
+  window.sendP2P = async function() {
+    const rawTo = (document.getElementById("sndTo")?.value || "").trim();
+    const amt = parseFloat(document.getElementById("sndAmt")?.value || "0");
+    const btn = document.getElementById("sndBtn");
+    const isTok = (_p2pAssetType === "token");
+
+    if (isTok && (!rawTo.toLowerCase().startsWith("0x") || rawTo.length !== 42)) {
+      return showNotif("Invalid 0x Address", "Target must be a valid 42-char 0x... PAPUA-CHAIN wallet.");
+    }
+    if (!isTok && !rawTo.toUpperCase().startsWith("PE-ID-")) {
+      return showNotif("Invalid Receive ID", "Target must start with PE-ID-");
+    }
+    if (isNaN(amt) || amt <= 0) return showNotif("Invalid Amount", "Enter amount greater than 0.");
+
+    const ok = confirm(
+      "KONFIRMASI TRANSFER P2P:\n\n" +
+      "Jumlah: " + amt.toFixed(4) + (isTok ? " $PAPUA" : " $PAPUAN") + "\n" +
+      "Tujuan: " + rawTo + "\n\n" +
+      "Transfer bersifat permanen. Lanjutkan?"
+    );
+    if (!ok) return;
+
+    if (btn) btn.disabled = true;
+    try {
+      const user = isTok
+        ? await sbRpc("rpc_send_p2p_token_0x", { p_email: uEmail, p_password: uPassSaved, p_to_wallet: rawTo, p_amount: amt })
+        : await sbRpc("rpc_send_p2p", { p_email: uEmail, p_password: uPassSaved, p_to_id: rawTo.toUpperCase(), p_amount: amt });
+      await loadUserData(user);
+      if (typeof setupDualAddressUI === "function") setupDualAddressUI();
+      if (typeof loadTxHistory === "function") loadTxHistory();
+      document.getElementById("sndTo").value = "";
+      document.getElementById("sndAmt").value = "";
+      showNotif("Transfer Complete!", "Successfully sent " + amt.toFixed(4) + (isTok ? " $PAPUA!" : " $PAPUAN!"));
+    } catch (err) {
+      showNotif("Transfer Failed", err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  /* === 5. KLAIM & WITHDRAW $USDT SERTA TUGAS TELEGRAM -> WAJIB IKLAN MONETAG === */
+  const origWdUsdt = window.requestUsdtWd;
+  if (typeof origWdUsdt === "function") {
+    window.requestUsdtWd = async function() {
+      if (!myWl || !myWl.startsWith("0x")) return showNotif("Web3 Wallet Required", "Buat Web3 Wallet (0x...) terlebih dahulu.");
+      if (uUsdtBal < 1.0) return showNotif("Minimum $1.00 USDT", "Saldo USDT saat ini: $" + uUsdtBal.toFixed(4) + " USDT.");
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origWdUsdt();
+      window.playAd10Sec(async () => { await origWdUsdt(); }, 20);
+    };
+  }
+
+  const origTgTask = window.claimTelegramPromoTask;
+  if (typeof origTgTask === "function") {
+    window.claimTelegramPromoTask = async function(kind) {
+      const userKey = (typeof uEmail !== "undefined" && uEmail) ? uEmail : "default";
+      const key = (kind === "grp" ? "p_tg_grp_" : "p_tg_bot_") + userKey;
+      if (localStorage.getItem(key + "_ok") === "1") return origTgTask(kind);
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origTgTask(kind);
+      window.playAd10Sec(async () => { await origTgTask(kind); }, 15);
+    };
+  }
+
+  /* === 6. MONITORING $BERRY DI PANEL ADMIN & SINKRON SAAT LOGIN === */
+  async function renderAdminBerryBox() {
+    const admPnl = document.getElementById("p-admin");
+    const swapMonBox = document.getElementById("admPapuaSwapMonitorBox");
+    if (!admPnl || !swapMonBox) return;
+
+    let box = document.getElementById("admOnePieceBerryMonitorBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "admOnePieceBerryMonitorBox";
+      box.className = "abox";
+      box.style.borderColor = "var(--green)";
+      swapMonBox.insertAdjacentElement("afterend", box);
+    }
+
+    try {
+      const all = await sbRpc("rpc_admin_get_data", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      if (Array.isArray(all)) {
+        const totalBerry = all.reduce((sum, u) => sum + (parseFloat(u.berry_bal) || 0), 0);
+        const total1pc = totalBerry * 0.5;
+        const holdersCount = all.filter(u => (parseFloat(u.berry_bal) || 0) > 0).length;
+
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+            '<b style="font-size:12.5px;color:var(--green)">Monitoring Pra-Rilis ONE PIECE ($BERRY → $1PC)</b>' +
+            '<span class="mbadge on">' + holdersCount + ' Holders</span>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">' +
+            '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+              '<span style="color:var(--text-muted);display:block">Total $BERRY User</span>' +
+              '<b style="color:var(--gold);font-size:13px">' + totalBerry.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $BERRY</b>' +
+            '</div>' +
+            '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+              '<span style="color:var(--text-muted);display:block">Estimasi Alokasi $1PC</span>' +
+              '<b style="color:var(--green);font-size:13px">' + total1pc.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $1PC</b>' +
+            '</div>' +
+          '</div>';
+      }
+    } catch (err) {}
+  }
+
+  refreshAllOnePieceCards();
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      if (u && u.email) {
+        const emKey = u.email.toLowerCase();
+        if (u.berry_bal !== undefined) localStorage.setItem("p_1pc_berry_bal_" + emKey, parseFloat(u.berry_bal || 0).toFixed(4));
+        if (u.last_berry_claim !== undefined) localStorage.setItem("p_1pc_berry_ts_" + emKey, String(u.last_berry_claim || 0));
+      }
+      await prevLoadUser(u);
+      refreshAllOnePieceCards();
+    };
+  }
+
+  const origLoadAdmin = window.loadAdmin;
+  if (typeof origLoadAdmin === "function") {
+    window.loadAdmin = async function() {
+      await origLoadAdmin();
+      await renderAdminBerryBox();
+    };
+  }
+})();
+  </script>
   
 </body>
 </html>
