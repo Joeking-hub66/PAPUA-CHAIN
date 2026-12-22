@@ -2911,5 +2911,23 @@ if (newsBoxEl) {
   }
 })();
 </script>
+  <script>
+let _pwaPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  _pwaPrompt = e;
+  const btn = document.getElementById("instBtn");
+  if (btn) btn.style.display = "block";
+});
+async function installPWA() {
+  if (!_pwaPrompt) return;
+  _pwaPrompt.prompt();
+  await _pwaPrompt.userChoice;
+  _pwaPrompt = null;
+  const btn = document.getElementById("instBtn");
+  if (btn) btn.style.display = "none";
+}
+  </script>
+  
 </body>
 </html>
