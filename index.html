@@ -3078,6 +3078,70 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+  /* === TATA LETAK HEADER PRESISI: FOTO SEJAJAR KOIN, WALLET DI ATAS MAINNET, KACA PEMBESAR DI BAWAH === */
+window.addEventListener("DOMContentLoaded", () => {
+  /* 1. Bersihkan tombol kaca pembesar lama jika ada */
+  let oldSearch = document.getElementById("btnHeaderDappSearch");
+  if (oldSearch) oldSearch.remove();
+
+  /* 2. Sejajarkan Foto Profil & Nama Akun rata atas dengan Koin PAPUA */
+  let hdrEl = document.querySelector(".top .hdr");
+  if (hdrEl) hdrEl.style.alignItems = "flex-start";
+
+  let avaInput = document.getElementById("avaFileIn");
+  if (avaInput) {
+    let avaBox = avaInput.parentElement;
+    let leftGroup = avaBox.parentElement;
+    if (leftGroup) {
+      leftGroup.style.alignItems = "flex-start";
+      leftGroup.style.paddingTop = "2px";
+    }
+    avaBox.style.marginTop = "0";
+  }
+
+  /* 3. Susun Kolom Kanan: WalletConnect (Atas) -> Mainnet (Tengah) -> Kaca Pembesar (Bawah) */
+  let topPill = document.getElementById("topWalletPill");
+  if (!topPill) return;
+  let rightCol = topPill.parentElement;
+  rightCol.style.display = "flex";
+  rightCol.style.flexDirection = "column";
+  rightCol.style.alignItems = "flex-end";
+  rightCol.style.gap = "5px";
+  rightCol.style.flexShrink = "0";
+
+  /* Pastikan pil wallet selalu terlihat (menampilkan alamat jika terhubung, atau tombol WalletConnect jika belum) */
+  topPill.style.display = "inline-flex";
+  topPill.style.alignItems = "center";
+  topPill.style.gap = "4px";
+  if (!myWl || !myWl.startsWith("0x")) {
+    topPill.innerHTML =
+      '<svg style="width:12px;height:12px;stroke:currentColor;stroke-width:2.2;fill:none" viewBox="0 0 24 24">' +
+        '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>' +
+        '<path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>' +
+      '</svg><span>WalletConnect</span>';
+  }
+
+  /* Buat Tombol Kaca Pembesar tepat di bawah kotak Mainnet BSC BEP-20 */
+  let searchBtn = document.createElement("button");
+  searchBtn.id = "btnHeaderDappSearch";
+  searchBtn.type = "button";
+  searchBtn.title = "Explore Web3 DApps";
+  searchBtn.style.cssText =
+    "width:36px;height:36px;border-radius:10px;background:var(--bg-elevated);" +
+    "border:1px solid rgba(240,185,11,.45);color:var(--gold);display:flex;" +
+    "align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;";
+  searchBtn.innerHTML =
+    '<svg class="svg-sm" viewBox="0 0 24 24">' +
+      '<circle cx="11" cy="11" r="8"></circle>' +
+      '<line x1="21" y1="21" x2="16.65" y2="16.65"></line>' +
+    '</svg>';
+
+  searchBtn.onclick = function() {
+    openDappBrowser("https://flap" + ".sh/bnb/" + PAPUA_CA, "Web3 DApp Explorer");
+  };
+
+  rightCol.appendChild(searchBtn);
+});
   
 </script>
 <script type="module">
