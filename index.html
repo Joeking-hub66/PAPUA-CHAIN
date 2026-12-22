@@ -6350,6 +6350,88 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(injectAllHomeWidgets, 3000);
 })();
     </script>
+    <script>
+(function forceShowWidgetsBelowIconGrid() {
+  function mountWidgets() {
+    const home = document.getElementById("p-airdrop");
+    if (!home) return;
+
+    /* Cari grid 8 ikon di halaman utama berdasarkan teks "Offerwall" atau "Community" */
+    const allDivs = Array.from(home.querySelectorAll("div"));
+    const gridContainer = allDivs.find(el => 
+      el.children.length === 8 || 
+      (el.innerText.includes("Offerwall") && el.innerText.includes("Community") && el.children.length >= 2)
+    );
+
+    /* Fallback: jika grid tidak ketemu, cari kotak Daily Check-in */
+    const checkinBox = allDivs.find(el => el.innerText.includes("Daily Check-in") && el.classList.contains("abox"));
+    const targetInsert = gridContainer || checkinBox;
+    if (!targetInsert) return;
+
+    /* 1. Kotak Speed Booster & Mystery Box */
+    let boostWrap = document.getElementById("profitBoosterWidgetsWrap");
+    if (!boostWrap) {
+      boostWrap = document.createElement("div");
+      boostWrap.id = "profitBoosterWidgetsWrap";
+      boostWrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;width:100%;";
+      
+      if (gridContainer) {
+        gridContainer.insertAdjacentElement("afterend", boostWrap);
+      } else {
+        checkinBox.insertAdjacentElement("beforebegin", boostWrap);
+      }
+    }
+
+    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
+    boostWrap.innerHTML =
+      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.55);border-radius:12px;padding:10px;text-align:left;box-sizing:border-box">' +
+        '<div style="font-size:11px;font-weight:800;color:#F0B90B">⚡ SPEED BOOSTER</div>' +
+        '<div style="font-size:9.5px;color:#848E9C;margin-top:2px;line-height:1.3">Kecepatan mining <b>+50%</b> selama 2 jam!</div>' +
+        '<button type="button" onclick="if(typeof triggerActivateSpeedBoost===\'function\') triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">⚡ +50% Speed (2 Jam)</button>' +
+      '</div>' +
+      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.55);border-radius:12px;padding:10px;text-align:left;box-sizing:border-box">' +
+        '<div style="font-size:11px;font-weight:800;color:#0ECB81">🎁 MYSTERY BOX</div>' +
+        '<div style="font-size:9.5px;color:#848E9C;margin-top:2px;line-height:1.3">Hadiah acak s/d <b>100 $PAPUAN</b> (30m)!</div>' +
+        '<button type="button" onclick="if(typeof triggerOpenMysteryBox===\'function\') triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">🎁 Buka Peti (' + mboxCnt + '/5)</button>' +
+      '</div>';
+
+    /* 2. Kotak Papua Game Center (33 Mini-Games) */
+    let gameBox = document.getElementById("papuaGameCenterCard");
+    if (!gameBox) {
+      gameBox = document.createElement("div");
+      gameBox.id = "papuaGameCenterCard";
+      gameBox.className = "abox";
+      gameBox.style.cssText =
+        "border:1.5px solid rgba(240,185,11,.55);background:linear-gradient(145deg,#161A1E,#1c1910);margin:10px 0;text-align:left;padding:12px;border-radius:12px;box-sizing:border-box;";
+      boostWrap.insertAdjacentElement("afterend", gameBox);
+    }
+
+    gameBox.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:16px">🎮</span><b style="font-size:12.5px;color:#F0B90B">PAPUA GAME CENTER (33 GAMES)</b></div>' +
+        '<span class="mbadge on">10 Tiket/Hari</span>' +
+      '</div>' +
+      '<p style="font-size:10.5px;color:#848E9C;line-height:1.4;margin-bottom:8px">' +
+        'Mainkan <b>33 mini-game</b> seru langsung di dalam aplikasi & raih hadiah hingga <b style="color:#0ECB81">+100 $PAPUAN</b> per ronde!' +
+      '</p>' +
+      '<button type="button" onclick="if(typeof openPapuaGameLobby===\'function\'){openPapuaGameLobby();}else if(typeof openPapua33GamesLobby===\'function\'){openPapua33GamesLobby();}else{alert(\'Lobi 33 game sedang dimuat...\');}" class="btn btn-gold" style="margin-top:0;font-size:11.5px;width:100%">' +
+        '🕹️ Pilih & Mainkan 33 Mini-Game' +
+      '</button>';
+
+    /* 3. Perbaiki tulisan Total $PAPUAN Mined agar kembali menjadi $PAPUAN */
+    const totMinedEl = document.getElementById("totMined");
+    if (totMinedEl && totMinedEl.innerText.includes("$PAPUA") && !totMinedEl.innerText.includes("$PAPUAN")) {
+      totMinedEl.innerText = totMinedEl.innerText.replace("$PAPUA", "$PAPUAN");
+    }
+  }
+
+  /* Jalankan segera dan pastikan tetap menempel jika halaman di-refresh */
+  mountWidgets();
+  setTimeout(mountWidgets, 800);
+  setTimeout(mountWidgets, 2000);
+  setInterval(mountWidgets, 3000);
+})();
+    </script>
   
 </body>
 </html>
