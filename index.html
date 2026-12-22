@@ -5146,6 +5146,152 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   };
 })();
     </script>
+    <script>
+(function injectMysteryBoxAndSpeedBooster() {
+  let _boostUntilMs = 0;
+  let _mboxCnt = 0;
+  let _lastMboxTs = 0;
+
+  /* 1. Render Kartu Speed Booster (+50% / 2 Jam) & Daily Mystery Box di Beranda */
+  function renderProfitBoostWidgets() {
+    const homePnl = document.getElementById("p-airdrop");
+    const gridMenu = homePnl ? homePnl.querySelector(".grid-menu") : null;
+    if (!homePnl || !gridMenu) return;
+
+    let wrap = document.getElementById("profitBoosterWidgetsWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "profitBoosterWidgetsWrap";
+      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;";
+      gridMenu.insertAdjacentElement("afterend", wrap);
+    }
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const boostLeftMs = _boostUntilMs - now;
+    const isBoostActive = boostLeftMs > 0;
+    let boostStatus = "⚡ +50% Speed (2 Jam)";
+    if (isBoostActive) {
+      const m = Math.ceil(boostLeftMs / 60000);
+      boostStatus = "🔥 Aktif (" + m + "m tersisa)";
+    }
+
+    const cdLeftMs = (_lastMboxTs + 1800000) - now;
+    const isBoxCd = cdLeftMs > 0 && _mboxCnt < 5;
+    let boxStatus = "🎁 Buka Peti (" + _mboxCnt + "/5)";
+    if (_mboxCnt >= 5) {
+      boxStatus = "✅ Selesai (5/5)";
+    } else if (isBoxCd) {
+      boxStatus = "⏳ Tunggu " + Math.ceil(cdLeftMs / 60000) + "m";
+    }
+
+    wrap.innerHTML =
+      /* Kartu Kiri: Speed Booster */
+      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ SPEED BOOSTER</div>' +
+          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Tambah kecepatan mining <b>+50%</b> selama 2 jam penuh!</div>' +
+        '</div>' +
+        '<button type="button" onclick="triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:' + (isBoostActive ? 'rgba(240,185,11,.18)' : 'var(--gold)') + ';color:' + (isBoostActive ? 'var(--gold)' : '#0B0E11') + ';border:' + (isBoostActive ? '1px solid var(--gold)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
+          boostStatus +
+        '</button>' +
+      '</div>' +
+
+      /* Kartu Kanan: Daily Mystery Box */
+      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:800;color:var(--green)">🎁 MYSTERY BOX</div>' +
+          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Hadiah acak s/d <b>75 $PAPUAN</b> atau <b>60 $BERRY</b>!</div>' +
+        '</div>' +
+        '<button type="button" onclick="triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:' + ((_mboxCnt >= 5 || isBoxCd) ? 'var(--bg-elevated)' : 'var(--green)') + ';color:' + ((_mboxCnt >= 5 || isBoxCd) ? 'var(--text-muted)' : '#0B0E11') + ';border:' + ((_mboxCnt >= 5 || isBoxCd) ? '1px solid var(--border)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
+          boxStatus +
+        '</button>' +
+      '</div>';
+  }
+
+  /* 2. Aksi Aktifkan Speed Booster (+50% / 2 Jam) -> Wajib Iklan Monetag 20 Detik */
+  window.triggerActivateSpeedBoost = async function() {
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const ok = await window.verifyRealAdNetwork();
+      if (!ok) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+    const onAdDone = async () => {
+      try {
+        const user = await sbRpc("rpc_activate_speed_boost", {
+          p_email: uEmail,
+          p_password: uPassSaved
+        });
+        await loadUserData(user);
+        showNotif("Speed Booster Aktif!", "Kecepatan mining Anda meningkat +50% selama 2 jam ke depan!");
+      } catch (err) {
+        showNotif("Boost Info", err.message || "Gagal mengaktifkan booster.");
+      }
+    };
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
+    if (typeof window.playAd10Sec === "function") window.playAd10Sec(onAdDone, 20);
+  };
+
+  /* 3. Aksi Buka Daily Mystery Box -> Wajib Iklan Monetag 15 Detik */
+  window.triggerOpenMysteryBox = async function() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    if (_mboxCnt >= 5 && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
+      return showNotif("Batas Harian Tercapai", "Anda sudah membuka 5/5 Mystery Box hari ini. Kembali besok!");
+    }
+    if ((_lastMboxTs + 1800000) > now && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
+      const m = Math.ceil(((_lastMboxTs + 1800000) - now) / 60000);
+      return showNotif("Cooldown Mystery Box", "Peti berikutnya siap dibuka dalam " + m + " menit lagi.");
+    }
+
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const ok = await window.verifyRealAdNetwork();
+      if (!ok) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    const onAdDone = async () => {
+      try {
+        const res = await sbRpc("rpc_open_mystery_box", {
+          p_email: uEmail,
+          p_password: uPassSaved
+        });
+        if (res && res.user) await loadUserData(res.user);
+        const label = res.reward_type === "BERRY" ? "$BERRY (≈ " + (res.reward_amt * 0.5).toFixed(1) + " $1PC)" : "$PAPUAN";
+        showNotif(
+          "🎉 Selamat! Mystery Box Terbuka!",
+          "Anda mendapatkan hadiah acak:\n+" + parseFloat(res.reward_amt).toFixed(2) + " " + label + "!"
+        );
+      } catch (err) {
+        showNotif("Mystery Box Info", err.message || "Gagal membuka peti.");
+      }
+    };
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
+    if (typeof window.playAd10Sec === "function") window.playAd10Sec(onAdDone, 15);
+  };
+
+  /* 4. Sinkronkan Data Booster & Mystery Box Saat User Login / Update */
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      if (u) {
+        _boostUntilMs = parseInt(u.boost_until) || 0;
+        const todayStart = new Date().setHours(0, 0, 0, 0);
+        _lastMboxTs = parseInt(u.last_mbox_ts) || 0;
+        _mboxCnt = (_lastMboxTs < todayStart) ? 0 : (parseInt(u.mbox_count) || 0);
+      }
+      await prevLoadUser(u);
+      renderProfitBoostWidgets();
+    };
+  }
+
+  /* Perbarui hitungan mundur setiap 30 detik */
+  renderProfitBoostWidgets();
+  setInterval(renderProfitBoostWidgets, 30000);
+})();
+      </script>
   
 </body>
 </html>
