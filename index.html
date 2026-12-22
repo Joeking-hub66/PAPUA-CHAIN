@@ -5292,6 +5292,97 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(renderProfitBoostWidgets, 30000);
 })();
       </script>
+    <script>
+(function forceRenderMysteryBoxAndFixTotMined() {
+  /* 1. Pastikan Speed Booster & Mystery Box tampil tepat di atas Daily Check-in */
+  function ensureProfitWidgetsVisible() {
+    const homePnl = document.getElementById("p-airdrop");
+    if (!homePnl) return;
+
+    /* Cari kotak Daily Check-in lewat tombol #cBtn sebagai patokan posisi yang pasti ada */
+    const checkinBtn = document.getElementById("cBtn");
+    const checkinBox = checkinBtn ? checkinBtn.closest(".abox") : homePnl.querySelector(".abox");
+    if (!checkinBox) return;
+
+    let wrap = document.getElementById("profitBoosterWidgetsWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "profitBoosterWidgetsWrap";
+      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;";
+      checkinBox.insertAdjacentElement("beforebegin", wrap);
+    }
+
+    const boostUntil = parseInt(localStorage.getItem("p_boost_until_cache")) || 0;
+    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
+    const lastMbox = parseInt(localStorage.getItem("p_last_mbox_cache")) || 0;
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+
+    const boostLeftMs = boostUntil - now;
+    const isBoostActive = boostLeftMs > 0;
+    const boostStatus = isBoostActive
+      ? ("🔥 Aktif (" + Math.ceil(boostLeftMs / 60000) + "m)")
+      : "⚡ +50% Speed (2 Jam)";
+
+    const cdLeftMs = (lastMbox + 1800000) - now;
+    const isBoxCd = cdLeftMs > 0 && mboxCnt < 5;
+    let boxStatus = "🎁 Buka Peti (" + mboxCnt + "/5)";
+    if (mboxCnt >= 5) boxStatus = "✅ Selesai (5/5)";
+    else if (isBoxCd) boxStatus = "⏳ Tunggu " + Math.ceil(cdLeftMs / 60000) + "m";
+
+    wrap.innerHTML =
+      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ SPEED BOOSTER</div>' +
+          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Tambah kecepatan mining <b>+50%</b> selama 2 jam penuh!</div>' +
+        '</div>' +
+        '<button type="button" onclick="triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:' + (isBoostActive ? 'rgba(240,185,11,.18)' : 'var(--gold)') + ';color:' + (isBoostActive ? 'var(--gold)' : '#0B0E11') + ';border:' + (isBoostActive ? '1px solid var(--gold)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
+          boostStatus +
+        '</button>' +
+      '</div>' +
+      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+        '<div>' +
+          '<div style="font-size:11px;font-weight:800;color:var(--green)">🎁 MYSTERY BOX</div>' +
+          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Hadiah acak s/d <b>100 $PAPUAN</b> gratis setiap 30 menit!</div>' +
+        '</div>' +
+        '<button type="button" onclick="triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:' + ((mboxCnt >= 5 || isBoxCd) ? 'var(--bg-elevated)' : 'var(--green)') + ';color:' + ((mboxCnt >= 5 || isBoxCd) ? 'var(--text-muted)' : '#0B0E11') + ';border:' + ((mboxCnt >= 5 || isBoxCd) ? '1px solid var(--border)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
+          boxStatus +
+        '</button>' +
+      '</div>';
+  }
+
+  /* 2. Simpan data booster & mystery box dari server ke cache agar selalu terbaca */
+  const prevLoad = window.loadUserData;
+  if (typeof prevLoad === "function") {
+    window.loadUserData = async function(u) {
+      if (u) {
+        localStorage.setItem("p_boost_until_cache", String(parseInt(u.boost_until) || 0));
+        const todayStart = new Date().setHours(0, 0, 0, 0);
+        const lastTs = parseInt(u.last_mbox_ts) || 0;
+        const cnt = (lastTs < todayStart) ? 0 : (parseInt(u.mbox_count) || 0);
+        localStorage.setItem("p_last_mbox_cache", String(lastTs));
+        localStorage.setItem("p_mbox_cnt_cache", String(cnt));
+      }
+      await prevLoad(u);
+      ensureProfitWidgetsVisible();
+    };
+  }
+
+  /* 3. Perbaiki teks Total $PAPUAN Mined agar tidak tertulis $PAPUA setiap detik */
+  const prevUpd = window.upd;
+  if (typeof prevUpd === "function") {
+    window.upd = function() {
+      prevUpd();
+      const tm = document.getElementById("totMined");
+      if (tm && tm.innerText.endsWith("$PAPUA")) {
+        tm.innerText = tm.innerText + "N";
+      }
+    };
+  }
+
+  ensureProfitWidgetsVisible();
+  setInterval(ensureProfitWidgetsVisible, 15000);
+})();
+    </script>
   
 </body>
 </html>
