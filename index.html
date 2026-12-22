@@ -2872,7 +2872,213 @@ window.addEventListener("load", () => {
     }
   }, 6000);
 });
-    
+    /* === DAPP BROWSER INTERNAL UNTUK SEMUA IKLAN, OFFERWALL & TUGAS === */
+function openDappBrowser(initialUrl, titleLabel) {
+  let startUrl = initialUrl || ADSTERRA_DIRECT_URL;
+  let barTitle = titleLabel || "PAPUA-CHAIN DApp Browser";
+  history.pushState({ papuaStay: true, dappOpen: true }, "", window.location.href);
+
+  let oldMdl = document.getElementById("dappBrowserMdl");
+  if (oldMdl) oldMdl.remove();
+
+  let mdl = document.createElement("div");
+  mdl.id = "dappBrowserMdl";
+  mdl.className = "mdl";
+  mdl.style.cssText = "display:flex;z-index:10060;padding:0;";
+  mdl.innerHTML =
+    '<div style="width:100%;height:100%;background:var(--bg-main);display:flex;flex-direction:column;">' +
+      /* Header DApp Browser */
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--bg-card);border-bottom:1px solid var(--border);">' +
+        '<button type="button" onclick="closeDappBrowser()" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;">← Kembali</button>' +
+        '<div style="flex:1;min-width:0;text-align:center;">' +
+          '<div style="font-size:11.5px;font-weight:800;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + barTitle + '</div>' +
+          '<div style="font-size:9px;color:var(--green);">🔒 Internal PAPUA-CHAIN Browser</div>' +
+        '</div>' +
+        '<button type="button" onclick="window.open(\'' + startUrl + '\', \'_blank\')" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer;">Chrome ↗</button>' +
+      '</div>' +
+      /* Bar Alamat URL */
+      '<div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg-elevated);border-bottom:1px solid var(--border);">' +
+        '<input id="dappUrlInput" type="text" value="' + startUrl + '" style="flex:1;margin:0;padding:6px 9px;font-size:11px;border-radius:7px;background:var(--bg-main);color:var(--text-muted);border:1px solid var(--border);" onkeydown="if(event.key===\'Enter\')navigateDappUrl()">' +
+        '<button type="button" onclick="navigateDappUrl()" style="background:var(--gold);color:#0B0E11;border:none;border-radius:7px;padding:6px 10px;font-size:10.5px;font-weight:800;cursor:pointer;">GO</button>' +
+      '</div>' +
+      /* Layar Web DApp & Iklan */
+      '<div style="flex:1;width:100%;position:relative;background:#fff;">' +
+        '<iframe id="dappWebFrame" src="' + startUrl + '" style="width:100%;height:100%;border:none;display:block;" allow="clipboard-read; clipboard-write; autoplay; fullscreen"></iframe>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(mdl);
+}
+
+function navigateDappUrl() {
+  let inp = document.getElementById("dappUrlInput");
+  let frm = document.getElementById("dappWebFrame");
+  if (!inp || !frm) return;
+  let val = inp.value.trim();
+  if (!val) return;
+  if (!val.startsWith("http://") && !val.startsWith("https://")) {
+    val = "https://" + val;
+    inp.value = val;
+  }
+  frm.src = val;
+}
+
+function closeDappBrowser() {
+  let mdl = document.getElementById("dappBrowserMdl");
+  if (mdl) mdl.remove();
+}
+
+/* Arahkan Semua Iklan Banner & Offerwall ke DApp Browser Internal */
+openInAppSponsorModal = function(url) {
+  openDappBrowser(url || ADSTERRA_DIRECT_URL, "Sponsor & Offerwall DApp");
+};
+
+renderOfferwallPage = function() {
+  let pnl = document.getElementById("p-offerwall");
+  if (!pnl) return;
+  let isId = curLang === "id";
+  let user0x = (myWl && myWl.startsWith("0x")) ? myWl : "0x... (Wallet)";
+  let done = getSpUsdtDone();
+  let urlFc = "https://freecash" + ".com/r/PAPUA_CHAIN";
+  let urlCt = "https://cointiply" + ".mobi/YE9oNW";
+  let urlCp = "https://www.rewardjoy" + ".com/?r=4Jv226JJXpMR";
+  let favApi = "https://www.google" + ".com/s2/favicons?sz=128&domain=";
+
+  let offers = [
+    { logo: favApi + "freecash.com", fallback: "FC", name: "Freecash (Game & App Offers)", tag: "DIRECT USDT", desc: isId ? "Main game & instal aplikasi di DApp internal, WD USDT ke Web3 Wallet." : "Play games & try apps in internal DApp for USDT.", btn: isId ? "Buka di DApp Browser" : "Open in DApp Browser", act: `openDappBrowser('${urlFc}', 'Freecash Offerwall')` },
+    { logo: favApi + "cointiply.com", fallback: "CT", name: "Cointiply (Surveys & Faucet)", tag: "CRYPTO REWARD", desc: isId ? "Isi survei singkat & tugas harian di DApp internal." : "Complete short surveys & daily tasks in DApp.", btn: isId ? "Buka di DApp Browser" : "Open in DApp Browser", act: `openDappBrowser('${urlCt}', 'Cointiply Offerwall')` },
+    { logo: favApi + "coinpayu.com", fallback: "CP", name: "CoinPayU / RewardJoy Tasks", tag: "ADS & SURVEYS", desc: isId ? "Klik iklan sponsor & survei ringan berhadiah USDT." : "View sponsor ads & easy surveys for USDT.", btn: isId ? "Buka di DApp Browser" : "Open in DApp Browser", act: `openDappBrowser('${urlCp}', 'RewardJoy Offerwall')` },
+    { logo: "image_fa256936.png", fallback: "SP", name: isId ? "Misi Sponsor Harian PAPUA-CHAIN" : "PAPUA-CHAIN Daily Sponsor Task", tag: "+$0.0050 USDT", desc: isId ? "Tonton sponsor 15 detik untuk saldo USDT internal (Maks 5x / 6 jam)." : "Watch sponsor 15s for internal USDT balance (Max 5x / 6h).", btn: done >= 5 ? "5/5 Completed (Reset 6h)" : `Start Sponsor Task (+$0.0050 • ${done}/5)`, act: "runAutoSponsorUsdtTask()" }
+  ];
+
+  let html = `<div class="sub-hdr" style="justify-content:space-between"><button class="back-btn" onclick="closeOfferwallPage()">${isId ? "← Kembali" : "← Back"}</button><b style="font-size:14px">${isId ? "Offerwall Reward USDT" : "USDT Reward Offerwall"}</b><span style="width:45px"></span></div>` +
+    `<div class="abox" style="margin-top:0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:12px;color:var(--gold)">${isId ? "Saldo USDT Reward Internal" : "Internal USDT Reward Balance"}</b><b style="font-size:14px;color:var(--green)">$${uUsdtBal.toFixed(4)} USDT</b></div>` +
+    `<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Min WD: $1.00 USDT • Web3: <code>${user0x.length > 20 ? user0x.slice(0, 8) + "..." + user0x.slice(-6) : user0x}</code></div>` +
+    `<button class="btn btn-green" style="margin-top:0;padding:9px;font-size:12px" onclick="requestUsdtWd()">Withdraw USDT (Min $1.00)</button></div>`;
+
+  offers.forEach(o => {
+    html += `<div class="abox"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">` +
+      `<div style="width:40px;height:40px;border-radius:10px;background:var(--bg-main);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0">` +
+      `<img src="${o.logo}" alt="${o.fallback}" style="width:28px;height:28px;object-fit:contain;border-radius:6px" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` +
+      `<span style="display:none;color:var(--gold);font-size:12px;font-weight:800">${o.fallback}</span></div>` +
+      `<div><b style="font-size:12.5px;color:var(--text-main);display:block">${o.name}</b><span style="font-size:9.5px;color:var(--green);font-weight:700">${o.tag}</span></div></div>` +
+      `<p style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${o.desc}</p>` +
+      `<button class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11.5px;color:var(--gold)" onclick="${o.act}">${o.btn}</button></div>`;
+  });
+
+  html += `<div class="ad-slot" style="margin:12px 0 0"><div class="ad-lbl">Sponsored</div><div class="ad-inner" style="width:320px;max-width:100%;height:50px"></div></div>`;
+  pnl.innerHTML = html;
+  let adInner = pnl.querySelector(".ad-slot .ad-inner");
+  if (adInner) mountCleanAdIframe(adInner, "p-offerwall");
+};
+
+/* Kunci Tombol Back HP Agar Selalu Menutup DApp Browser Terlebih Dahulu */
+window.addEventListener("popstate", function() {
+  history.pushState({ papuaStay: true }, "", window.location.href);
+  let dappMdl = document.getElementById("dappBrowserMdl");
+  if (dappMdl) {
+    dappMdl.remove();
+    return;
+  }
+  let watchMdl = document.getElementById("watchAdMdl");
+  if (watchMdl && watchMdl.style.display === "flex") {
+    return;
+  }
+  let closedModal = false;
+  document.querySelectorAll(".mdl").forEach(m => {
+    if (m.style.display === "flex") {
+      m.style.display = "none";
+      closedModal = true;
+    }
+  });
+  if (closedModal) return;
+  if (document.querySelector(".pnl.subpage.show")) {
+    goHome();
+  }
+});
+  /* === TOMBOL IKON KACA PEMBESAR DAPP DI HEADER ATAS === */
+window.addEventListener("DOMContentLoaded", () => {
+  let topPill = document.getElementById("topWalletPill");
+  if (!topPill || document.getElementById("btnHeaderDappSearch")) return;
+
+  let rightCol = topPill.parentElement;
+  rightCol.style.flexDirection = "row";
+  rightCol.style.alignItems = "center";
+  rightCol.style.gap = "6px";
+
+  let searchBtn = document.createElement("button");
+  searchBtn.id = "btnHeaderDappSearch";
+  searchBtn.type = "button";
+  searchBtn.title = "Explore Web3 DApps";
+  searchBtn.style.cssText =
+    "width:36px;height:36px;border-radius:10px;background:var(--bg-elevated);" +
+    "border:1px solid rgba(240,185,11,.45);color:var(--gold);display:flex;" +
+    "align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;";
+  searchBtn.innerHTML =
+    '<svg class="svg-sm" viewBox="0 0 24 24">' +
+    '<circle cx="11" cy="11" r="8"></circle>' +
+    '<line x1="21" y1="21" x2="16.65" y2="16.65"></line>' +
+    '</svg>';
+
+  searchBtn.onclick = function() {
+    openDappBrowser("https://flap" + ".sh/bnb/" + PAPUA_CA, "Web3 DApp Explorer");
+  };
+
+  rightCol.insertBefore(searchBtn, rightCol.firstChild);
+});
+      /* === ARAHKAN TOMBOL BUY FLAP.SH KE DAPP BROWSER INTERNAL === */
+window.addEventListener("DOMContentLoaded", () => {
+  let buyFlapBtn = document.getElementById("bBuyFlap");
+  if (buyFlapBtn) {
+    buyFlapBtn.onclick = function() {
+      openDappBrowser("https://flap" + ".sh/bnb/" + PAPUA_CA, "Buy $PAPUA on flap.sh");
+    };
+  }
+});
+  /* === ARAHKAN SEMUA TAUTAN & BANNER EXCHANGE KE DAPP BROWSER INTERNAL === */
+openLink = function(domainPath) {
+  let cleanUrl = domainPath.startsWith("http") ? domainPath : ("https://" + domainPath);
+  openDappBrowser(cleanUrl, "PAPUA-CHAIN DApp Browser");
+};
+
+renderExchangeAffiliateBanner = function() {
+  let box2 = document.getElementById("adContainer2");
+  if (!box2) return;
+  let p = EXCHANGE_PARTNERS[exIdx % EXCHANGE_PARTNERS.length];
+  box2.innerHTML =
+    '<div style="text-align:left;flex:1;min-width:0">' +
+      '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">' +
+        '<b style="font-size:11.5px;color:var(--text-main);white-space:nowrap">' + p.name + '</b>' +
+        '<span style="background:var(--bg-elevated);border:1px solid var(--border);color:var(--gold);font-size:8px;font-weight:700;padding:1px 5px;border-radius:4px">' + p.badge + '</span>' +
+      '</div>' +
+      '<div style="font-size:9.5px;color:var(--text-muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis">' + p.desc + '</div>' +
+    '</div>' +
+    '<button type="button" onclick="openDappBrowser(\'' + p.url + '\', \'' + p.name + '\')" class="btn btn-green" style="width:auto;margin-top:0;padding:6px 10px;font-size:10.5px;white-space:nowrap">Open DApp</button>';
+};
+
+window.addEventListener("DOMContentLoaded", () => {
+  /* Perbarui tampilan banner exchange saat ini agar langsung memakai DApp Browser */
+  renderExchangeAffiliateBanner();
+
+  /* Pastikan tombol Buy flap.sh terbuka di DApp Browser */
+  let buyFlapBtn = document.getElementById("bBuyFlap");
+  if (buyFlapBtn) {
+    buyFlapBtn.onclick = function() {
+      openDappBrowser("https://flap" + ".sh/bnb/" + PAPUA_CA, "Buy $PAPUA on flap.sh");
+    };
+  }
+
+  /* Tangkap klik link eksternal (seperti BscScan) di dalam halaman agar masuk DApp Browser */
+  document.body.addEventListener("click", function(ev) {
+    let link = ev.target.closest("a[target='_blank']");
+    if (link && link.href && link.href.startsWith("http")) {
+      /* Biarkan tautan Telegram/WhatsApp tetap membuka aplikasi resmi masing-masing */
+      if (link.href.includes("t.me/") || link.href.includes("wa.me/")) return;
+      ev.preventDefault();
+      openDappBrowser(link.href, "Web3 Explorer");
+    }
+  });
+});
+  
 </script>
 <script type="module">
 const wcModUrl = "https://esm" + ".sh/@walletconnect/ethereum-provider@2.17.0";
