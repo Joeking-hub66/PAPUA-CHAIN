@@ -3705,6 +3705,380 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }).observe(document.body, { childList: true, subtree: true });
 })();
     </script>
+    <script>
+(function onePiecePreReleaseAirdropAndMonetag() {
+  /* === 1. DAFTAR 4 DIRECT LINK MONETAG (ROTASI OTOMATIS) === */
+  const MONETAG_LINKS = [
+    "https://uplcm" + ".com/4/12540508",
+    "https://uplcm" + ".com/4/12545112",
+    "https://uplcm" + ".com/4/12545114",
+    "https://uplcm" + ".com/4/12526575"
+  ];
+  let _mIdx = Math.floor(Math.random() * MONETAG_LINKS.length);
+  function getNextMonetagUrl() {
+    const url = MONETAG_LINKS[_mIdx % MONETAG_LINKS.length];
+    _mIdx++;
+    return url;
+  }
+
+  /* === 2. KONFIGURASI PRA-RILIS ONE PIECE ($BERRY -> $1PC) === */
+  const ONE_PIECE_IMG = "onepiece_banner.png";
+  const ONE_PIECE_TG = "https://t" + ".me/ONE_PIECE_AIRDROP";
+  const BERRY_REWARD_PER_CLAIM = 50; // 50 $BERRY = 25.00 $1PC
+  const BERRY_COOLDOWN_MS = 21600000; // 6 Jam sekali klaim
+
+  function getBerryKey() {
+    const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : "guest";
+    return "p_1pc_berry_bal_" + em;
+  }
+  function getBerryTsKey() {
+    const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : "guest";
+    return "p_1pc_berry_ts_" + em;
+  }
+  function getBerryBal() {
+    return parseFloat(localStorage.getItem(getBerryKey())) || 0;
+  }
+  function setBerryBal(val) {
+    localStorage.setItem(getBerryKey(), parseFloat(val).toFixed(4));
+  }
+    /* === 3. RENDER BANNER PROMO & BOX SALDO $BERRY FASE AIRDROP === */
+  function renderOnePieceAirdropCard(containerEl) {
+    if (!containerEl) return;
+    if (containerEl.parentElement) {
+      containerEl.parentElement.style.display = "flex";
+      const lbl = containerEl.parentElement.querySelector(".ad-lbl");
+      if (lbl) lbl.innerText = "PRE-RELEASE AIRDROP • ONE PIECE ($1PC)";
+    }
+
+    const berryBal = getBerryBal();
+    const est1pc = berryBal * 0.5;
+    const lastTs = parseInt(localStorage.getItem(getBerryTsKey())) || 0;
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const diff = (lastTs + BERRY_COOLDOWN_MS) - now;
+    const isReady = diff <= 0;
+
+    let cdText = "READY CLAIM (+50 $BERRY)";
+    if (!isReady) {
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      cdText = "NEXT CLAIM IN " + h + "H " + m + "M";
+    }
+
+    const boundWl = (typeof myWl !== "undefined" && myWl && myWl.startsWith("0x"))
+      ? (myWl.slice(0, 6) + "..." + myWl.slice(-4))
+      : "Auto-Sync Email/0x";
+
+    containerEl.onclick = null;
+    containerEl.style.cssText =
+      "width:100%;max-width:350px;height:auto;display:block;overflow:hidden;border-radius:12px;" +
+      "background:linear-gradient(145deg,#0f172a 0%,#161A1E 100%);border:1px solid rgba(240,185,11,.55);padding:10px;text-align:left;";
+
+    containerEl.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">' +
+        '<img src="' + ONE_PIECE_IMG + '" alt="ONE PIECE $1PC" style="width:68px;height:86px;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold);flex-shrink:0" onerror="this.style.display=\'none\'">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">' +
+            '<span style="background:var(--gold);color:#0B0E11;font-size:8.5px;font-weight:900;padding:2px 6px;border-radius:4px">PRA-RILIS AIRDROP</span>' +
+            '<span style="color:var(--green);font-size:10px;font-weight:800">1 $BERRY = 0.5 $1PC</span>' +
+          '</div>' +
+          '<div style="font-size:12.5px;font-weight:800;color:#fff;line-height:1.25">ONE PIECE: Pirates of the Blockchain</div>' +
+          '<div style="font-size:10px;color:var(--text-muted);margin-top:3px;line-height:1.35">' +
+            'Kumpulkan <b>$BERRY</b> fase awal! Otomatis masuk ke dompet <b>$1PC</b> saat aplikasi rilis.' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="background:rgba(11,14,17,.75);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<span style="font-size:10px;color:var(--text-muted);font-weight:600">Saldo $BERRY (Fase Airdrop):</span>' +
+          '<span style="font-size:9.5px;color:var(--gold);font-weight:700">Wallet: ' + boundWl + '</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:3px">' +
+          '<b style="font-size:16px;color:var(--gold)">' + berryBal.toFixed(2) + ' $BERRY</b>' +
+          '<span style="font-size:11px;color:var(--green);font-weight:700">≈ ' + est1pc.toFixed(2) + ' $1PC</span>' +
+        '</div>' +
+        '<div style="font-size:9px;color:var(--text-muted);margin-top:2px">' +
+          '🔒 Locked Airdrop • Otomatis masuk wallet saat APK ONE PIECE ($1PC) rilis' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="display:grid;grid-template-columns:1fr auto;gap:6px">' +
+        '<button type="button" onclick="claimPreReleaseBerry()" style="background:' + (isReady ? 'var(--green)' : 'var(--bg-elevated)') + ';color:' + (isReady ? '#0B0E11' : 'var(--text-muted)') + ';border:' + (isReady ? 'none' : '1px solid var(--border)') + ';border-radius:8px;padding:8px 10px;font-size:11px;font-weight:800;cursor:pointer">' +
+          (isReady ? '🎁 Klaim +50 $BERRY (Iklan 20s)' : '⏳ ' + cdText) +
+        '</button>' +
+        '<button type="button" onclick="openDappBrowser(\'' + ONE_PIECE_TG + '\', \'Telegram @ONE_PIECE_AIRDROP\')" style="background:var(--bg-elevated);color:var(--gold);border:1px solid rgba(240,185,11,.45);border-radius:8px;padding:8px 10px;font-size:10.5px;font-weight:700;cursor:pointer">' +
+          'TG ↗' +
+        '</button>' +
+      '</div>';
+}
+        /* === 4. EKSEKUSI KLAIM $BERRY DENGAN VERIFIKASI IKLAN 20 DETIK === */
+  window.claimPreReleaseBerry = function() {
+    const lastTs = parseInt(localStorage.getItem(getBerryTsKey())) || 0;
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    if ((lastTs + BERRY_COOLDOWN_MS) > now && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
+      const remMins = Math.ceil(((lastTs + BERRY_COOLDOWN_MS) - now) / 60000);
+      return showNotif("Cooldown Airdrop $BERRY", "Anda sudah klaim fase ini. Silakan kembali dalam " + remMins + " menit lagi.");
+    }
+
+    const rewardAction = () => {
+      const nextBal = getBerryBal() + BERRY_REWARD_PER_CLAIM;
+      setBerryBal(nextBal);
+      localStorage.setItem(getBerryTsKey(), String(now));
+      refreshAllOnePieceCards();
+      showNotif(
+        "Airdrop $BERRY Berhasil!",
+        "Selamat! +" + BERRY_REWARD_PER_CLAIM + " $BERRY ditambahkan ke saldo pra-rilis Anda.\n\n" +
+        "Total Saldo: " + nextBal.toFixed(2) + " $BERRY (Setara " + (nextBal * 0.5).toFixed(2) + " $1PC saat rilis)."
+      );
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) {
+      return rewardAction();
+    }
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(rewardAction, 20, getNextMonetagUrl());
+    }
+  };
+
+  function refreshAllOnePieceCards() {
+    renderOnePieceAirdropCard(document.getElementById("adContainer"));
+    document.querySelectorAll(".ad-slot .ad-inner").forEach(el => renderOnePieceAirdropCard(el));
+  }
+
+  window.mountCleanAdIframe = function(containerEl) {
+    renderOnePieceAirdropCard(containerEl);
+  };
+
+  /* === 5. ANTI-ADBLOCK & PAKSA SEMUA SPONSOR PAKAI 4 LINK MONETAG === */
+  window.verifyRealAdNetwork = async function() {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return true;
+    const testBait = document.createElement("div");
+    testBait.className = "adsbox ad-banner ad-placement";
+    testBait.style.cssText = "width:1px;height:1px;position:absolute;left:-9999px;";
+    document.body.appendChild(testBait);
+    await new Promise(r => setTimeout(r, 100));
+    const blocked = (
+      testBait.offsetParent === null ||
+      testBait.offsetHeight === 0 ||
+      window.getComputedStyle(testBait).display === "none"
+    );
+    testBait.remove();
+    return !blocked;
+  };
+
+  const basePlayAd = window.playAd10Sec;
+  if (typeof basePlayAd === "function") {
+    window.playAd10Sec = async function(onFinishCallback, secTotal = 15) {
+      return basePlayAd(onFinishCallback, secTotal, getNextMonetagUrl());
+    };
+  }
+
+  window.openInAppSponsorModal = function() {
+    if (typeof openDappBrowser === "function") {
+      openDappBrowser(getNextMonetagUrl(), "Sponsor Verification");
+    }
+  };
+
+  /* === 6. PASANG IKLAN MONETAG DI SEMUA AKSI ASET ($PAPUA, $PAPUAN, $USDT) === */
+  const origClaim = window.claim;
+  if (typeof origClaim === "function") {
+    window.claim = async function() {
+      if ((nowSrv() - lt) < 86400000) return;
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origClaim();
+      window.playAd10Sec(async () => { await origClaim(); }, 15);
+    };
+  }
+
+  const origSwapPt = window.doSwapPoint;
+  if (typeof origSwapPt === "function") {
+    window.doSwapPoint = async function() {
+      const pts = parseFloat(document.getElementById("swPtIn")?.value);
+      if (isNaN(pts) || pts < 1000) return showNotif("Minimum 1,000 $PAPUAN", "Masukkan minimal 1,000 $PAPUAN.");
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origSwapPt();
+      window.playAd10Sec(async () => { await origSwapPt(); }, 15);
+    };
+  }
+
+  const origClaimVest = window.claimVestedTokens;
+  if (typeof origClaimVest === "function") {
+    window.claimVestedTokens = async function() {
+      if (vestBal <= 0) return showNotif("No Vested $PAPUA", "Belum ada saldo vesting $PAPUA.");
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origClaimVest();
+      window.playAd10Sec(async () => { await origClaimVest(); }, 15);
+    };
+  }
+      const origStake = window.doStake;
+  if (typeof origStake === "function") {
+    window.doStake = async function() {
+      const amt = parseFloat(document.getElementById("stkIn")?.value);
+      if (isNaN(amt) || amt < 1) return showNotif("Minimum 1 $PAPUA", "Masukkan minimal 1.0000 $PAPUA.");
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origStake();
+      window.playAd10Sec(async () => { await origStake(); }, 15);
+    };
+  }
+
+  const origClaimStake = window.claimStake;
+  if (typeof origClaimStake === "function") {
+    window.claimStake = async function() {
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origClaimStake();
+      window.playAd10Sec(async () => { await origClaimStake(); }, 15);
+    };
+  }
+
+  const origSendP2P = window.sendP2P;
+  if (typeof origSendP2P === "function") {
+    window.sendP2P = async function() {
+      const rawTo = (document.getElementById("sndTo")?.value || "").trim();
+      const amt = parseFloat(document.getElementById("sndAmt")?.value || "0");
+      if (!rawTo || isNaN(amt) || amt <= 0) return origSendP2P();
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origSendP2P();
+      window.playAd10Sec(async () => { await origSendP2P(); }, 15);
+    };
+  }
+
+  const origWdUsdt = window.requestUsdtWd;
+  if (typeof origWdUsdt === "function") {
+    window.requestUsdtWd = async function() {
+      if (!myWl || !myWl.startsWith("0x")) return showNotif("Web3 Wallet Required", "Buat Web3 Wallet (0x...) terlebih dahulu.");
+      if (uUsdtBal < 1.0) return showNotif("Minimum $1.00 USDT", "Saldo USDT saat ini: $" + uUsdtBal.toFixed(4) + " USDT.");
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origWdUsdt();
+      window.playAd10Sec(async () => { await origWdUsdt(); }, 20);
+    };
+  }
+
+  const origTgTask = window.claimTelegramPromoTask;
+  if (typeof origTgTask === "function") {
+    window.claimTelegramPromoTask = async function(kind) {
+      const userKey = (typeof uEmail !== "undefined" && uEmail) ? uEmail : "default";
+      const key = (kind === "grp" ? "p_tg_grp_" : "p_tg_bot_") + userKey;
+      if (localStorage.getItem(key + "_ok") === "1") return origTgTask(kind);
+      if (typeof isAdminUser !== "undefined" && isAdminUser) return origTgTask(kind);
+      window.playAd10Sec(async () => { await origTgTask(kind); }, 15);
+    };
+  }
+
+  /* Render saat aplikasi dibuka & saat user selesai login */
+  refreshAllOnePieceCards();
+  const origLoadUser = window.loadUserData;
+  if (typeof origLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await origLoadUser(u);
+      refreshAllOnePieceCards();
+    };
+  }
+})();
+  </script>
+    <script>
+(function syncBerryWithSupabase() {
+  /* Override fungsi klaim $BERRY agar langsung tersimpan ke database Supabase */
+  window.claimPreReleaseBerry = function() {
+    const rewardAction = async () => {
+      try {
+        const updatedUser = await sbRpc("rpc_claim_berry", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_reward: 50
+        });
+        const emKey = (uEmail || "guest").toLowerCase();
+        localStorage.setItem("p_1pc_berry_bal_" + emKey, parseFloat(updatedUser.berry_bal || 0).toFixed(4));
+        localStorage.setItem("p_1pc_berry_ts_" + emKey, String(updatedUser.last_berry_claim || Date.now()));
+        await loadUserData(updatedUser);
+        const balNow = parseFloat(updatedUser.berry_bal || 0);
+        showNotif(
+          "Airdrop $BERRY Tersimpan!",
+          "+50.00 $BERRY masuk ke akun server Anda!\n\nTotal: " +
+          balNow.toFixed(2) + " $BERRY (≈ " + (balNow * 0.5).toFixed(2) + " $1PC saat rilis)."
+        );
+      } catch (err) {
+        showNotif("Info Airdrop $BERRY", err.message || "Gagal memproses klaim.");
+      }
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return rewardAction();
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(rewardAction, 20);
+    }
+  };
+
+  /* Otomatis tarik saldo $BERRY terbaru dari server setiap kali user login / refresh */
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      if (u && u.email) {
+        const emKey = u.email.toLowerCase();
+        if (u.berry_bal !== undefined) {
+          localStorage.setItem("p_1pc_berry_bal_" + emKey, parseFloat(u.berry_bal || 0).toFixed(4));
+        }
+        if (u.last_berry_claim !== undefined) {
+          localStorage.setItem("p_1pc_berry_ts_" + emKey, String(u.last_berry_claim || 0));
+        }
+      }
+      await prevLoadUser(u);
+    };
+  }
+})();
+    </script>
+    <script>
+(function injectAdminBerryMonitor() {
+  async function renderAdminBerryBox() {
+    const admPnl = document.getElementById("p-admin");
+    const swapMonBox = document.getElementById("admPapuaSwapMonitorBox");
+    if (!admPnl || !swapMonBox) return;
+
+    let box = document.getElementById("admOnePieceBerryMonitorBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "admOnePieceBerryMonitorBox";
+      box.className = "abox";
+      box.style.borderColor = "var(--green)";
+      swapMonBox.insertAdjacentElement("afterend", box);
+    }
+
+    try {
+      const all = await sbRpc("rpc_admin_get_data", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved
+      });
+
+      if (Array.isArray(all)) {
+        const totalBerry = all.reduce((sum, u) => sum + (parseFloat(u.berry_bal) || 0), 0);
+        const total1pc = totalBerry * 0.5;
+        const holdersCount = all.filter(u => (parseFloat(u.berry_bal) || 0) > 0).length;
+
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+            '<b style="font-size:12.5px;color:var(--green)">Monitoring Pra-Rilis ONE PIECE ($BERRY → $1PC)</b>' +
+            '<span class="mbadge on">' + holdersCount + ' Holders</span>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">' +
+            '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+              '<span style="color:var(--text-muted);display:block">Total $BERRY User</span>' +
+              '<b style="color:var(--gold);font-size:13px">' + totalBerry.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $BERRY</b>' +
+            '</div>' +
+            '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+              '<span style="color:var(--text-muted);display:block">Estimasi Alokasi $1PC</span>' +
+              '<b style="color:var(--green);font-size:13px">' + total1pc.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $1PC</b>' +
+            '</div>' +
+          '</div>' +
+          '<div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--bg-main);border:1px solid var(--border);font-size:10px;color:var(--text-muted)">' +
+            'Rasio Konversi: <b>1 $BERRY = 0.5 $1PC</b> • Siap ekspor ke database ONE PIECE saat rilis.' +
+          '</div>';
+      }
+    } catch (err) {
+      box.innerHTML = '<span style="font-size:11px;color:var(--red)">Gagal memuat data $BERRY: ' + err.message + '</span>';
+    }
+  }
+
+  /* Muat otomatis setiap kali Panel Admin dibuka */
+  const origLoadAdmin = window.loadAdmin;
+  if (typeof origLoadAdmin === "function") {
+    window.loadAdmin = async function() {
+      await origLoadAdmin();
+      await renderAdminBerryBox();
+    };
+  }
+})();
+    </script>
   
 </body>
 </html>
