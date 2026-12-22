@@ -2912,6 +2912,12 @@ if (newsBoxEl) {
 })();
 </script>
   <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+
 let _pwaPrompt = null;
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault();
@@ -2919,6 +2925,7 @@ window.addEventListener("beforeinstallprompt", e => {
   const btn = document.getElementById("instBtn");
   if (btn) btn.style.display = "block";
 });
+
 async function installPWA() {
   if (!_pwaPrompt) return;
   _pwaPrompt.prompt();
@@ -2927,7 +2934,6 @@ async function installPWA() {
   const btn = document.getElementById("instBtn");
   if (btn) btn.style.display = "none";
 }
-  </script>
-  
+</script>  
 </body>
 </html>
