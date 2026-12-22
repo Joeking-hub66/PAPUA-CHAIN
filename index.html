@@ -3142,6 +3142,80 @@ window.addEventListener("DOMContentLoaded", () => {
 
   rightCol.appendChild(searchBtn);
 });
+  /* === NAIKKAN KUOTA LUCKY SPIN MENJADI 4X / 2 JAM (1 FREE + 3 EXTRA AD) === */
+updSpinUI = function() {
+  let cyc = getSpinStateNow();
+  let rem = Math.max(0, 4 - cyc.cnt);
+  let adRem = Math.min(rem, Math.max(0, 3 - cyc.adCnt));
+  let freeBtn = document.getElementById("spinFreeBtn");
+  let adBtn = document.getElementById("spinAdBtn");
+  let txt = document.getElementById("spinCd");
+
+  let titleEl = document.getElementById("tSpinTitle");
+  if (titleEl) titleEl.innerText = "Lucky Wheel (Max 4x per 2 Hours)";
+  let subEl = document.getElementById("tSpinSub");
+  if (subEl) subEl.innerText = "Prizes: 5, 15, 25, 50, 100, or 250 $PAPUA Point! (1 Free + 3 Ads / 2h)";
+  if (adBtn) adBtn.innerText = "Extra Spin (Watch Ad • Max 3x/2h)";
+
+  document.getElementById("spinQuota").innerText =
+    "Remaining Spins (2h): " + rem + " / 4 | Ad Limit: " + adRem + " / 3";
+
+  if (rem <= 0) {
+    freeBtn.disabled = true;
+    adBtn.disabled = true;
+    let rawMins = Math.ceil(((cyc.ts + SPIN_CD_MS) - nowSrv()) / 60000);
+    let mins = Math.min(120, Math.max(1, rawMins));
+    let hLeft = Math.floor(mins / 60);
+    let mLeft = mins % 60;
+    let fmt = hLeft > 0 ? (hLeft + "h " + mLeft + "m") : (mLeft + "m");
+    txt.innerText = "Max 4 spins reached! Next cycle in " + fmt + ".";
+    return;
+  }
+
+  let freeCd = (lastSpin + SPIN_CD_MS) - nowSrv();
+  if (freeCd > 0) {
+    freeBtn.disabled = true;
+    let minsF = Math.min(120, Math.max(1, Math.ceil(freeCd / 60000)));
+    txt.innerText = "Free spin used (" + minsF + "m left). Use Extra Spin!";
+  } else {
+    freeBtn.disabled = false;
+    txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
+  }
+  adBtn.disabled = (adRem <= 0 || rem <= 0);
+};
+
+doSpin = async function(isAdSpin) {
+  let adAllowed = await verifyRealAdNetwork();
+  if (!adAllowed) return showAdBlockWarning();
+
+  if (isSpinning) return;
+  let cyc = getSpinStateNow();
+  if (cyc.cnt >= 4 || (isAdSpin && cyc.adCnt >= 3)) return updSpinUI();
+  if (!isAdSpin && nowSrv() < (lastSpin + SPIN_CD_MS)) return updSpinUI();
+
+  const runWheel = async () => {
+    try {
+      isSpinning = true;
+      document.getElementById("spinFreeBtn").disabled = true;
+      document.getElementById("spinAdBtn").disabled = true;
+      let res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
+      let targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+      wheelDeg += 1800 + ((targetAngle - (wheelDeg % 360) + 360) % 360);
+      document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+      setTimeout(async () => {
+        isSpinning = false;
+        await loadUserData(res.user);
+        showNotif("Lucky Spin Winner!", "You won +" + parseFloat(res.won).toFixed(4) + " $PAPUA Point!");
+      }, 3100);
+    } catch (err) {
+      isSpinning = false;
+      updSpinUI();
+      showNotif("Spin Info", err.message);
+    }
+  };
+  if (isAdSpin) playAd10Sec(runWheel, 15, ADSTERRA_DIRECT_URL);
+  else runWheel();
+};
   
 </script>
 <script type="module">
