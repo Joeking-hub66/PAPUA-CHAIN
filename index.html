@@ -4943,6 +4943,37 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   };
 })();
     </script>
+    <script>
+(function fixOldUserWelcomeBoxAndPoolLabel() {
+  /* 1. Kembalikan label angka Total $PAPUAN Mined agar tidak tertulis $PAPUA */
+  const totMinedEl = document.getElementById("totMined");
+  if (totMinedEl && totMinedEl.innerText.includes("$PAPUA") && !totMinedEl.innerText.includes("$PAPUAN")) {
+    totMinedEl.innerText = totMinedEl.innerText.replace("$PAPUA", "$PAPUAN");
+  }
+
+  /* 2. Sembunyikan kotak Verifikasi Pengguna Baru untuk Admin & Akun Lama */
+  const origLoadUser = window.loadUserData;
+  if (typeof origLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await origLoadUser(u);
+      const tEl = document.getElementById("totMined");
+      if (tEl && tEl.innerText.includes("$PAPUA") && !tEl.innerText.includes("$PAPUAN")) {
+        tEl.innerText = tEl.innerText.replace("$PAPUA", "$PAPUAN");
+      }
+      const isOldAccount = u && (
+        Boolean(u.welcome_claimed) ||
+        Boolean(u.is_admin) ||
+        (parseInt(u.streak) || 0) > 0 ||
+        (parseFloat(u.balance) || 0) > 0
+      );
+      if (isOldAccount) {
+        const box = document.getElementById("newUser60sWelcomeBox");
+        if (box) box.remove();
+      }
+    };
+  }
+})();
+    </script>
   
 </body>
 </html>
