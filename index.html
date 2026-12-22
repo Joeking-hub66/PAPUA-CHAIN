@@ -5099,6 +5099,53 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   new MutationObserver(markOnePieceZoomable).observe(document.body, { childList: true, subtree: true });
 })();
     </script>
+    <script>
+(function adjustSustainableUsdtReward() {
+  const SAFE_USDT_REWARD = 0.0001; // Untung bersih saat CPM $0.25 ($0.00025/tayang)
+
+  /* 1. Ubah teks tampilan +$0.0050 USDT di menu Offerwall menjadi +$0.0001 USDT */
+  document.querySelectorAll("#p-offerwall, #p-offerwall *").forEach(el => {
+    if (el.childNodes.length === 1 && el.childNodes[0].nodeType === 3) {
+      if (el.textContent.includes("0.0050")) {
+        el.textContent = el.textContent.replace(/0\.0050/g, "0.0001");
+      }
+    }
+  });
+
+  /* 2. Override fungsi klaim Offerwall agar mengirim 0.0001 USDT */
+  window.claimOfferwallTask = async function(taskId, rewardAmt = 0.0001) {
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const ok = await window.verifyRealAdNetwork();
+      if (!ok) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    const onFinish = async () => {
+      try {
+        const user = await sbRpc("rpc_claim_offerwall_usdt", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_reward: SAFE_USDT_REWARD
+        });
+        await loadUserData(user);
+        showNotif(
+          "Offerwall Reward Claimed!",
+          "+$" + SAFE_USDT_REWARD.toFixed(4) + " USDT berhasil ditambahkan ke saldo Anda!"
+        );
+      } catch (err) {
+        showNotif("Offerwall Info", err.message || "Gagal mengklaim reward.");
+      }
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return onFinish();
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(onFinish, 20);
+    }
+  };
+})();
+    </script>
   
 </body>
 </html>
