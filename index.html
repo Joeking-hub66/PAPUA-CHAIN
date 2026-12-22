@@ -3620,6 +3620,91 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
   </script>
+    <script>
+(function alignHeaderAndRenameTokenToPapua() {
+  /* 1. Sejajarkan ikon koin foto profil & nama dengan ikon koin di pojok kiri atas */
+  const hdr = document.querySelector(".hdr");
+  if (hdr && hdr.firstElementChild) {
+    const leftGroup = hdr.firstElementChild;
+    leftGroup.style.alignItems = "flex-start";
+
+    const coinTrigger = leftGroup.querySelector("[onclick='openProf()']");
+    if (coinTrigger) coinTrigger.style.lineHeight = "0";
+
+    const avatarBox = document.getElementById("hdrAvatarImg")?.parentElement;
+    if (avatarBox) avatarBox.style.border = "1.5px solid var(--gold)";
+
+    const nameBlock = document.getElementById("mName")?.parentElement;
+    if (nameBlock) nameBlock.style.paddingTop = "4px";
+  }
+
+  /* 2. Ubah penyebutan "Token" menjadi "$PAPUA" di seluruh tampilan aplikasi */
+  function replaceTokenLabels(str) {
+    if (!str) return str;
+    return str
+      .replace(/\$PAPUAN\s+Token\b/gi, "$PAPUA")
+      .replace(/\$PAPUA\s+Token\b/gi, "$PAPUA")
+      .replace(/\bToken\s+\$PAPUA\b/gi, "$PAPUA")
+      .replace(/(\|\s*[\d,\.]+\s+)Token\b/gi, "$1$PAPUA")
+      .replace(/\bUnlocked\s+Token\b/gi, "Unlocked $PAPUA")
+      .replace(/\bVested\s+Token\b/gi, "Vested $PAPUA")
+      .replace(/\bSaldo\s+Token\b/gi, "Saldo $PAPUA")
+      .replace(/\bToken\s+Staking\b/gi, "$PAPUA Staking");
+  }
+
+  function applyGlobalTokenPatch(root) {
+    if (!root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const tag = node.parentElement?.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE") continue;
+      const updated = replaceTokenLabels(node.nodeValue);
+      if (updated !== node.nodeValue) {
+        node.nodeValue = updated;
+      }
+    }
+    if (root.querySelectorAll) {
+      root.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(el => {
+        const ph = el.getAttribute("placeholder");
+        const nextPh = replaceTokenLabels(ph);
+        if (nextPh !== ph) el.setAttribute("placeholder", nextPh);
+      });
+    }
+  }
+
+  /* 3. Kaitkan ke loop pembaruan saldo real-time (upd) */
+  if (typeof window.upd === "function") {
+    const prevUpd = window.upd;
+    window.upd = function() {
+      prevUpd();
+      const wBal = document.getElementById("wBal");
+      if (wBal) {
+        const fixed = replaceTokenLabels(wBal.innerText);
+        if (fixed !== wBal.innerText) wBal.innerText = fixed;
+      }
+    };
+  }
+
+  if (typeof window.showNotif === "function") {
+    const prevNotif = window.showNotif;
+    window.showNotif = function(title, text) {
+      prevNotif(replaceTokenLabels(title), replaceTokenLabels(text));
+    };
+  }
+
+  applyGlobalTokenPatch(document.body);
+  let scheduled = false;
+  new MutationObserver(() => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      applyGlobalTokenPatch(document.body);
+      scheduled = false;
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+    </script>
   
 </body>
 </html>
