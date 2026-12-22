@@ -6208,6 +6208,148 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(renderGameCenterEntryCard, 10000);
 })();
   </script>
+    <script>
+(function restoreCleanFrameAndRenderWidgets() {
+  const MONETAG_URLS = [
+    "https://uplcm" + ".com/4/12540508",
+    "https://uplcm" + ".com/4/12545112",
+    "https://uplcm" + ".com/4/12545114",
+    "https://uplcm" + ".com/4/12526575"
+  ];
+  let _rot = Math.floor(Math.random() * MONETAG_URLS.length);
+  function nextMonetag() {
+    const u = MONETAG_URLS[_rot % MONETAG_URLS.length];
+    _rot++;
+    return u;
+  }
+
+  /* === 1. KEMBALIKAN TAMPILAN IKLAN KE DALAM FRAME KOTAK DI TENGAH LAYAR === */
+  let _adBusy = false;
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (_adBusy) return;
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const ok = await window.verifyRealAdNetwork();
+      if (!ok) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    _adBusy = true;
+    const duration = Math.max(10, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : nextMonetag();
+
+    let modal = document.getElementById("compactSponsorFrameModal");
+    if (modal) modal.remove();
+
+    modal = document.createElement("div");
+    modal.id = "compactSponsorFrameModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:rgba(11,14,17,0.88);" +
+      "display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);";
+
+    modal.innerHTML =
+      '<div style="width:100%;max-width:370px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:16px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,0.85)">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#1E2329;border-bottom:1px solid #2B3139">' +
+          '<b style="font-size:11.5px;color:#F0B90B">⚡ SPONSOR VERIFICATION</b>' +
+          '<span id="cmpAdTimer" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800">Tunggu ' + duration + 'd...</span>' +
+        '</div>' +
+        '<div style="padding:6px 10px;background:#0B0E11;font-size:10px;color:#848E9C;text-align:center">' +
+          'Jika muncul kotak centang verifikasi manusia, silakan centang atau tunggu timer selesai.' +
+        '</div>' +
+        '<iframe src="' + adUrl + '" style="width:100%;height:330px;border:none;background:#fff;display:block"></iframe>' +
+        '<div style="padding:8px 12px;background:#161A1E;text-align:center">' +
+          '<button type="button" onclick="window.open(\'' + adUrl + '\', \'_blank\')" style="background:#2B3139;color:#F0B90B;border:1px solid rgba(240,185,11,.4);border-radius:6px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer">' +
+            '↗ Buka Sponsor di Tab Baru (Jika Captcha Sulit)' +
+          '</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    let rem = duration;
+    const tEl = document.getElementById("cmpAdTimer");
+    const iv = setInterval(async () => {
+      rem--;
+      if (rem > 0) {
+        if (tEl) tEl.innerText = "Tunggu " + rem + "d...";
+      } else {
+        clearInterval(iv);
+        if (tEl) {
+          tEl.style.background = "#0ECB81";
+          tEl.style.color = "#0B0E11";
+          tEl.innerText = "✓ Selesai!";
+        }
+        setTimeout(async () => {
+          modal.remove();
+          _adBusy = false;
+          if (typeof onFinishCallback === "function") {
+            await onFinishCallback();
+          }
+        }, 350);
+      }
+    }, 1000);
+  };
+
+  /* === 2. PAKSA MUNCULKAN SPEED BOOSTER, MYSTERY BOX, & GAME CENTER DI BERANDA === */
+  function injectAllHomeWidgets() {
+    const homePnl = document.getElementById("p-airdrop");
+    if (!homePnl) return;
+
+    /* Cari elemen patokan di halaman utama (tombol Check-in atau kotak pertama) */
+    const anchor = document.getElementById("cBtn")?.closest(".abox") || homePnl.querySelector(".abox");
+    if (!anchor) return;
+
+    /* A. Speed Booster & Mystery Box */
+    let boostWrap = document.getElementById("profitBoosterWidgetsWrap");
+    if (!boostWrap) {
+      boostWrap = document.createElement("div");
+      boostWrap.id = "profitBoosterWidgetsWrap";
+      boostWrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;";
+      anchor.insertAdjacentElement("beforebegin", boostWrap);
+    }
+
+    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
+    boostWrap.innerHTML =
+      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left">' +
+        '<div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ SPEED BOOSTER</div>' +
+        '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px">Kecepatan mining <b>+50%</b> selama 2 jam!</div>' +
+        '<button type="button" onclick="if(typeof triggerActivateSpeedBoost===\'function\') triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:var(--gold);color:#0B0E11;border:none;border-radius:8px;padding:7px;font-size:10px;font-weight:800;cursor:pointer">⚡ +50% Speed (2 Jam)</button>' +
+      '</div>' +
+      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left">' +
+        '<div style="font-size:11px;font-weight:800;color:var(--green)">🎁 MYSTERY BOX</div>' +
+        '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px">Hadiah acak s/d <b>100 $PAPUAN</b> (30m)!</div>' +
+        '<button type="button" onclick="if(typeof triggerOpenMysteryBox===\'function\') triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:var(--green);color:#0B0E11;border:none;border-radius:8px;padding:7px;font-size:10px;font-weight:800;cursor:pointer">🎁 Buka Peti (' + mboxCnt + '/5)</button>' +
+      '</div>';
+
+    /* B. Kartu Papua Game Center (33 Mini-Games) */
+    let gameBox = document.getElementById("papuaGameCenterCard");
+    if (!gameBox) {
+      gameBox = document.createElement("div");
+      gameBox.id = "papuaGameCenterCard";
+      gameBox.className = "abox";
+      gameBox.style.cssText =
+        "border:1.5px solid rgba(240,185,11,.55);background:linear-gradient(145deg,#161A1E,#1c1910);margin:10px 0;text-align:left;";
+      boostWrap.insertAdjacentElement("afterend", gameBox);
+    }
+
+    gameBox.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:16px">🎮</span><b style="font-size:12.5px;color:var(--gold)">PAPUA GAME CENTER (33 GAMES)</b></div>' +
+        '<span class="mbadge on">10 Tiket/Hari</span>' +
+      '</div>' +
+      '<p style="font-size:10.5px;color:var(--text-muted);line-height:1.4;margin-bottom:8px">' +
+        'Mainkan <b>33 mini-game</b> seru langsung di dalam aplikasi & raih hadiah hingga <b style="color:var(--green)">+100 $PAPUAN</b> per ronde!' +
+      '</p>' +
+      '<button type="button" onclick="openPapua33GamesLobby()" class="btn btn-gold" style="margin-top:0;font-size:11.5px">' +
+        '🕹️ Pilih & Mainkan 33 Mini-Game' +
+      '</button>';
+  }
+
+  injectAllHomeWidgets();
+  setInterval(injectAllHomeWidgets, 3000);
+})();
+    </script>
   
 </body>
 </html>
