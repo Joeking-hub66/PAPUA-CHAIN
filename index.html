@@ -4079,6 +4079,80 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
     </script>
+    <script>
+(function strictMonetagAntiAdblockShield() {
+  const MONETAG_CHECK_URL = "https://uplcm" + ".com/4/12540508";
+
+  /* 1. Tes Jaringan Langsung ke Domain Monetag + Cek Elemen Umpan */
+  window.verifyRealAdNetwork = async function() {
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return true;
+
+    /* Cek A: Umpan DOM AdBlock */
+    const bait = document.createElement("div");
+    bait.className = "adsbox ad-banner ad-placement pub_300x250";
+    bait.style.cssText = "width:1px;height:1px;position:absolute;left:-9999px;top:-9999px;";
+    document.body.appendChild(bait);
+    await new Promise(r => setTimeout(r, 120));
+    const domBlocked = (
+      bait.offsetParent === null ||
+      bait.offsetHeight === 0 ||
+      window.getComputedStyle(bait).display === "none"
+    );
+    bait.remove();
+    if (domBlocked) return false;
+
+    /* Cek B: Ping Langsung ke Server Monetag (Deteksi Private DNS / AdGuard / NextDNS) */
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 4000);
+      await fetch(MONETAG_CHECK_URL + "?ping=" + Date.now(), {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: ctrl.signal
+      });
+      clearTimeout(tid);
+      return true;
+    } catch (err) {
+      return false;
+    }
+  };
+
+  /* 2. Paksa Cek AdBlock Sebelum Membuka Tugas Apapun (Termasuk Klaim $BERRY) */
+  const origClaimBerry = window.claimPreReleaseBerry;
+  if (typeof origClaimBerry === "function") {
+    window.claimPreReleaseBerry = async function() {
+      const allowed = await window.verifyRealAdNetwork();
+      if (!allowed) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+      return origClaimBerry();
+    };
+  }
+
+  /* 3. Cek Ulang Saat Iklan Selesai Diputar & Pastikan Iframe Monetag Tidak Kosong */
+  const prevPlayAd = window.playAd10Sec;
+  if (typeof prevPlayAd === "function") {
+    window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+      const allowedStart = await window.verifyRealAdNetwork();
+      if (!allowedStart) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+      return prevPlayAd(async function() {
+        const allowedEnd = await window.verifyRealAdNetwork();
+        if (!allowedEnd) {
+          if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+          return;
+        }
+        if (typeof onFinishCallback === "function") {
+          await onFinishCallback();
+        }
+      }, secTotal, customUrl);
+    };
+  }
+})();
+    </script>
   
 </body>
 </html>
