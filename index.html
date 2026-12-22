@@ -2742,6 +2742,137 @@ setInterval(() => {
     if (subInner) mountCleanAdIframe(subInner, activeSub.id);
   }
 }, 25000);
+  /* === ANTI-ADBLOCK & PRIVATE DNS PROTECTION (FULL LOCK) === */
+async function verifyRealAdNetwork() {
+  if (typeof isAdminUser !== "undefined" && isAdminUser) return true;
+
+  let testBait = document.createElement("div");
+  testBait.className = "adsbox ad-banner ad-placement pub_300x250";
+  testBait.style.cssText = "width:1px;height:1px;position:absolute;left:-9999px;top:-9999px;";
+  document.body.appendChild(testBait);
+  await new Promise(r => setTimeout(r, 120));
+
+  let domBlocked = (
+    testBait.offsetParent === null ||
+    testBait.offsetHeight === 0 ||
+    window.getComputedStyle(testBait).display === "none"
+  );
+  testBait.remove();
+  if (domBlocked) return false;
+
+  try {
+    let ctrl = new AbortController();
+    let tid = setTimeout(() => ctrl.abort(), 3500);
+    await fetch(ADSTERRA_BANNER_JS + "?chk=" + Date.now(), {
+      mode: "no-cors",
+      cache: "no-store",
+      signal: ctrl.signal
+    });
+    clearTimeout(tid);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function showAdBlockWarning() {
+  showNotif(
+    "AdBlock / Private DNS Terdeteksi!",
+    "Matikan AdBlock, ekstensi pemblokir iklan, VPN, atau Private DNS (AdGuard/NextDNS) pada pengaturan HP/Browser Anda untuk mengerjakan tugas dan mendapatkan poin/USDT."
+  );
+}
+
+playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+  if (typeof isAdminUser !== "undefined" && isAdminUser) {
+    onFinishCallback();
+    return;
+  }
+
+  let adAllowed = await verifyRealAdNetwork();
+  if (!adAllowed) {
+    showAdBlockWarning();
+    return;
+  }
+
+  window._curAdUrl = customUrl || ADSTERRA_DIRECT_URL;
+  let durasi = Math.max(15, secTotal || 15);
+  let mdl = document.getElementById("watchAdMdl");
+  let timerEl = document.getElementById("adTimerTxt");
+  let subEl = document.getElementById("adSubTxt");
+  let sec = durasi;
+
+  renderSafeTaskAdFrame();
+  timerEl.innerText = sec + "s";
+  timerEl.style.color = "var(--red)";
+  subEl.innerText = "Iklan sponsor tampil di dalam kotak aplikasi (" + sec + "s)...";
+  mdl.style.display = "flex";
+
+  let iv = setInterval(() => {
+    if (mdl.style.display === "none") {
+      clearInterval(iv);
+      document.getElementById("inAppAdFrameWrap").innerHTML = "";
+      return;
+    }
+    sec--;
+    if (sec > 0) {
+      timerEl.innerText = sec + "s";
+      subEl.innerText = "Verifikasi sponsor di dalam aplikasi (" + sec + "s tersisa)...";
+    } else {
+      clearInterval(iv);
+      timerEl.innerText = "DONE ✓";
+      timerEl.style.color = "var(--green)";
+      setTimeout(async () => {
+        let stillAllowed = await verifyRealAdNetwork();
+        document.getElementById("inAppAdFrameWrap").innerHTML = "";
+        mdl.style.display = "none";
+        if (!stillAllowed) {
+          showAdBlockWarning();
+          return;
+        }
+        onFinishCallback();
+      }, 400);
+    }
+  }, 1000);
+};
+
+claim = async function() {
+  if ((nowSrv() - lt) < 86400000) return;
+  let adAllowed = await verifyRealAdNetwork();
+  if (!adAllowed) return showAdBlockWarning();
+
+  document.getElementById("cBtn").disabled = true;
+  try {
+    let user = await sbRpc("rpc_claim_checkin", { p_email: uEmail, p_password: uPassSaved });
+    await loadUserData(user);
+    showNotif("Check-in Success!", "Day #" + st + " completed! +15.0000 $PAPUA Point added.");
+  } catch (err) {
+    document.getElementById("cBtn").disabled = false;
+    showNotif("Check-in Info", err.message);
+  }
+};
+
+const _origDoSpin = doSpin;
+doSpin = async function(isAdSpin) {
+  let adAllowed = await verifyRealAdNetwork();
+  if (!adAllowed) return showAdBlockWarning();
+  return _origDoSpin(isAdSpin);
+};
+
+const _origTgTask = claimTelegramPromoTask;
+claimTelegramPromoTask = async function(kind) {
+  let adAllowed = await verifyRealAdNetwork();
+  if (!adAllowed) return showAdBlockWarning();
+  return _origTgTask(kind);
+};
+
+window.addEventListener("load", () => {
+  setTimeout(async () => {
+    if (uEmail && !(await verifyRealAdNetwork())) {
+      showAdBlockWarning();
+    }
+  }, 6000);
+});
+    
 </script>
 <script type="module">
 const wcModUrl = "https://esm" + ".sh/@walletconnect/ethereum-provider@2.17.0";
