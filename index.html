@@ -4974,6 +4974,55 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
     </script>
+    <script>
+(function fixPlayAdDurationAndCustomUrlForwarding() {
+  const MONETAG_POOL = [
+    "https://uplcm" + ".com/4/12540508",
+    "https://uplcm" + ".com/4/12545112",
+    "https://uplcm" + ".com/4/12545114",
+    "https://uplcm" + ".com/4/12526575"
+  ];
+  let _idx = Math.floor(Math.random() * MONETAG_POOL.length);
+  function pickMonetag() {
+    const u = MONETAG_POOL[_idx % MONETAG_POOL.length];
+    _idx++;
+    return u;
+  }
+
+  /* Simpan referensi fungsi iklan asli sebelum terbungkus */
+  const rawPlayAd = window.playAd10Sec;
+  if (typeof rawPlayAd !== "function") return;
+
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    /* 1. Pastikan Anti-AdBlock lolos di awal */
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const okStart = await window.verifyRealAdNetwork();
+      if (!okStart) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    /* 2. Pastikan URL Monetag selalu terisi (tidak kosong) & durasi minimal 15 detik */
+    const targetAdUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : pickMonetag();
+    const safeDuration = Math.max(15, parseInt(secTotal) || 15);
+
+    /* 3. Jalankan pemutar iklan dengan meneruskan 3 parameter lengkap */
+    return rawPlayAd(async function() {
+      if (typeof window.verifyRealAdNetwork === "function") {
+        const okEnd = await window.verifyRealAdNetwork();
+        if (!okEnd) {
+          if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+          return;
+        }
+      }
+      if (typeof onFinishCallback === "function") {
+        await onFinishCallback();
+      }
+    }, safeDuration, targetAdUrl);
+  };
+})();
+    </script>
   
 </body>
 </html>
