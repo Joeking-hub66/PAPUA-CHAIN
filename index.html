@@ -3654,6 +3654,143 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   });
 })();
       </script>
+      <script>
+(function lockMonetagStrictlyInsideInternalDapp() {
+  /* 1. Hapus sisa state pengalihan halaman penuh lama jika ada */
+  sessionStorage.removeItem("p_mt_direct_pending_v1");
+  sessionStorage.removeItem("p_mt_direct_pending_v2");
+  sessionStorage.removeItem("p_mt_direct_pending_v3");
+  const oldOv = document.getElementById("mtDirectLaunchOverlay");
+  if (oldOv) oldOv.remove();
+
+  let _dappIv = null;
+  let _isAdLocked = false;
+
+  function clearDappClock() {
+    if (_dappIv) { clearInterval(_dappIv); _dappIv = null; }
+  }
+
+  window.closeDappBrowser = function() {
+    if (_isAdLocked) {
+      if (typeof showNotif === "function") {
+        showNotif("Timer Sedang Berjalan", "Tunggu hingga detikan selesai untuk membuka tombol Klaim.");
+      }
+      return;
+    }
+    clearDappClock();
+    window._adBusy = false;
+    const mdl = document.getElementById("dappBrowserMdl");
+    if (mdl) mdl.remove();
+  };
+
+  /* 2. Pembuka DApp & Iklan Sponsor 100% di dalam Modal Internal (Tanpa pindah window.location) */
+  window.openDappBrowser = function(initialUrl, titleLabel, minTargetSec = 0, onRewardComplete = null) {
+    clearDappClock();
+    const startUrl = initialUrl || getNextMonetagUrl();
+    const target = Math.max(0, parseInt(minTargetSec) || 0);
+    const isTask = target > 0 && typeof onRewardComplete === "function";
+    _isAdLocked = isTask;
+
+    history.pushState({ papuaGuard: true, dapp: 1 }, "", window.location.href);
+    history.pushState({ papuaGuard: true, dapp: 2 }, "", window.location.href);
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647;padding:0";
+    mdl.innerHTML =
+      '<div style="width:100%;height:100%;background:#0B0E11;display:flex;flex-direction:column">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+          '<button type="button" id="dappBackActionBtn" onclick="closeDappBrowser()" style="background:#2B3139;color:#848E9C;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer">' +
+            (isTask ? ('🔒 ' + target + 'd') : '← Kembali') +
+          '</button>' +
+          '<div style="flex:1;min-width:0;text-align:center">' +
+            '<div style="font-size:11.5px;font-weight:800;color:#F0B90B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (titleLabel || "SPONSOR PARTNER") + '</div>' +
+            '<div id="dappSubStatus" style="font-size:9.5px;color:#0ECB81">' + (isTask ? ('Tunggu ' + target + ' detik di dalam aplikasi') : '🔒 PAPUA-CHAIN Internal Browser') + '</div>' +
+          '</div>' +
+          '<span id="dappLiveTimerBadge" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:5px 10px;border-radius:10px;font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap">' +
+            (target > 0 ? ('⏳ ' + target + 'd') : '⏱️ 00:00') +
+          '</span>' +
+        '</div>' +
+        '<div style="flex:1;width:100%;position:relative;background:#fff">' +
+          '<iframe id="dappWebFrame" src="' + startUrl + '" referrerpolicy="no-referrer" allow="autoplay; fullscreen; clipboard-read; clipboard-write" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    const backBtn = document.getElementById("dappBackActionBtn");
+    const badge = document.getElementById("dappLiveTimerBadge");
+    const subSt = document.getElementById("dappSubStatus");
+    let elapsed = 0;
+
+    _dappIv = setInterval(() => {
+      if (!document.getElementById("dappBrowserMdl")) {
+        clearDappClock();
+        _isAdLocked = false;
+        window._adBusy = false;
+        return;
+      }
+      elapsed++;
+
+      if (target > 0) {
+        const rem = Math.max(0, target - elapsed);
+        if (rem > 0) {
+          if (badge) badge.innerText = "⏳ " + rem + "d";
+          if (backBtn) backBtn.innerText = "🔒 " + rem + "d";
+          if (subSt) subSt.innerText = "Sisa waktu sponsor: " + rem + " detik lagi...";
+        } else {
+          clearDappClock();
+          _isAdLocked = false;
+          if (badge) {
+            badge.style.background = "#0ECB81";
+            badge.style.borderColor = "#0ECB81";
+            badge.style.color = "#0B0E11";
+            badge.innerText = "✓ Selesai!";
+          }
+          if (subSt) subSt.innerText = "Selesai! Klik tombol hijau di kiri atas untuk klaim.";
+          if (backBtn) {
+            backBtn.style.background = "#0ECB81";
+            backBtn.style.borderColor = "#0ECB81";
+            backBtn.style.color = "#0B0E11";
+            backBtn.innerText = "🎁 Klaim";
+            backBtn.onclick = async function() {
+              this.disabled = true;
+              this.innerText = "...";
+              mdl.remove();
+              window._adBusy = false;
+              if (isTask) await onRewardComplete();
+            };
+          }
+        }
+      } else {
+        const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+        const ss = String(elapsed % 60).padStart(2, "0");
+        if (badge) badge.innerText = "⏱️ " + mm + ":" + ss;
+      }
+    }, 1000);
+  };
+
+  /* 3. Paksa semua tugas iklan menggunakan openDappBrowser internal (tidak pernah melempar ke luar) */
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+
+    window._adBusy = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : getNextMonetagUrl();
+    window.openDappBrowser(adUrl, "SPONSOR PARTNER (" + duration + "s)", duration, onFinishCallback);
+  };
+})();
+      </script>
     
 </body>
 </html>
