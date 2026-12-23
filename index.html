@@ -5905,5 +5905,130 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
     </script>
+    <script>
+(function buildFullVipBoosterPageAndCard() {
+  /* === 1. LEBARKAN TOMBOL VIP MINER PASS DI BERANDA === */
+  function widenHomeVipButton() {
+    const vipBtn = document.getElementById("homeVipPromoBtn");
+    const wpBtn = document.getElementById("btnOpenWpHome");
+    if (!vipBtn) return;
+
+    const parentGrid = vipBtn.parentElement;
+    if (parentGrid) {
+      parentGrid.style.gridTemplateColumns = "1fr";
+      parentGrid.style.gap = "8px";
+    }
+    vipBtn.style.cssText =
+      "width:100%;margin-top:0;padding:12px;font-size:12.5px;font-weight:800;" +
+      "background:linear-gradient(90deg,#B8860B,#F0B90B);color:#0B0E11;border:none;border-radius:10px;" +
+      "box-shadow:0 4px 15px rgba(240,185,11,.25);cursor:pointer;";
+    vipBtn.innerHTML = "👑 VIP MINER PASS & BOOSTER (2.5x – 4x) ›";
+
+    if (wpBtn) {
+      wpBtn.style.width = "100%";
+      wpBtn.style.marginTop = "0";
+    }
+  }
+
+  /* === 2. HALAMAN KHUSUS VIP BOOSTER DENGAN KARTU VIP & PERATURAN MEMBER === */
+  window.openVipModal = function() {
+    let page = document.getElementById("p-vip-booster");
+    if (!page) {
+      page = document.createElement("div");
+      page.id = "p-vip-booster";
+      page.className = "pnl subpage";
+      document.body.appendChild(page);
+    }
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const isVip = (typeof vipEnd !== "undefined" && vipEnd > now);
+    const tierLbl = isVip ? ((vipTier === "gold" ? "GOLD VIP (4.0x)" : "SILVER VIP (2.5x)")) : "FREE TIER (1.0x)";
+    const daysLeft = isVip ? Math.max(1, Math.ceil((vipEnd - now) / 86400000)) + " Hari Tersisa" : "Belum Aktif";
+    const memberCode = localStorage.getItem("p_rc") || "0001-PAPUA";
+    const minerName = localStorage.getItem("p_name") || "Exclusive Miner";
+
+    page.innerHTML =
+      '<div class="sub-hdr" style="justify-content:space-between">' +
+        '<button type="button" class="back-btn" onclick="closeVipBoosterPage()">← Back</button>' +
+        '<b style="font-size:14px;color:var(--gold)">VIP Miner Pass & Booster</b>' +
+        '<span class="mbadge ' + (isVip ? 'on' : '') + '">' + tierLbl + '</span>' +
+      '</div>' +
+
+      /* Kartu Fisik Digital VIP Miner Pass */
+      '<div style="position:relative;border-radius:16px;overflow:hidden;border:1.5px solid var(--gold);box-shadow:0 8px 25px rgba(240,185,11,.22);margin-bottom:12px;background:#0B0E11">' +
+        '<img src="vip-card.png" alt="PAPUA-CHAIN VIP MINER PASS" style="width:100%;display:block;object-fit:cover" onerror="this.src=\'image_fa256936.png\'">' +
+        '<div style="padding:8px 12px;background:rgba(11,14,17,.92);border-top:1px solid rgba(240,185,11,.35);display:flex;justify-content:space-between;align-items:center;font-size:10.5px">' +
+          '<span>Pemegang: <b style="color:var(--gold)">' + minerName + '</b></span>' +
+          '<span>ID: <b style="color:var(--green)">#' + memberCode + '</b> • ' + daysLeft + '</span>' +
+        '</div>' +
+      '</div>' +
+
+      /* Pilihan Paket Upgrade VIP (On-Chain BSC BEP-20) */
+      '<div class="abox" style="text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<b style="font-size:13px;color:var(--text-main)">🥈 SILVER VIP PASS (14 Hari)</b>' +
+          '<b style="font-size:13px;color:var(--gold)">$1.00 USDT</b>' +
+        '</div>' +
+        '<p style="font-size:11px;color:var(--text-muted);margin:5px 0 8px;line-height:1.45">' +
+          '• Kecepatan Cloud Mining <b>2.5x</b> lebih cepat selama 14 hari.<br>' +
+          '• Prioritas antrean verifikasi KYC & distribusi TGE.' +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" class="btn btn-green" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'silver\',\'USDT\',1)">Bayar 1 USDT</button>' +
+          '<button type="button" class="btn btn-sec" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'silver\',\'BNB\',0.0016)">Bayar 0.0016 BNB</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="abox" style="border-color:var(--gold);text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<b style="font-size:13px;color:var(--gold)">🥇 GOLD VIP PASS (30 Hari)</b>' +
+          '<b style="font-size:13px;color:var(--green)">$3.00 USDT</b>' +
+        '</div>' +
+        '<p style="font-size:11px;color:var(--text-muted);margin:5px 0 8px;line-height:1.45">' +
+          '• Kecepatan Cloud Mining maksimal <b>4.0x</b> selama 30 hari.<br>' +
+          '• Bonus instan <b>+5.0000 $PAPUA</b> (Unlocked) langsung masuk saldo!' +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" class="btn btn-green" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'gold\',\'USDT\',3)">Bayar 3 USDT</button>' +
+          '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'gold\',\'BNB\',0.0048)">Bayar 0.0048 BNB</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div id="vipPayStatus" style="font-size:11.5px;color:var(--gold);text-align:center;margin:6px 0;font-weight:700;word-break:break-all"></div>' +
+
+      /* Peraturan & Syarat Resmi Menjadi Member VIP */
+      '<div class="rule-box" style="text-align:left">' +
+        '<div style="font-size:12.5px;font-weight:800;color:var(--gold);margin-bottom:6px">📜 Peraturan & Ketentuan Member VIP</div>' +
+        '<div style="font-size:11px;line-height:1.6;color:var(--text-muted)">' +
+          '1. <b>Aktivasi On-Chain:</b> Pembayaran hanya sah melalui jaringan <b>BNB Smart Chain (BSC BEP-20)</b> menggunakan USDT atau BNB dari Web3 Wallet yang terhubung di aplikasi.<br>' +
+          '2. <b>Masa Berlaku & Akumulasi:</b> Paket Silver aktif selama 14 hari dan Gold selama 30 hari sejak transaksi terkonfirmasi di blockchain.<br>' +
+          '3. <b>Kombinasi Booster:</b> Kecepatan VIP (2.5x / 4x) dapat digabungkan dengan Speed Booster harian (+50%) dan bonus referral.<br>' +
+          '4. <b>Kebijakan Anti-Curang:</b> Dilarang keras menggunakan multi-akun pada satu perangkat, emulator, atau bot. Pelanggaran berakibat pembekuan status VIP tanpa pengembalian dana.<br>' +
+          '5. <b>Transaksi Final:</b> Seluruh pembayaran blockchain bersifat permanen dan tidak dapat dibatalkan setelah terkonfirmasi.' +
+        '</div>' +
+      '</div>';
+
+    document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+    page.classList.add("show");
+    history.pushState({ papuaStay: true, tab: "vip-booster" }, "", window.location.href);
+  };
+
+  window.closeVipBoosterPage = function() {
+    const page = document.getElementById("p-vip-booster");
+    if (page) page.classList.remove("show");
+    if (typeof goHome === "function") goHome();
+  };
+
+  /* Hubungkan juga tombol VIP di tab Wallet agar membuka halaman baru ini */
+  const walletVipBtn = document.getElementById("bOpenVip");
+  if (walletVipBtn) {
+    walletVipBtn.onclick = function() { window.openVipModal(); };
+  }
+
+  widenHomeVipButton();
+  setInterval(widenHomeVipButton, 3000);
+})();
+    </script>
+  
 </body>
 </html>
