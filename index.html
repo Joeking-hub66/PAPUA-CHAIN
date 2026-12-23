@@ -7248,6 +7248,75 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   };
 })();
   </script>
+  <script>
+(function auditFixVipStatusRateAndShare() {
+  /* 1. Hapus modal VIP lama agar tidak ada duplikasi ID #vipPayStatus */
+  const oldVipMdl = document.getElementById("vipBuyMdl");
+  if (oldVipMdl) oldVipMdl.remove();
+
+  /* 2. Perbaiki perhitungan kecepatan Diamond VIP menjadi tepat 5.0x */
+  window.getCurrentMineRate = function() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const burnMult = (typeof boostEnd !== "undefined" && boostEnd > now) ? 2 : 1;
+    const speedBoostMult = ((parseInt(localStorage.getItem("p_boost_until_cache")) || 0) > now) ? 1.5 : 1;
+    const refBonus = 1 + (Math.min(typeof refCnt !== "undefined" ? refCnt : 0, 10) * 0.10);
+    const kycBonus = (typeof kycStatus !== "undefined" && kycStatus === "approved") ? 1.5 : 1;
+
+    let vipMult = 1;
+    if (typeof vipEnd !== "undefined" && vipEnd > now) {
+      const t = String(vipTier || "").toLowerCase();
+      if (t === "diamond") vipMult = 5.0;
+      else if (t === "gold") vipMult = 4.0;
+      else if (t === "silver") vipMult = 2.5;
+    }
+    return BASE_MINE_RATE * burnMult * speedBoostMult * refBonus * kycBonus * vipMult;
+  };
+
+  /* 3. Tampilkan notifikasi popup saat transaksi VIP gagal/kurang saldo agar langsung terbaca user */
+  const origBuyVip = window.buyVipOnChain;
+  if (typeof origBuyVip === "function") {
+    window.buyVipOnChain = async function(tier, currency, amount) {
+      await origBuyVip(tier, currency, amount);
+      const stEl = document.getElementById("vipPayStatus");
+      if (stEl && stEl.innerText.trim() !== "") {
+        showNotif("Status Pembayaran VIP", stEl.innerText.trim());
+      }
+    };
+  }
+
+  /* 4. Amankan tombol Share WhatsApp & Telegram agar tidak me-reload halaman utama APK */
+  window.shareRef = async function(platform) {
+    const myCode = localStorage.getItem("p_rc") || "PAPUA-MINER";
+    const personalLink = (document.getElementById("refIn")?.value || "").includes("?ref=")
+      ? document.getElementById("refIn").value
+      : ("https://joeking-hub66" + ".github.io/PAPUA-CHAIN/?ref=" + encodeURIComponent(myCode));
+
+    const promoMsg =
+      "🏴‍☠️ PRA-RILIS AIRDROP ONE PIECE ($1PC) & PAPUA-CHAIN!\n\n" +
+      "Klaim gratis 50 $BERRY (= 25 $1PC) + 250 $PAPUAN sekarang sebelum listing!\n" +
+      "Kode Undangan: " + myCode + "\n" +
+      "Daftar & klaim hadiahmu lewat tautan resmi saya:\n" + personalLink;
+
+    if (typeof copySafeText === "function") copySafeText(promoMsg);
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "PAPUA-CHAIN & ONE PIECE ($1PC)", text: promoMsg, url: personalLink });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const targetUrl = platform === "wa"
+      ? ("https://api.whatsapp" + ".com/send?text=" + encodeURIComponent(promoMsg))
+      : ("https://t" + ".me/share/url?url=" + encodeURIComponent(personalLink) + "&text=" + encodeURIComponent(promoMsg));
+
+    if (typeof openDappBrowser === "function") {
+      openDappBrowser(targetUrl, platform === "wa" ? "Share WhatsApp" : "Share Telegram");
+    }
+  };
+})();
+  </script>
   
 </body>
 </html>
