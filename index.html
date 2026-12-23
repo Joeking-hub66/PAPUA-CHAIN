@@ -6029,6 +6029,49 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(widenHomeVipButton, 3000);
 })();
     </script>
+    <script>
+(function addHeaderVipBadgeNextToName() {
+  function syncHeaderVipBadge() {
+    const nameEl = document.getElementById("mName");
+    if (!nameEl) return;
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const isVip = (typeof vipEnd !== "undefined" && vipEnd > now);
+
+    let badge = document.getElementById("hdrVipCrownBadge");
+    if (!isVip) {
+      if (badge) badge.remove();
+      return;
+    }
+
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.id = "hdrVipCrownBadge";
+      badge.style.cssText =
+        "display:inline-flex;align-items:center;gap:2px;margin-left:5px;padding:1px 6px;" +
+        "border-radius:6px;font-size:9px;font-weight:900;vertical-align:middle;" +
+        "background:linear-gradient(90deg,#B8860B,#F0B90B);color:#0B0E11;" +
+        "box-shadow:0 0 8px rgba(240,185,11,.45);";
+      nameEl.insertAdjacentElement("afterend", badge);
+    }
+
+    const isGold = (typeof vipTier !== "undefined" && vipTier === "gold");
+    badge.innerText = isGold ? "👑 VIP GOLD" : "👑 VIP SILVER";
+  }
+
+  /* Jalankan otomatis saat data user dimuat, setelah pembelian VIP, dan setiap 5 detik */
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await prevLoadUser(u);
+      syncHeaderVipBadge();
+    };
+  }
+
+  syncHeaderVipBadge();
+  setInterval(syncHeaderVipBadge, 5000);
+})();
+    </script>
   
 </body>
 </html>
