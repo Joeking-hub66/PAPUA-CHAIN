@@ -6184,6 +6184,111 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   });
 })();
     </script>
+    <script>
+(function splitAdDurationBerry105sAndNewUser60s() {
+  const BERRY_CLAIM_AD_SEC = 105; // Khusus klaim rutin Airdrop $BERRY (90 - 120 detik)
+  const NEW_USER_AD_SEC = 60;     // Khusus Verifikasi Pengguna Baru (60 detik)
+
+  /* 1. Perbarui teks tombol & label di masing-masing kotak agar akurat */
+  function syncSplitDurationTexts() {
+    /* A. Tombol Klaim Harian Airdrop $BERRY -> Iklan 105s */
+    document.querySelectorAll("#adContainer button, .ad-slot .ad-inner button").forEach(btn => {
+      if (btn.innerText.includes("Klaim +50 $BERRY")) {
+        btn.innerText = "🎁 Klaim +50 $BERRY (Iklan " + BERRY_CLAIM_AD_SEC + "s)";
+      }
+      if (btn.innerText.includes("Share")) {
+        btn.innerText = "📢 Share (+50 $BERRY)";
+      }
+    });
+
+    /* B. Kotak Verifikasi Pengguna Baru -> Kembalikan label ke 60 DETIK & +50 $BERRY (= 25 $1PC) */
+    const newUserBox = document.getElementById("newUser60sWelcomeBox");
+    if (newUserBox) {
+      newUserBox.innerHTML = newUserBox.innerHTML
+        .replace(/105\s*DETIK/gi, NEW_USER_AD_SEC + " DETIK")
+        .replace(/105\s*detik/gi, NEW_USER_AD_SEC + " detik")
+        .replace(/105s/gi, NEW_USER_AD_SEC + "s")
+        .replace(/\+200\.00\s*\$BERRY\s*\(≈\s*100\s*\$1PC\)/gi, "+50.00 $BERRY (≈ 25 $1PC)");
+    }
+  }
+
+  /* 2. Klaim Harian Airdrop $BERRY -> Wajib Iklan 105 Detik */
+  window.claimPreReleaseBerry = async function() {
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const allowed = await window.verifyRealAdNetwork();
+      if (!allowed) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+    const rewardAction = async () => {
+      try {
+        const updatedUser = await sbRpc("rpc_claim_berry", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_reward: 50
+        });
+        const emKey = (uEmail || "guest").toLowerCase();
+        localStorage.setItem("p_1pc_berry_bal_" + emKey, parseFloat(updatedUser.berry_bal || 0).toFixed(4));
+        localStorage.setItem("p_1pc_berry_ts_" + emKey, String(updatedUser.last_berry_claim || Date.now()));
+        await loadUserData(updatedUser);
+        const balNow = parseFloat(updatedUser.berry_bal || 0);
+        showNotif(
+          "Airdrop $BERRY Tersimpan!",
+          "+50.00 $BERRY (≈ 25.00 $1PC) masuk ke akun server Anda!\n\nTotal Saldo: " +
+          balNow.toFixed(2) + " $BERRY (≈ " + (balNow * 0.5).toFixed(2) + " $1PC saat rilis)."
+        );
+      } catch (err) {
+        showNotif("Info Airdrop $BERRY", err.message || "Gagal memproses klaim.");
+      }
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return rewardAction();
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(rewardAction, BERRY_CLAIM_AD_SEC);
+    }
+  };
+
+  /* 3. Verifikasi Pengguna Baru -> Wajib Iklan 60 Detik Saja */
+  window.claimNewUser60sReward = async function() {
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const allowed = await window.verifyRealAdNetwork();
+      if (!allowed) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+    const onAdDone = async () => {
+      try {
+        const updatedUser = await sbRpc("rpc_claim_new_user_pack", {
+          p_email: uEmail,
+          p_password: uPassSaved
+        });
+        if (uEmail) {
+          localStorage.setItem("p_newuser_60s_ok_" + uEmail.toLowerCase(), "1");
+        }
+        await loadUserData(updatedUser);
+        const box = document.getElementById("newUser60sWelcomeBox");
+        if (box) box.remove();
+        showNotif(
+          "Akun Terverifikasi & Hadiah Cair!",
+          "Selamat! Anda menerima:\n• +50.00 $BERRY (Setara 25 $1PC)\n• +250.00 $PAPUAN\n\nInsentif pengundang Anda juga telah dikirim otomatis!"
+        );
+      } catch (err) {
+        showNotif("Info Verifikasi", err.message || "Gagal memproses klaim.");
+      }
+    };
+
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(onAdDone, NEW_USER_AD_SEC);
+    }
+  };
+
+  syncSplitDurationTexts();
+  setInterval(syncSplitDurationTexts, 1500);
+})();
+    </script>
   
 </body>
 </html>
