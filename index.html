@@ -4069,6 +4069,80 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   });
 })();
       </script>
+      <script>
+(function setupSocialChoiceThenAdFlow() {
+  window.shareRef = function() {
+    const personalLink = (typeof getPersonalRefUrl === "function")
+      ? getPersonalRefUrl()
+      : (BASE_URL + encodeURIComponent(localStorage.getItem("p_rc") || ""));
+    const myCode = localStorage.getItem("p_rc") || "PAPUA-MINER";
+    const promoMsg =
+      "🏴‍☠️ PRA-RILIS AIRDROP ONE PIECE ($1PC) & PAPUA-CHAIN!\n\n" +
+      "Klaim gratis 50 $BERRY (= 25 $1PC) + 250 $PAPUAN sekarang sebelum listing!\n" +
+      "Kode Undangan: " + myCode + "\n" +
+      "Daftar & klaim hadiahmu lewat tautan resmi saya:\n" + personalLink;
+
+    if (typeof copySafeText === "function") copySafeText(promoMsg);
+
+    const launchPlatformAfterAd = (platform) => {
+      const goSocial = () => {
+        if (platform === "fb") {
+          const fbUrl = "https://www.facebook" + ".com/sharer/sharer.php?u=" + encodeURIComponent(personalLink) + "&quote=" + encodeURIComponent(promoMsg);
+          if (typeof openDappBrowser === "function") openDappBrowser(fbUrl, "Share to Facebook");
+        } else if (platform === "wa") {
+          window.location.href = "whatsapp://send?text=" + encodeURIComponent(promoMsg);
+        } else if (platform === "tg") {
+          window.location.href = "tg://msg_url?url=" + encodeURIComponent(personalLink) + "&text=" + encodeURIComponent(promoMsg);
+        } else if (platform === "x") {
+          const xUrl = "https://x" + ".com/intent/post?text=" + encodeURIComponent(promoMsg);
+          if (typeof openDappBrowser === "function") openDappBrowser(xUrl, "Share to X (Twitter)");
+        } else {
+          if (typeof copySafeText === "function") copySafeText(promoMsg);
+          if (typeof showNotif === "function") {
+            showNotif("Siap Dibagikan!", "Teks promo & link referral sudah disalin. Silakan tempel di TikTok, Instagram, atau media sosial pilihan Anda!");
+          }
+        }
+      };
+
+      /* Putar iklan Monetag 15 detik terlebih dahulu setelah user memilih sosmed (Admin bebas iklan) */
+      if (typeof playAd10Sec === "function") {
+        playAd10Sec(goSocial, 15);
+      } else {
+        goSocial();
+      }
+    };
+
+    let mdl = document.getElementById("universalShareModal");
+    if (mdl) mdl.remove();
+    mdl = document.createElement("div");
+    mdl.id = "universalShareModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483646";
+    mdl.onclick = (e) => { if (e.target === mdl) mdl.remove(); };
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:360px;text-align:center">' +
+        '<img src="image_fa256936.png" class="ntf-ico">' +
+        '<h3 style="font-size:15px;color:var(--gold);margin-bottom:4px">Pilih Media Sosial untuk Share</h3>' +
+        '<p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Pilih platform di bawah ini (iklan sponsor akan tampil sebentar sebelum membuka sosmed):</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
+          '<button type="button" id="shBtnFb" style="background:#1877F2;color:#fff;border:none;border-radius:10px;padding:10px;font-size:12px;font-weight:800;cursor:pointer">📘 Facebook</button>' +
+          '<button type="button" id="shBtnWa" style="background:#25D366;color:#0B0E11;border:none;border-radius:10px;padding:10px;font-size:12px;font-weight:800;cursor:pointer">💬 WhatsApp</button>' +
+          '<button type="button" id="shBtnTg" style="background:#24A1DE;color:#fff;border:none;border-radius:10px;padding:10px;font-size:12px;font-weight:800;cursor:pointer">✈️ Telegram</button>' +
+          '<button type="button" id="shBtnX" style="background:#000000;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12px;font-weight:800;cursor:pointer">𝕏 X (Twitter)</button>' +
+        '</div>' +
+        '<button type="button" id="shBtnOther" class="btn btn-sec" style="margin-top:0;font-size:11.5px;color:var(--gold)">📋 TikTok / IG / Salin Teks Promo</button>' +
+        '<button type="button" onclick="document.getElementById(\'universalShareModal\').remove()" class="btn btn-sec" style="margin-top:6px;font-size:11.5px">Batal</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    document.getElementById("shBtnFb").onclick = () => { mdl.remove(); launchPlatformAfterAd("fb"); };
+    document.getElementById("shBtnWa").onclick = () => { mdl.remove(); launchPlatformAfterAd("wa"); };
+    document.getElementById("shBtnTg").onclick = () => { mdl.remove(); launchPlatformAfterAd("tg"); };
+    document.getElementById("shBtnX").onclick = () => { mdl.remove(); launchPlatformAfterAd("x"); };
+    document.getElementById("shBtnOther").onclick = () => { mdl.remove(); launchPlatformAfterAd("other"); };
+  };
+})();
+      </script>
     
 </body>
 </html>
