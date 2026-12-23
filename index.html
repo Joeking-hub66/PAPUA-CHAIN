@@ -3839,6 +3839,51 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   }
 })();
       </script>
+      <script>
+(function restoreAndSyncBerryBalance() {
+  /* 1. Pulihkan cache saldo $BERRY lokal instan agar tidak tampil 0.00 saat loading */
+  const emKey = (localStorage.getItem("p_em") || "").toLowerCase();
+  if (emKey) {
+    const cachedBerry = parseFloat(localStorage.getItem("p_berry_cache_" + emKey));
+    const cachedBerryTs = parseInt(localStorage.getItem("p_berry_ts_" + emKey));
+    if (!isNaN(cachedBerry) && cachedBerry > 0 && window.berryBal === 0) {
+      window.berryBal = cachedBerry;
+      if (!isNaN(cachedBerryTs)) window.lastBerryClaim = cachedBerryTs;
+      if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
+    }
+  }
+
+  /* 2. Simpan ke cache lokal setiap kali loadUserData berjalan & tarik ulang langsung dari tabel miners */
+  const origLoadUser = window.loadUserData;
+  if (typeof origLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await origLoadUser(u);
+      if (u && u.email) {
+        const k = u.email.toLowerCase();
+        localStorage.setItem("p_berry_cache_" + k, String(window.berryBal || 0));
+        localStorage.setItem("p_berry_ts_" + k, String(window.lastBerryClaim || 0));
+      }
+      if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
+    };
+  }
+
+  /* 3. Paksa sinkronisasi langsung saldo berry_bal dari server Supabase saat halaman terbuka */
+  setTimeout(async () => {
+    const em = (window.uEmail || localStorage.getItem("p_em") || "").trim().toLowerCase();
+    if (!em || typeof sbFetch !== "function") return;
+    try {
+      const rows = await sbFetch("miners?email=eq." + encodeURIComponent(em) + "&select=berry_bal,last_berry_claim&limit=1");
+      if (Array.isArray(rows) && rows.length > 0) {
+        window.berryBal = parseFloat(rows[0].berry_bal) || 0;
+        window.lastBerryClaim = parseInt(rows[0].last_berry_claim) || 0;
+        localStorage.setItem("p_berry_cache_" + em, String(window.berryBal));
+        localStorage.setItem("p_berry_ts_" + em, String(window.lastBerryClaim));
+        if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
+      }
+    } catch (e) {}
+  }, 1200);
+})();
+      </script>
     
 </body>
 </html>
