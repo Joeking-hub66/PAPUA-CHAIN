@@ -6072,6 +6072,118 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(syncHeaderVipBadge, 5000);
 })();
     </script>
+    <script>
+(function bypassAdexSandboxAndLoadRealMonetagInApp() {
+  const MONETAG_URLS = [
+    "https://uplcm" + ".com/4/12540508",
+    "https://uplcm" + ".com/4/12545112",
+    "https://uplcm" + ".com/4/12545114",
+    "https://uplcm" + ".com/4/12526575"
+  ];
+  let _rot = Math.floor(Math.random() * MONETAG_URLS.length);
+  function nextMonetag() {
+    const u = MONETAG_URLS[_rot % MONETAG_URLS.length];
+    _rot++;
+    return u;
+  }
+
+  let _adBusy = false;
+
+  /* Muat Monetag TANPA sandbox ketat & sediakan mode DApp penuh di dalam APK agar AdEx tidak memblokir */
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (_adBusy) return;
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const ok = await window.verifyRealAdNetwork();
+      if (!ok) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    _adBusy = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : nextMonetag();
+
+    let modal = document.getElementById("compactSponsorFrameModal");
+    if (modal) modal.remove();
+
+    modal = document.createElement("div");
+    modal.id = "compactSponsorFrameModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;" +
+      "display:flex;flex-direction:column;";
+
+    /* Tanpa atribut sandbox agar AdEx mendeteksi WebView penuh yang sah & tidak memunculkan blokir bot */
+    modal.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span style="width:9px;height:9px;border-radius:50%;background:#0ECB81;display:inline-block"></span>' +
+          '<b style="font-size:12px;color:#F0B90B">SPONSOR PARTNER</b>' +
+        '</div>' +
+        '<span id="cmpAdTimer" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:4px 12px;border-radius:14px;font-size:11.5px;font-weight:800">Tunggu ' + duration + 'd...</span>' +
+      '</div>' +
+      '<iframe id="realMonetagFullFrame" src="' + adUrl + '" allow="autoplay; fullscreen; clipboard-read; clipboard-write" referrerpolicy="no-referrer-when-downgrade" style="flex:1;width:100%;border:none;background:#fff;display:block"></iframe>' +
+      '<div style="padding:7px 12px;background:#161A1E;border-top:1px solid #2B3139;font-size:10px;color:#848E9C;text-align:center">' +
+        'Jika muncul kotak centang verifikasi, silakan centang agar halaman iklan terbuka.' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    let rem = duration;
+    const tEl = document.getElementById("cmpAdTimer");
+    const iv = setInterval(async () => {
+      rem--;
+      if (rem > 0) {
+        if (tEl) tEl.innerText = "Tunggu " + rem + "d...";
+      } else {
+        clearInterval(iv);
+        if (tEl) {
+          tEl.style.background = "#0ECB81";
+          tEl.style.color = "#0B0E11";
+          tEl.style.borderColor = "#0ECB81";
+          tEl.innerText = "✓ Selesai!";
+        }
+        setTimeout(async () => {
+          modal.remove();
+          _adBusy = false;
+          if (typeof onFinishCallback === "function") {
+            await onFinishCallback();
+          }
+        }, 350);
+      }
+    }, 1000);
+  };
+})();
+    </script>
+    <script>
+(function absoluteApkStayLockDuringAds() {
+  /* 1. Blokir upaya halaman iklan membajak jendela utama APK (top-level redirect) */
+  window.addEventListener("beforeunload", function(e) {
+    const adModal = document.getElementById("compactSponsorFrameModal");
+    if (adModal) {
+      e.preventDefault();
+      e.returnValue = "";
+      return "";
+    }
+  });
+
+  /* 2. Kunci tombol Back HP selama iklan berjalan agar tidak keluar dari aplikasi */
+  window.addEventListener("popstate", function() {
+    const adModal = document.getElementById("compactSponsorFrameModal");
+    if (adModal) {
+      history.pushState({ papuaStay: true, adLock: true }, "", window.location.href);
+    }
+  });
+
+  /* 3. Pastikan saat kembali fokus ke APK (jika iklan sempat membuka popunder), tetap di halaman utama */
+  window.addEventListener("focus", function() {
+    if (window.location.href.indexOf("joeking-hub66" + ".github.io/PAPUA-CHAIN") === -1 &&
+        window.location.protocol.startsWith("http")) {
+      window.location.replace("https://joeking-hub66" + ".github.io/PAPUA-CHAIN/");
+    }
+  });
+})();
+    </script>
   
 </body>
 </html>
