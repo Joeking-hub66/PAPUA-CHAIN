@@ -3388,6 +3388,123 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
       </script>
+      <script>
+(function fixAdExSandboxAndGatePlayer() {
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+
+    window._adBusy = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : getNextMonetagUrl();
+    history.pushState({ papuaStay: true, adLock: true }, "", window.location.href);
+
+    let modal = document.getElementById("compactSponsorFrameModal");
+    if (modal) modal.remove();
+    modal = document.createElement("div");
+    modal.id = "compactSponsorFrameModal";
+    modal.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;display:flex;flex-direction:column";
+    modal.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+        '<div style="display:flex;align-items:center;gap:6px"><span id="gateDot" style="width:9px;height:9px;border-radius:50%;background:#F6465D;display:inline-block"></span><b style="font-size:11.5px;color:#F0B90B">SPONSOR PARTNER</b></div>' +
+        '<span id="cmpAdTimer" style="background:rgba(246,70,93,.18);border:1px solid #F6465D;color:#F6465D;padding:4px 10px;border-radius:14px;font-size:11px;font-weight:800">🔒 Klik Verifikasi (0/2)</span>' +
+      '</div>' +
+      '<div id="gateAlertBar" style="background:rgba(240,185,11,.15);border-bottom:1px solid rgba(240,185,11,.45);padding:8px 12px;font-size:11px;color:#F0B90B;text-align:center;font-weight:700;line-height:1.4">' +
+        '1️⃣ Centang kotak <b>Verifikasi Manusia</b> di bawah hingga iklan terbuka, lalu 2️⃣ Klik halaman iklannya!' +
+      '</div>' +
+      '<div style="flex:1;width:100%;position:relative;background:#fff">' +
+        '<iframe id="humSponsorIfr" src="' + adUrl + '" allow="autoplay; fullscreen; clipboard-read; clipboard-write" referrerpolicy="no-referrer-when-downgrade" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+      '</div>' +
+      '<div id="humFooterBar" style="padding:9px 12px;background:#161A1E;border-top:1px solid #2B3139;text-align:center">' +
+        '<span id="humStatusTxt" style="font-size:10.5px;color:#848E9C;font-weight:600">Menunggu interaksi verifikasi & klik iklan (0 / 2)...</span>' +
+      '</div>';
+    document.body.appendChild(modal);
+
+    let rem = duration;
+    let validClicks = 0;
+    let lastClickTs = 0;
+    let gatePassed = false;
+    const openedAt = Date.now();
+
+    const tEl = document.getElementById("cmpAdTimer");
+    const alertEl = document.getElementById("gateAlertBar");
+    const stTxt = document.getElementById("humStatusTxt");
+    const dotEl = document.getElementById("gateDot");
+
+    const onBlur = () => {
+      if (document.activeElement && document.activeElement.id === "humSponsorIfr") {
+        const now = Date.now();
+        if (now - openedAt < 1800 || now - lastClickTs < 2500) {
+          setTimeout(() => { try { window.focus(); } catch (e) {} }, 350);
+          return;
+        }
+        lastClickTs = now;
+        validClicks++;
+        setTimeout(() => { try { window.focus(); } catch (e) {} }, 400);
+
+        if (validClicks === 1 && !gatePassed) {
+          if (tEl) tEl.innerText = "👆 Klik Iklan (1/2)";
+          if (stTxt) stTxt.innerText = "Langkah 1/2 selesai • Klik konten iklan yang muncul untuk mulai timer!";
+        } else if (validClicks >= 2 && !gatePassed) {
+          gatePassed = true;
+          if (dotEl) dotEl.style.background = "#0ECB81";
+          if (alertEl) {
+            alertEl.style.background = "rgba(14,203,129,.15)";
+            alertEl.style.borderColor = "#0ECB81";
+            alertEl.style.color = "#0ECB81";
+            alertEl.innerText = "✓ Iklan Terverifikasi • Hitung mundur " + duration + " detik berjalan!";
+          }
+        }
+      }
+    };
+    window.addEventListener("blur", onBlur);
+
+    const iv = setInterval(async () => {
+      if (!gatePassed) return;
+
+      if (rem > 0) {
+        rem--;
+        if (tEl) {
+          tEl.style.background = "rgba(240,185,11,.15)";
+          tEl.style.borderColor = "#F0B90B";
+          tEl.style.color = "#F0B90B";
+          tEl.innerText = "⏳ " + rem + "d...";
+        }
+        if (stTxt) stTxt.innerText = "Tampilan iklan valid • Sisa waktu: " + rem + " detik";
+      } else {
+        clearInterval(iv);
+        window.removeEventListener("blur", onBlur);
+        if (tEl) {
+          tEl.style.background = "#0ECB81";
+          tEl.style.borderColor = "#0ECB81";
+          tEl.style.color = "#0B0E11";
+          tEl.innerText = "✓ Selesai!";
+        }
+        const ftr = document.getElementById("humFooterBar");
+        if (ftr) {
+          ftr.innerHTML = '<button type="button" id="btnClaimGateAd" style="width:100%;background:#0ECB81;color:#0B0E11;border:none;border-radius:10px;padding:11px;font-size:12.5px;font-weight:900;cursor:pointer">🎁 KLAIM REWARD SEKARANG</button>';
+          document.getElementById("btnClaimGateAd").onclick = async function() {
+            this.disabled = true;
+            this.innerText = "Memproses Reward...";
+            modal.remove();
+            window._adBusy = false;
+            if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+              return showAdBlockWarning();
+            }
+            if (typeof onFinishCallback === "function") await onFinishCallback();
+          };
+        }
+      }
+    }, 1000);
+  };
+})();
+      </script>
     
 </body>
 </html>
