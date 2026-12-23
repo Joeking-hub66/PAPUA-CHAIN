@@ -8479,6 +8479,128 @@ window._gStage2 = function(id, stg, bar) {
   };
 })();
               </script>
+    <script>
+(function setupAdsterra320x50AndNativeBannerWithGame() {
+  const BANNER_320_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
+  const BANNER_320_SRC = "https://bicea.org" + BANNER_320_KEY;
+  const NATIVE_ID = "574a853025239a3f42aa4a87a5684dcf";
+  const NATIVE_SRC = "https://bicea.org" + NATIVE_ID;
+
+  function isAdminAccount() {
+    const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "").toLowerCase();
+    return (typeof isAdminUser !== "undefined" && Boolean(isAdminUser)) || em === "woworkombor@gmail.com";
+  }
+
+  /* 1. Rakit Iframe Isolasi agar Banner 320x50 & Native Banner berjalan bersamaan tanpa bentrok */
+  function renderIsolatedAdsterra(targetEl, type) {
+    if (!targetEl || isAdminAccount()) return;
+    if (targetEl.getAttribute("data-adsterra-loaded") === type) return;
+    targetEl.setAttribute("data-adsterra-loaded", type);
+
+    const isNative = (type === "native");
+    const h = isNative ? 250 : 50;
+    const w = isNative ? "100%" : "320px";
+
+    const adHtml = isNative
+      ? `<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}body{background:transparent;color:#EAECEF;font-family:sans-serif;overflow-x:hidden}</style></head><body><script async fetchpriority="high" data-cfasync="false" src="${NATIVE_SRC}"><\/script><div id="container-${NATIVE_ID}"></div></body></html>`
+      : `<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:320px;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style></head><body><script>atOptions={'key':'${BANNER_320_KEY}','format':'iframe','height':50,'width':320,'params':{}};<\/script><script data-cfasync="false" src="${BANNER_320_SRC}"><\/script></body></html>`;
+
+    const blob = new Blob([adHtml], { type: "text/html" });
+    const blobUrl = URL.createObjectURL(blob);
+
+    targetEl.innerHTML = "";
+    targetEl.style.cssText = `width:${w};max-width:100%;min-height:${h}px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto;`;
+
+    const ifr = document.createElement("iframe");
+    ifr.src = blobUrl;
+    ifr.style.cssText = `width:${w};height:${h}px;border:none;display:block;background:transparent;`;
+    ifr.setAttribute("scrolling", isNative ? "auto" : "no");
+    ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation");
+    targetEl.appendChild(ifr);
+  }
+
+  /* 2. Pasang NATIVE BANNER di Beranda (Tepat di bawah Kartu One Piece) */
+  function injectNativeBannerOnHome() {
+    if (isAdminAccount()) return;
+    const opSlot = document.getElementById("bannerAdBox");
+    if (!opSlot || document.getElementById("nativeAdsterraHomeSlot")) return;
+
+    const nativeWrap = document.createElement("div");
+    nativeWrap.id = "nativeAdsterraHomeSlot";
+    nativeWrap.className = "ad-slot";
+    nativeWrap.style.cssText = "margin:10px 16px 0;min-height:265px;display:flex;flex-direction:column;align-items:center;justify-content:center;";
+    nativeWrap.innerHTML = '<div class="ad-lbl">Recommended Partner</div><div id="nativeAdInner" style="width:100%;min-height:245px"></div>';
+
+    opSlot.insertAdjacentElement("afterend", nativeWrap);
+    renderIsolatedAdsterra(document.getElementById("nativeAdInner"), "native");
+  }
+
+  /* 3. Pasang NATIVE BANNER di Halaman PAPUA GAME CENTER (Di bawah Grid Game) */
+  function injectNativeBannerInGameCenter() {
+    if (isAdminAccount()) return;
+    const gameModal = document.getElementById("papuaGameArenaModal");
+    if (!gameModal || gameModal.style.display === "none") return;
+
+    let gameNativeSlot = document.getElementById("nativeAdsterraGameSlot");
+    if (!gameNativeSlot) {
+      gameNativeSlot = document.createElement("div");
+      gameNativeSlot.id = "nativeAdsterraGameSlot";
+      gameNativeSlot.className = "ad-slot";
+      gameNativeSlot.style.cssText = "margin:4px 12px 20px;min-height:265px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;";
+      gameNativeSlot.innerHTML = '<div class="ad-lbl">Sponsored Games & Offers</div><div id="nativeAdGameInner" style="width:100%;min-height:245px"></div>';
+      gameModal.appendChild(gameNativeSlot);
+    }
+    renderIsolatedAdsterra(document.getElementById("nativeAdGameInner"), "native");
+  }
+
+  /* 4. Pasang BANNER 320x50 di Seluruh Sub-Menu (Wallet, Staking, Spin, Swap, Team, Top 10, KYC, Offerwall) */
+  function inject320x50OnSubPages() {
+    if (isAdminAccount()) return;
+    document.querySelectorAll(".pnl.subpage .ad-slot .ad-inner").forEach(slotEl => {
+      if (slotEl.parentElement) {
+        slotEl.parentElement.style.display = "flex";
+        const lbl = slotEl.parentElement.querySelector(".ad-lbl");
+        if (lbl) lbl.innerText = "Sponsored";
+      }
+      renderIsolatedAdsterra(slotEl, "banner320");
+    });
+  }
+
+  /* Jalankan saat awal & setiap kali user membuka Lobi Game atau Sub-Menu */
+  injectNativeBannerOnHome();
+  inject320x50OnSubPages();
+
+  const origOpenLobby = window.openPapuaGameLobby;
+  if (typeof origOpenLobby === "function") {
+    window.openPapuaGameLobby = function() {
+      origOpenLobby();
+      setTimeout(injectNativeBannerInGameCenter, 120);
+    };
+  }
+
+  const origSw = window.sw;
+  if (typeof origSw === "function") {
+    window.sw = function(id, el) {
+      origSw(id, el);
+      setTimeout(inject320x50OnSubPages, 150);
+    };
+  }
+
+  const origOpenOff = window.openOfferwallPage;
+  if (typeof origOpenOff === "function") {
+    window.openOfferwallPage = function() {
+      origOpenOff();
+      setTimeout(inject320x50OnSubPages, 150);
+    };
+  }
+
+  setInterval(() => {
+    injectNativeBannerOnHome();
+    injectNativeBannerInGameCenter();
+    inject320x50OnSubPages();
+  }, 2500);
+})();
+    </script>
   
 </body>
 </html>
