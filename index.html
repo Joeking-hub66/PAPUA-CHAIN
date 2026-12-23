@@ -6432,6 +6432,68 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(mountWidgets, 3000);
 })();
     </script>
+    <script>
+(function emergencyInjectPapuaWidgets() {
+  function buildAndShow() {
+    if (document.getElementById("emergencyWidgetsContainer")) return;
+
+    /* Cari kotak "Daily Check-in" di seluruh halaman tanpa bergantung pada ID parent */
+    const allElements = Array.from(document.querySelectorAll("div, section"));
+    const targetBox = allElements.find(el => 
+      el.textContent && 
+      el.textContent.includes("Daily Check-in") && 
+      el.textContent.includes("+15.0000") &&
+      el.children.length > 0 &&
+      el.offsetHeight > 40
+    );
+
+    if (!targetBox) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.id = "emergencyWidgetsContainer";
+    wrapper.style.cssText = "width:100%;margin:12px 0;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;";
+
+    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
+
+    wrapper.innerHTML =
+      /* 1. Speed Booster & Mystery Box */
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%">' +
+        '<div style="background:#161A1E;border:1px solid #F0B90B;border-radius:12px;padding:10px;text-align:left">' +
+          '<div style="font-size:11px;font-weight:800;color:#F0B90B">⚡ SPEED BOOSTER</div>' +
+          '<div style="font-size:9.5px;color:#848E9C;margin-top:3px">Mining <b>+50%</b> selama 2 jam!</div>' +
+          '<button type="button" onclick="if(window.triggerActivateSpeedBoost)window.triggerActivateSpeedBoost();else alert(\'Fitur Booster siap!\');" style="margin-top:8px;width:100%;background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">⚡ +50% Speed (2 Jam)</button>' +
+        '</div>' +
+        '<div style="background:#161A1E;border:1px solid #0ECB81;border-radius:12px;padding:10px;text-align:left">' +
+          '<div style="font-size:11px;font-weight:800;color:#0ECB81">🎁 MYSTERY BOX</div>' +
+          '<div style="font-size:9.5px;color:#848E9C;margin-top:3px">Hadiah acak s/d <b>100 $PAPUAN</b>!</div>' +
+          '<button type="button" onclick="if(window.triggerOpenMysteryBox)window.triggerOpenMysteryBox();else alert(\'Fitur Mystery Box siap!\');" style="margin-top:8px;width:100%;background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">🎁 Buka Peti (' + mboxCnt + '/5)</button>' +
+        '</div>' +
+      '</div>' +
+
+      /* 2. Papua Game Center (33 Mini-Games) */
+      '<div style="background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px;padding:12px;text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b style="font-size:12.5px;color:#F0B90B">🎮 PAPUA GAME CENTER (33 GAMES)</b>' +
+          '<span style="background:rgba(14,203,129,.2);color:#0ECB81;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px">10 Tiket/Hari</span>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:#848E9C;margin:0 0 8px 0;line-height:1.4">' +
+          'Mainkan <b>33 mini-game</b> langsung di aplikasi & menangkan hingga <b style="color:#0ECB81">+100 $PAPUAN</b> per ronde!' +
+        '</p>' +
+        '<button type="button" onclick="if(window.openPapuaGameLobby)window.openPapuaGameLobby();else if(window.openPapua33GamesLobby)window.openPapua33GamesLobby();else alert(\'Lobi 33 Game siap!\');" style="width:100%;background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:9px;font-size:11.5px;font-weight:800;cursor:pointer">' +
+          '🕹️ Pilih & Mainkan 33 Mini-Game' +
+        '</button>' +
+      '</div>';
+
+    targetBox.parentNode.insertBefore(wrapper, targetBox);
+  }
+
+  /* Pantau terus DOM agar widget langsung disuntikkan begitu tampilan selesai dimuat */
+  const obs = new MutationObserver(buildAndShow);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("load", buildAndShow);
+  setInterval(buildAndShow, 1000);
+})();
+    </script>
   
 </body>
 </html>
