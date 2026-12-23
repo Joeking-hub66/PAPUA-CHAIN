@@ -8976,5 +8976,45 @@ window._gStage3DPart2 = function(id, stg, topBar, meta) {
   bFireArch.onclick = () => window._gSave(meta.t, (pos >= 34 && pos <= 62) ? 60 : 20);
 };
   </script>
+    <script>
+(function finalAuditPatchGameBackAndBannerToggle() {
+  /* 1. Daftarkan riwayat Back HP saat Lobi Game 3D dibuka agar tombol Back menutup Lobi dengan rapi */
+  const prevOpenLobby = window.openPapuaGameLobby;
+  if (typeof prevOpenLobby === "function") {
+    window.openPapuaGameLobby = function() {
+      prevOpenLobby();
+      const natSlot = document.getElementById("nativeAdsterraGameSlot");
+      if (natSlot) natSlot.style.display = "flex";
+      history.pushState({ papuaStay: true, gameLobbyOpen: true }, "", window.location.href);
+    };
+  }
+
+  /* 2. Sembunyikan Native Banner saat masuk ke Arena Permainan agar layar game penuh & tidak terpotong */
+  const prevStage1 = window._gStage1;
+  if (typeof prevStage1 === "function") {
+    window._gStage1 = function(id) {
+      const natSlot = document.getElementById("nativeAdsterraGameSlot");
+      if (natSlot) natSlot.style.display = "none";
+      return prevStage1(id);
+    };
+  }
+
+  /* 3. Tangkap tombol Back HP: Tutup modal iklan -> Tutup Lobi Game -> Kembali ke Beranda */
+  window.addEventListener("popstate", function() {
+    const adMdl = document.getElementById("compactSponsorFrameModal");
+    if (adMdl) {
+      history.pushState({ papuaStay: true, adLock: true }, "", window.location.href);
+      return;
+    }
+    const gameMdl = document.getElementById("papuaGameArenaModal");
+    if (gameMdl && gameMdl.style.display === "flex") {
+      if (typeof window._gStop === "function") window._gStop();
+      gameMdl.style.display = "none";
+      history.pushState({ papuaStay: true }, "", window.location.href);
+    }
+  }, true);
+})();
+    </script>
+  
 </body>
 </html>
