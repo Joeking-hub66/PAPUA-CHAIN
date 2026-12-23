@@ -3894,6 +3894,53 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
 })();
   </script>
     
+      <script>
+(function blockAdExTopFrameHijack() {
+  /* 1. Cegah halaman utama (top window) pernah dibajak / dialihkan keluar dari GitHub Pages */
+  window.addEventListener("beforeunload", function(e) {
+    if (document.getElementById("dappBrowserMdl")) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  /* 2. Terapkan sandbox anti-top-navigation pada #dappWebFrame agar AdEx TIDAK BISA mengganti layar APK */
+  const prevOpenDapp = window.openDappBrowser;
+  if (typeof prevOpenDapp === "function") {
+    window.openDappBrowser = function(initialUrl, titleLabel, minTargetSec = 0, onRewardComplete = null) {
+      prevOpenDapp(initialUrl, titleLabel, minTargetSec, onRewardComplete);
+
+      setTimeout(() => {
+        const ifr = document.getElementById("dappWebFrame");
+        if (!ifr) return;
+
+        /* KUNCI UTAMA: Tanpa 'allow-top-navigation', AdEx mustahil membajak layar APK atau melempar ke browser luar! */
+        ifr.setAttribute(
+          "sandbox",
+          "allow-scripts allow-same-origin allow-forms allow-popups allow-storage-access-by-user-activation"
+        );
+        ifr.setAttribute("referrerpolicy", "no-referrer");
+
+        /* Tambahkan tombol 'Muat Ulang Iklan' di bar atas agar jika AdEx tersangkut user bisa refresh 1 ketuk */
+        const subSt = document.getElementById("dappSubStatus");
+        if (subSt && !document.getElementById("btnReloadAdFrame")) {
+          const rBtn = document.createElement("button");
+          rBtn.id = "btnReloadAdFrame";
+          rBtn.type = "button";
+          rBtn.innerText = "↻ Muat Ulang";
+          rBtn.style.cssText = "margin-left:6px;background:rgba(240,185,11,.18);color:#F0B90B;border:1px solid #F0B90B;border-radius:5px;padding:1px 6px;font-size:9px;font-weight:800;cursor:pointer";
+          rBtn.onclick = function() {
+            const curSrc = ifr.src;
+            ifr.src = "about:blank";
+            setTimeout(() => { ifr.src = curSrc; }, 120);
+          };
+          subSt.appendChild(rBtn);
+        }
+      }, 60);
+    };
+  }
+})();
+      </script>
     
 </body>
 </html>
