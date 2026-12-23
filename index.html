@@ -7683,6 +7683,48 @@ window._launchRealArena = function(id) {
   }, 2000);
 })();
       </script>
+  <script>
+(function enforce60sAdBeforeVipPurchase() {
+  const prevBuyVip = window.buyVipOnChain;
+  if (typeof prevBuyVip !== "function") return;
+
+  window.buyVipOnChain = async function(tier, currency, amount) {
+    const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "").toLowerCase();
+    const isAdm = (typeof isAdminUser !== "undefined" && Boolean(isAdminUser)) || em === "woworkombor@gmail.com";
+
+    if (isAdm || typeof window.playAd10Sec !== "function") {
+      return prevBuyVip(tier, currency, amount);
+    }
+
+    window.playAd10Sec(async function() {
+      await prevBuyVip(tier, currency, amount);
+    }, 60);
+  };
+})();
+  </script>
+  <script>
+(function hideDuplicateTopVipCardWhenFreeTier() {
+  const prevOpenVip = window.openVipModal;
+  if (typeof prevOpenVip !== "function") return;
+
+  window.openVipModal = function() {
+    prevOpenVip();
+    const page = document.getElementById("p-vip-booster");
+    if (!page) return;
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const isVip = (typeof vipEnd !== "undefined" && vipEnd > now);
+
+    /* Sembunyikan kotak kartu besar di paling atas jika status user masih FREE TIER agar tidak dobel */
+    if (!isVip) {
+      const topCardBox = page.querySelector(".sub-hdr + div");
+      if (topCardBox && topCardBox.innerText.includes("KARTU MEMBER VIP")) {
+        topCardBox.style.display = "none";
+      }
+    }
+  };
+})();
+  </script>
   
 </body>
 </html>
