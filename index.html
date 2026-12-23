@@ -2791,5 +2791,162 @@ window.connectWithWalletConnect = async function() {
   }
 };
 </script>
+      <script>
+function renderHomeProfitAndGameWidgets() {
+  const wrap = document.getElementById("papuaHomeWidgetsContainer");
+  if (!wrap) return;
+  const now = nowSrv(), boostLeftMs = boostUntilMs - now, isBoostActive = boostLeftMs > 0;
+  const boostBtnTxt = isBoostActive
+    ? ("🔥 Aktif (" + Math.ceil(boostLeftMs / 60000) + "m)")
+    : (isDiamondVipActive() ? "💎 Gratis (+50% Speed)" : "⚡ +50% Speed (2 Jam)");
+  const cdLeftMs = (lastMboxTs + 1800000) - now, isBoxCd = cdLeftMs > 0 && mboxCnt < 5;
+  const boxBtnTxt = mboxCnt >= 5
+    ? "✅ Selesai (5/5)"
+    : (isBoxCd ? ("⏳ Tunggu " + Math.ceil(cdLeftMs / 60000) + "m") : ("🎁 Buka Peti (" + mboxCnt + "/5)"));
+  const remTickets = Math.max(0, 10 - gameTicketsUsed);
+
+  wrap.innerHTML =
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+      '<div style="background:rgba(22,26,30,.85);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+        '<div><div style="font-size:11px;font-weight:800;color:#F0B90B">⚡ SPEED BOOSTER</div><div style="font-size:9.5px;color:#848E9C;margin-top:2px">Mining <b>+50%</b> selama 2 jam!</div></div>' +
+        '<button type="button" onclick="triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:' + (isBoostActive ? 'rgba(240,185,11,.18)' : '#F0B90B') + ';color:' + (isBoostActive ? '#F0B90B' : '#0B0E11') + ';border:' + (isBoostActive ? '1px solid #F0B90B' : 'none') + ';border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">' + boostBtnTxt + '</button>' +
+      '</div>' +
+      '<div style="background:rgba(22,26,30,.85);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+        '<div><div style="font-size:11px;font-weight:800;color:#0ECB81">🎁 MYSTERY BOX</div><div style="font-size:9.5px;color:#848E9C;margin-top:2px">Hadiah acak s/d <b>100 $PAPUAN</b>!</div></div>' +
+        '<button type="button" onclick="triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:' + ((mboxCnt >= 5 || isBoxCd) ? '#1E2329' : '#0ECB81') + ';color:' + ((mboxCnt >= 5 || isBoxCd) ? '#848E9C' : '#0B0E11') + ';border:' + ((mboxCnt >= 5 || isBoxCd) ? '1px solid #2B3139' : 'none') + ';border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">' + boxBtnTxt + '</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="background:rgba(22,26,30,.85);border:1.5px solid rgba(240,185,11,.55);border-radius:14px;padding:12px;text-align:left">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><b style="font-size:12.5px;color:#F0B90B">🎮 PAPUA 3D ARCADE (10 GAMES)</b><span class="mbadge on">Tiket: ' + remTickets + '/10</span></div>' +
+      '<p style="font-size:10.5px;color:#848E9C;margin-bottom:8px;line-height:1.4">Mainkan <b>10 mini-game kasual 3D</b> langsung di dalam aplikasi & raih hadiah hingga <b style="color:#0ECB81">+75 $PAPUAN</b> per ronde!</p>' +
+      '<button type="button" onclick="openPapuaGameLobby()" class="btn" style="margin-top:0;font-size:11.5px">🕹️ Pilih & Mainkan 10 Game 3D (' + remTickets + ' Tiket)</button>' +
+    '</div>';
+}
+
+async function triggerActivateSpeedBoost() {
+  const onDone = async () => {
+    try {
+      const user = await sbRpc("rpc_activate_speed_boost", { p_email: uEmail, p_password: uPassSaved });
+      await loadUserData(user);
+      showNotif("Speed Booster Aktif!", "Kecepatan mining Anda meningkat +50% selama 2 jam ke depan!");
+    } catch (err) { showNotif("Boost Info", err.message); }
+  };
+  if (isAdminAccount() || isDiamondVipActive()) return onDone();
+  playAd10Sec(onDone, 20);
+}
+
+async function triggerOpenMysteryBox() {
+  const now = nowSrv();
+  if (mboxCnt >= 5 && !isAdminAccount()) return showNotif("Batas Harian Tercapai", "Anda sudah membuka 5/5 Mystery Box hari ini. Kembali besok!");
+  if ((lastMboxTs + 1800000) > now && !isAdminAccount()) return showNotif("Cooldown Mystery Box", "Peti berikutnya siap dibuka dalam " + Math.ceil(((lastMboxTs + 1800000) - now) / 60000) + " menit lagi.");
+  playAd10Sec(async () => {
+    try {
+      const res = await sbRpc("rpc_open_mystery_box", { p_email: uEmail, p_password: uPassSaved });
+      if (res && res.user) await loadUserData(res.user);
+      showNotif("🎉 Mystery Box Terbuka!", "Selamat! Anda mendapatkan +" + parseFloat(res.reward_amt).toFixed(2) + " $PAPUAN!");
+    } catch (err) { showNotif("Mystery Box Info", err.message); }
+  }, 15);
+}
+
+renderHomeProfitAndGameWidgets();
+  </script>
+      <script>
+(function fixSpinButtonsAndAdminAdBypass() {
+  /* 1. Pastikan Admin selalu bebas iklan & lolos pengecekan AdBlock di semua task */
+  const origPlayAd = window.playAd10Sec;
+  if (typeof origPlayAd === "function") {
+    window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+      if (typeof isAdminAccount === "function" && isAdminAccount()) {
+        if (typeof onFinishCallback === "function") await onFinishCallback();
+        return;
+      }
+      return origPlayAd(onFinishCallback, secTotal, customUrl);
+    };
+  }
+
+  /* 2. Perbaiki tombol Lucky Spin (Free Spin & Extra Spin 3x) agar tidak macet / terkunci */
+  window.updSpinUI = function() {
+    const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+    const cyc = (typeof getSpinStateNow === "function") ? getSpinStateNow() : { cnt: 0, adCnt: 0, ts: nowSrv() };
+    const rem = Math.max(0, 4 - cyc.cnt);
+    const adRem = Math.min(rem, Math.max(0, 3 - cyc.adCnt));
+
+    const freeBtn = document.getElementById("spinFreeBtn");
+    const adBtn = document.getElementById("spinAdBtn");
+    const txt = document.getElementById("spinCd");
+    const qEl = document.getElementById("spinQuota");
+    if (!freeBtn || !adBtn || !txt) return;
+
+    if (isAdm) {
+      if (qEl) qEl.innerText = "Mode Admin: Unlimited Spin (Bebas Iklan)";
+      txt.innerText = "Admin Bypass Aktif • Klik tombol di bawah untuk uji putaran!";
+      freeBtn.disabled = false;
+      adBtn.disabled = false;
+      freeBtn.style.pointerEvents = "auto";
+      adBtn.style.pointerEvents = "auto";
+      return;
+    }
+
+    if (qEl) qEl.innerText = "Remaining Spins (2h): " + rem + " / 4 | Ad Limit: " + adRem + " / 3";
+
+    if (rem <= 0) {
+      freeBtn.disabled = true;
+      adBtn.disabled = true;
+      const mins = Math.min(120, Math.max(1, Math.ceil(((cyc.ts + SPIN_CD_MS) - nowSrv()) / 60000)));
+      txt.innerText = "Max 4 spins reached! Next cycle in " + (mins >= 60 ? (Math.floor(mins / 60) + "h " + (mins % 60) + "m") : (mins + "m")) + ".";
+      return;
+    }
+
+    const freeCd = (lastSpin + SPIN_CD_MS) - nowSrv();
+    if (freeCd > 0) {
+      freeBtn.disabled = true;
+      txt.innerText = "Free spin used (" + Math.min(120, Math.max(1, Math.ceil(freeCd / 60000))) + "m left). Use Extra Spin!";
+    } else {
+      freeBtn.disabled = false;
+      txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
+    }
+    adBtn.disabled = (adRem <= 0 || rem <= 0);
+  };
+
+  /* 3. Perbaiki eksekusi doSpin agar Admin tidak tertahan cek kuota lokal */
+  window.doSpin = async function(isAdSpin) {
+    if (isSpinning) return;
+    const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+    if (!isAdm) {
+      const cyc = getSpinStateNow();
+      if (cyc.cnt >= 4 || (isAdSpin && cyc.adCnt >= 3)) return updSpinUI();
+      if (!isAdSpin && nowSrv() < (lastSpin + SPIN_CD_MS)) return updSpinUI();
+    }
+
+    const runWheel = async () => {
+      try {
+        isSpinning = true;
+        document.getElementById("spinFreeBtn").disabled = true;
+        document.getElementById("spinAdBtn").disabled = true;
+        const res = await sbRpc("rpc_spin_wheel", { p_email: uEmail, p_password: uPassSaved, p_is_ad: isAdSpin });
+        const targetAngle = (360 - ((res.idx * 60) + 30)) % 360;
+        wheelDeg += 1800 + ((targetAngle - (wheelDeg % 360) + 360) % 360);
+        document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
+        setTimeout(async () => {
+          isSpinning = false;
+          await loadUserData(res.user);
+          updSpinUI();
+          showNotif("Lucky Spin Winner!", "You won +" + parseFloat(res.won).toFixed(4) + " $PAPUAN!");
+        }, 3100);
+      } catch (err) {
+        isSpinning = false;
+        updSpinUI();
+        showNotif("Spin Info", err.message);
+      }
+    };
+
+    if (isAdSpin && !isAdm) playAd10Sec(runWheel, 15);
+    else runWheel();
+  };
+
+  if (typeof updSpinUI === "function") updSpinUI();
+})();
+      </script>
+    
 </body>
 </html>
