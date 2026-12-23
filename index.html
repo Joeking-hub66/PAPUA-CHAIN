@@ -6501,6 +6501,77 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(renderChatEntryButton, 3000);
 })();
   </script>
+    <script>
+(function enableAdminChatModeration() {
+  /* Fungsi hapus pesan khusus Admin */
+  window.adminDeleteChatMessage = async function(msgId) {
+    if (typeof isAdminUser === "undefined" || !isAdminUser) return;
+    if (!confirm("Hapus komentar ini dari Live Community Chat?")) return;
+    try {
+      await sbRpc("rpc_admin_delete_chat", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_msg_id: msgId
+      });
+      if (typeof loadCommunityChatMessages === "function") {
+        await loadCommunityChatMessages(false);
+      }
+    } catch (err) {
+      if (typeof showNotif === "function") {
+        showNotif("Gagal Menghapus", err.message || "Tidak dapat menghapus pesan.");
+      }
+    }
+  };
+
+  /* Perbarui tampilan chat agar otomatis menampilkan tombol Hapus bagi akun Admin */
+  function escapeHtmlSafe(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.loadCommunityChatMessages = async function(scrollBottom) {
+    const box = document.getElementById("chatMessagesBox");
+    if (!box) return;
+    try {
+      const list = await sbFetch("community_chat?select=*&order=id.desc&limit=50");
+      if (!Array.isArray(list) || list.length === 0) {
+        box.innerHTML = '<p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:24px">Belum ada komentar. Jadilah yang pertama menyapa komunitas!</p>';
+        return;
+      }
+      const ordered = list.slice().reverse();
+      const myEm = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : "";
+      const canModerate = (typeof isAdminUser !== "undefined" && Boolean(isAdminUser));
+
+      box.innerHTML = ordered.map(m => {
+        const isMe = (m.sender_email || "").toLowerCase() === myEm;
+        const admTag = m.is_admin ? '<span style="background:#F6465D;color:#fff;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;margin-left:4px">ADMIN</span>' : '';
+        const vipTag = (!m.is_admin && m.is_vip) ? '<span style="background:#F0B90B;color:#0B0E11;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;margin-left:4px">👑 VIP</span>' : '';
+        const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+        const delBtn = canModerate
+          ? '<button type="button" onclick="adminDeleteChatMessage(' + m.id + ')" title="Hapus Pesan" style="background:rgba(246,70,93,.18);color:#F6465D;border:1px solid rgba(246,70,93,.4);border-radius:5px;padding:1px 5px;font-size:9px;font-weight:800;cursor:pointer;margin-left:6px">🗑️</button>'
+          : '';
+
+        return (
+          '<div style="align-self:' + (isMe ? 'flex-end' : 'flex-start') + ';max-width:85%;background:' + (isMe ? 'rgba(240,185,11,.14)' : 'var(--bg-card)') + ';border:1px solid ' + (isMe ? 'rgba(240,185,11,.45)' : 'var(--border)') + ';border-radius:12px;padding:8px 10px;text-align:left">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px">' +
+              '<span style="font-size:10.5px;font-weight:800;color:' + (m.is_admin ? '#F6465D' : (isMe ? '#F0B90B' : '#0ECB81')) + '">' + escapeHtmlSafe(m.sender_name) + admTag + vipTag + '</span>' +
+              '<div style="display:flex;align-items:center"><span style="font-size:9px;color:var(--text-muted)">' + timeStr + '</span>' + delBtn + '</div>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--text-main);line-height:1.4;word-break:break-word;user-select:text">' + escapeHtmlSafe(m.message) + '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      if (scrollBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    } catch (e) {}
+  };
+})();
+    </script>
   
 </body>
 </html>
