@@ -8011,6 +8011,275 @@ window._gStage2 = function(id, stg, bar) {
   stg.innerHTML = bar + '<div style="text-align:center;padding:18px"><b style="color:#F0B90B;display:block;margin-bottom:14px">🧠 '+q.t+'</b>' + q.o.map((x,i)=>'<button onclick="window._gSave(\'Kuis Kripto\','+(i===q.c?45:15)+')" class="btn btn-sec" style="margin-bottom:8px">'+x+'</button>').join("") + '</div>';
 };
       </script>
+  <script>
+(function forceShowAdminBerryMonitor() {
+  async function renderBerryAdminPanel() {
+    const admPnl = document.getElementById("p-admin");
+    const swapMonBox = document.getElementById("admPapuaSwapMonitorBox");
+    if (!admPnl || !swapMonBox) return;
+
+    let box = document.getElementById("admOnePieceBerryMonitorBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "admOnePieceBerryMonitorBox";
+      box.className = "abox";
+      box.style.borderColor = "var(--green)";
+      swapMonBox.insertAdjacentElement("afterend", box);
+    }
+    box.innerHTML = '<div style="font-size:11px;color:var(--gold)">Memuat data monitoring $BERRY...</div>';
+
+    try {
+      const list = await sbFetch("miners?select=email,name,berry_bal&berry_bal=gt.0");
+      const rows = Array.isArray(list) ? list : [];
+      const totalBerry = rows.reduce((sum, u) => sum + (parseFloat(u.berry_bal) || 0), 0);
+      const total1pc = totalBerry * 0.5;
+      const holders = rows.length;
+
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<b style="font-size:12.5px;color:var(--green)">🏴‍☠️ Monitoring Pra-Rilis ONE PIECE ($BERRY → $1PC)</b>' +
+          '<span class="mbadge on">' + holders + ' Holders</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px">' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Total $BERRY User</span>' +
+            '<b style="color:var(--gold);font-size:13px">' + totalBerry.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $BERRY</b>' +
+          '</div>' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Estimasi Alokasi $1PC</span>' +
+            '<b style="color:var(--green);font-size:13px">' + total1pc.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $1PC</b>' +
+          '</div>' +
+        '</div>' +
+        '<div style="margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--bg-main);border:1px solid var(--border);font-size:10px;color:var(--text-muted)">' +
+          'Rasio: <b>1 $BERRY = 0.5 $1PC</b> • Deadline Airdrop: <b>30 Des 2026</b>' +
+        '</div>';
+    } catch (err) {
+      box.innerHTML = '<div style="font-size:11px;color:var(--red)">Gagal memuat $BERRY: ' + err.message + '</div>';
+    }
+  }
+
+  const prevLoadAdmin = window.loadAdmin;
+  window.loadAdmin = async function() {
+    if (typeof prevLoadAdmin === "function") {
+      await prevLoadAdmin();
+    }
+    await renderBerryAdminPanel();
+  };
+})();
+  </script>
+  <script>
+(function forceShowAdminBerryMonitorWithTop10() {
+  async function renderBerryAdminPanel() {
+    const admPnl = document.getElementById("p-admin");
+    const swapMonBox = document.getElementById("admPapuaSwapMonitorBox");
+    if (!admPnl || !swapMonBox) return;
+
+    let box = document.getElementById("admOnePieceBerryMonitorBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "admOnePieceBerryMonitorBox";
+      box.className = "abox";
+      box.style.borderColor = "var(--green)";
+      swapMonBox.insertAdjacentElement("afterend", box);
+    }
+    box.innerHTML = '<div style="font-size:11px;color:var(--gold)">Memuat data monitoring & Top 10 $BERRY...</div>';
+
+    try {
+      const list = await sbFetch("miners?select=email,name,wallet,berry_bal&berry_bal=gt.0&order=berry_bal.desc&limit=500");
+      const rows = Array.isArray(list) ? list : [];
+      const totalBerry = rows.reduce((sum, u) => sum + (parseFloat(u.berry_bal) || 0), 0);
+      const total1pc = totalBerry * 0.5;
+      const holders = rows.length;
+      const top10 = rows.slice(0, 10);
+
+      const top10Html = top10.length === 0
+        ? '<p style="font-size:10.5px;color:var(--text-muted);margin-top:6px">Belum ada holder $BERRY.</p>'
+        : top10.map((u, idx) => {
+            const bVal = parseFloat(u.berry_bal) || 0;
+            const estVal = bVal * 0.5;
+            const wl = (u.wallet && u.wallet.startsWith("0x")) ? u.wallet : "Belum bind 0x";
+            const wlShort = wl.startsWith("0x") ? (wl.slice(0, 6) + "..." + wl.slice(-4)) : wl;
+            const copyBtn = wl.startsWith("0x")
+              ? '<button type="button" onclick="copySafeText(\'' + wl + '\');showNotif(\'Disalin\',\'Wallet 0x disalin\')" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:9px;cursor:pointer;margin-left:4px">Copy</button>'
+              : '';
+            return (
+              '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:10.5px">' +
+                '<div style="min-width:0;padding-right:6px">' +
+                  '<b style="color:var(--text-main)">#' + (idx + 1) + ' ' + (u.name || "Miner") + '</b>' +
+                  '<div style="font-size:9.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis">' + u.email + '</div>' +
+                  '<div style="font-size:9.5px;color:var(--gold)">' + wlShort + copyBtn + '</div>' +
+                '</div>' +
+                '<div style="text-align:right;white-space:nowrap">' +
+                  '<b style="color:var(--gold);display:block">' + bVal.toFixed(2) + ' $BERRY</b>' +
+                  '<span style="font-size:9.5px;color:var(--green)">≈ ' + estVal.toFixed(2) + ' $1PC</span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<b style="font-size:12.5px;color:var(--green)">🏴‍☠️ Monitoring Pra-Rilis ONE PIECE ($BERRY → $1PC)</b>' +
+          '<span class="mbadge on">' + holders + ' Holders</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px">' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Total $BERRY User</span>' +
+            '<b style="color:var(--gold);font-size:13px">' + totalBerry.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $BERRY</b>' +
+          '</div>' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Estimasi Alokasi $1PC</span>' +
+            '<b style="color:var(--green);font-size:13px">' + total1pc.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $1PC</b>' +
+          '</div>' +
+        '</div>' +
+        '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+          '<b style="font-size:11px;color:var(--gold);display:block;margin-bottom:4px">🏆 Top 10 Pemegang $BERRY Terbanyak</b>' +
+          top10Html +
+        '</div>';
+    } catch (err) {
+      box.innerHTML = '<div style="font-size:11px;color:var(--red)">Gagal memuat $BERRY: ' + err.message + '</div>';
+    }
+  }
+
+  const prevLoadAdmin = window.loadAdmin;
+  window.loadAdmin = async function() {
+    if (typeof prevLoadAdmin === "function") {
+      await prevLoadAdmin();
+    }
+    await renderBerryAdminPanel();
+  };
+})();
+              </script>
+  <script>
+(function adminBerryMonitorTop10AndCsvExport() {
+  window._cachedBerryHolders = [];
+
+  window.exportBerryHoldersCsv = function() {
+    const rows = window._cachedBerryHolders || [];
+    if (rows.length === 0) {
+      return showNotif("Data Kosong", "Belum ada pemegang $BERRY untuk diekspor.");
+    }
+    const header = "Rank,Name,Email,BSC_Wallet,Berry_Balance,Estimated_1PC\n";
+    const body = rows.map((u, i) => {
+      const name = String(u.name || "Miner").replace(/,/g, " ");
+      const email = String(u.email || "");
+      const wallet = String(u.wallet || "NOT_SET");
+      const berry = (parseFloat(u.berry_bal) || 0).toFixed(4);
+      const est1pc = ((parseFloat(u.berry_bal) || 0) * 0.5).toFixed(4);
+      return `${i + 1},"${name}","${email}","${wallet}",${berry},${est1pc}`;
+    }).join("\n");
+
+    const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ONE_PIECE_BERRY_HOLDERS_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showNotif("Ekspor CSV Berhasil!", "File daftar " + rows.length + " pemegang $BERRY berhasil diunduh.");
+  };
+
+  async function renderBerryAdminPanel() {
+    const admPnl = document.getElementById("p-admin");
+    const swapMonBox = document.getElementById("admPapuaSwapMonitorBox");
+    if (!admPnl || !swapMonBox) return;
+
+    let box = document.getElementById("admOnePieceBerryMonitorBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "admOnePieceBerryMonitorBox";
+      box.className = "abox";
+      box.style.borderColor = "var(--green)";
+      swapMonBox.insertAdjacentElement("afterend", box);
+    }
+    box.innerHTML = '<div style="font-size:11px;color:var(--gold)">Memuat data monitoring & Top 10 $BERRY...</div>';
+
+    try {
+      const list = await sbFetch("miners?select=email,name,wallet,berry_bal&berry_bal=gt.0&order=berry_bal.desc&limit=5000");
+      const rows = Array.isArray(list) ? list : [];
+      window._cachedBerryHolders = rows;
+
+      const totalBerry = rows.reduce((sum, u) => sum + (parseFloat(u.berry_bal) || 0), 0);
+      const total1pc = totalBerry * 0.5;
+      const top10 = rows.slice(0, 10);
+
+      const top10Html = top10.length === 0
+        ? '<p style="font-size:10.5px;color:var(--text-muted);margin-top:6px">Belum ada holder $BERRY.</p>'
+        : top10.map((u, idx) => {
+            const bVal = parseFloat(u.berry_bal) || 0;
+            const estVal = bVal * 0.5;
+            const wl = (u.wallet && u.wallet.startsWith("0x")) ? u.wallet : "Belum bind 0x";
+            const wlShort = wl.startsWith("0x") ? (wl.slice(0, 6) + "..." + wl.slice(-4)) : wl;
+            const copyBtn = wl.startsWith("0x")
+              ? '<button type="button" onclick="copySafeText(\'' + wl + '\');showNotif(\'Disalin\',\'Wallet 0x disalin\')" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:9px;cursor:pointer;margin-left:4px">Copy</button>'
+              : '';
+            return (
+              '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:10.5px">' +
+                '<div style="min-width:0;padding-right:6px">' +
+                  '<b style="color:var(--text-main)">#' + (idx + 1) + ' ' + (u.name || "Miner") + '</b>' +
+                  '<div style="font-size:9.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis">' + u.email + '</div>' +
+                  '<div style="font-size:9.5px;color:var(--gold)">' + wlShort + copyBtn + '</div>' +
+                '</div>' +
+                '<div style="text-align:right;white-space:nowrap">' +
+                  '<b style="color:var(--gold);display:block">' + bVal.toFixed(2) + ' $BERRY</b>' +
+                  '<span style="font-size:9.5px;color:var(--green)">≈ ' + estVal.toFixed(2) + ' $1PC</span>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<b style="font-size:12.5px;color:var(--green)">🏴‍☠️ Monitoring ONE PIECE ($BERRY → $1PC)</b>' +
+          '<span class="mbadge on">' + rows.length + ' Holders</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px">' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Total $BERRY User</span>' +
+            '<b style="color:var(--gold);font-size:13px">' + totalBerry.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $BERRY</b>' +
+          '</div>' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Estimasi Alokasi $1PC</span>' +
+            '<b style="color:var(--green);font-size:13px">' + total1pc.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $1PC</b>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" onclick="exportBerryHoldersCsv()" class="btn btn-green" style="margin:0 0 8px;padding:8px;font-size:11.5px">📥 Ekspor CSV Semua Pemegang $BERRY (' + rows.length + ')</button>' +
+        '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+          '<b style="font-size:11px;color:var(--gold);display:block;margin-bottom:4px">🏆 Top 10 Pemegang $BERRY Terbanyak</b>' +
+          top10Html +
+        '</div>';
+    } catch (err) {
+      box.innerHTML = '<div style="font-size:11px;color:var(--red)">Gagal memuat $BERRY: ' + err.message + '</div>';
+    }
+  }
+
+  const prevLoadAdmin = window.loadAdmin;
+  window.loadAdmin = async function() {
+    if (typeof prevLoadAdmin === "function") await prevLoadAdmin();
+    await renderBerryAdminPanel();
+  };
+})();
+  </script>
+  <script>
+(function syncHomeGameLabelTo10() {
+  function updateGameLabels() {
+    const wrap = document.getElementById("papuaHomeWidgetsContainer");
+    if (!wrap) return;
+    wrap.querySelectorAll("b, p, button").forEach(el => {
+      if (el.innerHTML.includes("33")) {
+        el.innerHTML = el.innerHTML
+          .replace(/33\s*GAMES/gi, "10 GAMES")
+          .replace(/33\s*Mini-Game/gi, "10 Mini-Game")
+          .replace(/33\s*mini-game/gi, "10 mini-game");
+      }
+    });
+  }
+  updateGameLabels();
+  setInterval(updateGameLabels, 1000);
+})();
+  </script>
   
 </body>
 </html>
