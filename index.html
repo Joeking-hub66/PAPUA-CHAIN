@@ -8280,6 +8280,102 @@ window._gStage2 = function(id, stg, bar) {
   setInterval(updateGameLabels, 1000);
 })();
   </script>
+    <script>
+(function syncGameAdsAndSetUsdt00015() {
+  const TARGET_USDT = 0.0015;
+
+  /* === 1. SAMAKAN IKLAN MINI-GAME DENGAN TUGAS LAIN (ADA TIMER & TETAP DI DALAM HALAMAN) === */
+  window._gRun = function(id) {
+    const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "").toLowerCase();
+    const isAdm = (typeof isAdminUser !== "undefined" && Boolean(isAdminUser)) || em === "woworkombor@gmail.com";
+    const usedCnt = parseInt(localStorage.getItem("p_game_used_cache")) || 0;
+
+    if (!isAdm && usedCnt >= 10) {
+      return showNotif("Tiket Habis", "Batas 10 tiket mini-game hari ini sudah tercapai. Kembali besok!");
+    }
+
+    const startGameArena = () => {
+      if (typeof window._gStage1 === "function") {
+        window._gStage1(id);
+      }
+    };
+
+    if (isAdm) return startGameArena();
+
+    /* Gunakan pemutar sponsor ber-timer di dalam modal penuh agar tidak keluar dari halaman */
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(startGameArena, 15);
+    } else {
+      startGameArena();
+    }
+  };
+
+  /* Pastikan elemen z-index modal sponsor selalu berada di atas lobi game (z-index tertinggi) */
+  const origPlayAd = window.playAd10Sec;
+  if (typeof origPlayAd === "function") {
+    window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+      const res = origPlayAd(onFinishCallback, secTotal, customUrl);
+      setTimeout(() => {
+        const adMdl = document.getElementById("compactSponsorFrameModal");
+        if (adMdl) {
+          adMdl.style.zIndex = "2147483647";
+        }
+      }, 50);
+      return res;
+    };
+  }
+
+  /* === 2. UBAH HADIAH TUGAS OFFERWALL MENJADI +$0.0015 USDT === */
+  function syncOfferwallUsdt00015Labels() {
+    document.querySelectorAll("#p-offerwall, #p-offerwall *").forEach(el => {
+      if (el.childNodes.length === 1 && el.childNodes[0].nodeType === 3) {
+        if (/0\.(?:0050|0001|0005)/.test(el.textContent)) {
+          el.textContent = el.textContent.replace(/0\.(?:0050|0001|0005)/g, "0.0015");
+        }
+      }
+    });
+  }
+
+  window.runAutoSponsorUsdtTask = function() {
+    if (typeof getSpUsdtDone === "function" && getSpUsdtDone() >= 5) {
+      return showNotif("Completed", "5/5 sponsor tasks completed for this 6-hour cycle.");
+    }
+    const onAdDone = async () => {
+      try {
+        const u = await sbRpc("rpc_claim_sponsor_usdt", {
+          p_email: uEmail,
+          p_password: uPassSaved
+        });
+        await loadUserData(u);
+        if (typeof renderOfferwallPage === "function") renderOfferwallPage();
+        syncOfferwallUsdt00015Labels();
+        showNotif("USDT Credited!", "+$" + TARGET_USDT.toFixed(4) + " USDT berhasil ditambahkan ke saldo Offerwall Anda!");
+      } catch (err) {
+        showNotif("Info", err.message || "Gagal mengklaim reward.");
+      }
+    };
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
+    if (typeof window.playAd10Sec === "function") {
+      window.playAd10Sec(onAdDone, 15);
+    }
+  };
+
+  window.claimOfferwallTask = async function() {
+    return window.runAutoSponsorUsdtTask();
+  };
+
+  const prevOpenOff = window.openOfferwallPage;
+  if (typeof prevOpenOff === "function") {
+    window.openOfferwallPage = function() {
+      prevOpenOff();
+      syncOfferwallUsdt00015Labels();
+    };
+  }
+
+  syncOfferwallUsdt00015Labels();
+  setInterval(syncOfferwallUsdt00015Labels, 1500);
+})();
+    </script>
   
 </body>
 </html>
