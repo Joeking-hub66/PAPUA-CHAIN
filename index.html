@@ -5816,6 +5816,94 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   };
 })();
     </script>
-  
+    <script>
+(function restoreRealMonetagIframeAndBoosterRate() {
+  const MONETAG_URLS = [
+    "https://uplcm" + ".com/4/12540508",
+    "https://uplcm" + ".com/4/12545112",
+    "https://uplcm" + ".com/4/12545114",
+    "https://uplcm" + ".com/4/12526575"
+  ];
+  let _rot = Math.floor(Math.random() * MONETAG_URLS.length);
+  function nextMonetag() {
+    const u = MONETAG_URLS[_rot % MONETAG_URLS.length];
+    _rot++;
+    return u;
+  }
+
+  /* 1. Tampilkan Iklan Monetag Asli di Dalam Frame Kotak (Tanpa Poster Sendiri & Anti-Keluar APK) */
+  let _adBusy = false;
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (_adBusy) return;
+    if (typeof window.verifyRealAdNetwork === "function") {
+      const ok = await window.verifyRealAdNetwork();
+      if (!ok) {
+        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+        return;
+      }
+    }
+
+    _adBusy = true;
+    const duration = Math.max(10, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : nextMonetag();
+
+    let modal = document.getElementById("compactSponsorFrameModal");
+    if (modal) modal.remove();
+
+    modal = document.createElement("div");
+    modal.id = "compactSponsorFrameModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:rgba(11,14,17,0.88);" +
+      "display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);";
+
+    modal.innerHTML =
+      '<div style="width:100%;max-width:360px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:16px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,0.9)">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#1E2329;border-bottom:1px solid #2B3139">' +
+          '<b style="font-size:11.5px;color:#F0B90B">⚡ SPONSOR VERIFICATION</b>' +
+          '<span id="cmpAdTimer" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800">Tunggu ' + duration + 'd...</span>' +
+        '</div>' +
+        '<iframe src="' + adUrl + '" sandbox="allow-scripts allow-same-origin allow-forms" style="width:100%;height:320px;border:none;background:#fff;display:block"></iframe>' +
+        '<div style="padding:7px 10px;background:#0B0E11;font-size:10px;color:#848E9C;text-align:center">' +
+          'Tunggu hingga hitung mundur selesai untuk mengklaim hadiah otomatis.' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    let rem = duration;
+    const tEl = document.getElementById("cmpAdTimer");
+    const iv = setInterval(async () => {
+      rem--;
+      if (rem > 0) {
+        if (tEl) tEl.innerText = "Tunggu " + rem + "d...";
+      } else {
+        clearInterval(iv);
+        if (tEl) {
+          tEl.style.background = "#0ECB81";
+          tEl.style.color = "#0B0E11";
+          tEl.innerText = "✓ Selesai!";
+        }
+        setTimeout(async () => {
+          modal.remove();
+          _adBusy = false;
+          if (typeof onFinishCallback === "function") {
+            await onFinishCallback();
+          }
+        }, 350);
+      }
+    }, 1000);
+  };
+
+  /* 2. Terapkan Tambahan Kecepatan +50% ke Mesin Mining saat Speed Booster Aktif */
+  const origGetRate = window.getCurrentMineRate;
+  if (typeof origGetRate === "function") {
+    window.getCurrentMineRate = function() {
+      const base = origGetRate();
+      const boostUntil = parseInt(localStorage.getItem("p_boost_until_cache")) || 0;
+      return (boostUntil > nowSrv()) ? (base * 1.5) : base;
+    };
+  }
+})();
+    </script>
 </body>
 </html>
