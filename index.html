@@ -6833,6 +6833,143 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   }
 })();
     </script>
+    <script>
+(function renderAllThreeVipPassCards() {
+  window.openVipModal = function() {
+    let page = document.getElementById("p-vip-booster");
+    if (!page) {
+      page = document.createElement("div");
+      page.id = "p-vip-booster";
+      page.className = "pnl subpage";
+      document.body.appendChild(page);
+    }
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const isVip = (typeof vipEnd !== "undefined" && vipEnd > now);
+    const curTier = isVip ? String(vipTier || "silver").toLowerCase() : "free";
+
+    let activeTierLabel = "FREE TIER (1.0x)";
+    let activeCardImg = "silver-card.png";
+    let activeBorder = "var(--border)";
+    let daysLeftTxt = "Belum Aktif";
+
+    if (curTier === "diamond") {
+      activeTierLabel = "💎 DIAMOND VIP (5.0x LIFETIME)";
+      activeCardImg = "diamond-card.png";
+      activeBorder = "#38bdf8";
+      daysLeftTxt = "AKTIF SELAMANYA (LIFETIME)";
+    } else if (curTier === "gold") {
+      activeTierLabel = "🥇 GOLD VIP (4.0x)";
+      activeCardImg = "vip-card.png";
+      activeBorder = "var(--gold)";
+      daysLeftTxt = Math.max(1, Math.ceil((vipEnd - now) / 86400000)) + " Hari Tersisa";
+    } else if (curTier === "silver") {
+      activeTierLabel = "🥈 SILVER VIP (2.5x)";
+      activeCardImg = "silver-card.png";
+      activeBorder = "#cbd5e1";
+      daysLeftTxt = Math.max(1, Math.ceil((vipEnd - now) / 86400000)) + " Hari Tersisa";
+    }
+
+    const memberCode = localStorage.getItem("p_rc") || "0001-PAPUA";
+    const minerName = localStorage.getItem("p_name") || "Exclusive Miner";
+
+    page.innerHTML =
+      '<div class="sub-hdr" style="justify-content:space-between">' +
+        '<button type="button" class="back-btn" onclick="closeVipBoosterPage()">← Back</button>' +
+        '<b style="font-size:14px;color:var(--gold)">VIP Miner Pass & Booster</b>' +
+        '<span class="mbadge ' + (isVip ? 'on' : '') + '">' + activeTierLabel + '</span>' +
+      '</div>' +
+
+      /* === KARTU STATUS AKTIF MEMBER SAAT INI === */
+      '<div style="position:relative;border-radius:16px;overflow:hidden;border:1.5px solid ' + activeBorder + ';box-shadow:0 8px 25px rgba(0,0,0,.6);margin-bottom:14px;background:#0B0E11">' +
+        '<div style="padding:6px 12px;background:rgba(22,26,30,.95);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:10px">' +
+          '<span style="color:var(--text-muted);font-weight:700">STATUS KARTU ANDA SAAT INI</span>' +
+          '<b style="color:var(--green)">' + daysLeftTxt + '</b>' +
+        '</div>' +
+        '<img src="' + activeCardImg + '" alt="Active Miner Pass" style="width:100%;display:block;object-fit:cover" onerror="this.src=\'image_fa256936.png\'">' +
+        '<div style="padding:8px 12px;background:rgba(11,14,17,.94);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:10.5px">' +
+          '<span>Pemegang: <b style="color:var(--gold)">' + minerName + '</b></span>' +
+          '<span>ID: <b style="color:var(--green)">#' + memberCode + '</b></span>' +
+        '</div>' +
+      '</div>' +
+
+      /* === 1. PAKET DIAMOND VIP PASS ($10 USDT - SELAMANYA) === */
+      '<div class="abox" style="border:2px solid #38bdf8;background:linear-gradient(145deg,#0f172a 0%,#0c2438 100%);box-shadow:0 0 18px rgba(56,189,248,.22);text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b style="font-size:13.5px;color:#38bdf8">💎 DIAMOND VIP PASS (SELAMANYA)</b>' +
+          '<b style="font-size:13.5px;color:#0ECB81">$10.00 USDT</b>' +
+        '</div>' +
+        '<img src="diamond-card.png" alt="DIAMOND MINER PASS" style="width:100%;border-radius:10px;border:1px solid rgba(56,189,248,.45);margin-bottom:8px;display:block" onerror="this.style.display=\'none\'">' +
+        '<div style="display:inline-block;background:rgba(56,189,248,.18);color:#38bdf8;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px;margin-bottom:6px">' +
+          '♾️ LIFETIME • AKTIF SEUMUR HIDUP' +
+        '</div>' +
+        '<p style="font-size:11px;color:#EAECEF;margin:4px 0 10px;line-height:1.55">' +
+          '• <b>5.0x Mining Speed</b> permanen selamanya.<br>' +
+          '• <b>FREE Speed Booster (+50%)</b> tanpa batas & tanpa iklan.<br>' +
+          '• <b>2x Daily Check-in (+30 $PAPUAN/hari)</b> selamanya.<br>' +
+          '• <b>+50% Bonus Permanen</b> untuk semua tugas ($PAPUAN, Mystery Box & 33 Mini-Game).<br>' +
+          '• Bonus instan <b>+25.0000 $PAPUA</b> (Unlocked) & <b>+250 $BERRY</b>!' +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" class="btn btn-green" style="margin-top:0;padding:10px;font-size:11.5px" onclick="buyVipOnChain(\'diamond\',\'USDT\',10)">Bayar 10 USDT</button>' +
+          '<button type="button" style="margin-top:0;padding:10px;font-size:11.5px;background:linear-gradient(90deg,#0284c7,#38bdf8);color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer" onclick="buyVipOnChain(\'diamond\',\'BNB\',0.016)">Bayar 0.016 BNB</button>' +
+        '</div>' +
+      '</div>' +
+
+      /* === 2. PAKET GOLD VIP PASS ($3 USDT - 30 HARI) === */
+      '<div class="abox" style="border:1.5px solid var(--gold);text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b style="font-size:13px;color:var(--gold)">🥇 GOLD VIP PASS (30 Hari)</b>' +
+          '<b style="font-size:13px;color:var(--green)">$3.00 USDT</b>' +
+        '</div>' +
+        '<img src="vip-card.png" alt="GOLD MINER PASS" style="width:100%;border-radius:10px;border:1px solid rgba(240,185,11,.45);margin-bottom:8px;display:block" onerror="this.style.display=\'none\'">' +
+        '<p style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;line-height:1.45">' +
+          '• Kecepatan Cloud Mining maksimal <b>4.0x</b> selama 30 hari.<br>' +
+          '• Bonus instan <b>+5.0000 $PAPUA</b> (Unlocked) langsung masuk saldo!' +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" class="btn btn-green" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'gold\',\'USDT\',3)">Bayar 3 USDT</button>' +
+          '<button type="button" class="btn" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'gold\',\'BNB\',0.0048)">Bayar 0.0048 BNB</button>' +
+        '</div>' +
+      '</div>' +
+
+      /* === 3. PAKET SILVER VIP PASS ($1 USDT - 14 HARI) === */
+      '<div class="abox" style="border:1.5px solid #94a3b8;text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b style="font-size:13px;color:#e2e8f0">🥈 SILVER VIP PASS (14 Hari)</b>' +
+          '<b style="font-size:13px;color:var(--gold)">$1.00 USDT</b>' +
+        '</div>' +
+        '<img src="silver-card.png" alt="SILVER MINER PASS" style="width:100%;border-radius:10px;border:1px solid rgba(148,163,184,.45);margin-bottom:8px;display:block" onerror="this.style.display=\'none\'">' +
+        '<p style="font-size:11px;color:var(--text-muted);margin:4px 0 8px;line-height:1.45">' +
+          '• Kecepatan Cloud Mining <b>2.5x</b> lebih cepat selama 14 hari.<br>' +
+          '• Prioritas antrean verifikasi KYC & distribusi TGE.' +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" class="btn btn-green" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'silver\',\'USDT\',1)">Bayar 1 USDT</button>' +
+          '<button type="button" class="btn btn-sec" style="margin-top:0;padding:9px;font-size:11px" onclick="buyVipOnChain(\'silver\',\'BNB\',0.0016)">Bayar 0.0016 BNB</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div id="vipPayStatus" style="font-size:11.5px;color:var(--gold);text-align:center;margin:6px 0;font-weight:700;word-break:break-all"></div>' +
+
+      /* === PERATURAN & KETENTUAN MEMBER VIP === */
+      '<div class="rule-box" style="text-align:left">' +
+        '<div style="font-size:12.5px;font-weight:800;color:var(--gold);margin-bottom:6px">📜 Peraturan & Ketentuan Member VIP</div>' +
+        '<div style="font-size:11px;line-height:1.6;color:var(--text-muted)">' +
+          '1. <b>Aktivasi On-Chain:</b> Pembayaran hanya sah melalui jaringan <b>BNB Smart Chain (BSC BEP-20)</b> menggunakan USDT atau BNB dari Web3 Wallet yang terhubung di aplikasi.<br>' +
+          '2. <b>Masa Berlaku & Lifetime:</b> Paket Silver aktif 14 hari, Gold 30 hari, sedangkan <b>Diamond VIP Pass aktif selamanya (Lifetime)</b> sejak transaksi terkonfirmasi.<br>' +
+          '3. <b>Keistimewaan Diamond:</b> Pemegang kartu Diamond mendapatkan Free Speed Booster (+50%) tanpa iklan, Check-in 2x (+30 $PAPUAN), serta +50% hadiah seluruh tugas secara permanen.<br>' +
+          '4. <b>Kebijakan Anti-Curang:</b> Dilarang menggunakan multi-akun pada satu perangkat, emulator, atau bot. Pelanggaran berakibat pembekuan status VIP tanpa pengembalian dana.<br>' +
+          '5. <b>Transaksi Final:</b> Seluruh pembayaran blockchain bersifat permanen dan tidak dapat dibatalkan setelah terkonfirmasi.' +
+        '</div>' +
+      '</div>';
+
+    document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+    page.classList.add("show");
+    history.pushState({ papuaStay: true, tab: "vip-booster" }, "", window.location.href);
+  };
+})();
+    </script>
   
 </body>
 </html>
