@@ -8388,5 +8388,97 @@ window._gStage2 = function(id, stg, bar) {
   setInterval(syncOfferwallUsdt00015Labels, 1500);
 })();
   </script>
+    <script>
+(function injectAdminUsdtMonitor() {
+  async function renderUsdtAdminPanel() {
+    const admPnl = document.getElementById("p-admin");
+    const anchorBox = document.getElementById("admOnePieceBerryMonitorBox") || document.getElementById("admPapuaSwapMonitorBox");
+    if (!admPnl || !anchorBox) return;
+
+    let box = document.getElementById("admUsdtOfferwallMonitorBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "admUsdtOfferwallMonitorBox";
+      box.className = "abox";
+      box.style.borderColor = "#0ECB81";
+      anchorBox.insertAdjacentElement("afterend", box);
+    }
+
+    box.innerHTML = '<div style="font-size:11px;color:var(--gold)">Memuat data monitoring USDT pengguna...</div>';
+
+    try {
+      const [usersList, wdList] = await Promise.all([
+        sbFetch("miners?select=email,name,wallet,usdt_bal&usdt_bal=gt.0&order=usdt_bal.desc&limit=5000"),
+        sbRpc("rpc_admin_get_usdt_wd", { p_admin_email: uEmail, p_admin_password: uPassSaved }).catch(() => [])
+      ]);
+
+      const rows = Array.isArray(usersList) ? usersList : [];
+      const pendingWds = Array.isArray(wdList) ? wdList : [];
+
+      const totalUsdtActive = rows.reduce((sum, u) => sum + (parseFloat(u.usdt_bal) || 0), 0);
+      const totalUsdtPending = pendingWds.reduce((sum, w) => sum + (parseFloat(w.amount) || 0), 0);
+      const totalReserveNeeded = totalUsdtActive + totalUsdtPending;
+      const top10 = rows.slice(0, 10);
+
+      const top10Html = top10.length === 0
+        ? '<p style="font-size:10.5px;color:var(--text-muted);margin-top:6px">Belum ada pengguna dengan saldo USDT.</p>'
+        : top10.map((u, idx) => {
+            const uVal = parseFloat(u.usdt_bal) || 0;
+            const wl = (u.wallet && u.wallet.startsWith("0x")) ? u.wallet : "Belum bind 0x";
+            const wlShort = wl.startsWith("0x") ? (wl.slice(0, 6) + "..." + wl.slice(-4)) : wl;
+            const copyBtn = wl.startsWith("0x")
+              ? '<button type="button" onclick="copySafeText(\'' + wl + '\');showNotif(\'Disalin\',\'Wallet 0x disalin\')" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:9px;cursor:pointer;margin-left:4px">Copy</button>'
+              : '';
+            return (
+              '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:10.5px">' +
+                '<div style="min-width:0;padding-right:6px">' +
+                  '<b style="color:var(--text-main)">#' + (idx + 1) + ' ' + (u.name || "Miner") + '</b>' +
+                  '<div style="font-size:9.5px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis">' + u.email + '</div>' +
+                  '<div style="font-size:9.5px;color:var(--gold)">' + wlShort + copyBtn + '</div>' +
+                '</div>' +
+                '<div style="text-align:right;white-space:nowrap">' +
+                  '<b style="color:#0ECB81;font-size:11.5px">$' + uVal.toFixed(4) + ' USDT</b>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<b style="font-size:12.5px;color:#0ECB81">💵 Monitoring Saldo USDT (Offerwall)</b>' +
+          '<span class="mbadge on">' + rows.length + ' Users</span>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px">' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Total Saldo USDT User</span>' +
+            '<b style="color:#0ECB81;font-size:13px">$' + totalUsdtActive.toFixed(4) + '</b>' +
+          '</div>' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Antrean Withdraw USDT</span>' +
+            '<b style="color:var(--gold);font-size:13px">$' + totalUsdtPending.toFixed(4) + '</b>' +
+          '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:8px;padding:7px 9px;border-radius:8px;background:var(--bg-main);border:1px solid var(--border);font-size:10.5px;color:var(--gold)">' +
+          'Total Cadangan USDT Dibutuhkan: <b>$' + totalReserveNeeded.toFixed(4) + ' USDT</b> (BEP-20)' +
+        '</div>' +
+        '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+          '<b style="font-size:11px;color:var(--gold);display:block;margin-bottom:4px">🏆 Top 10 Saldo USDT Terbanyak</b>' +
+          top10Html +
+        '</div>';
+    } catch (err) {
+      box.innerHTML = '<div style="font-size:11px;color:var(--red)">Gagal memuat monitoring USDT: ' + err.message + '</div>';
+    }
+  }
+
+  const prevLoadAdmin = window.loadAdmin;
+  window.loadAdmin = async function() {
+    if (typeof prevLoadAdmin === "function") {
+      await prevLoadAdmin();
+    }
+    await renderUsdtAdminPanel();
+  };
+})();
+              </script>
+  
 </body>
 </html>
