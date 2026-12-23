@@ -3839,51 +3839,61 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   }
 })();
       </script>
-      <script>
-(function restoreAndSyncBerryBalance() {
-  /* 1. Pulihkan cache saldo $BERRY lokal instan agar tidak tampil 0.00 saat loading */
+  <script>
+(function fixDirectBerryVariableSync() {
+  /* 1. Pulihkan dari cache lokal langsung ke variabel asli berryBal (bukan window.berryBal) */
   const emKey = (localStorage.getItem("p_em") || "").toLowerCase();
   if (emKey) {
-    const cachedBerry = parseFloat(localStorage.getItem("p_berry_cache_" + emKey));
-    const cachedBerryTs = parseInt(localStorage.getItem("p_berry_ts_" + emKey));
-    if (!isNaN(cachedBerry) && cachedBerry > 0 && window.berryBal === 0) {
-      window.berryBal = cachedBerry;
-      if (!isNaN(cachedBerryTs)) window.lastBerryClaim = cachedBerryTs;
+    const cachedB = parseFloat(localStorage.getItem("p_berry_cache_" + emKey));
+    const cachedTs = parseInt(localStorage.getItem("p_berry_ts_" + emKey));
+    if (!isNaN(cachedB) && cachedB > 0) {
+      berryBal = cachedB;
+      if (!isNaN(cachedTs)) lastBerryClaim = cachedTs;
       if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
     }
   }
 
-  /* 2. Simpan ke cache lokal setiap kali loadUserData berjalan & tarik ulang langsung dari tabel miners */
-  const origLoadUser = window.loadUserData;
-  if (typeof origLoadUser === "function") {
+  /* 2. Simpan ke cache lokal setiap kali loadUserData memproses data user dari RPC */
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
     window.loadUserData = async function(u) {
-      await origLoadUser(u);
+      await prevLoadUser(u);
       if (u && u.email) {
         const k = u.email.toLowerCase();
-        localStorage.setItem("p_berry_cache_" + k, String(window.berryBal || 0));
-        localStorage.setItem("p_berry_ts_" + k, String(window.lastBerryClaim || 0));
+        if (u.berry_bal !== undefined && u.berry_bal !== null) {
+          berryBal = parseFloat(u.berry_bal) || 0;
+        }
+        if (u.last_berry_claim !== undefined && u.last_berry_claim !== null) {
+          lastBerryClaim = parseInt(u.last_berry_claim) || 0;
+        }
+        localStorage.setItem("p_berry_cache_" + k, String(berryBal));
+        localStorage.setItem("p_berry_ts_" + k, String(lastBerryClaim));
+        if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
       }
-      if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
     };
   }
 
-  /* 3. Paksa sinkronisasi langsung saldo berry_bal dari server Supabase saat halaman terbuka */
+  /* 3. Tarik ulang data lengkap user lewat rpc_login resmi agar melewati RLS Supabase */
   setTimeout(async () => {
-    const em = (window.uEmail || localStorage.getItem("p_em") || "").trim().toLowerCase();
-    if (!em || typeof sbFetch !== "function") return;
+    const em = (uEmail || localStorage.getItem("p_em") || "").trim().toLowerCase();
+    let pw = uPassSaved || sessionStorage.getItem("p_sess_k") || "";
+    if (!pw) {
+      const enc = localStorage.getItem("p_auto_pw_v1") || "";
+      if (enc) {
+        try { pw = decodeURIComponent(escape(atob(enc))); } catch (e) {}
+      }
+    }
+    if (!em || !pw || typeof sbRpc !== "function") return;
     try {
-      const rows = await sbFetch("miners?email=eq." + encodeURIComponent(em) + "&select=berry_bal,last_berry_claim&limit=1");
-      if (Array.isArray(rows) && rows.length > 0) {
-        window.berryBal = parseFloat(rows[0].berry_bal) || 0;
-        window.lastBerryClaim = parseInt(rows[0].last_berry_claim) || 0;
-        localStorage.setItem("p_berry_cache_" + em, String(window.berryBal));
-        localStorage.setItem("p_berry_ts_" + em, String(window.lastBerryClaim));
-        if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
+      const freshUser = await sbRpc("rpc_login", { p_email: em, p_password: pw });
+      if (freshUser && freshUser.email) {
+        await window.loadUserData(freshUser);
       }
     } catch (e) {}
-  }, 1200);
+  }, 900);
 })();
-      </script>
+  </script>
+    
     
 </body>
 </html>
