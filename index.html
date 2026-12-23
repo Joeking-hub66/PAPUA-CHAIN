@@ -8262,7 +8262,7 @@ window._gStage2 = function(id, stg, bar) {
   };
 })();
   </script>
-  <script>
+    <script>
 (function syncHomeGameLabelTo10() {
   function updateGameLabels() {
     const wrap = document.getElementById("papuaHomeWidgetsContainer");
@@ -8280,11 +8280,19 @@ window._gStage2 = function(id, stg, bar) {
   setInterval(updateGameLabels, 1000);
 })();
   </script>
-    <script>
-(function syncGameAdsAndSetUsdt00015() {
+  <script>
+(function finalVerifiedGameAdsAndUsdt00015() {
   const TARGET_USDT = 0.0015;
 
-  /* === 1. SAMAKAN IKLAN MINI-GAME DENGAN TUGAS LAIN (ADA TIMER & TETAP DI DALAM HALAMAN) === */
+  /* === 1. KUNCI TOMBOL BACK HP SELAMA MODAL IKLAN AKTIF === */
+  window.addEventListener("popstate", function() {
+    const activeAd = document.getElementById("compactSponsorFrameModal");
+    if (activeAd) {
+      history.pushState({ papuaStay: true, adLock: true }, "", window.location.href);
+    }
+  }, true);
+
+  /* === 2. JALANKAN IKLAN TIMER DI DALAM HALAMAN UNTUK SEMUA MINI-GAME === */
   window._gRun = function(id) {
     const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "").toLowerCase();
     const isAdm = (typeof isAdminUser !== "undefined" && Boolean(isAdminUser)) || em === "woworkombor@gmail.com";
@@ -8294,38 +8302,42 @@ window._gStage2 = function(id, stg, bar) {
       return showNotif("Tiket Habis", "Batas 10 tiket mini-game hari ini sudah tercapai. Kembali besok!");
     }
 
-    const startGameArena = () => {
+    const enterArena = () => {
       if (typeof window._gStage1 === "function") {
         window._gStage1(id);
       }
     };
 
-    if (isAdm) return startGameArena();
+    if (isAdm) return enterArena();
 
-    /* Gunakan pemutar sponsor ber-timer di dalam modal penuh agar tidak keluar dari halaman */
     if (typeof window.playAd10Sec === "function") {
-      window.playAd10Sec(startGameArena, 15);
+      window.playAd10Sec(enterArena, 15);
     } else {
-      startGameArena();
+      enterArena();
     }
   };
 
-  /* Pastikan elemen z-index modal sponsor selalu berada di atas lobi game (z-index tertinggi) */
-  const origPlayAd = window.playAd10Sec;
-  if (typeof origPlayAd === "function") {
+  /* Pastikan iframe sponsor berada di lapisan paling atas & tidak memicu navigasi keluar */
+  const basePlayAd = window.playAd10Sec;
+  if (typeof basePlayAd === "function") {
     window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
-      const res = origPlayAd(onFinishCallback, secTotal, customUrl);
+      history.pushState({ papuaStay: true, adLock: true }, "", window.location.href);
+      const task = basePlayAd(onFinishCallback, secTotal, customUrl);
       setTimeout(() => {
         const adMdl = document.getElementById("compactSponsorFrameModal");
         if (adMdl) {
           adMdl.style.zIndex = "2147483647";
+          const ifr = adMdl.querySelector("iframe");
+          if (ifr) {
+            ifr.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms");
+          }
         }
-      }, 50);
-      return res;
+      }, 60);
+      return task;
     };
   }
 
-  /* === 2. UBAH HADIAH TUGAS OFFERWALL MENJADI +$0.0015 USDT === */
+  /* === 3. SINKRONISASI HADIAH OFFERWALL +$0.0015 USDT === */
   function syncOfferwallUsdt00015Labels() {
     document.querySelectorAll("#p-offerwall, #p-offerwall *").forEach(el => {
       if (el.childNodes.length === 1 && el.childNodes[0].nodeType === 3) {
@@ -8375,7 +8387,6 @@ window._gStage2 = function(id, stg, bar) {
   syncOfferwallUsdt00015Labels();
   setInterval(syncOfferwallUsdt00015Labels, 1500);
 })();
-    </script>
-  
+  </script>
 </body>
 </html>
