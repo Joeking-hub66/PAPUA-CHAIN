@@ -3791,6 +3791,54 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
       </script>
+      <script>
+(function spoofChromeUaForOldApkUsers() {
+  /* 1. Samarkan User-Agent WebView (; wv) menjadi Chrome Android asli di sisi JavaScript untuk pengguna APK lama */
+  const CHROME_MOBILE_UA = "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
+  try {
+    Object.defineProperty(Navigator.prototype, "userAgent", { get: () => CHROME_MOBILE_UA, configurable: true });
+    Object.defineProperty(Navigator.prototype, "appVersion", { get: () => "5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36", configurable: true });
+    Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false, configurable: true });
+  } catch (e) {}
+
+  /* 2. Pastikan pembuka DApp & Iklan Sponsor memuat iklan dengan User-Agent tersamarkan + jaminan cuan Adsterra */
+  const origOpenDapp = window.openDappBrowser;
+  if (typeof origOpenDapp === "function") {
+    window.openDappBrowser = function(initialUrl, titleLabel, minTargetSec = 0, onRewardComplete = null) {
+      origOpenDapp(initialUrl, titleLabel, minTargetSec, onRewardComplete);
+
+      setTimeout(() => {
+        const mdl = document.getElementById("dappBrowserMdl");
+        const ifr = document.getElementById("dappWebFrame");
+        if (!mdl || !ifr) return;
+
+        /* Samarkan navigator di dalam window iframe jika same-origin */
+        try {
+          if (ifr.contentWindow && ifr.contentWindow.navigator) {
+            Object.defineProperty(ifr.contentWindow.navigator, "userAgent", { get: () => CHROME_MOBILE_UA });
+          }
+        } catch (err) {}
+
+        /* Tambahkan slot banner Adsterra 320x50 di bagian bawah modal tugas agar setiap sesi APK lama tetap menghasilkan cuan */
+        const target = Math.max(0, parseInt(minTargetSec) || 0);
+        if (target > 0 && !(typeof isAdminAccount === "function" && isAdminAccount())) {
+          const innerCol = mdl.firstElementChild;
+          if (innerCol && !document.getElementById("dappBottomMonetizeBar")) {
+            const bBar = document.createElement("div");
+            bBar.id = "dappBottomMonetizeBar";
+            bBar.style.cssText = "background:#161A1E;border-top:1px solid #2B3139;padding:4px;display:flex;justify-content:center;align-items:center;min-height:58px;flex-shrink:0";
+            bBar.innerHTML = '<div id="dappBottomAdInner" style="width:320px;max-width:100%;height:50px"></div>';
+            innerCol.appendChild(bBar);
+            if (typeof renderIsolatedAdsterra === "function") {
+              renderIsolatedAdsterra(document.getElementById("dappBottomAdInner"), "banner320");
+            }
+          }
+        }
+      }, 40);
+    };
+  }
+})();
+      </script>
     
 </body>
 </html>
