@@ -7867,6 +7867,150 @@ window._launchRealArenaPart3 = function(id, stage, topHtml) {
   document.getElementById("bStN").onclick = () => window._finishRealGame(id.toUpperCase(), (pos>=36&&pos<=64)?75:20);
 };
   </script>
+  <script>
+window._gTmr = null;
+window._gStop = function() { if (window._gTmr) { clearInterval(window._gTmr); window._gTmr = null; } };
+
+window._gSave = async function(name, pts) {
+  window._gStop();
+  const val = Math.min(100, Math.max(5, Math.round(pts)));
+  const stg = document.getElementById("papuaGameStageBody");
+  if (stg) stg.innerHTML = '<div style="padding:40px;text-align:center"><b style="color:#F0B90B">Menyimpan +' + val + ' $PAPUAN...</b></div>';
+  try {
+    const u = await sbRpc("rpc_claim_minigame_reward", { p_email: uEmail, p_password: uPassSaved, p_game_name: name, p_reward: val });
+    await loadUserData(u);
+    showNotif("Menang Game!", "Anda dapat +" + val + " $PAPUAN dari " + name + "!");
+  } catch (e) { showNotif("Info Game", e.message || "Gagal simpan."); }
+  window.openPapuaGameLobby();
+};
+
+window.openPapuaGameLobby = function() {
+  window._gStop();
+  let mdl = document.getElementById("papuaGameArenaModal");
+  if (!mdl) {
+    mdl = document.createElement("div");
+    mdl.id = "papuaGameArenaModal";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:#0B0E11;display:flex;flex-direction:column;overflow-y:auto;";
+    document.body.appendChild(mdl);
+  }
+  const GAMES = [
+    { id: "snake", ic: "🐍", t: "Snake Gold", d: "Arahkan ular makan koin", m: 60 },
+    { id: "flappy", ic: "🦅", t: "Flappy Coin", d: "Tap terbang lewati pipa", m: 60 },
+    { id: "tower", ic: "🏗️", t: "Tower Stack", d: "Tumpuk balok emas", m: 60 },
+    { id: "crash", ic: "🚀", t: "Moon Crash", d: "Tarik sebelum meledak", m: 75 },
+    { id: "mines", ic: "💣", t: "Papua Mines", d: "Cari berlian hindari bom", m: 80 },
+    { id: "penalty", ic: "⚽", t: "Penalti Koin", d: "Tendang bola vs kiper", m: 60 },
+    { id: "vault", ic: "🔐", t: "Brankas Sandi", d: "Tebak angka tinggi/rendah", m: 60 },
+    { id: "simon", ic: "💡", t: "Simon Says", d: "Hafal urutan lampu", m: 45 },
+    { id: "runner", ic: "🏃", t: "Mine Runner", d: "Lompati rintangan batu", m: 50 },
+    { id: "quiz", ic: "🧠", t: "Kuis Kripto", d: "Jawab soal blockchain", m: 45 }
+  ];
+  const rem = Math.max(0, 10 - (parseInt(localStorage.getItem("p_game_used_cache")) || 0));
+  mdl.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#161A1E;border-bottom:1px solid #2B3139;position:sticky;top:0;z-index:2">' +
+      '<div><b style="font-size:13px;color:#F0B90B">🎮 PAPUA GAME CENTER (10 GAMES)</b><div style="font-size:10px;color:#0ECB81">Tiket: ' + rem + '/10</div></div>' +
+      '<button type="button" onclick="window._gStop();document.getElementById(\'papuaGameArenaModal\').style.display=\'none\'" style="background:#F6465D;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:800">✕ Tutup</button>' +
+    '</div>' +
+    '<div id="papuaGameStageBody" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px">' +
+      GAMES.map(g =>
+        '<div onclick="window._gRun(\'' + g.id + '\')" style="background:#161A1E;border:1px solid #2B3139;border-radius:12px;padding:10px;cursor:pointer">' +
+          '<div style="display:flex;justify-content:space-between"><span style="font-size:20px">' + g.ic + '</span><span style="font-size:9px;color:#0ECB81;font-weight:800">+' + g.m + '</span></div>' +
+          '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:4px">' + g.t + '</div>' +
+          '<div style="font-size:9.5px;color:#848E9C;margin:2px 0 8px">' + g.d + '</div>' +
+          '<div style="background:rgba(240,185,11,.15);color:#F0B90B;text-align:center;padding:5px;border-radius:6px;font-size:10px;font-weight:800">▶ Main</div>' +
+        '</div>'
+      ).join("") +
+    '</div>';
+  mdl.style.display = "flex";
+};
+  </script>
+  <script>
+window._gRun = function(id) {
+  const em = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "").toLowerCase();
+  const isAdm = (typeof isAdminUser !== "undefined" && Boolean(isAdminUser)) || em === "woworkombor@gmail.com";
+  if (!isAdm && (parseInt(localStorage.getItem("p_game_used_cache")) || 0) >= 10) return showNotif("Tiket Habis", "Kembali besok!");
+  if (isAdm || typeof window.playAd10Sec !== "function") return window._gStage1(id);
+  window.playAd10Sec(() => window._gStage1(id), 15);
+};
+
+window._gStage1 = function(id) {
+  const stg = document.getElementById("papuaGameStageBody");
+  if (!stg) return;
+  window._gStop();
+  stg.style.display = "block";
+  const bar = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><button type="button" onclick="window.openPapuaGameLobby()" style="background:#2B3139;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:11px">← Lobi</button><b id="gHud" style="color:#F0B90B;font-size:12px">' + id.toUpperCase() + '</b></div>';
+
+  if (id === "snake") {
+    let sx=4,sy=4,dx=1,dy=0,fx=8,fy=7,pts=10,tk=0;
+    stg.innerHTML = bar + '<div style="text-align:center"><canvas id="cSn" width="240" height="240" style="background:#11151C;border:1.5px solid #F0B90B;border-radius:10px"></canvas><div style="display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:8px"><div></div><button id="u1" class="btn btn-sec" style="margin:0">▲</button><div></div><button id="l1" class="btn btn-sec" style="margin:0">◀</button><button id="d1" class="btn btn-sec" style="margin:0">▼</button><button id="r1" class="btn btn-sec" style="margin:0">▶</button></div></div>';
+    u1.onclick=()=>{dx=0;dy=-1}; d1.onclick=()=>{dx=0;dy=1}; l1.onclick=()=>{dx=-1;dy=0}; r1.onclick=()=>{dx=1;dy=0};
+    const ctx = cSn.getContext("2d");
+    window._gTmr = setInterval(()=>{ tk++; sx=(sx+dx+12)%12; sy=(sy+dy+12)%12; if(sx===fx&&sy===fy){pts=Math.min(60,pts+10);fx=Math.floor(Math.random()*12);fy=Math.floor(Math.random()*12);} ctx.fillStyle="#11151C";ctx.fillRect(0,0,240,240); ctx.fillStyle="#F0B90B";ctx.fillRect(fx*20+2,fy*20+2,16,16); ctx.fillStyle="#0ECB81";ctx.fillRect(sx*20+1,sy*20+1,18,18); gHud.innerText="Skor: +"+pts; if(tk>=60)window._gSave("Snake Gold",pts); },240);
+    return;
+  }
+  if (id === "flappy") {
+    let y=110,vy=0,px=250,gap=75,pts=10;
+    stg.innerHTML = bar + '<div style="text-align:center"><canvas id="cFl" width="260" height="240" style="background:#0f172a;border:1.5px solid #F0B90B;border-radius:12px"></canvas><p style="font-size:11px;color:#848E9C;margin-top:6px">Tap layar kotak untuk terbang!</p></div>';
+    cFl.onpointerdown=()=>{vy=-5.5}; const ctx=cFl.getContext("2d");
+    window._gTmr = setInterval(()=>{ vy+=0.45;y+=vy;px-=4.5; if(px<-35){px=260;gap=40+Math.random()*100;pts=Math.min(60,pts+10);} ctx.fillStyle="#0f172a";ctx.fillRect(0,0,260,240); ctx.fillStyle="#0ECB81";ctx.fillRect(px,0,32,gap);ctx.fillRect(px,gap+78,32,240); ctx.fillStyle="#F0B90B";ctx.beginPath();ctx.arc(55,y,11,0,Math.PI*2);ctx.fill(); gHud.innerText="Skor: +"+pts; if(y<5||y>235||(px<66&&px+32>44&&(y-10<gap||y+10>gap+78)))window._gSave("Flappy Coin",pts); },30);
+    return;
+  }
+  if (id === "tower") {
+    let lv=0,x=0,dir=3.5,px=35,w=30,ht="";
+    stg.innerHTML = bar + '<div style="text-align:center"><div style="position:relative;height:220px;background:#11151C;border:1.5px solid #F0B90B;border-radius:12px;overflow:hidden"><div style="position:absolute;bottom:0;left:35%;width:30%;height:22px;background:#B8860B"></div><div id="twM" style="position:absolute;bottom:22px;left:0%;width:30%;height:22px;background:#F0B90B"></div><div id="twS"></div></div><button id="bTw" class="btn btn-green" style="margin-top:10px">🏗️ JATUHKAN BALOK (0/6)</button></div>';
+    window._gTmr = setInterval(()=>{ x+=dir; if(x>=100-w||x<=0)dir=-dir; twM.style.left=x+"%"; },24);
+    bTw.onclick=()=>{ const df=Math.abs(x-px); if(df>w)return window._gSave("Tower Stack",10+lv*8); w=Math.max(10,w-df*0.6);px=x;lv++; ht+='<div style="position:absolute;bottom:'+(lv*22)+'px;left:'+x+'%;width:'+w+'%;height:22px;background:#0ECB81"></div>'; twS.innerHTML=ht; twM.style.bottom=((lv+1)*22)+"px"; twM.style.width=w+"%"; bTw.innerText="🏗️ JATUHKAN BALOK ("+lv+"/6)"; if(lv>=6)window._gSave("Tower Stack",60); };
+    return;
+  }
+  if (id === "crash") {
+    let m=1.0,bm=+(1.4+Math.random()*3.8).toFixed(2);
+    stg.innerHTML = bar + '<div style="text-align:center;padding:20px"><div id="rkV" style="font-size:40px;font-weight:900;color:#0ECB81;margin:20px 0">🚀 1.00x</div><button id="bRk" class="btn btn-green">AMBIL SEBELUM MELEDAK!</button></div>';
+    window._gTmr = setInterval(()=>{ m=+(m+0.14).toFixed(2); if(m>=bm){window._gStop();rkV.innerText="💥 MELEDAK!";rkV.style.color="#F6465D";setTimeout(()=>window._gSave("Moon Crash",5),600);}else rkV.innerText="🚀 "+m.toFixed(2)+"x (+"+Math.round(m*12)+")"; },240);
+    bRk.onclick=()=>window._gSave("Moon Crash",Math.min(75,Math.round(m*12)));
+    return;
+  }
+  window._gStage2(id, stg, bar);
+};
+  </script>
+  <script>
+window._gStage2 = function(id, stg, bar) {
+  if (id === "mines") {
+    const bm=Math.floor(Math.random()*9); let pts=10,ok=0;
+    stg.innerHTML = bar + '<div style="text-align:center"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">' + Array.from({length:9},(_,i)=>'<button id="mn_'+i+'" style="height:72px;background:#1E2329;border:1.5px solid #F0B90B;border-radius:10px;font-size:24px;color:#F0B90B">❓</button>').join("") + '</div><button id="bMn" class="btn btn-green" disabled>Buka Kotak</button></div>';
+    bMn.onclick=()=>window._gSave("Papua Mines",pts);
+    for(let i=0;i<9;i++) document.getElementById("mn_"+i).onclick=function(){ if(this.disabled)return; this.disabled=true; if(i===bm){this.innerText="💥";this.style.background="#F6465D";return setTimeout(()=>window._gSave("Papua Mines",5),600);} ok++;pts=Math.min(80,pts+10);this.innerText="💎";this.style.background="rgba(14,203,129,.2)";bMn.disabled=false;bMn.innerText="Ambil +"+pts; if(ok>=8)window._gSave("Papua Mines",pts); };
+    return;
+  }
+  if (id === "penalty") {
+    let gl=0,sh=0;
+    stg.innerHTML = bar + '<div style="text-align:center;padding:18px"><div style="font-size:48px;margin:10px 0">🥅</div><div id="pInf" style="font-size:12px;margin-bottom:14px">Tendangan 1/3: Pilih arah!</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button onclick="window._pk(0)" class="btn btn-sec">↖ Kiri</button><button onclick="window._pk(1)" class="btn btn-sec">⬆ Tengah</button><button onclick="window._pk(2)" class="btn btn-sec">↗ Kanan</button></div></div>';
+    window._pk=(d)=>{ sh++; if(d!==Math.floor(Math.random()*3)){gl++;pInf.innerText="⚽ GOL! "+gl+"/"+sh;}else pInf.innerText="🧤 DITEPIS! "+gl+"/"+sh; if(sh>=3)setTimeout(()=>window._gSave("Penalti Koin",15+gl*15),600); };
+    return;
+  }
+  if (id === "vault") {
+    let cur=5,rnd=1,pts=15;
+    stg.innerHTML = bar + '<div style="text-align:center;padding:18px"><div id="vN" style="font-size:52px;font-weight:900;color:#F0B90B;margin:10px 0">5</div><p style="font-size:12px;margin-bottom:14px">Angka berikutnya lebih TINGGI atau RENDAH?</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button onclick="window._vl(false)" class="btn btn-sec">▼ Rendah</button><button onclick="window._vl(true)" class="btn btn-green">▲ Tinggi</button></div></div>';
+    window._vl=(hi)=>{ let nx=1+Math.floor(Math.random()*9); if(nx===cur)nx=(cur%9)+1; if((hi&&nx>cur)||(!hi&&nx<cur))pts+=15; cur=nx;vN.innerText=cur; if(rnd>=3)setTimeout(()=>window._gSave("Brankas Sandi",pts),500); else rnd++; };
+    return;
+  }
+  if (id === "simon") {
+    const sq=[Math.floor(Math.random()*4),Math.floor(Math.random()*4),Math.floor(Math.random()*4)], cl=["#F6465D","#0ECB81","#F0B90B","#38bdf8"]; let st=0;
+    stg.innerHTML = bar + '<div style="text-align:center;padding:18px"><p id="smH" style="font-size:12px;color:#F0B90B;margin-bottom:12px">Hafalkan urutan lampu...</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:220px;margin:0 auto">' + cl.map((c,i)=>'<button id="sm_'+i+'" style="height:75px;border-radius:12px;border:2px solid #fff;background:'+c+';opacity:.3"></button>').join("") + '</div></div>';
+    sq.forEach((ix,o)=>setTimeout(()=>{ const b=document.getElementById("sm_"+ix); if(b){b.style.opacity="1";setTimeout(()=>b.style.opacity=".3",350);} if(o===2)setTimeout(()=>{smH.innerText="Ulangi 3 warna tadi:";},450); },(o+1)*650));
+    for(let i=0;i<4;i++) document.getElementById("sm_"+i).onclick=()=>{ if(i!==sq[st])return window._gSave("Simon Says",15); st++; if(st>=3)window._gSave("Simon Says",45); };
+    return;
+  }
+  if (id === "runner") {
+    let py=0,vy=0,rx=250,pts=10;
+    stg.innerHTML = bar + '<div style="text-align:center"><canvas id="cRn" width="260" height="190" style="background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px"></canvas><button id="bJm" class="btn btn-green" style="margin-top:8px">🏃 LOMPAT!</button></div>';
+    const ctx=cRn.getContext("2d"); bJm.onpointerdown=()=>{if(py===0)vy=11};
+    window._gTmr = setInterval(()=>{ if(py>0||vy>0){py+=vy;vy-=1.1;if(py<=0){py=0;vy=0;}} rx-=6.5;if(rx<-20){rx=260;pts=Math.min(50,pts+8);} ctx.fillStyle="#161A1E";ctx.fillRect(0,0,260,190); ctx.fillStyle="#2B3139";ctx.fillRect(0,160,260,30); ctx.fillStyle="#0ECB81";ctx.fillRect(35,132-py,22,28); ctx.fillStyle="#F6465D";ctx.fillRect(rx,138,18,22); gHud.innerText="Skor: +"+pts; if(rx<55&&rx+18>35&&py<20)window._gSave("Mine Runner",pts); },30);
+    return;
+  }
+  const q=[{t:"Jaringan utama $PAPUA?",o:["BSC (BEP-20)","Solana","Tron"],c:0},{t:"Rasio 1 $BERRY saat rilis?",o:["0.1 $1PC","0.5 $1PC","2 $1PC"],c:1},{t:"Kurs Swap $PAPUAN ke $PAPUA?",o:["100:1","500:1","1,000:1"],c:2}][Math.floor(Math.random()*3)];
+  stg.innerHTML = bar + '<div style="text-align:center;padding:18px"><b style="color:#F0B90B;display:block;margin-bottom:14px">🧠 '+q.t+'</b>' + q.o.map((x,i)=>'<button onclick="window._gSave(\'Kuis Kripto\','+(i===q.c?45:15)+')" class="btn btn-sec" style="margin-bottom:8px">'+x+'</button>').join("") + '</div>';
+};
+      </script>
   
 </body>
 </html>
