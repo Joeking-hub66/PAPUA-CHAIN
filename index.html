@@ -8601,6 +8601,380 @@ window._gStage2 = function(id, stg, bar) {
   }, 2500);
 })();
     </script>
-  
+    <script>
+(function init3DHelpersAndLobby() {
+  let _mainLoop = null;
+  window._gStop = function() {
+    if (_mainLoop) { clearInterval(_mainLoop); _mainLoop = null; }
+    if (window._subLoop) { clearInterval(window._subLoop); window._subLoop = null; }
+  };
+  window._setMainLoop = function(fn, ms) {
+    window._gStop();
+    _mainLoop = setInterval(fn, ms);
+  };
+
+  window._draw3DSphere = function(ctx, x, y, r, c1, c2, c3) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+    g.addColorStop(0, c1); g.addColorStop(0.55, c2); g.addColorStop(1, c3);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  window._draw3DCoin = function(ctx, x, y, r, tk) {
+    const sx = Math.max(0.25, Math.abs(Math.cos(tk * 0.12)));
+    ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1);
+    window._draw3DSphere(ctx, 0, 0, r, "#FEF9C3", "#F0B90B", "#92400E");
+    ctx.strokeStyle = "#FFFBEB"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#78350F"; ctx.font = "bold " + Math.round(r * 0.95) + "px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("P", 0, 1);
+    ctx.restore();
+  };
+
+  window._draw3DBird = function(ctx, x, y, vy, tk) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.rotate(Math.max(-0.45, Math.min(0.55, vy * 0.06)));
+    ctx.fillStyle = "#B45309";
+    ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-24, -8); ctx.lineTo(-21, 7); ctx.closePath(); ctx.fill();
+    const bg = ctx.createRadialGradient(-4, -5, 2, 0, 0, 18);
+    bg.addColorStop(0, "#FEF08A"); bg.addColorStop(0.6, "#EAB308"); bg.addColorStop(1, "#854D0E");
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, 17, 13, 0, 0, Math.PI * 2); ctx.fill();
+    const wy = Math.sin(tk * 0.45) * 6;
+    ctx.fillStyle = "#FEF9C3";
+    ctx.beginPath(); ctx.ellipse(-3, 2 + wy * 0.45, 10, 5.5, -0.3 + wy * 0.05, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#EA580C";
+    ctx.beginPath(); ctx.moveTo(14, -4); ctx.lineTo(25, 1); ctx.lineTo(14, 5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#FFF"; ctx.beginPath(); ctx.arc(7, -4, 4.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#0B0E11"; ctx.beginPath(); ctx.arc(8.5, -4, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  };
+
+  window._draw3DSnake = function(ctx, body, dx, dy, cell, tk) {
+    for (let i = body.length - 1; i >= 1; i--) {
+      const cx = body[i].x * cell + cell / 2, cy = body[i].y * cell + cell / 2;
+      const rad = (cell * 0.45) * (1 - (i / (body.length + 4)) * 0.45);
+      window._draw3DSphere(ctx, cx, cy, rad, "#6EE7B7", i % 2 === 0 ? "#10B981" : "#059669", "#064E3B");
+    }
+    const hx = body[0].x * cell + cell / 2, hy = body[0].y * cell + cell / 2;
+    ctx.save(); ctx.translate(hx, hy);
+    ctx.rotate(dx === 1 ? 0 : dx === -1 ? Math.PI : dy === 1 ? Math.PI / 2 : -Math.PI / 2);
+    if (tk % 8 < 5) {
+      ctx.strokeStyle = "#F6465D"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(cell * 0.4, 0); ctx.lineTo(cell * 0.4 + 10, 0);
+      ctx.lineTo(cell * 0.4 + 13, -3); ctx.moveTo(cell * 0.4 + 10, 0); ctx.lineTo(cell * 0.4 + 13, 3); ctx.stroke();
+    }
+    window._draw3DSphere(ctx, 1, 0, cell * 0.48, "#A7F3D0", "#10B981", "#064E3B");
+    [-4.5, 4.5].forEach(ey => {
+      ctx.fillStyle = "#FEF08A"; ctx.beginPath(); ctx.arc(3.5, ey, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(4.2, ey, 1.6, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  };
+
+  window._GAMES_3D_LIST = [
+    { id: "flappy",  ic: "🦅", t: "Flappy Bird 3D",  d: "Terbang lewati pilar 3D",   m: 60 },
+    { id: "snake",   ic: "🐍", t: "Snake Gold 3D",   d: "Ular 3D pemakan koin emas", m: 60 },
+    { id: "runner",  ic: "🏃", t: "Mine Runner 3D",  d: "Penambang lompati batu 3D", m: 55 },
+    { id: "shooter", ic: "🛸", t: "Space Ship 3D",   d: "Pesawat roket tembak meteor",m: 65 },
+    { id: "catcher", ic: "🧺", t: "Coin Catcher 3D", d: "Tampung koin emas 3D",      m: 60 },
+    { id: "tower",   ic: "🏗️", t: "Tower 3D Stack",  d: "Susun cakram emas 3D",      m: 60 },
+    { id: "whack",   ic: "🔨", t: "Goblin 3D Bash",  d: "Pukul goblin 3D di lubang", m: 55 },
+    { id: "breakout",ic: "🧱", t: "Sphere Break 3D", d: "Bola kristal hancurkan orb",m: 65 },
+    { id: "archery", ic: "🎯", t: "Archery 3D Ring", d: "Panah sasaran bulat 3D",    m: 60 },
+    { id: "crash",   ic: "🚀", t: "Moon Rocket 3D",  d: "Roket 3D meluncur ke bulan",m: 75 }
+  ];
+
+  window.openPapuaGameLobby = function() {
+    window._gStop();
+    let mdl = document.getElementById("papuaGameArenaModal");
+    if (!mdl) {
+      mdl = document.createElement("div");
+      mdl.id = "papuaGameArenaModal";
+      mdl.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:#0B0E11;display:flex;flex-direction:column;overflow-y:auto;";
+      document.body.appendChild(mdl);
+    }
+    const rem = Math.max(0, 10 - (parseInt(localStorage.getItem("p_game_used_cache")) || 0));
+    mdl.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#161A1E;border-bottom:1px solid #2B3139;position:sticky;top:0;z-index:2">' +
+        '<div><b style="font-size:13px;color:#F0B90B">🎮 PAPUA 3D ARCADE (10 GAMES)</b><div style="font-size:10px;color:#0ECB81">Tiket Harian: ' + rem + '/10</div></div>' +
+        '<button type="button" onclick="window._gStop();document.getElementById(\'papuaGameArenaModal\').style.display=\'none\'" style="background:#F6465D;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer">✕ Tutup</button>' +
+      '</div>' +
+      '<div id="papuaGameStageBody" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px">' +
+        window._GAMES_3D_LIST.map(g =>
+          '<div onclick="window._gRun(\'' + g.id + '\')" style="background:linear-gradient(145deg,#1E2329,#12161C);border:1px solid rgba(240,185,11,.38);border-radius:12px;padding:10px;cursor:pointer">' +
+            '<div style="display:flex;justify-content:space-between"><span style="font-size:22px">' + g.ic + '</span><span style="font-size:9px;color:#0ECB81;font-weight:800">s/d +' + g.m + '</span></div>' +
+            '<div style="font-size:12px;font-weight:800;color:#fff;margin-top:4px">' + g.t + '</div>' +
+            '<div style="font-size:9.5px;color:#848E9C;margin:2px 0 8px">' + g.d + '</div>' +
+            '<div style="background:rgba(240,185,11,.15);color:#F0B90B;text-align:center;padding:5px;border-radius:6px;font-size:10px;font-weight:800">▶ Main 3D</div>' +
+          '</div>'
+        ).join("") +
+      '</div>';
+    mdl.style.display = "flex";
+  };
+})();
+    </script>
+    <script>
+window._gStage1 = function(id) {
+  const stg = document.getElementById("papuaGameStageBody");
+  if (!stg) return;
+  window._gStop();
+  stg.style.display = "block";
+  const meta = (window._GAMES_3D_LIST || []).find(x => x.id === id) || { t: id.toUpperCase(), m: 60 };
+  const topBar =
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#161A1E;border-bottom:1px solid #2B3139">' +
+      '<button type="button" onclick="window.openPapuaGameLobby()" style="background:#2B3139;color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer">← Lobi</button>' +
+      '<b id="cGameHud" style="color:#F0B90B;font-size:12px">' + meta.t + '</b>' +
+    '</div>';
+
+  /* 1. FLAPPY BIRD 3D */
+  if (id === "flappy") {
+    let y = 145, vy = 0, px = 300, gap = 95, pts = 10, tk = 0;
+    stg.innerHTML = topBar + '<div style="padding:12px;text-align:center"><canvas id="cvs3d" width="300" height="320" style="width:100%;max-width:340px;background:radial-gradient(circle at top,#1e293b,#090d16);border:1.5px solid #F0B90B;border-radius:14px;touch-action:manipulation"></canvas><p style="font-size:11px;color:#848E9C;margin-top:8px">Ketuk layar untuk terbang melewati pilar 3D!</p></div>';
+    const cvs = document.getElementById("cvs3d"), ctx = cvs.getContext("2d");
+    cvs.onpointerdown = () => { vy = -6.2; };
+    window._setMainLoop(() => {
+      tk++; vy += 0.42; y += vy; px -= 4.2;
+      if (px < -44) { px = 300; gap = 50 + Math.random() * 135; pts = Math.min(60, pts + 8); }
+      ctx.clearRect(0, 0, 300, 320);
+      const pg = ctx.createLinearGradient(px, 0, px + 40, 0);
+      pg.addColorStop(0, "#065F46"); pg.addColorStop(0.35, "#34D399"); pg.addColorStop(1, "#022C22");
+      ctx.fillStyle = pg;
+      ctx.fillRect(px + 3, 0, 34, gap - 10); ctx.fillRect(px + 3, gap + 105, 34, 320);
+      ctx.fillRect(px, gap - 14, 40, 14); ctx.fillRect(px, gap + 95, 40, 14);
+      window._draw3DBird(ctx, 68, y, vy, tk);
+      document.getElementById("cGameHud").innerText = "Skor: +" + pts + " $PAPUAN";
+      if (y < 10 || y > 310 || (px < 82 && px + 40 > 54 && (y - 11 < gap || y + 11 > gap + 95))) window._gSave(meta.t, pts);
+    }, 28);
+    return;
+  }
+
+  /* 2. SNAKE GOLD 3D */
+  if (id === "snake") {
+    const GRID = 13, CELL = 22;
+    let body = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }], dx = 1, dy = 0, fx = 9, fy = 6, pts = 10, tk = 0;
+    stg.innerHTML = topBar + '<div style="padding:12px;text-align:center"><canvas id="cvs3d" width="286" height="286" style="width:100%;max-width:300px;background:#0F141C;border:1.5px solid #F0B90B;border-radius:14px"></canvas><div style="display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:10px"><div></div><button id="u1" class="btn btn-sec" style="margin:0;padding:12px">▲</button><div></div><button id="l1" class="btn btn-sec" style="margin:0;padding:12px">◀</button><button id="d1" class="btn btn-sec" style="margin:0;padding:12px">▼</button><button id="r1" class="btn btn-sec" style="margin:0;padding:12px">▶</button></div></div>';
+    u1.onpointerdown = () => { if (dy !== 1) { dx = 0; dy = -1; } }; d1.onpointerdown = () => { if (dy !== -1) { dx = 0; dy = 1; } };
+    l1.onpointerdown = () => { if (dx !== 1) { dx = -1; dy = 0; } }; r1.onpointerdown = () => { if (dx !== -1) { dx = 1; dy = 0; } };
+    const ctx = document.getElementById("cvs3d").getContext("2d");
+    window._setMainLoop(() => {
+      tk++;
+      const nh = { x: (body[0].x + dx + GRID) % GRID, y: (body[0].y + dy + GRID) % GRID };
+      body.unshift(nh);
+      if (nh.x === fx && nh.y === fy) { pts = Math.min(60, pts + 8); fx = Math.floor(Math.random() * GRID); fy = Math.floor(Math.random() * GRID); }
+      else body.pop();
+      ctx.clearRect(0, 0, 286, 286);
+      window._draw3DCoin(ctx, fx * CELL + CELL / 2, fy * CELL + CELL / 2, 9.5, tk);
+      window._draw3DSnake(ctx, body, dx, dy, CELL, tk);
+      const rem = Math.max(0, 18 - Math.floor(tk / 4.5));
+      document.getElementById("cGameHud").innerText = "Skor: +" + pts + " | " + rem + "d";
+      if (rem <= 0) window._gSave(meta.t, pts);
+    }, 210);
+    return;
+  }
+
+  /* 3. MINE RUNNER 3D */
+  if (id === "runner") {
+    let py = 0, vy = 0, rx = 300, pts = 10, tk = 0;
+    stg.innerHTML = topBar + '<div style="padding:12px;text-align:center"><canvas id="cvs3d" width="300" height="240" style="width:100%;max-width:340px;background:linear-gradient(180deg,#0f172a,#1e293b);border:1.5px solid #F0B90B;border-radius:14px"></canvas><button id="btnJmp3d" class="btn btn-green" style="margin-top:10px;padding:12px">🏃 KETUK UNTUK LOMPAT!</button></div>';
+    const ctx = document.getElementById("cvs3d").getContext("2d");
+    const jmp = () => { if (py === 0) vy = 12.5; };
+    document.getElementById("btnJmp3d").onpointerdown = jmp; document.getElementById("cvs3d").onpointerdown = jmp;
+    window._setMainLoop(() => {
+      tk++;
+      if (py > 0 || vy > 0) { py += vy; vy -= 1.0; if (py <= 0) { py = 0; vy = 0; } }
+      rx -= 7; if (rx < -25) { rx = 300; pts = Math.min(55, pts + 7); }
+      ctx.clearRect(0, 0, 300, 240);
+      const fg = ctx.createLinearGradient(0, 195, 0, 240);
+      fg.addColorStop(0, "#374151"); fg.addColorStop(1, "#111827");
+      ctx.fillStyle = fg; ctx.fillRect(0, 195, 300, 45);
+      // Penambang 3D
+      const leg = Math.sin(tk * 0.45) * 6, my = 175 - py;
+      ctx.strokeStyle = "#1E293B"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(53, my + 8); ctx.lineTo(53 + leg, my + 20); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(59, my + 8); ctx.lineTo(59 - leg, my + 20); ctx.stroke();
+      window._draw3DSphere(ctx, 56, my + 2, 11, "#34D399", "#059669", "#064E3B");
+      window._draw3DSphere(ctx, 56, my - 11, 9, "#FDE68A", "#F59E0B", "#92400E");
+      window._draw3DSphere(ctx, 63, my - 14, 3.5, "#FFFFFF", "#FEF08A", "#CA8A04");
+      window._draw3DSphere(ctx, rx, 182, 15, "#FCA5A5", "#EF4444", "#7F1D1D");
+      document.getElementById("cGameHud").innerText = "Skor: +" + pts + " $PAPUAN";
+      if (rx < 72 && rx > 38 && py < 24) window._gSave(meta.t, pts);
+    }, 28);
+    return;
+  }
+
+  /* 4. SPACE SHIP 3D & 5. COIN CATCHER 3D */
+  if (id === "shooter" || id === "catcher") {
+    let shipX = 150, pts = 10, sec = 18, objs = [], bullets = [], tk = 0;
+    const isShoot = (id === "shooter");
+    stg.innerHTML = topBar + '<div style="padding:12px;text-align:center"><canvas id="cvs3d" width="300" height="320" style="width:100%;max-width:340px;background:radial-gradient(circle,#0f172a,#05070a);border:1.5px solid #F0B90B;border-radius:14px;touch-action:none"></canvas><p style="font-size:11px;color:#848E9C;margin-top:8px">Geser jari pada layar untuk menggerakkan pesawat/mangkuk 3D!</p></div>';
+    const cvs = document.getElementById("cvs3d"), ctx = cvs.getContext("2d");
+    cvs.onpointermove = (e) => {
+      const rect = cvs.getBoundingClientRect();
+      shipX = Math.max(24, Math.min(276, ((e.clientX - rect.left) / rect.width) * 300));
+    };
+    window._setMainLoop(() => {
+      tk++; if (tk % 33 === 0) sec--;
+      if (tk % 18 === 0) objs.push({ x: 24 + Math.random() * 252, y: -15, bad: !isShoot && Math.random() < 0.3 });
+      if (isShoot && tk % 10 === 0) bullets.push({ x: shipX, y: 265 });
+      ctx.clearRect(0, 0, 300, 320);
+      if (isShoot) {
+        ctx.fillStyle = "#38BDF8";
+        ctx.beginPath(); ctx.moveTo(shipX, 268); ctx.lineTo(shipX + 22, 298); ctx.lineTo(shipX, 290); ctx.lineTo(shipX - 22, 298); ctx.closePath(); ctx.fill();
+        window._draw3DSphere(ctx, shipX, 282, 8, "#F8FAFC", "#94A3B8", "#334155");
+      } else {
+        const bg = ctx.createLinearGradient(shipX - 28, 280, shipX + 28, 302);
+        bg.addColorStop(0, "#D97706"); bg.addColorStop(0.5, "#FDE047"); bg.addColorStop(1, "#92400E");
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(shipX, 290, 28, 11, 0, 0, Math.PI); ctx.fill();
+      }
+      bullets.forEach((b, bi) => {
+        b.y -= 9; window._draw3DSphere(ctx, b.x, b.y, 4, "#FFFFFF", "#38BDF8", "#0284C7");
+        objs.forEach((o, oi) => {
+          if (Math.hypot(b.x - o.x, b.y - o.y) < 18) { pts = Math.min(65, pts + 5); objs.splice(oi, 1); bullets.splice(bi, 1); }
+        });
+      });
+      objs.forEach((o, oi) => {
+        o.y += 4.5;
+        if (o.bad) window._draw3DSphere(ctx, o.x, o.y, 13, "#FCA5A5", "#DC2626", "#450A0A");
+        else if (isShoot) window._draw3DSphere(ctx, o.x, o.y, 14, "#FDE68A", "#D97706", "#451A03");
+        else window._draw3DCoin(ctx, o.x, o.y, 12, tk);
+        if (!isShoot && Math.abs(o.x - shipX) < 30 && o.y > 272 && o.y < 302) {
+          if (o.bad) return window._gSave(meta.t, pts);
+          pts = Math.min(60, pts + 6); objs.splice(oi, 1);
+        }
+      });
+      document.getElementById("cGameHud").innerText = "Skor: +" + pts + " | " + sec + "d";
+      if (sec <= 0) window._gSave(meta.t, pts);
+    }, 30);
+    return;
+  }
+
+  window._gStage3DPart2(id, stg, topBar, meta);
+};
+      </script>
+    <script>
+window._gStage3DPart2 = function(id, stg, topBar, meta) {
+  function draw3DRocket(ctx, x, y, tk) {
+    ctx.save(); ctx.translate(x + Math.sin(tk * 0.9) * 1.5, y);
+    const fg = ctx.createRadialGradient(0, 28, 2, 0, 34, 18);
+    fg.addColorStop(0, "#FFFFFF"); fg.addColorStop(0.4, "#FACC15"); fg.addColorStop(0.8, "#EF4444"); fg.addColorStop(1, "transparent");
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 32, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#DC2626";
+    ctx.beginPath(); ctx.moveTo(-12, 8); ctx.lineTo(-22, 24); ctx.lineTo(-8, 20); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(12, 8); ctx.lineTo(22, 24); ctx.lineTo(8, 20); ctx.closePath(); ctx.fill();
+    const rg = ctx.createLinearGradient(-14, 0, 14, 0);
+    rg.addColorStop(0, "#CBD5E1"); rg.addColorStop(0.35, "#FFFFFF"); rg.addColorStop(1, "#64748B");
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(0, 0, 14, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#EF4444";
+    ctx.beginPath(); ctx.moveTo(-11, -14); ctx.quadraticCurveTo(0, -36, 11, -14); ctx.closePath(); ctx.fill();
+    window._draw3DSphere(ctx, 0, -4, 6.5, "#E0F2FE", "#38BDF8", "#0284C7");
+    ctx.restore();
+  }
+
+  /* 6. SPHERE BREAKOUT 3D */
+  if (id === "breakout") {
+    let padX = 120, bx = 150, by = 220, vx = 3.5, vy = -4, pts = 10, orbs = [];
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) orbs.push({ x: 36 + c * 56, y: 34 + r * 32, alive: true });
+    stg.innerHTML = topBar + '<div style="padding:12px;text-align:center"><canvas id="cvs3d" width="300" height="300" style="width:100%;max-width:340px;background:#0B0E11;border:1.5px solid #F0B90B;border-radius:14px;touch-action:none"></canvas><p style="font-size:11px;color:#848E9C;margin-top:8px">Geser kapsul pemantul 3D untuk menghancurkan bola emas!</p></div>';
+    const cvs = document.getElementById("cvs3d"), ctx = cvs.getContext("2d");
+    cvs.onpointermove = (e) => {
+      const rect = cvs.getBoundingClientRect();
+      padX = Math.max(0, Math.min(226, ((e.clientX - rect.left) / rect.width) * 300 - 37));
+    };
+    window._subLoop = setInterval(() => {
+      bx += vx; by += vy;
+      if (bx < 10 || bx > 290) vx = -vx;
+      if (by < 10) vy = -vy;
+      if (by > 268 && by < 284 && bx > padX && bx < padX + 74) vy = -Math.abs(vy);
+      if (by > 298) return window._gSave(meta.t, pts);
+      ctx.clearRect(0, 0, 300, 300);
+      let left = 0;
+      orbs.forEach(ob => {
+        if (!ob.alive) return; left++;
+        window._draw3DSphere(ctx, ob.x, ob.y, 13, "#FEF08A", "#F0B90B", "#92400E");
+        if (Math.hypot(bx - ob.x, by - ob.y) < 20) { ob.alive = false; vy = -vy; pts = Math.min(65, pts + 4); }
+      });
+      const pg = ctx.createLinearGradient(padX, 274, padX, 286);
+      pg.addColorStop(0, "#BAE6FD"); pg.addColorStop(0.5, "#0284C7"); pg.addColorStop(1, "#0C4A6E");
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(padX + 37, 280, 37, Math.PI, 0); ctx.fill();
+      window._draw3DSphere(ctx, bx, by, 8, "#FFFFFF", "#34D399", "#065F46");
+      document.getElementById("cGameHud").innerText = "Skor: +" + pts + " $PAPUAN";
+      if (left === 0) window._gSave(meta.t, 65);
+    }, 26);
+    return;
+  }
+
+  /* 7. MOON ROCKET 3D */
+  if (id === "crash") {
+    let m = 1.0, bm = +(1.4 + Math.random() * 3.8).toFixed(2), tk = 0;
+    stg.innerHTML = topBar + '<div style="text-align:center;padding:16px"><canvas id="cvs3d" width="280" height="200" style="width:100%;max-width:300px;background:radial-gradient(circle,#1e293b,#090d16);border:1.5px solid #F0B90B;border-radius:14px"></canvas><div id="rkV" style="font-size:28px;font-weight:900;color:#0ECB81;margin:10px 0">1.00x</div><button id="bRk" class="btn btn-green">💰 TARIK HADIAH SEKARANG!</button></div>';
+    const ctx = document.getElementById("cvs3d").getContext("2d");
+    window._subLoop = setInterval(() => {
+      tk++; m = +(m + 0.12).toFixed(2);
+      ctx.clearRect(0, 0, 280, 200);
+      if (m >= bm) {
+        window._gStop();
+        window._draw3DSphere(ctx, 140, 100, 42, "#FEF08A", "#F97316", "#991B1B");
+        rkV.innerText = "💥 MELEDAK!"; rkV.style.color = "#F6465D";
+        setTimeout(() => window._gSave(meta.t, 5), 650);
+      } else {
+        draw3DRocket(ctx, 140, Math.max(48, 145 - (m - 1) * 22), tk);
+        rkV.innerText = m.toFixed(2) + "x (+" + Math.round(m * 12) + " $PAPUAN)";
+      }
+    }, 220);
+    bRk.onclick = () => window._gSave(meta.t, Math.min(75, Math.round(m * 12)));
+    return;
+  }
+
+  /* 8. TOWER 3D STACK */
+  if (id === "tower") {
+    let lv = 0, x = 0, dir = 3.5, px = 35, w = 30, ht = "";
+    stg.innerHTML = topBar + '<div style="text-align:center;padding:12px"><div style="position:relative;height:220px;background:#11151C;border:1.5px solid #F0B90B;border-radius:14px;overflow:hidden"><div style="position:absolute;bottom:0;left:35%;width:30%;height:24px;border-radius:12px;background:linear-gradient(180deg,#FDE047,#B45309)"></div><div id="twM" style="position:absolute;bottom:24px;left:0%;width:30%;height:24px;border-radius:12px;background:linear-gradient(180deg,#FEF08A,#D97706)"></div><div id="twS"></div></div><button id="bTw" class="btn btn-green" style="margin-top:10px">🏗️ JATUHKAN CAKRAM 3D (0/6)</button></div>';
+    window._subLoop = setInterval(() => { x += dir; if (x >= 100 - w || x <= 0) dir = -dir; twM.style.left = x + "%"; }, 24);
+    bTw.onclick = () => {
+      const df = Math.abs(x - px);
+      if (df > w) return window._gSave(meta.t, 10 + lv * 8);
+      w = Math.max(10, w - df * 0.6); px = x; lv++;
+      ht += '<div style="position:absolute;bottom:' + (lv * 24) + 'px;left:' + x + '%;width:' + w + '%;height:24px;border-radius:12px;background:linear-gradient(180deg,#6EE7B7,#059669)"></div>';
+      twS.innerHTML = ht; twM.style.bottom = ((lv + 1) * 24) + "px"; twM.style.width = w + "%";
+      bTw.innerText = "🏗️ JATUHKAN CAKRAM 3D (" + lv + "/6)";
+      if (lv >= 6) window._gSave(meta.t, 60);
+    };
+    return;
+  }
+
+  /* 9. GOBLIN 3D BASH */
+  if (id === "whack") {
+    let pts = 10, sec = 16, activeIdx = -1;
+    stg.innerHTML = topBar + '<div style="padding:16px;text-align:center"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:12px auto">' +
+      Array.from({ length: 9 }, (_, i) => '<button type="button" id="wh3d_' + i + '" style="height:82px;background:radial-gradient(circle,#1E293B,#020617);border:2px solid #334155;border-radius:50%;font-size:32px;cursor:pointer">⚫</button>').join("") +
+      '</div></div>';
+    for (let i = 0; i < 9; i++) {
+      document.getElementById("wh3d_" + i).onpointerdown = function() {
+        if (i === activeIdx) { pts = Math.min(55, pts + 5); activeIdx = -1; this.innerText = "💥"; this.style.borderColor = "#0ECB81"; }
+      };
+    }
+    window._subLoop = setInterval(() => {
+      sec--;
+      for (let i = 0; i < 9; i++) { const b = document.getElementById("wh3d_" + i); if (b) { b.innerText = "⚫"; b.style.borderColor = "#334155"; } }
+      activeIdx = Math.floor(Math.random() * 9);
+      const t = document.getElementById("wh3d_" + activeIdx);
+      if (t) { t.innerText = "👺"; t.style.borderColor = "#F0B90B"; }
+      document.getElementById("cGameHud").innerText = "Skor: +" + pts + " | " + sec + "d";
+      if (sec <= 0) window._gSave(meta.t, pts);
+    }, 850);
+    return;
+  }
+
+  /* 10. ARCHERY 3D RING */
+  let pos = 4, dir = 4.2;
+  stg.innerHTML = topBar + '<div style="padding:20px;text-align:center"><div style="width:96px;height:96px;border-radius:50%;margin:0 auto 14px;background:radial-gradient(circle,#F0B90B 20%,#F6465D 21% 45%,#FFF 46% 70%,#0284C7 71%)"></div><div style="position:relative;height:44px;background:#1E2329;border:1px solid #2B3139;border-radius:22px;margin-bottom:20px;overflow:hidden"><div style="position:absolute;left:38%;width:24%;height:100%;background:rgba(240,185,11,.35);border-left:2px solid #F0B90B;border-right:2px solid #F0B90B"></div><div id="archOrb" style="position:absolute;top:7px;left:0%;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#6EE7B7,#059669)"></div></div><button type="button" id="bFireArch" class="btn btn-green">🏹 LEPASKAN ANAK PANAH 3D!</button></div>';
+  window._subLoop = setInterval(() => { pos += dir; if (pos >= 91 || pos <= 1) dir = -dir; archOrb.style.left = pos + "%"; }, 25);
+  bFireArch.onclick = () => window._gSave(meta.t, (pos >= 34 && pos <= 62) ? 60 : 20);
+};
+  </script>
 </body>
 </html>
