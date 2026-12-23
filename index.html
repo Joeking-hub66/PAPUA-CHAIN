@@ -6726,6 +6726,113 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(syncOfferwall0005Labels, 1500);
 })();
     </script>
+    <script>
+(function addDiamondVipPassLifetime10Usdt() {
+  function isDiamondVipActive() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    return (typeof vipTier !== "undefined" && vipTier === "diamond" && typeof vipEnd !== "undefined" && vipEnd > now);
+  }
+
+  /* 1. Tingkatkan Kecepatan Mining 5.0x Permanen untuk Diamond VIP */
+  const prevGetMineRate = window.getCurrentMineRate;
+  if (typeof prevGetMineRate === "function") {
+    window.getCurrentMineRate = function() {
+      let rate = prevGetMineRate();
+      if (isDiamondVipActive()) {
+        /* Ganti pengali VIP 4.0x menjadi 5.0x permanen */
+        rate = (rate / 4.0) * 5.0;
+      }
+      return rate;
+    };
+  }
+
+  /* 2. Free Speed Booster Tanpa Iklan Selamanya bagi Member Diamond VIP */
+  const prevTriggerBoost = window.triggerActivateSpeedBoost;
+  if (typeof prevTriggerBoost === "function") {
+    window.triggerActivateSpeedBoost = async function() {
+      if (isDiamondVipActive()) {
+        try {
+          const user = await sbRpc("rpc_activate_speed_boost", { p_email: uEmail, p_password: uPassSaved });
+          await loadUserData(user);
+          return showNotif("💎 Diamond Free Booster!", "Kecepatan mining +50% langsung aktif GRATIS (keistimewaan Diamond VIP)!");
+        } catch (err) {
+          return showNotif("Boost Info", err.message);
+        }
+      }
+      return prevTriggerBoost();
+    };
+  }
+
+  /* 3. Perbarui Lencana Header & Wallet untuk Diamond VIP */
+  function syncDiamondBadges() {
+    const hdrBadge = document.getElementById("hdrVipCrownBadge");
+    if (hdrBadge && isDiamondVipActive()) {
+      hdrBadge.innerText = "💎 VIP DIAMOND";
+      hdrBadge.style.background = "linear-gradient(90deg,#06b6d4,#3b82f6)";
+      hdrBadge.style.color = "#fff";
+      hdrBadge.style.boxShadow = "0 0 10px rgba(6,182,212,.6)";
+    }
+    const wBdg = document.getElementById("vipStatusBadge");
+    const wTmr = document.getElementById("vipActiveTimerTxt");
+    if (wBdg && isDiamondVipActive()) {
+      wBdg.innerText = "DIAMOND VIP (5x LIFETIME)";
+      wBdg.className = "mbadge on";
+      if (wTmr) wTmr.innerText = "Active • SELAMANYA (Lifetime Free Booster & 2x Tasks)";
+    }
+  }
+  setInterval(syncDiamondBadges, 2000);
+
+  /* 4. Tambahkan Kartu Paket DIAMOND VIP ($10 USDT / 0.016 BNB) ke Halaman VIP Booster */
+  const origOpenVipModal = window.openVipModal;
+  if (typeof origOpenVipModal === "function") {
+    window.openVipModal = function() {
+      origOpenVipModal();
+      const page = document.getElementById("p-vip-booster");
+      if (!page) return;
+
+      if (isDiamondVipActive()) {
+        const topBadge = page.querySelector(".sub-hdr .mbadge");
+        if (topBadge) topBadge.innerText = "DIAMOND VIP (5.0x LIFETIME)";
+      }
+
+      if (document.getElementById("diamondVipTierCard")) return;
+
+      const diamondCard = document.createElement("div");
+      diamondCard.id = "diamondVipTierCard";
+      diamondCard.className = "abox";
+      diamondCard.style.cssText =
+        "border:2px solid #38bdf8;background:linear-gradient(145deg,#0f172a 0%,#0c2438 100%);" +
+        "box-shadow:0 0 18px rgba(56,189,248,.22);text-align:left;margin-bottom:12px;";
+
+      diamondCard.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+          '<b style="font-size:13.5px;color:#38bdf8">💎 DIAMOND VIP PASS (SELAMANYA)</b>' +
+          '<b style="font-size:13.5px;color:#0ECB81">$10.00 USDT</b>' +
+        '</div>' +
+        '<div style="display:inline-block;background:rgba(56,189,248,.18);color:#38bdf8;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px;margin-bottom:6px">' +
+          '♾️ LIFETIME • AKTIF SEUMUR HIDUP' +
+        '</div>' +
+        '<p style="font-size:11px;color:#EAECEF;margin:4px 0 10px;line-height:1.55">' +
+          '• <b>5.0x Mining Speed</b> permanen selamanya.<br>' +
+          '• <b>FREE Speed Booster (+50%)</b> tanpa batas & tanpa iklan.<br>' +
+          '• <b>2x Daily Check-in (+30 $PAPUAN/hari)</b> selamanya.<br>' +
+          '• <b>+50% Bonus Permanen</b> untuk semua tugas ($PAPUAN, Mystery Box & 33 Mini-Game).<br>' +
+          '• Bonus instan <b>+25.0000 $PAPUA</b> (Unlocked) & <b>+250 $BERRY</b>!' +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" class="btn btn-green" style="margin-top:0;padding:10px;font-size:11.5px" onclick="buyVipOnChain(\'diamond\',\'USDT\',10)">Bayar 10 USDT</button>' +
+          '<button type="button" style="margin-top:0;padding:10px;font-size:11.5px;background:linear-gradient(90deg,#0284c7,#38bdf8);color:#fff;border:none;border-radius:10px;font-weight:800;cursor:pointer" onclick="buyVipOnChain(\'diamond\',\'BNB\',0.016)">Bayar 0.016 BNB</button>' +
+        '</div>';
+
+      /* Tempatkan kartu Diamond VIP paling atas tepat di bawah kartu gambar VIP */
+      const silverBox = page.querySelector(".abox");
+      if (silverBox) {
+        silverBox.insertAdjacentElement("beforebegin", diamondCard);
+      }
+    };
+  }
+})();
+    </script>
   
 </body>
 </html>
