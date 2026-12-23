@@ -6289,6 +6289,218 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
   setInterval(syncSplitDurationTexts, 1500);
 })();
     </script>
+    <script>
+(function autoLoginBerryDeadlineAndLiveChat() {
+  /* === 1. AUTO-LOGIN PERMANEN (HILANGKAN KETIK ULANG SANDI SAAT BUKA APK) === */
+  const origLoadUser = window.loadUserData;
+  if (typeof origLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      if (u && u.email && u.password) {
+        localStorage.setItem("p_em", u.email);
+        localStorage.setItem("p_auto_pw_v1", btoa(unescape(encodeURIComponent(u.password))));
+      }
+      return origLoadUser(u);
+    };
+  }
+
+  const origDoLogout = window.doLogout;
+  window.doLogout = function() {
+    localStorage.removeItem("p_auto_pw_v1");
+    if (typeof origDoLogout === "function") origDoLogout();
+  };
+
+  /* Jalankan pemulihan sesi otomatis saat APK dibuka */
+  (async function restoreSavedSessionAutomatically() {
+    const savedEm = localStorage.getItem("p_em") || "";
+    const savedEncPw = localStorage.getItem("p_auto_pw_v1") || "";
+    if (!savedEm || !savedEncPw) return;
+    try {
+      const decodedPw = decodeURIComponent(escape(atob(savedEncPw)));
+      if (decodedPw && typeof sbRpc === "function" && typeof loadUserData === "function") {
+        uEmail = savedEm;
+        uPassSaved = decodedPw;
+        sessionStorage.setItem("p_sess_k", decodedPw);
+        const user = await sbRpc("rpc_login", { p_email: savedEm, p_password: decodedPw });
+        await loadUserData(user);
+      }
+    } catch (e) {}
+  })();
+
+  /* === 2. KUNCI OTOMATIS AIRDROP $BERRY PADA 30 DESEMBER 2026 23:59 WIB === */
+  const BERRY_END_MS = new Date("2026-12-30T23:59:59+07:00").getTime();
+
+  function enforceBerryDeadlineLock() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    if (now < BERRY_END_MS) return;
+
+    document.querySelectorAll("#adContainer button, .ad-slot .ad-inner button").forEach(btn => {
+      if (btn.innerText.includes("Klaim +50 $BERRY") || btn.innerText.includes("NEXT CLAIM")) {
+        btn.disabled = true;
+        btn.style.background = "#1E2329";
+        btn.style.color = "#F0B90B";
+        btn.style.border = "1px solid rgba(240,185,11,.45)";
+        btn.innerText = "🔒 Airdrop Selesai • Saldo Terkunci";
+      }
+    });
+  }
+  setInterval(enforceBerryDeadlineLock, 2000);
+
+  /* === 3. POPUP PEMBERITAHUAN RESMI SAAT MASUK BERANDA MINING === */
+  let _homeNoticeShown = false;
+  function showOnePieceDeadlinePopupOnHome() {
+    if (_homeNoticeShown) return;
+    const authScr = document.getElementById("authScr");
+    if (authScr && authScr.style.display !== "none") return;
+
+    _homeNoticeShown = true;
+    const noticeHtml =
+      "🏴‍☠️ PENGUMUMAN PENTING PRA-RILIS ONE PIECE ($BERRY):\n\n" +
+      "• Periode klaim Airdrop $BERRY akan resmi berakhir pada 30 Desember 2026 pukul 23:59 WIB.\n" +
+      "• Setelah tanggal tersebut, seluruh saldo $BERRY Anda akan DIKUNCI aman di server.\n" +
+      "• Saldo $BERRY (1 $BERRY = 0.5 $1PC) akan masuk OTOMATIS ke dompet Anda saat APK ONE PIECE Mining resmi dirilis!\n\n" +
+      "Segera kumpulkan & maksimalkan $BERRY Anda sebelum 30 Desember!";
+
+    if (typeof showNotif === "function") {
+      showNotif("🚨 Info Penutupan Airdrop $BERRY (30 Des)", noticeHtml);
+    }
+  }
+  setTimeout(showOnePieceDeadlinePopupOnHome, 2500);
+    /* === 4. MENU LIVE COMMUNITY CHAT ANTAR PENGGUNA === */
+  let _chatPollTimer = null;
+
+  function renderChatEntryButton() {
+    const airPnl = document.getElementById("p-airdrop");
+    if (!airPnl) return;
+    if (document.getElementById("btnOpenGlobalChatHome")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "btnOpenGlobalChatHome";
+    btn.type = "button";
+    btn.className = "btn btn-sec";
+    btn.style.cssText =
+      "width:100%;margin-top:8px;font-size:12px;color:#0ECB81;border:1px solid rgba(14,203,129,.45);" +
+      "display:flex;align-items:center;justify-content:center;gap:6px;";
+    btn.innerHTML = '💬 Live Community Chat (Diskusi Miner) <span style="width:8px;height:8px;border-radius:50%;background:#0ECB81;display:inline-block"></span>';
+    btn.onclick = function() { openCommunityChatPage(); };
+
+    const wpBtn = document.getElementById("btnOpenWpHome");
+    if (wpBtn && wpBtn.parentElement) {
+      wpBtn.parentElement.insertAdjacentElement("afterend", btn);
+    } else {
+      airPnl.appendChild(btn);
+    }
+  }
+
+  window.openCommunityChatPage = async function() {
+    let page = document.getElementById("p-global-chat");
+    if (!page) {
+      page = document.createElement("div");
+      page.id = "p-global-chat";
+      page.className = "pnl subpage";
+      page.style.paddingBottom = "76px";
+      document.body.appendChild(page);
+    }
+
+    page.innerHTML =
+      '<div class="sub-hdr" style="justify-content:space-between">' +
+        '<button type="button" class="back-btn" onclick="closeCommunityChatPage()">← Back</button>' +
+        '<b style="font-size:14px;color:var(--green)">💬 Live Community Chat</b>' +
+        '<button type="button" onclick="loadCommunityChatMessages(true)" class="back-btn" style="font-size:10px;color:var(--gold)">Refresh</button>' +
+      '</div>' +
+      '<div id="chatMessagesBox" style="display:flex;flex-direction:column;gap:8px;min-height:62vh;max-height:68vh;overflow-y:auto;padding:4px 2px 14px">' +
+        '<p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:20px">Memuat percakapan komunitas...</p>' +
+      '</div>' +
+      '<div style="position:fixed;bottom:56px;left:0;right:0;background:var(--bg-card);border-top:1px solid var(--border);padding:8px 12px;display:flex;gap:6px;z-index:260">' +
+        '<input id="chatInputMsg" type="text" maxlength="250" placeholder="Tulis komentar atau diskusi..." style="margin:0;flex:1;font-size:12px" onkeydown="if(event.key===\'Enter\')sendCommunityChatMsg()">' +
+        '<button type="button" id="chatSendBtn" onclick="sendCommunityChatMsg()" style="background:var(--gold);color:#0B0E11;border:none;border-radius:8px;padding:0 14px;font-weight:800;font-size:12px;cursor:pointer">Kirim</button>' +
+      '</div>';
+
+    document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+    page.classList.add("show");
+    history.pushState({ papuaStay: true, tab: "global-chat" }, "", window.location.href);
+
+    await loadCommunityChatMessages(true);
+    if (_chatPollTimer) clearInterval(_chatPollTimer);
+    _chatPollTimer = setInterval(() => loadCommunityChatMessages(false), 5000);
+  };
+
+  window.closeCommunityChatPage = function() {
+    if (_chatPollTimer) { clearInterval(_chatPollTimer); _chatPollTimer = null; }
+    const page = document.getElementById("p-global-chat");
+    if (page) page.classList.remove("show");
+    if (typeof goHome === "function") goHome();
+  };
+
+  function escapeChatHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.loadCommunityChatMessages = async function(scrollBottom) {
+    const box = document.getElementById("chatMessagesBox");
+    if (!box) return;
+    try {
+      const list = await sbFetch("community_chat?select=*&order=id.desc&limit=50");
+      if (!Array.isArray(list) || list.length === 0) {
+        box.innerHTML = '<p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:24px">Belum ada komentar. Jadilah yang pertama menyapa komunitas!</p>';
+        return;
+      }
+      const ordered = list.slice().reverse();
+      const myEm = (typeof uEmail !== "undefined" && uEmail) ? uEmail.toLowerCase() : "";
+
+      box.innerHTML = ordered.map(m => {
+        const isMe = (m.sender_email || "").toLowerCase() === myEm;
+        const admTag = m.is_admin ? '<span style="background:#F6465D;color:#fff;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;margin-left:4px">ADMIN</span>' : '';
+        const vipTag = (!m.is_admin && m.is_vip) ? '<span style="background:#F0B90B;color:#0B0E11;font-size:8px;font-weight:900;padding:1px 5px;border-radius:4px;margin-left:4px">👑 VIP</span>' : '';
+        const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+
+        return (
+          '<div style="align-self:' + (isMe ? 'flex-end' : 'flex-start') + ';max-width:84%;background:' + (isMe ? 'rgba(240,185,11,.14)' : 'var(--bg-card)') + ';border:1px solid ' + (isMe ? 'rgba(240,185,11,.45)' : 'var(--border)') + ';border-radius:12px;padding:8px 10px;text-align:left">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px">' +
+              '<span style="font-size:10.5px;font-weight:800;color:' + (m.is_admin ? '#F6465D' : (isMe ? '#F0B90B' : '#0ECB81')) + '">' + escapeChatHtml(m.sender_name) + admTag + vipTag + '</span>' +
+              '<span style="font-size:9px;color:var(--text-muted)">' + timeStr + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--text-main);line-height:1.4;word-break:break-word;user-select:text">' + escapeChatHtml(m.message) + '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      if (scrollBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    } catch (e) {}
+  };
+
+  window.sendCommunityChatMsg = async function() {
+    const inp = document.getElementById("chatInputMsg");
+    const btn = document.getElementById("chatSendBtn");
+    if (!inp) return;
+    const text = inp.value.trim();
+    if (!text) return;
+
+    if (btn) btn.disabled = true;
+    try {
+      await sbRpc("rpc_send_chat_message", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_message: text
+      });
+      inp.value = "";
+      await loadCommunityChatMessages(true);
+    } catch (err) {
+      showNotif("Chat Info", err.message || "Gagal mengirim pesan.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  renderChatEntryButton();
+  setInterval(renderChatEntryButton, 3000);
+})();
+  </script>
   
 </body>
 </html>
