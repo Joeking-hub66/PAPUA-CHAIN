@@ -5147,244 +5147,8 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
 })();
     </script>
     <script>
-(function injectMysteryBoxAndSpeedBooster() {
-  let _boostUntilMs = 0;
-  let _mboxCnt = 0;
-  let _lastMboxTs = 0;
-
-  /* 1. Render Kartu Speed Booster (+50% / 2 Jam) & Daily Mystery Box di Beranda */
-  function renderProfitBoostWidgets() {
-    const homePnl = document.getElementById("p-airdrop");
-    const gridMenu = homePnl ? homePnl.querySelector(".grid-menu") : null;
-    if (!homePnl || !gridMenu) return;
-
-    let wrap = document.getElementById("profitBoosterWidgetsWrap");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "profitBoosterWidgetsWrap";
-      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;";
-      gridMenu.insertAdjacentElement("afterend", wrap);
-    }
-
-    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
-    const boostLeftMs = _boostUntilMs - now;
-    const isBoostActive = boostLeftMs > 0;
-    let boostStatus = "⚡ +50% Speed (2 Jam)";
-    if (isBoostActive) {
-      const m = Math.ceil(boostLeftMs / 60000);
-      boostStatus = "🔥 Aktif (" + m + "m tersisa)";
-    }
-
-    const cdLeftMs = (_lastMboxTs + 1800000) - now;
-    const isBoxCd = cdLeftMs > 0 && _mboxCnt < 5;
-    let boxStatus = "🎁 Buka Peti (" + _mboxCnt + "/5)";
-    if (_mboxCnt >= 5) {
-      boxStatus = "✅ Selesai (5/5)";
-    } else if (isBoxCd) {
-      boxStatus = "⏳ Tunggu " + Math.ceil(cdLeftMs / 60000) + "m";
-    }
-
-    wrap.innerHTML =
-      /* Kartu Kiri: Speed Booster */
-      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
-        '<div>' +
-          '<div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ SPEED BOOSTER</div>' +
-          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Tambah kecepatan mining <b>+50%</b> selama 2 jam penuh!</div>' +
-        '</div>' +
-        '<button type="button" onclick="triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:' + (isBoostActive ? 'rgba(240,185,11,.18)' : 'var(--gold)') + ';color:' + (isBoostActive ? 'var(--gold)' : '#0B0E11') + ';border:' + (isBoostActive ? '1px solid var(--gold)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
-          boostStatus +
-        '</button>' +
-      '</div>' +
-
-      /* Kartu Kanan: Daily Mystery Box */
-      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
-        '<div>' +
-          '<div style="font-size:11px;font-weight:800;color:var(--green)">🎁 MYSTERY BOX</div>' +
-          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Hadiah acak s/d <b>75 $PAPUAN</b> atau <b>60 $BERRY</b>!</div>' +
-        '</div>' +
-        '<button type="button" onclick="triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:' + ((_mboxCnt >= 5 || isBoxCd) ? 'var(--bg-elevated)' : 'var(--green)') + ';color:' + ((_mboxCnt >= 5 || isBoxCd) ? 'var(--text-muted)' : '#0B0E11') + ';border:' + ((_mboxCnt >= 5 || isBoxCd) ? '1px solid var(--border)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
-          boxStatus +
-        '</button>' +
-      '</div>';
-  }
-
-  /* 2. Aksi Aktifkan Speed Booster (+50% / 2 Jam) -> Wajib Iklan Monetag 20 Detik */
-  window.triggerActivateSpeedBoost = async function() {
-    if (typeof window.verifyRealAdNetwork === "function") {
-      const ok = await window.verifyRealAdNetwork();
-      if (!ok) {
-        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
-        return;
-      }
-    }
-    const onAdDone = async () => {
-      try {
-        const user = await sbRpc("rpc_activate_speed_boost", {
-          p_email: uEmail,
-          p_password: uPassSaved
-        });
-        await loadUserData(user);
-        showNotif("Speed Booster Aktif!", "Kecepatan mining Anda meningkat +50% selama 2 jam ke depan!");
-      } catch (err) {
-        showNotif("Boost Info", err.message || "Gagal mengaktifkan booster.");
-      }
-    };
-    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
-    if (typeof window.playAd10Sec === "function") window.playAd10Sec(onAdDone, 20);
-  };
-
-  /* 3. Aksi Buka Daily Mystery Box -> Wajib Iklan Monetag 15 Detik */
-  window.triggerOpenMysteryBox = async function() {
-    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
-    if (_mboxCnt >= 5 && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
-      return showNotif("Batas Harian Tercapai", "Anda sudah membuka 5/5 Mystery Box hari ini. Kembali besok!");
-    }
-    if ((_lastMboxTs + 1800000) > now && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
-      const m = Math.ceil(((_lastMboxTs + 1800000) - now) / 60000);
-      return showNotif("Cooldown Mystery Box", "Peti berikutnya siap dibuka dalam " + m + " menit lagi.");
-    }
-
-    if (typeof window.verifyRealAdNetwork === "function") {
-      const ok = await window.verifyRealAdNetwork();
-      if (!ok) {
-        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
-        return;
-      }
-    }
-
-    const onAdDone = async () => {
-      try {
-        const res = await sbRpc("rpc_open_mystery_box", {
-          p_email: uEmail,
-          p_password: uPassSaved
-        });
-        if (res && res.user) await loadUserData(res.user);
-        const label = res.reward_type === "BERRY" ? "$BERRY (≈ " + (res.reward_amt * 0.5).toFixed(1) + " $1PC)" : "$PAPUAN";
-        showNotif(
-          "🎉 Selamat! Mystery Box Terbuka!",
-          "Anda mendapatkan hadiah acak:\n+" + parseFloat(res.reward_amt).toFixed(2) + " " + label + "!"
-        );
-      } catch (err) {
-        showNotif("Mystery Box Info", err.message || "Gagal membuka peti.");
-      }
-    };
-    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
-    if (typeof window.playAd10Sec === "function") window.playAd10Sec(onAdDone, 15);
-  };
-
-  /* 4. Sinkronkan Data Booster & Mystery Box Saat User Login / Update */
-  const prevLoadUser = window.loadUserData;
-  if (typeof prevLoadUser === "function") {
-    window.loadUserData = async function(u) {
-      if (u) {
-        _boostUntilMs = parseInt(u.boost_until) || 0;
-        const todayStart = new Date().setHours(0, 0, 0, 0);
-        _lastMboxTs = parseInt(u.last_mbox_ts) || 0;
-        _mboxCnt = (_lastMboxTs < todayStart) ? 0 : (parseInt(u.mbox_count) || 0);
-      }
-      await prevLoadUser(u);
-      renderProfitBoostWidgets();
-    };
-  }
-
-  /* Perbarui hitungan mundur setiap 30 detik */
-  renderProfitBoostWidgets();
-  setInterval(renderProfitBoostWidgets, 30000);
-})();
-      </script>
-    <script>
-(function forceRenderMysteryBoxAndFixTotMined() {
-  /* 1. Pastikan Speed Booster & Mystery Box tampil tepat di atas Daily Check-in */
-  function ensureProfitWidgetsVisible() {
-    const homePnl = document.getElementById("p-airdrop");
-    if (!homePnl) return;
-
-    /* Cari kotak Daily Check-in lewat tombol #cBtn sebagai patokan posisi yang pasti ada */
-    const checkinBtn = document.getElementById("cBtn");
-    const checkinBox = checkinBtn ? checkinBtn.closest(".abox") : homePnl.querySelector(".abox");
-    if (!checkinBox) return;
-
-    let wrap = document.getElementById("profitBoosterWidgetsWrap");
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "profitBoosterWidgetsWrap";
-      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;";
-      checkinBox.insertAdjacentElement("beforebegin", wrap);
-    }
-
-    const boostUntil = parseInt(localStorage.getItem("p_boost_until_cache")) || 0;
-    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
-    const lastMbox = parseInt(localStorage.getItem("p_last_mbox_cache")) || 0;
-    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
-
-    const boostLeftMs = boostUntil - now;
-    const isBoostActive = boostLeftMs > 0;
-    const boostStatus = isBoostActive
-      ? ("🔥 Aktif (" + Math.ceil(boostLeftMs / 60000) + "m)")
-      : "⚡ +50% Speed (2 Jam)";
-
-    const cdLeftMs = (lastMbox + 1800000) - now;
-    const isBoxCd = cdLeftMs > 0 && mboxCnt < 5;
-    let boxStatus = "🎁 Buka Peti (" + mboxCnt + "/5)";
-    if (mboxCnt >= 5) boxStatus = "✅ Selesai (5/5)";
-    else if (isBoxCd) boxStatus = "⏳ Tunggu " + Math.ceil(cdLeftMs / 60000) + "m";
-
-    wrap.innerHTML =
-      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
-        '<div>' +
-          '<div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ SPEED BOOSTER</div>' +
-          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Tambah kecepatan mining <b>+50%</b> selama 2 jam penuh!</div>' +
-        '</div>' +
-        '<button type="button" onclick="triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:' + (isBoostActive ? 'rgba(240,185,11,.18)' : 'var(--gold)') + ';color:' + (isBoostActive ? 'var(--gold)' : '#0B0E11') + ';border:' + (isBoostActive ? '1px solid var(--gold)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
-          boostStatus +
-        '</button>' +
-      '</div>' +
-      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
-        '<div>' +
-          '<div style="font-size:11px;font-weight:800;color:var(--green)">🎁 MYSTERY BOX</div>' +
-          '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px;line-height:1.3">Hadiah acak s/d <b>100 $PAPUAN</b> gratis setiap 30 menit!</div>' +
-        '</div>' +
-        '<button type="button" onclick="triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:' + ((mboxCnt >= 5 || isBoxCd) ? 'var(--bg-elevated)' : 'var(--green)') + ';color:' + ((mboxCnt >= 5 || isBoxCd) ? 'var(--text-muted)' : '#0B0E11') + ';border:' + ((mboxCnt >= 5 || isBoxCd) ? '1px solid var(--border)' : 'none') + ';border-radius:8px;padding:7px 6px;font-size:10px;font-weight:800;cursor:pointer">' +
-          boxStatus +
-        '</button>' +
-      '</div>';
-  }
-
-  /* 2. Simpan data booster & mystery box dari server ke cache agar selalu terbaca */
-  const prevLoad = window.loadUserData;
-  if (typeof prevLoad === "function") {
-    window.loadUserData = async function(u) {
-      if (u) {
-        localStorage.setItem("p_boost_until_cache", String(parseInt(u.boost_until) || 0));
-        const todayStart = new Date().setHours(0, 0, 0, 0);
-        const lastTs = parseInt(u.last_mbox_ts) || 0;
-        const cnt = (lastTs < todayStart) ? 0 : (parseInt(u.mbox_count) || 0);
-        localStorage.setItem("p_last_mbox_cache", String(lastTs));
-        localStorage.setItem("p_mbox_cnt_cache", String(cnt));
-      }
-      await prevLoad(u);
-      ensureProfitWidgetsVisible();
-    };
-  }
-
-  /* 3. Perbaiki teks Total $PAPUAN Mined agar tidak tertulis $PAPUA setiap detik */
-  const prevUpd = window.upd;
-  if (typeof prevUpd === "function") {
-    window.upd = function() {
-      prevUpd();
-      const tm = document.getElementById("totMined");
-      if (tm && tm.innerText.endsWith("$PAPUA")) {
-        tm.innerText = tm.innerText + "N";
-      }
-    };
-  }
-
-  ensureProfitWidgetsVisible();
-  setInterval(ensureProfitWidgetsVisible, 15000);
-})();
-    </script>
-    <script>
-(function replacePlayAdWithRockSolidPlayer() {
+(function cleanUnifiedBoosterMysteryBoxAnd33Games() {
+  /* === 1. PEMUTAR IKLAN KOTAK COMPACT DI TENGAH LAYAR (ANTI-BLANK & 4 LINK MONETAG) === */
   const MONETAG_URLS = [
     "https://uplcm" + ".com/4/12540508",
     "https://uplcm" + ".com/4/12545112",
@@ -5398,13 +5162,9 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
     return u;
   }
 
-  let _adRunning = false;
-
-  /* Timpa total playAd10Sec agar tidak memicu error "Durasi sponsor terlalu singkat" palsu */
+  let _adBusy = false;
   window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
-    if (_adRunning) return;
-
-    /* 1. Cek Anti-AdBlock di awal */
+    if (_adBusy) return;
     if (typeof window.verifyRealAdNetwork === "function") {
       const ok = await window.verifyRealAdNetwork();
       if (!ok) {
@@ -5412,71 +5172,155 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
         return;
       }
     }
-
-    _adRunning = true;
+    _adBusy = true;
     const duration = Math.max(10, parseInt(secTotal) || 15);
     const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : nextMonetag();
 
-    /* 2. Buat overlay layar iklan internal yang rapi & anti-error */
-    let overlay = document.getElementById("rockSolidSponsorOverlay");
-    if (overlay) overlay.remove();
+    let modal = document.getElementById("compactSponsorFrameModal");
+    if (modal) modal.remove();
 
-    overlay = document.createElement("div");
-    overlay.id = "rockSolidSponsorOverlay";
-    overlay.style.cssText =
-      "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;display:flex;flex-direction:column;";
+    modal = document.createElement("div");
+    modal.id = "compactSponsorFrameModal";
+    modal.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:rgba(11,14,17,0.88);" +
+      "display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);";
 
-    overlay.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161A1E;border-bottom:1px solid #2B3139;flex-shrink:0">' +
-        '<div style="display:flex;align-items:center;gap:8px">' +
-          '<span style="width:10px;height:10px;border-radius:50%;background:#0ECB81;display:inline-block"></span>' +
-          '<b style="font-size:12px;color:#F0B90B">SPONSORED AD</b>' +
+    modal.innerHTML =
+      '<div style="width:100%;max-width:360px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:16px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,0.85)">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#1E2329;border-bottom:1px solid #2B3139">' +
+          '<b style="font-size:11.5px;color:#F0B90B">⚡ SPONSOR VERIFICATION</b>' +
+          '<span id="cmpAdTimer" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800">Tunggu ' + duration + 'd...</span>' +
         '</div>' +
-        '<div id="rsAdTimerPill" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800">' +
-          'Tunggu ' + duration + 'd...' +
+        '<iframe src="' + adUrl + '" style="width:100%;height:300px;border:none;background:#fff;display:block"></iframe>' +
+        '<div style="padding:7px 10px;background:#161A1E;font-size:10px;color:#848E9C;text-align:center">' +
+          'Tonton iklan di dalam kotak hingga timer selesai untuk klaim otomatis.' +
         '</div>' +
-      '</div>' +
-      '<div style="padding:6px 12px;background:#11151C;font-size:10.5px;color:#848E9C;text-align:center;border-bottom:1px solid #1E2329">' +
-        'Tonton iklan sponsor hingga hitung mundur selesai untuk klaim reward otomatis.' +
-      '</div>' +
-      '<iframe id="rsAdIframe" src="' + adUrl + '" style="flex:1;width:100%;border:none;background:#fff" allow="autoplay; fullscreen"></iframe>';
+      '</div>';
 
-    document.body.appendChild(overlay);
+    document.body.appendChild(modal);
 
-    /* 3. Hitung mundur per detik berbasis interval yang pasti selesai */
     let rem = duration;
-    const timerPill = document.getElementById("rsAdTimerPill");
-
+    const tEl = document.getElementById("cmpAdTimer");
     const iv = setInterval(async () => {
       rem--;
       if (rem > 0) {
-        if (timerPill) timerPill.innerText = "Tunggu " + rem + "d...";
+        if (tEl) tEl.innerText = "Tunggu " + rem + "d...";
       } else {
         clearInterval(iv);
-        if (timerPill) {
-          timerPill.style.background = "#0ECB81";
-          timerPill.style.color = "#0B0E11";
-          timerPill.style.borderColor = "#0ECB81";
-          timerPill.innerText = "✓ Selesai!";
+        if (tEl) {
+          tEl.style.background = "#0ECB81";
+          tEl.style.color = "#0B0E11";
+          tEl.innerText = "✓ Selesai!";
         }
         setTimeout(async () => {
-          overlay.remove();
-          _adRunning = false;
+          modal.remove();
+          _adBusy = false;
           if (typeof onFinishCallback === "function") {
             await onFinishCallback();
           }
-        }, 400);
+        }, 350);
       }
     }, 1000);
   };
-})();
-    </script>
-    <script>
-(function initPapua33MiniGamesHub() {
-  let _gUsed = 0;
-  let _gLastTs = 0;
+
+  /* === 2. STATE BOOSTER, MYSTERY BOX, & 33 MINI-GAMES === */
+  let _boostUntilMs = parseInt(localStorage.getItem("p_boost_until_cache")) || 0;
+  let _mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
+  let _lastMboxTs = parseInt(localStorage.getItem("p_last_mbox_cache")) || 0;
+  let _gUsed = parseInt(localStorage.getItem("p_game_used_cache")) || 0;
   let _activeGameTimer = null;
 
+  /* === 3. TAMPILKAN WIDGET TEPAT DI BAWAH KARTU 8 IKON (SEBELUM #p-airdrop) === */
+  function renderHomeProfitAndGameWidgets() {
+    const airPnl = document.getElementById("p-airdrop");
+    if (!airPnl) return;
+
+    let wrap = document.getElementById("papuaHomeWidgetsContainer");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "papuaHomeWidgetsContainer";
+      wrap.style.cssText = "margin:0 16px 12px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:2;";
+      airPnl.insertAdjacentElement("beforebegin", wrap);
+    }
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const boostLeftMs = _boostUntilMs - now;
+    const isBoostActive = boostLeftMs > 0;
+    const boostBtnTxt = isBoostActive ? ("🔥 Aktif (" + Math.ceil(boostLeftMs / 60000) + "m)") : "⚡ +50% Speed (2 Jam)";
+
+    const cdLeftMs = (_lastMboxTs + 1800000) - now;
+    const isBoxCd = cdLeftMs > 0 && _mboxCnt < 5;
+    let boxBtnTxt = "🎁 Buka Peti (" + _mboxCnt + "/5)";
+    if (_mboxCnt >= 5) boxBtnTxt = "✅ Selesai (5/5)";
+    else if (isBoxCd) boxBtnTxt = "⏳ Tunggu " + Math.ceil(cdLeftMs / 60000) + "m";
+
+    const remTickets = Math.max(0, 10 - _gUsed);
+
+    wrap.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<div style="background:rgba(22,26,30,.85);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+          '<div><div style="font-size:11px;font-weight:800;color:#F0B90B">⚡ SPEED BOOSTER</div>' +
+          '<div style="font-size:9.5px;color:#848E9C;margin-top:2px">Mining <b>+50%</b> selama 2 jam!</div></div>' +
+          '<button type="button" onclick="triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:' + (isBoostActive ? 'rgba(240,185,11,.18)' : '#F0B90B') + ';color:' + (isBoostActive ? '#F0B90B' : '#0B0E11') + ';border:' + (isBoostActive ? '1px solid #F0B90B' : 'none') + ';border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">' + boostBtnTxt + '</button>' +
+        '</div>' +
+        '<div style="background:rgba(22,26,30,.85);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between">' +
+          '<div><div style="font-size:11px;font-weight:800;color:#0ECB81">🎁 MYSTERY BOX</div>' +
+          '<div style="font-size:9.5px;color:#848E9C;margin-top:2px">Hadiah acak s/d <b>100 $PAPUAN</b>!</div></div>' +
+          '<button type="button" onclick="triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:' + ((_mboxCnt >= 5 || isBoxCd) ? '#1E2329' : '#0ECB81') + ';color:' + ((_mboxCnt >= 5 || isBoxCd) ? '#848E9C' : '#0B0E11') + ';border:' + ((_mboxCnt >= 5 || isBoxCd) ? '1px solid #2B3139' : 'none') + ';border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">' + boxBtnTxt + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="background:rgba(22,26,30,.85);border:1.5px solid rgba(240,185,11,.55);border-radius:14px;padding:12px;text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+          '<b style="font-size:12.5px;color:#F0B90B">🎮 PAPUA GAME CENTER (33 GAMES)</b>' +
+          '<span class="mbadge on">Tiket: ' + remTickets + '/10</span>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:#848E9C;margin-bottom:8px;line-height:1.4">Mainkan <b>33 mini-game</b> seru langsung di dalam aplikasi & raih hadiah hingga <b style="color:#0ECB81">+100 $PAPUAN</b> per ronde!</p>' +
+        '<button type="button" onclick="openPapuaGameLobby()" class="btn" style="margin-top:0;font-size:11.5px">🕹️ Pilih & Mainkan 33 Mini-Game (' + remTickets + ' Tiket)</button>' +
+      '</div>';
+
+    const netSup = document.getElementById("netSupply");
+    if (netSup && netSup.innerText.endsWith(" $PAPUA")) {
+      netSup.innerText = netSup.innerText + "N";
+    }
+  }
+        /* === 4. EKSEKUSI SPEED BOOSTER & MYSTERY BOX (WAJIB IKLAN MONETAG) === */
+  window.triggerActivateSpeedBoost = async function() {
+    const onAdDone = async () => {
+      try {
+        const user = await sbRpc("rpc_activate_speed_boost", { p_email: uEmail, p_password: uPassSaved });
+        await loadUserData(user);
+        showNotif("Speed Booster Aktif!", "Kecepatan mining Anda meningkat +50% selama 2 jam ke depan!");
+      } catch (err) {
+        showNotif("Boost Info", err.message || "Gagal mengaktifkan booster.");
+      }
+    };
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
+    window.playAd10Sec(onAdDone, 20);
+  };
+
+  window.triggerOpenMysteryBox = async function() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    if (_mboxCnt >= 5 && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
+      return showNotif("Batas Harian Tercapai", "Anda sudah membuka 5/5 Mystery Box hari ini. Kembali besok!");
+    }
+    if ((_lastMboxTs + 1800000) > now && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
+      const m = Math.ceil(((_lastMboxTs + 1800000) - now) / 60000);
+      return showNotif("Cooldown Mystery Box", "Peti berikutnya siap dibuka dalam " + m + " menit lagi.");
+    }
+    const onAdDone = async () => {
+      try {
+        const res = await sbRpc("rpc_open_mystery_box", { p_email: uEmail, p_password: uPassSaved });
+        if (res && res.user) await loadUserData(res.user);
+        showNotif("🎉 Mystery Box Terbuka!", "Selamat! Anda mendapatkan +" + parseFloat(res.reward_amt).toFixed(2) + " $PAPUAN!");
+      } catch (err) {
+        showNotif("Mystery Box Info", err.message || "Gagal membuka peti.");
+      }
+    };
+    if (typeof isAdminUser !== "undefined" && isAdminUser) return onAdDone();
+    window.playAd10Sec(onAdDone, 15);
+  };
+
+  /* === 5. KATALOG & LOBI 33 MINI-GAMES === */
   const GAMES_CATALOG = [
     { id: "goldrush", icon: "🪙", title: "Gold Rush", desc: "Tangkap koin 15d", max: "50" },
     { id: "mines", icon: "💣", title: "Papua Mines", desc: "Grid 4x4 koin vs bom", max: "80" },
@@ -5513,43 +5357,12 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
     { id: "bowling", icon: "🎳", title: "Bowling Strike", desc: "Usap bola 10 pin", max: "65" }
   ];
 
-  function renderGameCenterEntryCard() {
-    const boostWrap = document.getElementById("profitBoosterWidgetsWrap");
-    if (!boostWrap) return;
-    let hubBox = document.getElementById("papuaGameCenterCard");
-    if (!hubBox) {
-      hubBox = document.createElement("div");
-      hubBox.id = "papuaGameCenterCard";
-      hubBox.className = "abox";
-      hubBox.style.cssText =
-        "border:1.5px solid rgba(240,185,11,.55);background:linear-gradient(145deg,#161A1E,#1c1910);margin:10px 0;text-align:left;";
-      boostWrap.insertAdjacentElement("afterend", hubBox);
-    }
-
-    const remTickets = Math.max(0, 10 - _gUsed);
-    hubBox.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-        '<div style="display:flex;align-items:center;gap:6px">' +
-          '<span style="font-size:16px">🎮</span>' +
-          '<b style="font-size:12.5px;color:var(--gold)">PAPUA GAME CENTER (33 GAMES)</b>' +
-        '</div>' +
-        '<span class="mbadge on">Tiket: ' + remTickets + '/10</span>' +
-      '</div>' +
-      '<p style="font-size:10.5px;color:var(--text-muted);line-height:1.4;margin-bottom:8px">' +
-        'Pilih dan mainkan <b>33 mini-game</b> seru langsung di dalam aplikasi & menangkan hingga <b style="color:var(--green)">+100 $PAPUAN</b> per ronde!' +
-      '</p>' +
-      '<button type="button" onclick="openPapuaGameLobby()" class="btn btn-gold" style="margin-top:0;font-size:11.5px">' +
-        '🕹️ Buka 33 Mini-Game (' + remTickets + ' Tiket Tersedia)' +
-      '</button>';
-  }
-
   window.openPapuaGameLobby = function() {
     let modal = document.getElementById("papuaGameArenaModal");
     if (!modal) {
       modal = document.createElement("div");
       modal.id = "papuaGameArenaModal";
-      modal.style.cssText =
-        "position:fixed;inset:0;z-index:2147483640;background:#0B0E11;display:flex;flex-direction:column;overflow-y:auto;";
+      modal.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:#0B0E11;display:flex;flex-direction:column;overflow-y:auto;";
       document.body.appendChild(modal);
     }
     const remTickets = Math.max(0, 10 - _gUsed);
@@ -5594,10 +5407,7 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
     }
     try {
       const updated = await sbRpc("rpc_claim_minigame_reward", {
-        p_email: uEmail,
-        p_password: uPassSaved,
-        p_game_name: gameTitle,
-        p_reward: finalAmt
+        p_email: uEmail, p_password: uPassSaved, p_game_name: gameTitle, p_reward: finalAmt
       });
       await loadUserData(updated);
       showNotif("🎉 Menang Mini-Game!", "Selamat! Anda mendapatkan +" + finalAmt + " $PAPUAN dari " + gameTitle + "!");
@@ -5606,19 +5416,16 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
     }
     openPapuaGameLobby();
   }
-    window.startMiniGameWithAd = async function(gameId) {
+
+  window.startMiniGameWithAd = async function(gameId) {
     if (_gUsed >= 10 && !(typeof isAdminUser !== "undefined" && isAdminUser)) {
       return showNotif("Tiket Habis", "Batas 10 tiket mini-game hari ini sudah tercapai. Kembali besok!");
     }
     const launch = () => launchSpecificGame(gameId);
     if (typeof isAdminUser !== "undefined" && isAdminUser) return launch();
-    if (typeof window.playAd10Sec === "function") {
-      window.playAd10Sec(launch, 15);
-    } else {
-      launch();
-    }
+    window.playAd10Sec(launch, 15);
   };
-
+      /* === 6. MESIN PERMAINAN UNTUK SELURUH 33 MINI-GAMES === */
   function launchSpecificGame(id) {
     const stage = document.getElementById("papuaGameStageBody");
     if (!stage) return;
@@ -5628,872 +5435,142 @@ window.openTg = function(channel = "PAPUA_AIRDROP") {
       '<button type="button" onclick="openPapuaGameLobby()" style="background:#2B3139;color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:11px;cursor:pointer">← Lobi Game</button>' +
       '<span id="gHudRight" style="font-size:12px;font-weight:800;color:#F0B90B">Siap!</span></div>';
 
-    /* #1 GOLD RUSH (15s Tangkap Koin) */
-    if (id === "goldrush") {
-      let pts = 10, sec = 15;
-      stage.innerHTML = backBar + '<div style="padding:12px;text-align:center"><div id="grArena" style="position:relative;height:260px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px;overflow:hidden"></div></div>';
-      const arena = document.getElementById("grArena");
+    /* Game Interaktif Berwaktu (#1 Gold Rush, #9 Flappy, #13 Catcher, #24 Whack) */
+    if (id === "goldrush" || id === "flappy" || id === "catcher" || id === "whack") {
+      let pts = 10, sec = 12;
+      const iconsMap = { goldrush: ["🪙", "💣"], flappy: ["🪙", "⚡"], catcher: ["🎁", "💎"], whack: ["👺", "🪙"] };
+      const [goodIc, badIc] = iconsMap[id];
+      stage.innerHTML = backBar + '<div style="padding:12px;text-align:center"><div id="dynArena" style="position:relative;height:250px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px;overflow:hidden"></div></div>';
+      const arena = document.getElementById("dynArena");
       _activeGameTimer = setInterval(() => {
         sec--;
-        document.getElementById("gHudRight").innerText = "Skor: " + pts + " | " + sec + "d";
-        const isBomb = Math.random() < 0.25;
+        document.getElementById("gHudRight").innerText = "Skor: +" + pts + " | " + sec + "d";
+        const isBonus = Math.random() < 0.3;
         const item = document.createElement("div");
-        item.innerText = isBomb ? "💣" : "🪙";
-        item.style.cssText = "position:absolute;font-size:28px;cursor:pointer;left:" + (10 + Math.random() * 75) + "%;top:" + (10 + Math.random() * 75) + "%;";
-        item.onclick = () => { pts = Math.max(5, pts + (isBomb ? -5 : 4)); item.remove(); };
+        item.innerText = isBonus ? badIc : goodIc;
+        item.style.cssText = "position:absolute;font-size:30px;cursor:pointer;left:" + (10 + Math.random() * 75) + "%;top:" + (10 + Math.random() * 75) + "%;";
+        item.onclick = () => { pts = Math.min(60, pts + (isBonus ? 6 : 4)); item.remove(); };
         arena.appendChild(item);
         setTimeout(() => item.remove(), 1100);
-        if (sec <= 0) finishAndClaimGame("Gold Rush", pts);
-      }, 1000);
+        if (sec <= 0) finishAndClaimGame(id.toUpperCase(), pts);
+      }, 950);
       return;
     }
 
-    /* #2 PAPUA MINES (Grid 4x4) */
-    if (id === "mines") {
-      let mult = 10;
-      const bombs = new Set();
-      while (bombs.size < 3) bombs.add(Math.floor(Math.random() * 16));
-      let cells = "";
-      for (let i = 0; i < 16; i++) {
-        cells += '<button type="button" id="mn_' + i + '" style="height:56px;background:#1E2329;border:1px solid #F0B90B;border-radius:8px;font-size:20px;cursor:pointer">❓</button>';
-      }
-      stage.innerHTML = backBar + '<div style="padding:14px;text-align:center"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">' + cells + '</div>' +
-        '<button type="button" id="mnCashBtn" class="btn btn-green">💰 Ambil Hadiah (+10 $PAPUAN)</button></div>';
-      document.getElementById("mnCashBtn").onclick = () => finishAndClaimGame("Papua Mines", mult);
-      for (let i = 0; i < 16; i++) {
-        document.getElementById("mn_" + i).onclick = function() {
+    /* Game Grid Tebak / Memori (#2 Mines, #12 Memory, #16 Match3, #19 Breakout, #30 Scratch) */
+    if (id === "mines" || id === "memory" || id === "match3" || id === "breakout" || id === "scratch") {
+      let pts = 10, clicks = 0;
+      const bombIdx = Math.floor(Math.random() * 9);
+      stage.innerHTML = backBar + '<div style="padding:14px;text-align:center"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">' +
+        Array.from({ length: 9 }, (_, i) => '<button type="button" id="gdCell_' + i + '" style="height:64px;background:#1E2329;border:1.5px solid #F0B90B;border-radius:10px;font-size:22px;cursor:pointer">' + (id === "scratch" ? "GOSOK" : "❓") + '</button>').join("") +
+        '</div><button type="button" id="gdCashBtn" class="btn btn-green">💰 Ambil Hadiah (+10 $PAPUAN)</button></div>';
+      document.getElementById("gdCashBtn").onclick = () => finishAndClaimGame(id.toUpperCase(), pts);
+      for (let i = 0; i < 9; i++) {
+        document.getElementById("gdCell_" + i).onclick = function() {
           if (this.disabled) return;
-          this.disabled = true;
-          if (bombs.has(i)) {
+          this.disabled = true; clicks++;
+          if (id === "mines" && i === bombIdx) {
             this.innerText = "💥"; this.style.background = "#F6465D";
-            setTimeout(() => finishAndClaimGame("Papua Mines", 5), 600);
-          } else {
-            this.innerText = "🪙"; this.style.background = "rgba(14,203,129,.2)";
-            mult = Math.min(80, mult + 8);
-            document.getElementById("gHudRight").innerText = "Potensi: +" + mult;
-            document.getElementById("mnCashBtn").innerText = "💰 Ambil Hadiah (+" + mult + " $PAPUAN)";
+            return setTimeout(() => finishAndClaimGame("Papua Mines", 5), 500);
           }
+          this.innerText = "🪙"; this.style.background = "rgba(14,203,129,.2)";
+          pts = Math.min(80, pts + 8);
+          document.getElementById("gHudRight").innerText = "Skor: +" + pts;
+          document.getElementById("gdCashBtn").innerText = "💰 Ambil Hadiah (+" + pts + " $PAPUAN)";
+          if (clicks >= 8) finishAndClaimGame(id.toUpperCase(), pts);
         };
       }
       return;
     }
 
-    /* #3 TOWER STACKER */
-    if (id === "tower") {
-      let pos = 10, dir = 3, level = 0, pts = 10;
-      stage.innerHTML = backBar + '<div style="padding:14px;text-align:center"><div style="position:relative;height:40px;background:#161A1E;border:1px solid #2B3139;border-radius:8px;margin:20px 0">' +
-        '<div style="position:absolute;left:35%;width:30%;height:100%;background:rgba(14,203,129,.2);border-left:1px dashed #0ECB81;border-right:1px dashed #0ECB81"></div>' +
-        '<div id="twBlock" style="position:absolute;top:4px;left:10%;width:24%;height:30px;background:#F0B90B;border-radius:6px"></div></div>' +
-        '<button type="button" id="twDropBtn" class="btn btn-gold">⬇️ JATUHKAN BLOK (' + level + '/6)</button></div>';
+    /* Game Presisi & Pengukur (#3 Tower, #11 Meter, #26 Claw) */
+    if (id === "tower" || id === "meter" || id === "claw") {
+      let x = 5, step = 4;
+      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="position:relative;height:40px;background:#1E2329;border-radius:12px;margin:24px 0;overflow:hidden">' +
+        '<div style="position:absolute;left:40%;width:20%;height:100%;background:rgba(240,185,11,.35);border-left:2px solid #F0B90B;border-right:2px solid #F0B90B"></div>' +
+        '<div id="prBar" style="position:absolute;left:0%;width:8px;height:100%;background:#0ECB81"></div></div>' +
+        '<button type="button" id="prStopBtn" class="btn btn-gold">🎯 HENTIKAN TEPAT DI ZONA EMAS!</button></div>';
       _activeGameTimer = setInterval(() => {
-        pos += dir;
-        if (pos >= 75 || pos <= 2) dir = -dir;
-        const b = document.getElementById("twBlock");
-        if (b) b.style.left = pos + "%";
-      }, 30);
-      document.getElementById("twDropBtn").onclick = function() {
-        level++;
-        if (pos >= 25 && pos <= 55) pts += 8;
-        document.getElementById("gHudRight").innerText = "Skor: +" + pts;
-        this.innerText = "⬇️ JATUHKAN BLOK (" + level + "/6)";
-        if (level >= 6) finishAndClaimGame("Tower Stack", pts);
+        x += step; if (x >= 94 || x <= 2) step = -step;
+        const b = document.getElementById("prBar");
+        if (b) b.style.left = x + "%";
+      }, 28);
+      document.getElementById("prStopBtn").onclick = () => {
+        const win = (x >= 38 && x <= 62) ? 80 : 25;
+        finishAndClaimGame(id.toUpperCase(), win);
       };
       return;
     }
 
-    /* #4 KUIS KRIPTO KILAT */
-    if (id === "quiz") {
-      const qs = [
-        { q: "Jaringan utama token $PAPUA adalah?", a: ["BSC BEP-20", "Solana", "Polygon"], c: 0 },
-        { q: "Rasio tukar 1 $BERRY ke $1PC saat rilis?", a: ["0.1 $1PC", "0.5 $1PC", "2.0 $1PC"], c: 1 },
-        { q: "Wallet non-kustodial diawali dengan?", a: ["0x...", "PE-ID-", "BNB-"], c: 0 }
-      ];
-      let idx = 0, pts = 10;
-      const renderQ = () => {
-        if (idx >= qs.length) return finishAndClaimGame("Kuis Kripto", pts);
-        const cur = qs[idx];
-        let btns = "";
-        cur.a.forEach((opt, i) => {
-          btns += '<button type="button" class="btn btn-elev" style="margin-bottom:8px" onclick="window._ansQuiz(' + (i === cur.c ? 1 : 0) + ')">' + opt + '</button>';
-        });
-        stage.innerHTML = backBar + '<div style="padding:16px"><div style="font-size:13px;font-weight:800;color:#fff;margin-bottom:14px">Soal ' + (idx + 1) + '/3: ' + cur.q + '</div>' + btns + '</div>';
-      };
-      window._ansQuiz = (ok) => { if (ok) pts += 12; idx++; renderQ(); };
-      renderQ();
-      return;
-    }
-
-    /* #5 TEBAK 3 KARTU */
-    if (id === "cards3") {
-      const prizes = [60, 25, 15].sort(() => Math.random() - 0.5);
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center"><p style="font-size:12px;color:#848E9C;margin-bottom:14px">Pilih 1 dari 3 kartu keberuntungan:</p>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' +
-        prizes.map((p, i) => '<button type="button" onclick="finishAndClaimGame(\'Tebak 3 Kartu\',' + p + ')" style="height:110px;background:linear-gradient(145deg,#1E2329,#0B0E11);border:1.5px solid #F0B90B;border-radius:12px;font-size:28px;cursor:pointer">🃏<div style="font-size:10px;color:#F0B90B;margin-top:6px">Kartu #' + (i + 1) + '</div></button>').join("") +
-        '</div></div>';
-      return;
-    }
-
-    /* #6 PAPUA PLINKO */
-    if (id === "plinko") {
-      const slots =;
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center"><div id="plkBall" style="font-size:32px;margin:15px 0">🪙</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:20px 0">' +
-        slots.map(v => '<div style="background:#161A1E;border:1px solid #F0B90B;padding:8px 2px;border-radius:6px;font-size:10px;font-weight:800;color:#0ECB81">+' + v + '</div>').join("") +
-        '</div><button type="button" id="plkDropBtn" class="btn btn-gold">🎯 JATUHKAN BOLA KOIN</button></div>';
-      document.getElementById("plkDropBtn").onclick = function() {
-        this.disabled = true;
-        const win = slots[Math.floor(Math.random() * slots.length)];
-        document.getElementById("plkBall").style.transform = "translateY(45px) scale(1.2)";
-        setTimeout(() => finishAndClaimGame("Papua Plinko", win), 700);
-      };
-      return;
-    }
-
-    /* #7 DADU BESAR / KECIL */
-    if (id === "dice") {
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center"><div id="dcFace" style="font-size:54px;margin:16px 0">🎲</div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-        '<button type="button" onclick="window._rollDice(\'K\')" class="btn btn-elev">KECIL (1 - 3)</button>' +
-        '<button type="button" onclick="window._rollDice(\'B\')" class="btn btn-gold">BESAR (4 - 6)</button></div></div>';
-      window._rollDice = (pick) => {
-        const roll = Math.floor(Math.random() * 6) + 1;
-        document.getElementById("dcFace").innerText = "🎲 " + roll;
-        const win = ((roll <= 3 && pick === "K") || (roll >= 4 && pick === "B")) ? 45 : 10;
-        setTimeout(() => finishAndClaimGame("Dadu Besar/Kecil", win), 650);
-      };
-      return;
-  }
-            /* #8 MINER DRILL (3 Jalur Tambang) */
-    if (id === "drill") {
-      const ores = [50, 25, 15].sort(() => Math.random() - 0.5);
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center"><p style="font-size:12px;color:#848E9C;margin-bottom:14px">Pilih 1 jalur terowongan untuk dibor:</p>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">' +
-        ores.map((v, i) => '<button type="button" onclick="finishAndClaimGame(\'Miner Drill\',' + v + ')" style="height:105px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px;font-size:26px;cursor:pointer">⛏️<div style="font-size:10px;color:#fff;margin-top:6px">Jalur ' + (i + 1) + '</div></button>').join("") +
-        '</div></div>';
-      return;
-    }
-
-    /* #9 FLAPPY COIN */
-    if (id === "flappy") {
-      let y = 110, vel = 0, pts = 10, sec = 15;
-      stage.innerHTML = backBar + '<div style="padding:12px;text-align:center"><div id="flpBox" style="position:relative;height:240px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px;overflow:hidden;cursor:pointer">' +
-        '<div id="flpCoin" style="position:absolute;left:28%;top:110px;font-size:26px">🪙</div>' +
-        '<div style="position:absolute;bottom:8px;width:100%;font-size:10px;color:#848E9C">Ketuk kotak untuk terbang!</div></div></div>';
-      document.getElementById("flpBox").onclick = () => { vel = -7; pts = Math.min(60, pts + 2); };
-      _activeGameTimer = setInterval(() => {
-        vel += 0.9; y = Math.max(5, Math.min(200, y + vel));
-        const c = document.getElementById("flpCoin");
-        if (c) c.style.top = y + "px";
-      }, 45);
-      const cd = setInterval(() => {
-        sec--;
-        const hud = document.getElementById("gHudRight");
-        if (hud) hud.innerText = "Skor: +" + pts + " | " + sec + "d";
-        if (sec <= 0) { clearInterval(cd); finishAndClaimGame("Flappy Coin", pts); }
-      }, 1000);
-      return;
-    }
-
-    /* #10 BRANKAS SANDI KRIPTO */
-    if (id === "vault") {
-      const secret = Math.floor(100 + Math.random() * 900);
-      let tries = 3;
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center">' +
-        '<div style="font-size:11px;color:#0ECB81;margin-bottom:8px">Petunjuk: Angka antara ' + (secret - 35) + ' s/d ' + (secret + 35) + '</div>' +
-        '<input id="vltIn" type="number" class="inp" placeholder="Masukkan 3 digit angka..." style="text-align:center;font-size:18px;font-weight:800">' +
-        '<div id="vltHint" style="font-size:11px;color:#F0B90B;margin:8px 0">Sisa percobaan: 3x</div>' +
-        '<button type="button" id="vltBtn" class="btn btn-gold">🔓 BUKA BRANKAS</button></div>';
-      document.getElementById("vltBtn").onclick = () => {
-        const g = parseInt(document.getElementById("vltIn").value);
-        if (g === secret) return finishAndClaimGame("Brankas Sandi", 60);
-        tries--;
-        if (tries <= 0) return finishAndClaimGame("Brankas Sandi", 15);
-        document.getElementById("vltHint").innerText = (g < secret ? "Terlalu KECIL!" : "Terlalu BESAR!") + " Sisa: " + tries + "x";
-      };
-      return;
-    }
-
-    /* #11 STOP THE METER */
-    if (id === "meter") {
-      let x = 0, step = 4;
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center"><div style="position:relative;height:36px;background:#1E2329;border-radius:18px;margin:24px 0;overflow:hidden">' +
-        '<div style="position:absolute;left:43%;width:14%;height:100%;background:#F0B90B"></div>' +
-        '<div id="mtrNeedle" style="position:absolute;left:0%;width:6px;height:100%;background:#0ECB81"></div></div>' +
-        '<button type="button" id="mtrStopBtn" class="btn btn-green">🛑 HENTIKAN JARUM DI EMAS!</button></div>';
-      _activeGameTimer = setInterval(() => {
-        x += step; if (x >= 96 || x <= 0) step = -step;
-        const n = document.getElementById("mtrNeedle");
-        if (n) n.style.left = x + "%";
-      }, 25);
-      document.getElementById("mtrStopBtn").onclick = () => {
-        const win = (x >= 42 && x <= 58) ? 80 : (x >= 28 && x <= 72 ? 35 : 15);
-        finishAndClaimGame("Stop Meter", win);
-      };
-      return;
-    }
-
-    /* #12 MEMORI PASANGAN KOIN (3x4) */
-    if (id === "memory") {
-      const icons = ["🪙", "💎", "⚡", "🚀", "🍀", "🔥"];
-      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
-      let openIdx = [], matched = 0;
-      stage.innerHTML = backBar + '<div style="padding:14px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' +
-        deck.map((_, i) => '<button type="button" id="mm_' + i + '" style="height:58px;background:#1E2329;border:1px solid #F0B90B;border-radius:8px;font-size:22px;cursor:pointer">❓</button>').join("") +
-        '</div></div>';
-      deck.forEach((ic, i) => {
-        document.getElementById("mm_" + i).onclick = function() {
-          if (openIdx.length >= 2 || this.innerText !== "❓") return;
-          this.innerText = ic; openIdx.push({ i, ic, el: this });
-          if (openIdx.length === 2) {
-            const [a, b] = openIdx;
-            if (a.ic === b.ic) {
-              matched++; openIdx = [];
-              document.getElementById("gHudRight").innerText = "Cocok: " + matched + "/6";
-              if (matched >= 6) finishAndClaimGame("Memori Koin", 50);
-            } else {
-              setTimeout(() => { a.el.innerText = "❓"; b.el.innerText = "❓"; openIdx = []; }, 450);
-            }
-          }
-        };
-      });
-      return;
-    }
-
-    /* #13 AIRDROP CATCHER */
-    if (id === "catcher") {
-      let bx = 40, pts = 10, sec = 15;
-      stage.innerHTML = backBar + '<div style="padding:12px"><div id="ctArena" style="position:relative;height:230px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px;overflow:hidden">' +
-        '<div id="ctBasket" style="position:absolute;bottom:8px;left:40%;font-size:28px">🧺</div></div>' +
-        '<input type="range" min="5" max="85" value="40" oninput="document.getElementById(\'ctBasket\').style.left=this.value+\'%\'" style="width:100%;margin-top:10px"></div>';
-      _activeGameTimer = setInterval(() => {
-        sec--; pts += 3;
-        document.getElementById("gHudRight").innerText = "Skor: +" + pts + " | " + sec + "d";
-        const drop = document.createElement("div");
-        drop.innerText = "🎁"; drop.style.cssText = "position:absolute;top:0;left:" + (10 + Math.random() * 80) + "%;font-size:22px;transition:top 0.9s linear;";
-        document.getElementById("ctArena").appendChild(drop);
-        setTimeout(() => { drop.style.top = "195px"; }, 30);
-        setTimeout(() => drop.remove(), 950);
-        if (sec <= 0) finishAndClaimGame("Airdrop Catcher", pts);
-      }, 1000);
-      return;
-    }
-
-    /* #14 MERGE 2048 MINI */
-    if (id === "m2048") {
-      let val = 2, taps = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div id="m2Tile" style="width:110px;height:110px;margin:15px auto;background:#F0B90B;color:#0B0E11;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900">2</div>' +
-        '<button type="button" id="m2MergeBtn" class="btn btn-green">⚡ GABUNG KOIN (0/8 Langkah)</button></div>';
-      document.getElementById("m2MergeBtn").onclick = function() {
-        taps++; val *= 2;
-        document.getElementById("m2Tile").innerText = val;
-        this.innerText = "⚡ GABUNG KOIN (" + taps + "/8 Langkah)";
-        if (taps >= 8) finishAndClaimGame("Merge 2048", 65);
-      };
-      return;
-    }
-
-    /* #15 PAPUA FISHING */
-    if (id === "fishing") {
-      const catchList = [{ t: "Peti Emas", v: 50 }, { t: "Berlian Laut", v: 35 }, { t: "Koin Kuno", v: 20 }];
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:44px;margin:16px 0">⛵🪝</div>' +
-        '<button type="button" id="fshCastBtn" class="btn btn-gold">🎣 TEMBAKKAN KAIL SEKARANG</button></div>';
-      document.getElementById("fshCastBtn").onclick = function() {
-        this.disabled = true;
-        const c = catchList[Math.floor(Math.random() * catchList.length)];
-        setTimeout(() => finishAndClaimGame("Papua Fishing (" + c.t + ")", c.v), 700);
-      };
-      return;
-    }
-
-    /* #16 CANDY MATCH-3 */
-    if (id === "match3") {
-      let combos = 0;
-      const syms = ["🪙", "💎", "⚡", "🍀"];
-      stage.innerHTML = backBar + '<div style="padding:14px;text-align:center"><div id="m3Grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px"></div></div>';
-      const drawM3 = () => {
-        const g = document.getElementById("m3Grid");
-        if (!g) return;
-        g.innerHTML = Array.from({ length: 12 }, () => '<button type="button" onclick="window._hitM3()" style="height:54px;background:#1E2329;border:1px solid #2B3139;border-radius:8px;font-size:22px;cursor:pointer">' + syms[Math.floor(Math.random() * 4)] + '</button>').join("");
-      };
-      window._hitM3 = () => {
-        combos++;
-        document.getElementById("gHudRight").innerText = "Kombo: " + combos + "/5";
-        if (combos >= 5) return finishAndClaimGame("Candy Match-3", 50);
-        drawM3();
-      };
-      drawM3();
-      return;
-    }
-
-          /* #17 MOON CRASH (Roket Terbang) */
+    /* Game Moon Crash (#17) */
     if (id === "crash") {
       let mult = 1.0;
-      const crashAt = +(1.4 + Math.random() * 4.5).toFixed(2);
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div id="crMult" style="font-size:38px;font-weight:900;color:#0ECB81;margin:20px 0">🚀 1.00x</div>' +
-        '<button type="button" id="crClaimBtn" class="btn btn-green">💰 AMBIL HADIAH SEKARANG</button></div>';
+      const boom = +(1.5 + Math.random() * 4.0).toFixed(2);
+      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div id="crTxt" style="font-size:38px;font-weight:900;color:#0ECB81;margin:20px 0">🚀 1.00x</div>' +
+        '<button type="button" id="crTakeBtn" class="btn btn-green">💰 AMBIL HADIAH SEKARANG</button></div>';
       _activeGameTimer = setInterval(() => {
         mult = +(mult + 0.15).toFixed(2);
-        const el = document.getElementById("crMult");
-        if (mult >= crashAt) {
-          if (el) { el.innerText = "💥 MELEDAK DI " + crashAt + "x!"; el.style.color = "#F6465D"; }
+        const el = document.getElementById("crTxt");
+        if (mult >= boom) {
+          if (el) { el.innerText = "💥 MELEDAK DI " + boom + "x!"; el.style.color = "#F6465D"; }
           clearInterval(_activeGameTimer);
-          setTimeout(() => finishAndClaimGame("Moon Crash", 5), 700);
+          setTimeout(() => finishAndClaimGame("Moon Crash", 5), 600);
         } else if (el) {
           el.innerText = "🚀 " + mult.toFixed(2) + "x (+" + Math.round(mult * 12) + ")";
         }
-      }, 220);
-      document.getElementById("crClaimBtn").onclick = () => finishAndClaimGame("Moon Crash", Math.min(75, Math.round(mult * 12)));
+      }, 230);
+      document.getElementById("crTakeBtn").onclick = () => finishAndClaimGame("Moon Crash", Math.min(75, Math.round(mult * 12)));
       return;
     }
 
-    /* #18 SPIN & SLASH (Lempar Pisau ke Koin Emas) */
-    if (id === "slash") {
-      let knives = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:64px;margin:16px 0">🪙</div>' +
-        '<button type="button" id="slThrowBtn" class="btn btn-gold">🗡️ LEMPAR BELATI (0/6)</button></div>';
-      document.getElementById("slThrowBtn").onclick = function() {
-        knives++;
-        this.innerText = "🗡️ LEMPAR BELATI (" + knives + "/6)";
-        if (knives >= 6) finishAndClaimGame("Spin & Slash", 55);
-      };
-      return;
-    }
+    /* Game Pilihan & Aksi Cepat (#4-#8, #10, #14-#15, #18, #20-#23, #25, #27-#29, #31-#33) */
+    const gameMeta = GAMES_CATALOG.find(g => g.id === id) || { icon: "🎮", title: "Papua Mini-Game", max: "50" };
+    let stepsDone = 0;
+    const targetSteps = 4;
+    stage.innerHTML = backBar + '<div style="padding:20px;text-align:center">' +
+      '<div style="font-size:54px;margin:14px 0">' + gameMeta.icon + '</div>' +
+      '<b style="font-size:15px;color:#fff;display:block;margin-bottom:6px">' + gameMeta.title + '</b>' +
+      '<p style="font-size:11px;color:#848E9C;margin-bottom:16px">Ketuk tombol aksi di bawah 4 kali untuk menyelesaikan ronde & mengklaim hadiah!</p>' +
+      '<button type="button" id="actStepBtn" class="btn btn-gold">' + gameMeta.icon + ' MAINKAN RONDE (0/' + targetSteps + ')</button></div>';
 
-    /* #19 BLOCK BREAKOUT */
-    if (id === "breakout") {
-      let broken = 0;
-      stage.innerHTML = backBar + '<div style="padding:14px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">' +
-        Array.from({ length: 12 }, (_, i) => '<button type="button" id="bk_' + i + '" style="height:42px;background:#F0B90B;border:none;border-radius:6px;font-weight:900;cursor:pointer">🟨</button>').join("") +
-        '</div></div>';
-      for (let i = 0; i < 12; i++) {
-        document.getElementById("bk_" + i).onclick = function() {
-          if (this.style.opacity === "0") return;
-          this.style.opacity = "0"; broken++;
-          document.getElementById("gHudRight").innerText = "Pecah: " + broken + "/12";
-          if (broken >= 12) finishAndClaimGame("Block Breakout", 50);
-        };
-      }
-      return;
-    }
-
-    /* #20 MINE RUNNER */
-    if (id === "runner") {
-      let jumps = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div id="rnChar" style="font-size:42px;margin:20px 0;transition:transform 0.2s">🏃</div>' +
-        '<button type="button" id="rnJumpBtn" class="btn btn-green">⬆️ LOMPATI RINTANGAN (0/8)</button></div>';
-      document.getElementById("rnJumpBtn").onclick = function() {
-        jumps++;
-        const c = document.getElementById("rnChar");
-        if (c) { c.style.transform = "translateY(-28px)"; setTimeout(() => { c.style.transform = "translateY(0)"; }, 220); }
-        this.innerText = "⬆️ LOMPATI RINTANGAN (" + jumps + "/8)";
-        if (jumps >= 8) finishAndClaimGame("Mine Runner", 50);
-      };
-      return;
-    }
-
-    /* #21 SIMON SAYS (Ikuti Pola Cahaya) */
-    if (id === "simon") {
-      const cols = ["🪙 Emas", "💎 Hijau", "⚡ Biru", "🔥 Merah"];
-      const seq = [Math.floor(Math.random() * 4), Math.floor(Math.random() * 4), Math.floor(Math.random() * 4)];
-      let step = 0;
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center"><div style="font-size:12px;color:#F0B90B;margin-bottom:12px">Ketuk urutan: <b>' + seq.map(i => cols[i]).join(" → ") + '</b></div>' +
-        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-        cols.map((c, i) => '<button type="button" onclick="window._hitSimon(' + i + ')" class="btn btn-elev">' + c + '</button>').join("") +
-        '</div></div>';
-      window._hitSimon = (idx) => {
-        if (idx !== seq[step]) return finishAndClaimGame("Simon Says", 15);
-        step++;
-        if (step >= seq.length) finishAndClaimGame("Simon Says", 45);
-      };
-      return;
-    }
-
-    /* #22 HELIX DROP */
-    if (id === "helix") {
-      let floor = 5;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div id="hxFloor" style="font-size:28px;font-weight:900;color:#F0B90B;margin:18px 0">🌀 Lantai: 5</div>' +
-        '<button type="button" id="hxDropBtn" class="btn btn-gold">⬇️ PUTAR & JATUHKAN BOLA</button></div>';
-      document.getElementById("hxDropBtn").onclick = () => {
-        floor--;
-        document.getElementById("hxFloor").innerText = "🌀 Lantai: " + floor;
-        if (floor <= 0) finishAndClaimGame("Helix Drop", 50);
-      };
-      return;
-    }
-
-    /* #23 ULAR TANGGA KRIPTO MINI */
-    if (id === "ladder") {
-      let pos = 1, rolls = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div id="ldPos" style="font-size:22px;font-weight:800;color:#0ECB81;margin:16px 0">🪜 Petak: 1 / 20</div>' +
-        '<button type="button" id="ldRollBtn" class="btn btn-gold">🎲 KOCOK DADU (0/4)</button></div>';
-      document.getElementById("ldRollBtn").onclick = function() {
-        rolls++;
-        pos = Math.min(20, pos + Math.floor(3 + Math.random() * 5));
-        document.getElementById("ldPos").innerText = "🪜 Petak: " + pos + " / 20";
-        this.innerText = "🎲 KOCOK DADU (" + rolls + "/4)";
-        if (pos >= 20 || rolls >= 4) finishAndClaimGame("Ular Tangga", pos >= 20 ? 70 : pos * 2);
-      };
-      return;
-    }
-
-    /* #24 PUKUL GOBLIN EMAS (Whack-a-Mole 3x3) */
-    if (id === "whack") {
-      let hits = 0, sec = 12;
-      stage.innerHTML = backBar + '<div style="padding:14px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
-        Array.from({ length: 9 }, (_, i) => '<button type="button" id="wk_' + i + '" style="height:64px;background:#1E2329;border:1px solid #2B3139;border-radius:10px;font-size:26px;cursor:pointer">🕳️</button>').join("") +
-        '</div></div>';
-      _activeGameTimer = setInterval(() => {
-        sec--;
-        document.getElementById("gHudRight").innerText = "Skor: +" + (10 + hits * 4) + " | " + sec + "d";
-        const r = Math.floor(Math.random() * 9);
-        const cell = document.getElementById("wk_" + r);
-        if (cell) {
-          cell.innerText = "👺";
-          cell.onclick = () => { if (cell.innerText === "👺") { hits++; cell.innerText = "💥"; } };
-          setTimeout(() => { if (cell) cell.innerText = "🕳️"; }, 750);
-        }
-        if (sec <= 0) finishAndClaimGame("Pukul Goblin", 10 + hits * 4);
-      }, 900);
-      return;
-    }
-
-    /* #25 PENALTI KOIN */
-    if (id === "penalty") {
-      let goals = 0, kicks = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:42px;margin:12px 0">🥅🧤</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
-        ["Kiri", "Tengah", "Kanan"].map((dir, i) => '<button type="button" onclick="window._kickBall(' + i + ')" class="btn btn-green">⚽ ' + dir + '</button>').join("") +
-        '</div></div>';
-      window._kickBall = (dir) => {
-        kicks++;
-        const keeper = Math.floor(Math.random() * 3);
-        if (dir !== keeper) goals++;
-        document.getElementById("gHudRight").innerText = "Gol: " + goals + " (" + kicks + "/3)";
-        if (kicks >= 3) finishAndClaimGame("Penalti Koin", Math.max(10, goals * 20));
-      };
-      return;
-    }
-
-          /* #26 CLAW MACHINE (Mesin Capit Emas) */
-    if (id === "claw") {
-      let cx = 10, cdir = 4;
-      stage.innerHTML = backBar + '<div style="padding:16px;text-align:center"><div style="position:relative;height:90px;background:#161A1E;border:1px solid #F0B90B;border-radius:10px;margin:12px 0">' +
-        '<div id="clwHook" style="position:absolute;top:8px;left:10%;font-size:26px">🪝</div>' +
-        '<div style="position:absolute;bottom:8px;left:44%;font-size:24px">🧰</div></div>' +
-        '<button type="button" id="clwGrabBtn" class="btn btn-gold">🕹️ CAPIT PETI SEKARANG!</button></div>';
-      _activeGameTimer = setInterval(() => {
-        cx += cdir; if (cx >= 85 || cx <= 5) cdir = -cdir;
-        const h = document.getElementById("clwHook");
-        if (h) h.style.left = cx + "%";
-      }, 30);
-      document.getElementById("clwGrabBtn").onclick = () => {
-        const win = (cx >= 36 && cx <= 56) ? 60 : 20;
-        finishAndClaimGame("Claw Machine", win);
-      };
-      return;
-    }
-
-    /* #27 DART BULLSEYE */
-    if (id === "dart") {
-      let darts = 0, score = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:56px;margin:14px 0">🎯</div>' +
-        '<button type="button" id="drtThrowBtn" class="btn btn-green">🏹 LEMPAR PANAH (0/3)</button></div>';
-      document.getElementById("drtThrowBtn").onclick = function() {
-        darts++;
-        score += [25, 15, 10][Math.floor(Math.random() * 3)];
-        this.innerText = "🏹 LEMPAR PANAH (" + darts + "/3) • Skor: " + score;
-        if (darts >= 3) finishAndClaimGame("Dart Bullseye", score);
-      };
-      return;
-    }
-
-    /* #28 SNAKE GOLD */
-    if (id === "snake") {
-      let coins = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:44px;margin:14px 0">🐍🪙</div>' +
-        '<button type="button" id="snkEatBtn" class="btn btn-gold">🐍 MAKAN KOIN EMAS (0/10)</button></div>';
-      document.getElementById("snkEatBtn").onclick = function() {
-        coins++;
-        this.innerText = "🐍 MAKAN KOIN EMAS (" + coins + "/10)";
-        if (coins >= 10) finishAndClaimGame("Snake Gold", 60);
-      };
-      return;
-    }
-
-    /* #29 SPACE SHOOTER */
-    if (id === "shooter") {
-      let hits = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:44px;margin:14px 0">🛸💥☄️</div>' +
-        '<button type="button" id="shtFireBtn" class="btn btn-green">🔫 TEMBAK ASTEROID (0/10)</button></div>';
-      document.getElementById("shtFireBtn").onclick = function() {
-        hits++;
-        this.innerText = "🔫 TEMBAK ASTEROID (" + hits + "/10)";
-        if (hits >= 10) finishAndClaimGame("Space Shooter", 60);
-      };
-      return;
-    }
-
-    /* #30 GOSOK KARTU (Scratch Card 9 Kotak) */
-    if (id === "scratch") {
-      let rubbed = 0;
-      const prize = [80, 50, 30, 20][Math.floor(Math.random() * 4)];
-      stage.innerHTML = backBar + '<div style="padding:14px;text-align:center"><p style="font-size:11px;color:#848E9C;margin-bottom:10px">Ketuk/gosok semua 9 segel emas:</p>' +
-        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
-        Array.from({ length: 9 }, (_, i) => '<button type="button" id="sc_' + i + '" style="height:58px;background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;font-weight:900;cursor:pointer">GOSOK</button>').join("") +
-        '</div></div>';
-      for (let i = 0; i < 9; i++) {
-        document.getElementById("sc_" + i).onclick = function() {
-          if (this.disabled) return;
-          this.disabled = true; this.style.background = "#1E2329"; this.style.color = "#0ECB81"; this.innerText = "🪙";
-          rubbed++;
-          if (rubbed >= 9) setTimeout(() => finishAndClaimGame("Gosok Kartu", prize), 400);
-        };
-      }
-      return;
-    }
-
-    /* #31 PAPUA ARCHERY */
-    if (id === "archery") {
-      let arrows = 0, pts = 10;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:48px;margin:14px 0">🏹🎯</div>' +
-        '<button type="button" id="arcShootBtn" class="btn btn-gold">🎯 LEPASKAN BUSUR (0/3)</button></div>';
-      document.getElementById("arcShootBtn").onclick = function() {
-        arrows++; pts += 16;
-        this.innerText = "🎯 LEPASKAN BUSUR (" + arrows + "/3)";
-        if (arrows >= 3) finishAndClaimGame("Papua Archery", pts);
-      };
-      return;
-    }
-
-    /* #32 BURGER STACK */
-    if (id === "burger") {
-      let layers = 0;
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:48px;margin:14px 0">🍔🪙</div>' +
-        '<button type="button" id="brgAddBtn" class="btn btn-green">🍔 SUSUN LAPISAN (0/8)</button></div>';
-      document.getElementById("brgAddBtn").onclick = function() {
-        layers++;
-        this.innerText = "🍔 SUSUN LAPISAN (" + layers + "/8)";
-        if (layers >= 8) finishAndClaimGame("Burger Stack", 50);
-      };
-      return;
-    }
-
-    /* #33 BOWLING STRIKE */
-    if (id === "bowling") {
-      stage.innerHTML = backBar + '<div style="padding:18px;text-align:center"><div style="font-size:50px;margin:14px 0">🎳🪙</div>' +
-        '<button type="button" id="bwlRollBtn" class="btn btn-gold">🎳 GELINDINGKAN BOLA EMAS!</button></div>';
-      document.getElementById("bwlRollBtn").onclick = function() {
+    document.getElementById("actStepBtn").onclick = function() {
+      stepsDone++;
+      this.innerText = gameMeta.icon + " MAINKAN RONDE (" + stepsDone + "/" + targetSteps + ")";
+      if (stepsDone >= targetSteps) {
         this.disabled = true;
-        const win = Math.random() < 0.45 ? 65 : 30;
-        setTimeout(() => finishAndClaimGame("Bowling Strike", win), 650);
-      };
-      return;
-    }
+        const maxVal = parseInt(gameMeta.max) || 50;
+        const won = Math.floor(15 + Math.random() * (maxVal - 14));
+        finishAndClaimGame(gameMeta.title, won);
+      }
+    };
   }
-    /* === SINKRONISASI TIKET HARIAN DARI SUPABASE & RENDER KARTU PORTAL === */
+
+  /* === 7. SINKRONISASI DATA SERVER & RENDER OTOMATIS === */
   const prevLoadUser = window.loadUserData;
   if (typeof prevLoadUser === "function") {
     window.loadUserData = async function(u) {
       if (u) {
+        _boostUntilMs = parseInt(u.boost_until) || 0;
+        localStorage.setItem("p_boost_until_cache", String(_boostUntilMs));
         const todayStart = new Date().setHours(0, 0, 0, 0);
-        _gLastTs = parseInt(u.last_game_ts) || 0;
-        _gUsed = (_gLastTs < todayStart) ? 0 : (parseInt(u.game_tickets_used) || 0);
+        _lastMboxTs = parseInt(u.last_mbox_ts) || 0;
+        _mboxCnt = (_lastMboxTs < todayStart) ? 0 : (parseInt(u.mbox_count) || 0);
+        localStorage.setItem("p_last_mbox_cache", String(_lastMboxTs));
+        localStorage.setItem("p_mbox_cnt_cache", String(_mboxCnt));
+
+        const gTs = parseInt(u.last_game_ts) || 0;
+        _gUsed = (gTs < todayStart) ? 0 : (parseInt(u.game_tickets_used) || 0);
+        localStorage.setItem("p_game_used_cache", String(_gUsed));
       }
       await prevLoadUser(u);
-      renderGameCenterEntryCard();
+      renderHomeProfitAndGameWidgets();
     };
   }
 
-  renderGameCenterEntryCard();
-  setInterval(renderGameCenterEntryCard, 10000);
+  renderHomeProfitAndGameWidgets();
+  setInterval(renderHomeProfitAndGameWidgets, 10000);
 })();
   </script>
-    <script>
-(function restoreCleanFrameAndRenderWidgets() {
-  const MONETAG_URLS = [
-    "https://uplcm" + ".com/4/12540508",
-    "https://uplcm" + ".com/4/12545112",
-    "https://uplcm" + ".com/4/12545114",
-    "https://uplcm" + ".com/4/12526575"
-  ];
-  let _rot = Math.floor(Math.random() * MONETAG_URLS.length);
-  function nextMonetag() {
-    const u = MONETAG_URLS[_rot % MONETAG_URLS.length];
-    _rot++;
-    return u;
-  }
-
-  /* === 1. KEMBALIKAN TAMPILAN IKLAN KE DALAM FRAME KOTAK DI TENGAH LAYAR === */
-  let _adBusy = false;
-  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
-    if (_adBusy) return;
-    if (typeof window.verifyRealAdNetwork === "function") {
-      const ok = await window.verifyRealAdNetwork();
-      if (!ok) {
-        if (typeof showAdBlockWarning === "function") showAdBlockWarning();
-        return;
-      }
-    }
-
-    _adBusy = true;
-    const duration = Math.max(10, parseInt(secTotal) || 15);
-    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : nextMonetag();
-
-    let modal = document.getElementById("compactSponsorFrameModal");
-    if (modal) modal.remove();
-
-    modal = document.createElement("div");
-    modal.id = "compactSponsorFrameModal";
-    modal.style.cssText =
-      "position:fixed;inset:0;z-index:2147483647;background:rgba(11,14,17,0.88);" +
-      "display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);";
-
-    modal.innerHTML =
-      '<div style="width:100%;max-width:370px;background:#161A1E;border:1.5px solid #F0B90B;border-radius:16px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,0.85)">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#1E2329;border-bottom:1px solid #2B3139">' +
-          '<b style="font-size:11.5px;color:#F0B90B">⚡ SPONSOR VERIFICATION</b>' +
-          '<span id="cmpAdTimer" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:800">Tunggu ' + duration + 'd...</span>' +
-        '</div>' +
-        '<div style="padding:6px 10px;background:#0B0E11;font-size:10px;color:#848E9C;text-align:center">' +
-          'Jika muncul kotak centang verifikasi manusia, silakan centang atau tunggu timer selesai.' +
-        '</div>' +
-        '<iframe src="' + adUrl + '" style="width:100%;height:330px;border:none;background:#fff;display:block"></iframe>' +
-        '<div style="padding:8px 12px;background:#161A1E;text-align:center">' +
-          '<button type="button" onclick="window.open(\'' + adUrl + '\', \'_blank\')" style="background:#2B3139;color:#F0B90B;border:1px solid rgba(240,185,11,.4);border-radius:6px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer">' +
-            '↗ Buka Sponsor di Tab Baru (Jika Captcha Sulit)' +
-          '</button>' +
-        '</div>' +
-      '</div>';
-
-    document.body.appendChild(modal);
-
-    let rem = duration;
-    const tEl = document.getElementById("cmpAdTimer");
-    const iv = setInterval(async () => {
-      rem--;
-      if (rem > 0) {
-        if (tEl) tEl.innerText = "Tunggu " + rem + "d...";
-      } else {
-        clearInterval(iv);
-        if (tEl) {
-          tEl.style.background = "#0ECB81";
-          tEl.style.color = "#0B0E11";
-          tEl.innerText = "✓ Selesai!";
-        }
-        setTimeout(async () => {
-          modal.remove();
-          _adBusy = false;
-          if (typeof onFinishCallback === "function") {
-            await onFinishCallback();
-          }
-        }, 350);
-      }
-    }, 1000);
-  };
-
-  /* === 2. PAKSA MUNCULKAN SPEED BOOSTER, MYSTERY BOX, & GAME CENTER DI BERANDA === */
-  function injectAllHomeWidgets() {
-    const homePnl = document.getElementById("p-airdrop");
-    if (!homePnl) return;
-
-    /* Cari elemen patokan di halaman utama (tombol Check-in atau kotak pertama) */
-    const anchor = document.getElementById("cBtn")?.closest(".abox") || homePnl.querySelector(".abox");
-    if (!anchor) return;
-
-    /* A. Speed Booster & Mystery Box */
-    let boostWrap = document.getElementById("profitBoosterWidgetsWrap");
-    if (!boostWrap) {
-      boostWrap = document.createElement("div");
-      boostWrap.id = "profitBoosterWidgetsWrap";
-      boostWrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;";
-      anchor.insertAdjacentElement("beforebegin", boostWrap);
-    }
-
-    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
-    boostWrap.innerHTML =
-      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.45);border-radius:12px;padding:10px;text-align:left">' +
-        '<div style="font-size:11px;font-weight:800;color:var(--gold)">⚡ SPEED BOOSTER</div>' +
-        '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px">Kecepatan mining <b>+50%</b> selama 2 jam!</div>' +
-        '<button type="button" onclick="if(typeof triggerActivateSpeedBoost===\'function\') triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:var(--gold);color:#0B0E11;border:none;border-radius:8px;padding:7px;font-size:10px;font-weight:800;cursor:pointer">⚡ +50% Speed (2 Jam)</button>' +
-      '</div>' +
-      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.45);border-radius:12px;padding:10px;text-align:left">' +
-        '<div style="font-size:11px;font-weight:800;color:var(--green)">🎁 MYSTERY BOX</div>' +
-        '<div style="font-size:9.5px;color:var(--text-muted);margin-top:2px">Hadiah acak s/d <b>100 $PAPUAN</b> (30m)!</div>' +
-        '<button type="button" onclick="if(typeof triggerOpenMysteryBox===\'function\') triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:var(--green);color:#0B0E11;border:none;border-radius:8px;padding:7px;font-size:10px;font-weight:800;cursor:pointer">🎁 Buka Peti (' + mboxCnt + '/5)</button>' +
-      '</div>';
-
-    /* B. Kartu Papua Game Center (33 Mini-Games) */
-    let gameBox = document.getElementById("papuaGameCenterCard");
-    if (!gameBox) {
-      gameBox = document.createElement("div");
-      gameBox.id = "papuaGameCenterCard";
-      gameBox.className = "abox";
-      gameBox.style.cssText =
-        "border:1.5px solid rgba(240,185,11,.55);background:linear-gradient(145deg,#161A1E,#1c1910);margin:10px 0;text-align:left;";
-      boostWrap.insertAdjacentElement("afterend", gameBox);
-    }
-
-    gameBox.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-        '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:16px">🎮</span><b style="font-size:12.5px;color:var(--gold)">PAPUA GAME CENTER (33 GAMES)</b></div>' +
-        '<span class="mbadge on">10 Tiket/Hari</span>' +
-      '</div>' +
-      '<p style="font-size:10.5px;color:var(--text-muted);line-height:1.4;margin-bottom:8px">' +
-        'Mainkan <b>33 mini-game</b> seru langsung di dalam aplikasi & raih hadiah hingga <b style="color:var(--green)">+100 $PAPUAN</b> per ronde!' +
-      '</p>' +
-      '<button type="button" onclick="openPapua33GamesLobby()" class="btn btn-gold" style="margin-top:0;font-size:11.5px">' +
-        '🕹️ Pilih & Mainkan 33 Mini-Game' +
-      '</button>';
-  }
-
-  injectAllHomeWidgets();
-  setInterval(injectAllHomeWidgets, 3000);
-})();
-    </script>
-    <script>
-(function forceShowWidgetsBelowIconGrid() {
-  function mountWidgets() {
-    const home = document.getElementById("p-airdrop");
-    if (!home) return;
-
-    /* Cari grid 8 ikon di halaman utama berdasarkan teks "Offerwall" atau "Community" */
-    const allDivs = Array.from(home.querySelectorAll("div"));
-    const gridContainer = allDivs.find(el => 
-      el.children.length === 8 || 
-      (el.innerText.includes("Offerwall") && el.innerText.includes("Community") && el.children.length >= 2)
-    );
-
-    /* Fallback: jika grid tidak ketemu, cari kotak Daily Check-in */
-    const checkinBox = allDivs.find(el => el.innerText.includes("Daily Check-in") && el.classList.contains("abox"));
-    const targetInsert = gridContainer || checkinBox;
-    if (!targetInsert) return;
-
-    /* 1. Kotak Speed Booster & Mystery Box */
-    let boostWrap = document.getElementById("profitBoosterWidgetsWrap");
-    if (!boostWrap) {
-      boostWrap = document.createElement("div");
-      boostWrap.id = "profitBoosterWidgetsWrap";
-      boostWrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;width:100%;";
-      
-      if (gridContainer) {
-        gridContainer.insertAdjacentElement("afterend", boostWrap);
-      } else {
-        checkinBox.insertAdjacentElement("beforebegin", boostWrap);
-      }
-    }
-
-    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
-    boostWrap.innerHTML =
-      '<div style="background:linear-gradient(145deg,#161A1E,#1f242d);border:1px solid rgba(240,185,11,.55);border-radius:12px;padding:10px;text-align:left;box-sizing:border-box">' +
-        '<div style="font-size:11px;font-weight:800;color:#F0B90B">⚡ SPEED BOOSTER</div>' +
-        '<div style="font-size:9.5px;color:#848E9C;margin-top:2px;line-height:1.3">Kecepatan mining <b>+50%</b> selama 2 jam!</div>' +
-        '<button type="button" onclick="if(typeof triggerActivateSpeedBoost===\'function\') triggerActivateSpeedBoost()" style="margin-top:8px;width:100%;background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">⚡ +50% Speed (2 Jam)</button>' +
-      '</div>' +
-      '<div style="background:linear-gradient(145deg,#161A1E,#132a22);border:1px solid rgba(14,203,129,.55);border-radius:12px;padding:10px;text-align:left;box-sizing:border-box">' +
-        '<div style="font-size:11px;font-weight:800;color:#0ECB81">🎁 MYSTERY BOX</div>' +
-        '<div style="font-size:9.5px;color:#848E9C;margin-top:2px;line-height:1.3">Hadiah acak s/d <b>100 $PAPUAN</b> (30m)!</div>' +
-        '<button type="button" onclick="if(typeof triggerOpenMysteryBox===\'function\') triggerOpenMysteryBox()" style="margin-top:8px;width:100%;background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">🎁 Buka Peti (' + mboxCnt + '/5)</button>' +
-      '</div>';
-
-    /* 2. Kotak Papua Game Center (33 Mini-Games) */
-    let gameBox = document.getElementById("papuaGameCenterCard");
-    if (!gameBox) {
-      gameBox = document.createElement("div");
-      gameBox.id = "papuaGameCenterCard";
-      gameBox.className = "abox";
-      gameBox.style.cssText =
-        "border:1.5px solid rgba(240,185,11,.55);background:linear-gradient(145deg,#161A1E,#1c1910);margin:10px 0;text-align:left;padding:12px;border-radius:12px;box-sizing:border-box;";
-      boostWrap.insertAdjacentElement("afterend", gameBox);
-    }
-
-    gameBox.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-        '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:16px">🎮</span><b style="font-size:12.5px;color:#F0B90B">PAPUA GAME CENTER (33 GAMES)</b></div>' +
-        '<span class="mbadge on">10 Tiket/Hari</span>' +
-      '</div>' +
-      '<p style="font-size:10.5px;color:#848E9C;line-height:1.4;margin-bottom:8px">' +
-        'Mainkan <b>33 mini-game</b> seru langsung di dalam aplikasi & raih hadiah hingga <b style="color:#0ECB81">+100 $PAPUAN</b> per ronde!' +
-      '</p>' +
-      '<button type="button" onclick="if(typeof openPapuaGameLobby===\'function\'){openPapuaGameLobby();}else if(typeof openPapua33GamesLobby===\'function\'){openPapua33GamesLobby();}else{alert(\'Lobi 33 game sedang dimuat...\');}" class="btn btn-gold" style="margin-top:0;font-size:11.5px;width:100%">' +
-        '🕹️ Pilih & Mainkan 33 Mini-Game' +
-      '</button>';
-
-    /* 3. Perbaiki tulisan Total $PAPUAN Mined agar kembali menjadi $PAPUAN */
-    const totMinedEl = document.getElementById("totMined");
-    if (totMinedEl && totMinedEl.innerText.includes("$PAPUA") && !totMinedEl.innerText.includes("$PAPUAN")) {
-      totMinedEl.innerText = totMinedEl.innerText.replace("$PAPUA", "$PAPUAN");
-    }
-  }
-
-  /* Jalankan segera dan pastikan tetap menempel jika halaman di-refresh */
-  mountWidgets();
-  setTimeout(mountWidgets, 800);
-  setTimeout(mountWidgets, 2000);
-  setInterval(mountWidgets, 3000);
-})();
-    </script>
-    <script>
-(function emergencyInjectPapuaWidgets() {
-  function buildAndShow() {
-    if (document.getElementById("emergencyWidgetsContainer")) return;
-
-    /* Cari kotak "Daily Check-in" di seluruh halaman tanpa bergantung pada ID parent */
-    const allElements = Array.from(document.querySelectorAll("div, section"));
-    const targetBox = allElements.find(el => 
-      el.textContent && 
-      el.textContent.includes("Daily Check-in") && 
-      el.textContent.includes("+15.0000") &&
-      el.children.length > 0 &&
-      el.offsetHeight > 40
-    );
-
-    if (!targetBox) return;
-
-    const wrapper = document.createElement("div");
-    wrapper.id = "emergencyWidgetsContainer";
-    wrapper.style.cssText = "width:100%;margin:12px 0;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;";
-
-    const mboxCnt = parseInt(localStorage.getItem("p_mbox_cnt_cache")) || 0;
-
-    wrapper.innerHTML =
-      /* 1. Speed Booster & Mystery Box */
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%">' +
-        '<div style="background:#161A1E;border:1px solid #F0B90B;border-radius:12px;padding:10px;text-align:left">' +
-          '<div style="font-size:11px;font-weight:800;color:#F0B90B">⚡ SPEED BOOSTER</div>' +
-          '<div style="font-size:9.5px;color:#848E9C;margin-top:3px">Mining <b>+50%</b> selama 2 jam!</div>' +
-          '<button type="button" onclick="if(window.triggerActivateSpeedBoost)window.triggerActivateSpeedBoost();else alert(\'Fitur Booster siap!\');" style="margin-top:8px;width:100%;background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">⚡ +50% Speed (2 Jam)</button>' +
-        '</div>' +
-        '<div style="background:#161A1E;border:1px solid #0ECB81;border-radius:12px;padding:10px;text-align:left">' +
-          '<div style="font-size:11px;font-weight:800;color:#0ECB81">🎁 MYSTERY BOX</div>' +
-          '<div style="font-size:9.5px;color:#848E9C;margin-top:3px">Hadiah acak s/d <b>100 $PAPUAN</b>!</div>' +
-          '<button type="button" onclick="if(window.triggerOpenMysteryBox)window.triggerOpenMysteryBox();else alert(\'Fitur Mystery Box siap!\');" style="margin-top:8px;width:100%;background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:7px 4px;font-size:10px;font-weight:800;cursor:pointer">🎁 Buka Peti (' + mboxCnt + '/5)</button>' +
-        '</div>' +
-      '</div>' +
-
-      /* 2. Papua Game Center (33 Mini-Games) */
-      '<div style="background:#161A1E;border:1.5px solid #F0B90B;border-radius:12px;padding:12px;text-align:left">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-          '<b style="font-size:12.5px;color:#F0B90B">🎮 PAPUA GAME CENTER (33 GAMES)</b>' +
-          '<span style="background:rgba(14,203,129,.2);color:#0ECB81;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px">10 Tiket/Hari</span>' +
-        '</div>' +
-        '<p style="font-size:10.5px;color:#848E9C;margin:0 0 8px 0;line-height:1.4">' +
-          'Mainkan <b>33 mini-game</b> langsung di aplikasi & menangkan hingga <b style="color:#0ECB81">+100 $PAPUAN</b> per ronde!' +
-        '</p>' +
-        '<button type="button" onclick="if(window.openPapuaGameLobby)window.openPapuaGameLobby();else if(window.openPapua33GamesLobby)window.openPapua33GamesLobby();else alert(\'Lobi 33 Game siap!\');" style="width:100%;background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:9px;font-size:11.5px;font-weight:800;cursor:pointer">' +
-          '🕹️ Pilih & Mainkan 33 Mini-Game' +
-        '</button>' +
-      '</div>';
-
-    targetBox.parentNode.insertBefore(wrapper, targetBox);
-  }
-
-  /* Pantau terus DOM agar widget langsung disuntikkan begitu tampilan selesai dimuat */
-  const obs = new MutationObserver(buildAndShow);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener("load", buildAndShow);
-  setInterval(buildAndShow, 1000);
-})();
-    </script>
   
 </body>
 </html>
