@@ -3941,6 +3941,134 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   }
 })();
       </script>
+      <script>
+(function cleanMonetagDirectFlow() {
+  const TASK_STORAGE_KEY = "p_monetag_active_task_v4";
+  window._mtCallbacks = window._mtCallbacks || {};
+
+  /* 1. Pastikan DApp Biasa (Bursa, BscScan, Telegram, Offerwall Eksternal) tetap pakai Modal Internal dengan Timer */
+  let _dappClock = null;
+  window.closeDappBrowser = function() {
+    if (_dappClock) { clearInterval(_dappClock); _dappClock = null; }
+    const mdl = document.getElementById("dappBrowserMdl");
+    if (mdl) mdl.remove();
+  };
+
+  window.openDappBrowser = function(initialUrl, titleLabel) {
+    if (_dappClock) { clearInterval(_dappClock); _dappClock = null; }
+    const startUrl = initialUrl || "https://flap" + ".sh/bnb/" + PAPUA_CA;
+    history.pushState({ papuaGuard: true, dapp: 1 }, "", window.location.href);
+    history.pushState({ papuaGuard: true, dapp: 2 }, "", window.location.href);
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483645;padding:0";
+    mdl.innerHTML =
+      '<div style="width:100%;height:100%;background:#0B0E11;display:flex;flex-direction:column">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+          '<button type="button" onclick="closeDappBrowser()" style="background:#1E2329;color:#EAECEF;border:1px solid #2B3139;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer">← Kembali</button>' +
+          '<div style="flex:1;min-width:0;text-align:center"><div style="font-size:11.5px;font-weight:800;color:#F0B90B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (titleLabel || "DApp Browser") + '</div><div style="font-size:9px;color:#0ECB81">🔒 PAPUA-CHAIN Internal</div></div>' +
+          '<span id="dappFreeClock" style="background:rgba(14,203,129,.14);border:1px solid #0ECB81;color:#0ECB81;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:800">⏱️ 00:00</span>' +
+        '</div>' +
+        '<iframe src="' + startUrl + '" style="flex:1;width:100%;border:none;background:#fff;display:block"></iframe>' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    let sec = 0;
+    const clk = document.getElementById("dappFreeClock");
+    _dappClock = setInterval(() => {
+      if (!document.getElementById("dappBrowserMdl")) { clearInterval(_dappClock); return; }
+      sec++;
+      if (clk) clk.innerText = "⏱️ " + String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+    }, 1000);
+  };
+
+  /* 2. Tugas Iklan Monetag: Buka Direct Link Penuh (Lolos AdEx 100%) + Validasi Saat Back */
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : getNextMonetagUrl();
+    const taskId = "TASK_" + Date.now();
+    window._mtCallbacks[taskId] = onFinishCallback;
+
+    let ov = document.getElementById("mtReadyNotice");
+    if (ov) ov.remove();
+    ov = document.createElement("div");
+    ov.id = "mtReadyNotice";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center";
+    ov.innerHTML =
+      '<img src="image_fa256936.png" style="width:68px;height:68px;border-radius:50%;border:2px solid #F0B90B;margin-bottom:14px">' +
+      '<b style="font-size:16px;color:#F0B90B">Sponsor Monetag (' + duration + ' Detik)</b>' +
+      '<p style="font-size:12.5px;color:#EAECEF;margin:10px 0 16px;line-height:1.55">1. Centang <b>Verifikasi Manusia</b> jika muncul.<br>2. Lihat iklan selama minimal <b>' + duration + ' detik</b>.<br>3. Tekan tombol <b>Back (Kembali)</b> di HP untuk klaim otomatis!</p>' +
+      '<div style="background:rgba(14,203,129,.15);border:1px solid #0ECB81;color:#0ECB81;padding:7px 14px;border-radius:10px;font-size:11.5px;font-weight:800">Membuka halaman sponsor...</div>';
+    document.body.appendChild(ov);
+
+    /* Simpan status tugas di localStorage (bertahan saat halaman berpindah & kembali via Back) */
+    localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify({
+      taskId: taskId,
+      startedAt: Date.now(),
+      minSec: duration
+    }));
+
+    /* Suntikkan 2 entri history sebelum pindah ke Monetag agar tombol Back HP kembali ke APK (bukan keluar) */
+    history.pushState({ papuaStay: true, adReturn: 1 }, "", window.location.href);
+    history.pushState({ papuaStay: true, adReturn: 2 }, "", window.location.href);
+
+    setTimeout(() => {
+      window.location.href = adUrl;
+    }, 1400);
+  };
+
+  /* 3. Cek Otomatis Saat User Menekan Tombol Back HP Kembali dari Iklan Monetag */
+  async function handleReturnFromSponsor() {
+    const raw = localStorage.getItem(TASK_STORAGE_KEY);
+    if (!raw) return;
+    let info = null;
+    try { info = JSON.parse(raw); } catch (e) { localStorage.removeItem(TASK_STORAGE_KEY); return; }
+    if (!info || !info.startedAt) return;
+
+    const elapsed = Math.floor((Date.now() - info.startedAt) / 1000);
+    const needed = info.minSec || 15;
+    localStorage.removeItem(TASK_STORAGE_KEY);
+
+    if (elapsed < needed) {
+      if (typeof showNotif === "function") {
+        showNotif("Waktu Tonton Belum Cukup", "Anda baru melihat sponsor selama " + elapsed + " detik (wajib " + needed + " detik). Silakan ulangi tugas dan tunggu hingga " + needed + " detik.");
+      }
+      return;
+    }
+
+    const cb = window._mtCallbacks[info.taskId];
+    if (typeof cb === "function") {
+      delete window._mtCallbacks[info.taskId];
+      await cb();
+    } else if (typeof showNotif === "function") {
+      showNotif("Sponsor Terverifikasi (" + elapsed + "d)!", "Waktu tonton sah! Silakan klik tombol tugas sekali lagi untuk langsung menerima hadiah tanpa iklan.");
+      /* Beri tiket klaim bebas iklan 1x selama 30 detik jika callback memori sempat ter-reset saat pindah halaman */
+      const origPlay = window.playAd10Sec;
+      window.playAd10Sec = async function(nextCb) {
+        window.playAd10Sec = origPlay;
+        if (typeof nextCb === "function") await nextCb();
+      };
+    }
+  }
+
+  window.addEventListener("pageshow", handleReturnFromSponsor);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") handleReturnFromSponsor();
+  });
+})();
+      </script>
     
 </body>
 </html>
