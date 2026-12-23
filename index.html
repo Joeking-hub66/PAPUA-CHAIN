@@ -3505,6 +3505,155 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
       </script>
+      <script>
+(function setupSafeBackGuardAndMonetagDirect() {
+  const PENDING_TASK_KEY = "p_mt_direct_pending_v2";
+  window._mtTaskRegistry = window._mtTaskRegistry || {};
+
+  /* 1. PROTEKSI TOMBOL BACK HP (MENCEGAH KELUAR APK DARI DAPP MAUPUN BERANDA) */
+  function seedHistoryBuffer() {
+    try {
+      for (let i = 0; i < 4; i++) {
+        history.pushState({ papuaGuard: true, idx: i }, "", window.location.href);
+      }
+    } catch (e) {}
+  }
+  seedHistoryBuffer();
+
+  let lastBackPress = 0;
+  window.addEventListener("popstate", function() {
+    /* Selalu isi ulang buffer history agar WebView Android tidak pernah menganggap riwayat kosong */
+    history.pushState({ papuaGuard: true }, "", window.location.href);
+
+    /* Prioritas 1: Tutup DApp Browser Internal jika sedang terbuka */
+    const dappMdl = document.getElementById("dappBrowserMdl");
+    if (dappMdl) {
+      dappMdl.remove();
+      return;
+    }
+
+    /* Prioritas 2: Tutup Lobi / Arena Game 3D jika sedang terbuka */
+    const gameMdl = document.getElementById("papuaGameArenaModal");
+    if (gameMdl && gameMdl.style.display === "flex") {
+      if (typeof _gStop === "function") _gStop();
+      gameMdl.style.display = "none";
+      return;
+    }
+
+    /* Prioritas 3: Tutup Modal / Popup lain yang sedang tampil */
+    let closedModal = false;
+    document.querySelectorAll(".mdl").forEach(m => {
+      if (m.style.display === "flex") { m.style.display = "none"; closedModal = true; }
+    });
+    if (closedModal) return;
+
+    /* Prioritas 4: Kembali ke Beranda jika sedang berada di Sub-Halaman */
+    if (document.querySelector(".pnl.subpage.show")) {
+      if (typeof goHome === "function") goHome();
+      return;
+    }
+
+    /* Prioritas 5: Di Beranda Utama, cegah keluar APK kecuali ditekan 2x dalam 2 detik */
+    const now = Date.now();
+    if (now - lastBackPress > 2200) {
+      lastBackPress = now;
+      let toast = document.getElementById("papuaExitToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "papuaExitToast";
+        toast.style.cssText = "position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:rgba(22,26,30,.96);color:#F0B90B;border:1px solid #F0B90B;padding:8px 16px;border-radius:20px;font-size:11.5px;font-weight:700;z-index:2147483647;box-shadow:0 4px 14px rgba(0,0,0,.7)";
+        toast.innerText = "Tekan Back sekali lagi untuk keluar aplikasi";
+        document.body.appendChild(toast);
+      }
+      toast.style.display = "block";
+      setTimeout(() => { if (toast) toast.style.display = "none"; }, 2000);
+    }
+  }, true);
+
+  /* Pastikan setiap kali DApp dibuka, ditambahkan 2 entri history ekstra agar tombol Back HP aman */
+  const origOpenDapp = window.openDappBrowser;
+  if (typeof origOpenDapp === "function") {
+    window.openDappBrowser = function(initialUrl, titleLabel) {
+      history.pushState({ papuaGuard: true, dapp: 1 }, "", window.location.href);
+      history.pushState({ papuaGuard: true, dapp: 2 }, "", window.location.href);
+      return origOpenDapp(initialUrl, titleLabel);
+    };
+  }
+
+  /* 2. PEMUTAR DIRECT LINK MONETAG PENUH DI WEBVIEW (BEBAS BLOKIR ADEX & AMAN SAAT BACK) */
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : getNextMonetagUrl();
+    const taskId = "MT_" + Date.now();
+    window._mtTaskRegistry[taskId] = onFinishCallback;
+
+    let overlay = document.getElementById("mtDirectLaunchOverlay");
+    if (overlay) overlay.remove();
+    overlay = document.createElement("div");
+    overlay.id = "mtDirectLaunchOverlay";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center";
+    overlay.innerHTML =
+      '<img src="image_fa256936.png" style="width:64px;height:64px;border-radius:50%;border:2px solid #F0B90B;margin-bottom:14px">' +
+      '<b style="font-size:15px;color:#F0B90B">Membuka Sponsor Monetag...</b>' +
+      '<p style="font-size:12px;color:#EAECEF;margin:8px 0 14px;line-height:1.5">Lihat & klik halaman sponsor selama <b>' + duration + ' detik</b>, lalu tekan tombol <b>Back (Kembali)</b> di HP Anda untuk mencairkan hadiah otomatis!</p>' +
+      '<div style="font-size:11px;color:#0ECB81;font-weight:700">Mengalihkan dalam 1 detik...</div>';
+    document.body.appendChild(overlay);
+
+    /* Tambahkan entri history sebelum pindah URL agar saat user tekan Back HP, kembali tepat ke PAPUA-CHAIN */
+    history.pushState({ papuaGuard: true, beforeAd: true }, "", window.location.href);
+
+    sessionStorage.setItem(PENDING_TASK_KEY, JSON.stringify({
+      taskId: taskId,
+      startedAt: Date.now(),
+      minSec: duration
+    }));
+
+    setTimeout(() => {
+      window.location.href = adUrl;
+    }, 900);
+  };
+
+  async function checkReturnFromMonetagDirectLink() {
+    const raw = sessionStorage.getItem(PENDING_TASK_KEY);
+    if (!raw) return;
+    let info = null;
+    try { info = JSON.parse(raw); } catch (e) { sessionStorage.removeItem(PENDING_TASK_KEY); return; }
+    if (!info || !info.startedAt) return;
+
+    const elapsedSec = Math.floor((Date.now() - info.startedAt) / 1000);
+    const needed = info.minSec || 15;
+    sessionStorage.removeItem(PENDING_TASK_KEY);
+
+    if (elapsedSec < needed) {
+      if (typeof showNotif === "function") {
+        showNotif("Waktu Tonton Belum Cukup", "Anda menekan Back terlalu cepat (" + elapsedSec + "d / " + needed + "d). Tunggu minimal " + needed + " detik di halaman sponsor agar hadiah cair.");
+      }
+      return;
+    }
+
+    const cb = window._mtTaskRegistry[info.taskId];
+    if (typeof cb === "function") {
+      delete window._mtTaskRegistry[info.taskId];
+      await cb();
+    } else if (typeof showNotif === "function") {
+      showNotif("Sponsor Terverifikasi!", "Silakan tekan ulang tombol tugas untuk langsung mengklaim hadiah.");
+    }
+  }
+
+  window.addEventListener("pageshow", checkReturnFromMonetagDirectLink);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkReturnFromMonetagDirectLink();
+  });
+})();
+      </script>
     
 </body>
 </html>
