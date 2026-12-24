@@ -5796,7 +5796,160 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
     initMonitorBox();
   }
 })();
-                                                                                  </script>
+  </script>
+    <script>
+(function makeActiveMinersBadgeAdminOnly() {
+  function isCurrentUserAdmin() {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return true;
+    return (localStorage.getItem("p_em") || "").trim().toLowerCase() === "woworkombor@gmail.com";
+  }
+
+  function attachBadgeTrigger() {
+    // Kunci mutlak: jangan aktifkan jika bukan Admin
+    if (!isCurrentUserAdmin()) return;
+
+    const allEls = document.querySelectorAll("div, span, b, p");
+    let badgeBox = null;
+
+    for (const el of allEls) {
+      if (el.children.length <= 3 && el.textContent && el.textContent.includes("Active Miners")) {
+        badgeBox = el.closest("div") || el;
+        break;
+      }
+    }
+
+    if (!badgeBox || badgeBox.getAttribute("data-active-list-bound") === "1") return;
+    badgeBox.setAttribute("data-active-list-bound", "1");
+    badgeBox.style.cursor = "pointer";
+    badgeBox.title = "Admin: Klik untuk melihat daftar Active Miners";
+
+    if (!badgeBox.innerHTML.includes("▾")) {
+      const hint = document.createElement("span");
+      hint.style.cssText = "font-size:9.5px;color:#0ECB81;margin-left:4px;font-weight:800";
+      hint.innerText = "▾ Lihat";
+      badgeBox.appendChild(hint);
+    }
+
+    badgeBox.addEventListener("click", function(e) {
+      e.stopPropagation();
+      if (!isCurrentUserAdmin()) return;
+      openActiveMinersListModal();
+    });
+  }
+
+  window.openActiveMinersListModal = async function() {
+    // Validasi ulang di dalam fungsi agar tidak bisa dipanggil user biasa lewat console
+    if (!isCurrentUserAdmin()) return;
+
+    const old = document.getElementById("activeMinersPopupMdl");
+    if (old) old.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "activeMinersPopupMdl";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483645;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.8)";
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:410px;max-height:84vh;background:#161A1E;border:1.5px solid #F0B90B;border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.9)">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#0B0E11;border-bottom:1px solid #2B3139">' +
+          '<div>' +
+            '<div style="font-size:13px;font-weight:900;color:#F0B90B">🔒 Active Miners & Aset (Admin Only)</div>' +
+            '<div id="activeMinersSubInfo" style="font-size:10px;color:#0ECB81">Memuat daftar penambang aktif...</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center">' +
+            '<button type="button" id="btnCopyPopupMiners" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer">📋 Salin</button>' +
+            '<button type="button" onclick="document.getElementById(\'activeMinersPopupMdl\').remove()" style="background:#2B3139;color:#EAECEF;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="activeMinersListBody" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px">' +
+          '<div style="padding:20px;text-align:center;font-size:11.5px;color:#848E9C">⏳ Mengambil data dari jaringan PAPUA-CHAIN...</div>' +
+        '</div>' +
+      '</div>';
+
+    mdl.addEventListener("click", function(ev) {
+      if (ev.target === mdl) mdl.remove();
+    });
+    document.body.appendChild(mdl);
+
+    const bodyEl = document.getElementById("activeMinersListBody");
+    const subEl = document.getElementById("activeMinersSubInfo");
+
+    try {
+      const rows = await sbFetch("miners?select=*&limit=1000");
+      if (!Array.isArray(rows)) throw new Error("Gagal memuat data miners");
+
+      const list = rows.filter(u => {
+        const em = (u.email || "").toLowerCase();
+        if (em === "woworkombor@gmail.com" || em === "miner@papuachain.io") return false;
+        const p = parseFloat(u.balance || u.papuan_balance || 0);
+        const tok = parseFloat(u.papua_token || u.unlocked_papua || 0) + parseFloat(u.locked_papua || 0);
+        const ber = parseFloat(u.berry_balance || u.berry || 0);
+        const usd = parseFloat(u.usdt_balance || u.usdt || 0);
+        return (p > 0 || tok > 0 || ber > 0 || usd > 0 || u.is_mining);
+      }).map(u => {
+        const papuan = parseFloat(u.balance || u.papuan_balance || 0);
+        const papua = parseFloat(u.papua_token || u.unlocked_papua || 0) + parseFloat(u.locked_papua || 0);
+        const berry = parseFloat(u.berry_balance || u.berry || 0);
+        const usdt = parseFloat(u.usdt_balance || u.usdt || 0);
+        const name = (u.full_name || u.username || u.name || (u.email ? u.email.split("@")[0] : "Miner")).trim();
+        const rawW = (u.wallet_address || u.bsc_address || u.web3_address || u.address || "").trim();
+        const wallet = rawW.startsWith("0x") ? rawW : "Belum Set Wallet";
+        return { name, email: u.email || "-", wallet, papuan, papua, berry, usdt };
+      });
+
+      list.sort((a, b) => b.papuan - a.papuan);
+      if (subEl) subEl.innerText = list.length + " Penambang Aktif Terdaftar";
+
+      if (!list.length) {
+        bodyEl.innerHTML = '<div style="padding:20px;text-align:center;font-size:11.5px;color:#848E9C">Belum ada penambang aktif.</div>';
+        return;
+      }
+
+      bodyEl.innerHTML = list.map((u, i) => {
+        const shortW = u.wallet.startsWith("0x") ? (u.wallet.slice(0, 8) + "..." + u.wallet.slice(-6)) : "Belum Set Wallet";
+        return (
+          '<div style="background:#0B0E11;border:1px solid #2B3139;border-radius:10px;padding:9px;display:flex;flex-direction:column;gap:5px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span style="font-size:12px;font-weight:800;color:#EAECEF">#' + (i + 1) + ' ' + u.name + '</span>' +
+              '<span style="font-size:9.5px;color:#848E9C">' + u.email + '</span>' +
+            '</div>' +
+            '<div style="font-size:10px;font-family:monospace;color:' + (u.wallet.startsWith("0x") ? '#0ECB81' : '#848E9C') + '">💳 ' + shortW + '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;font-size:10.5px">' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#F0B90B">⛏️ <b>' + u.papuan.toLocaleString("en-US", {maximumFractionDigits:2}) + '</b> $PAPUAN</div>' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#0ECB81">🪙 <b>' + u.papua.toLocaleString("en-US", {maximumFractionDigits:4}) + '</b> $PAPUA</div>' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#38BDF8">🏴‍☠️ <b>' + u.berry.toLocaleString("en-US", {maximumFractionDigits:2}) + '</b> $BERRY</div>' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#A78BFA">💵 <b>$' + u.usdt.toLocaleString("en-US", {maximumFractionDigits:2}) + '</b> USDT</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+
+      const copyBtn = document.getElementById("btnCopyPopupMiners");
+      if (copyBtn) {
+        copyBtn.onclick = function() {
+          const txt = "📊 DAFTAR ACTIVE MINERS PAPUA-CHAIN (" + list.length + " User)\n\n" +
+            list.map((u, i) =>
+              (i + 1) + ". " + u.name + " (" + u.email + ") | Wallet: " + u.wallet +
+              "\n   PAPUAN: " + u.papuan.toFixed(2) + " | PAPUA: " + u.papua.toFixed(4) +
+              " | BERRY: " + u.berry.toFixed(2) + " | USDT: $" + u.usdt.toFixed(2)
+            ).join("\n\n");
+          navigator.clipboard.writeText(txt).then(() => {
+            if (typeof showNotif === "function") showNotif("Tersalin!", "Daftar Active Miners berhasil disalin.");
+          });
+        };
+      }
+    } catch (err) {
+      bodyEl.innerHTML = '<div style="padding:16px;color:#F6465D;font-size:11px">Gagal memuat daftar: ' + err.message + '</div>';
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", attachBadgeTrigger);
+  } else {
+    attachBadgeTrigger();
+  }
+  setInterval(attachBadgeTrigger, 1500);
+})();
+    </script>
     
 </body>
 </html>
