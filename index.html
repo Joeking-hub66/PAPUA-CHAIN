@@ -723,7 +723,7 @@ const MONETAG_URLS = [
   "https://uplcm" + ".com/4/12545114",
   "https://uplcm" + ".com/4/12526575"
 ];
-const GITHUB_AD_HOST = "https://joeking-hub66" + ".github.io/PAPUA-CHAIN/";
+const GITHUB_AD_HOST = "https://papuachain" + ".my.id/";
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
 const BASE_URL = GITHUB_AD_HOST + "?ref=";
@@ -4674,10 +4674,9 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   setInterval(injectDeadlineBadges, 30000);
 })();
       </script>
-    <!-- AUTO-INJECT BANNER MIGRASI DOMAIN & APK ULTRA LITE (HILANG OTOMATIS SETELAH DOWNLOAD / TUTUP) -->
+    <!-- AUTO-INJECT BANNER MIGRASI DOMAIN & APK ULTRA LITE (FIXED SELECTOR & DIRECT DOWNLOAD) -->
 <script>
 (function() {
-  // Jika user sudah klik download atau klik tutup (X), jangan tampilkan lagi
   if (localStorage.getItem("papua_v2_banner_dismissed") === "true") return;
 
   const U1 = "https://github.com";
@@ -4693,45 +4692,46 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
     const box = document.createElement("div");
     box.className = "papua-migration-banner";
     box.style.cssText = compact
-      ? "position: relative; margin: 12px 0; background: linear-gradient(135deg, #111827, #1e293b); border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 14px; color: #f8fafc; box-shadow: 0 6px 16px rgba(0,0,0,0.4); font-family: sans-serif; text-align: left;"
-      : "position: relative; margin: 16px auto; max-width: 420px; background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(30, 41, 59, 0.96)); border: 1px solid #f59e0b; border-radius: 14px; padding: 14px 16px; color: #f8fafc; box-shadow: 0 8px 20px rgba(0,0,0,0.45); font-family: sans-serif; text-align: left;";
+      ? "position: relative; margin: 12px 0; background: linear-gradient(135deg, #111827, #1e293b); border: 1.5px solid #F0B90B; border-radius: 12px; padding: 12px 14px; color: #EAECEF; box-shadow: 0 6px 16px rgba(0,0,0,0.45); text-align: left;"
+      : "position: relative; margin: 14px 0 0; background: linear-gradient(135deg, #111827, #1e293b); border: 1.5px solid #F0B90B; border-radius: 12px; padding: 12px; color: #EAECEF; text-align: left;";
 
     box.innerHTML = `
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:6px;">
-        <span style="background:#f59e0b; color:#0f172a; font-weight:800; font-size:10px; padding:2px 7px; border-radius:6px;">📢 INFO MIGRASI DOMAIN</span>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">v2.0 (3.07 MB)</span>
-          <button type="button" class="close-migration-btn" style="background:rgba(255,255,255,0.1); border:none; color:#cbd5e1; width:22px; height:22px; border-radius:50%; font-size:12px; font-weight:bold; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
+        <span style="background:#F0B90B; color:#0B0E11; font-weight:800; font-size:9.5px; padding:2px 7px; border-radius:6px;">📢 INFO MIGRASI DOMAIN</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:10px; color:#0ECB81; font-weight:700;">v2.0 (3.07 MB)</span>
+          <button type="button" class="close-migration-btn" style="background:rgba(255,255,255,0.12); border:none; color:#EAECEF; width:22px; height:22px; border-radius:50%; font-size:12px; font-weight:bold; cursor:pointer;">✕</button>
         </div>
       </div>
-      <div style="font-size:13.5px; font-weight:700; color:#fbbf24; margin-bottom:5px;">
+      <div style="font-size:13px; font-weight:800; color:#F0B90B; margin-bottom:4px;">
         Domain Resmi Baru: papuachain.my.id
       </div>
-      <p style="margin:0 0 8px 0; font-size:12px; line-height:1.45; color:#cbd5e1;">
-        Saldo &amp; data akun Anda <strong>100% AMAN</strong>. Segera perbarui ke <strong>APK Ultra Version (3 MB)</strong>:
+      <p style="margin:0 0 8px 0; font-size:11px; line-height:1.45; color:#CBD5E1;">
+        Saldo &amp; data akun Anda <strong>100% AMAN</strong>. Segera perbarui ke <strong>APK Ultra Version (3.07 MB)</strong>:
       </p>
-      <div style="background:rgba(15,23,42,0.75); border-left:3px solid #10b981; padding:7px 10px; border-radius:6px; margin-bottom:10px; font-size:11.5px; color:#e2e8f0; line-height:1.4;">
+      <div style="background:rgba(11,14,17,0.8); border-left:3px solid #0ECB81; padding:6px 9px; border-radius:6px; margin-bottom:10px; font-size:10.5px; color:#EAECEF; line-height:1.45;">
         1. <strong>Hapus (Uninstall)</strong> APK PAPUA-CHAIN versi lama.<br>
         2. Download &amp; instal <strong>APK v2.0 (3.07 MB)</strong> di bawah.<br>
         3. Login kembali dengan email &amp; password terdaftar.
       </div>
-      <div style="display:flex; gap:8px;">
-        <a href="${APK_DOWNLOAD_URL}" target="_blank" class="download-apk-btn" style="flex:1; text-align:center; background:linear-gradient(90deg,#f59e0b,#d97706); color:#0f172a; font-weight:800; font-size:12px; padding:9px 10px; border-radius:8px; text-decoration:none;">
-          ⬇️ Download APK v2.0 (3 MB)
-        </a>
-        <a href="https://papuachain.my.id" target="_blank" style="text-align:center; background:rgba(56,189,248,0.15); border:1px solid #38bdf8; color:#38bdf8; font-weight:700; font-size:12px; padding:9px 10px; border-radius:8px; text-decoration:none;">
-          🌐 Web
-        </a>
-      </div>
+      <button type="button" class="download-apk-btn" style="width:100%; background:linear-gradient(90deg,#F0B90B,#D97706); color:#0B0E11; border:none; font-weight:800; font-size:12px; padding:10px; border-radius:8px; cursor:pointer;">
+        ⬇️ Download APK v2.0 (3.07 MB)
+      </button>
     `;
 
-    // Hilangkan banner saat tombol Download diklik
-    box.querySelector(".download-apk-btn").addEventListener("click", function() {
-      setTimeout(dismissAllBanners, 500);
+    // Gunakan button + window.location.assign agar tidak dicegat oleh interceptor tag <a> iframe
+    box.querySelector(".download-apk-btn").addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dismissAllBanners();
+      window.location.assign(APK_DOWNLOAD_URL);
     });
 
-    // Hilangkan banner saat tombol silang (X) diklik
-    box.querySelector(".close-migration-btn").addEventListener("click", dismissAllBanners);
+    box.querySelector(".close-migration-btn").addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dismissAllBanners();
+    });
 
     return box;
   }
@@ -4739,31 +4739,27 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   function injectBanners() {
     if (localStorage.getItem("papua_v2_banner_dismissed") === "true") return;
 
-    const authContainers = document.querySelectorAll("#auth-screen, #login-section, .auth-box, form");
-    authContainers.forEach(el => {
-      if (!el.dataset.migrationInjected && el.offsetParent !== null) {
-        el.dataset.migrationInjected = "true";
-        el.appendChild(createMigrationBanner(false));
-      }
-    });
+    // 1. Sisipkan di Halaman Masuk (.acard di dalam #authScr)
+    const authCard = document.querySelector("#authScr .acard");
+    if (authCard && !authCard.dataset.migrationInjected) {
+      authCard.dataset.migrationInjected = "true";
+      authCard.style.maxHeight = "92vh";
+      authCard.style.overflowY = "auto";
+      authCard.appendChild(createMigrationBanner(false));
+    }
 
-    const homeTargets = document.querySelectorAll("#home-view, #dashboard, #main-app, main");
-    homeTargets.forEach(el => {
-      if (!el.dataset.homeMigrationInjected) {
-        const checkinBtn = Array.from(el.querySelectorAll("button, div")).find(
-          node => node.textContent && node.textContent.includes("Daily Check-in")
-        );
-        if (checkinBtn && checkinBtn.parentElement) {
-          el.dataset.homeMigrationInjected = "true";
-          checkinBtn.parentElement.insertBefore(createMigrationBanner(true), checkinBtn.nextSibling);
-        }
-      }
-    });
+    // 2. Sisipkan di Beranda Utama setelah Login (#p-airdrop tepat di bawah tombol Daily Check-in)
+    const homePanel = document.getElementById("p-airdrop");
+    const checkinBtn = document.getElementById("cBtn");
+    if (homePanel && checkinBtn && !homePanel.dataset.homeMigrationInjected) {
+      homePanel.dataset.homeMigrationInjected = "true";
+      checkinBtn.parentElement.insertBefore(createMigrationBanner(true), checkinBtn.nextSibling);
+    }
   }
 
   window.addEventListener("DOMContentLoaded", injectBanners);
-  setTimeout(injectBanners, 800);
-  setTimeout(injectBanners, 2000);
+  setTimeout(injectBanners, 400);
+  setTimeout(injectBanners, 1500);
 })();
 </script>
     
