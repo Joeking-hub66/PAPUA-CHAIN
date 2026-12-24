@@ -5739,23 +5739,26 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   else initMonitorBox();
 })();
 </script>
-    <script>
-(function forceShowPapuaCoinRing() {
-  function drawRing() {
-    // Pastikan kita sedang di tab HOME (bukan Wallet/Top 10/Team/Swap)
-    const homePanel = document.getElementById("homePnl") || document.querySelector(".pnl.show");
-    let wrap = document.getElementById("papuaCoinRingOverlay");
+<script>
+(function mountUnclippedPapuaRing() {
+  function syncRing() {
+    let wrap = document.getElementById("papuaUnclippedRing");
 
-    // Cari angka saldo utama (contoh: 1560.4517) yang sedang tampil di layar
-    const allNodes = document.querySelectorAll("div, span, b, h1, h2");
+    // 1. Cek apakah tab HOME sedang aktif & tidak ada popup/modal yang menutupi layar
+    const hasOpenModal = Array.from(document.querySelectorAll(".mdl, #activeMinersPopupMdl, #dappBrowserMdl")).some(
+      m => m.style.display === "flex" || (m.offsetParent !== null && !m.closest("#homePnl"))
+    );
+    const subpageOpen = !!document.querySelector(".pnl.subpage.show");
+
+    // 2. Cari posisi angka saldo utama (contoh: 1561.9351) di layar
     let balEl = null;
-    for (let i = 0; i < allNodes.length; i++) {
-      const el = allNodes[i];
-      if (el.children.length === 0) {
-        const t = (el.textContent || "").trim();
-        if (/^\d[\d,]*\.\d{4}$/.test(t)) {
+    if (!hasOpenModal && !subpageOpen) {
+      const nodes = document.querySelectorAll("div, span, b, h1, h2");
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        if (el.children.length === 0 && /^\d[\d,]*\.\d{4}$/.test((el.textContent || "").trim())) {
           const r = el.getBoundingClientRect();
-          if (r.width > 50 && r.height > 15 && r.top > 80 && r.top < 350) {
+          if (r.width > 50 && r.top > 70 && r.top < 360) {
             balEl = el;
             break;
           }
@@ -5763,30 +5766,24 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
       }
     }
 
-    // Jika angka saldo tidak tampil (misal sedang buka sub-menu), sembunyikan ring sementara
     if (!balEl) {
       if (wrap) wrap.style.display = "none";
       return;
     }
 
-    const parentBox = balEl.parentElement;
-    if (!parentBox) return;
-    if (getComputedStyle(parentBox).position === "static") {
-      parentBox.style.position = "relative";
-    }
-
+    // 3. Buat cincin 72 tick + Pulau Papua langsung di document.body (bebas overflow:hidden)
     if (!wrap) {
       let ticks = "";
       for (let i = 0; i < 72; i++) {
-        ticks += `<line id="pTickOk_${i}" x1="150" y1="6" x2="150" y2="16" stroke="rgba(255,255,255,0.35)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${i * 5} 150 150)"/>`;
+        ticks += `<line id="pTickBody_${i}" x1="155" y1="6" x2="155" y2="16" stroke="rgba(255,255,255,0.38)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${i * 5} 155 155)"/>`;
       }
 
       wrap = document.createElement("div");
-      wrap.id = "papuaCoinRingOverlay";
-      wrap.style.cssText = "position:absolute;top:50%;left:50%;width:300px;height:300px;transform:translate(-50%,-46%);pointer-events:none;z-index:99;display:block;visibility:visible;opacity:1";
+      wrap.id = "papuaUnclippedRing";
+      wrap.style.cssText = "position:fixed;width:310px;height:310px;transform:translate(-50%,-50%);pointer-events:none;z-index:20";
       wrap.innerHTML =
-        `<svg viewBox="0 0 300 300" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${ticks}</svg>` +
-        `<div id="papuaOrbitTrackOk" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .35s linear">` +
+        `<svg viewBox="0 0 310 310" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${ticks}</svg>` +
+        `<div id="papuaOrbitBodyTrack" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .35s linear">` +
           `<div style="position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:64px;height:64px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(240,185,11,.95))">` +
             `<img src="./papua-map.png" alt="Papua" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" style="width:64px;height:64px;object-fit:contain">` +
             `<svg viewBox="0 0 220 190" style="display:none;width:64px;height:54px;overflow:visible">` +
@@ -5794,18 +5791,20 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
             `</svg>` +
           `</div>` +
         `</div>`;
-      parentBox.appendChild(wrap);
+      document.body.appendChild(wrap);
     }
 
+    // 4. Kunci koordinat tepat di pusat koin emas (mengikuti scroll layar)
+    const r = balEl.getBoundingClientRect();
+    wrap.style.left = (r.left + r.width / 2) + "px";
+    wrap.style.top = (r.top + r.height / 2 + 12) + "px";
     wrap.style.display = "block";
-    wrap.style.visibility = "visible";
 
-    // Cari timer HH:MM:SS di sekitar angka saldo untuk memutar Pulau Papua
-    const scope = homePanel || document;
-    const timerNode = Array.from(scope.querySelectorAll("div, span")).find(el =>
+    // 5. Putar real-time mengikuti timer HH:MM:SS
+    const timerNode = Array.from(document.querySelectorAll("div, span")).find(el =>
       el.children.length === 0 && /\b\d{1,2}:\d{2}:\d{2}\b/.test(el.textContent || "")
     );
-    const track = document.getElementById("papuaOrbitTrackOk");
+    const track = document.getElementById("papuaOrbitBodyTrack");
     if (track && timerNode) {
       const m = (timerNode.textContent || "").match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
       if (m) {
@@ -5818,18 +5817,20 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
 
         const lit = Math.floor(prog * 72);
         for (let i = 0; i < 72; i++) {
-          const ln = document.getElementById("pTickOk_" + i);
+          const ln = document.getElementById("pTickBody_" + i);
           if (!ln) continue;
-          ln.setAttribute("stroke", i <= lit ? (i === lit ? "#0ECB81" : "#F0B90B") : "rgba(255,255,255,0.35)");
+          ln.setAttribute("stroke", i <= lit ? (i === lit ? "#0ECB81" : "#F0B90B") : "rgba(255,255,255,0.38)");
           ln.setAttribute("y2", i === lit ? "19" : "16");
         }
       }
     }
   }
 
-  setInterval(drawRing, 1000);
-  setTimeout(drawRing, 300);
+  window.addEventListener("scroll", syncRing, { passive: true });
+  setInterval(syncRing, 500);
+  setTimeout(syncRing, 300);
 })();
-        </script>
+                          </script>
+    
   </body>
 </html>
