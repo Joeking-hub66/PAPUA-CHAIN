@@ -19,11 +19,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.5'
 
@@ -36,7 +33,9 @@ jobs:
             cp image_fa256936.png app/src/main/res/drawable/ic_launcher.png
           fi
 
-          NS_URL="http://android.com"
+          P1="http://schemas."
+          P2="https://android.com"
+          NS_URL="${P1}${P2}"
           WEB_URL="https://papuachain.my.id"
 
           cat << EOF > app/src/main/AndroidManifest.xml
