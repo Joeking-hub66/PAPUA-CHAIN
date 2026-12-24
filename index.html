@@ -5739,53 +5739,6 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   else initMonitorBox();
 })();
 </script>
-  <script>
-(function directMountPapuaRing() {
-  if (document.getElementById("papuaDirectRing")) return;
-
-  let ticks = "";
-  for (let i = 0; i < 72; i++) {
-    ticks += `<line id="pT_${i}" x1="155" y1="6" x2="155" y2="17" stroke="rgba(255,255,255,0.45)" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i * 5} 155 155)"/>`;
-  }
-
-  const ring = document.createElement("div");
-  ring.id = "papuaDirectRing";
-  ring.style.cssText = "position:fixed;top:248px;left:50%;width:310px;height:310px;transform:translate(-50%,-50%);pointer-events:none;z-index:999";
-  ring.innerHTML =
-    `<svg viewBox="0 0 310 310" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${ticks}</svg>` +
-    `<div id="papuaDirectOrbit" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .3s linear">` +
-      `<div style="position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:64px;height:64px;filter:drop-shadow(0 3px 6px #000) drop-shadow(0 0 12px #F0B90B)">` +
-        `<img src="./papua-map.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" style="width:64px;height:64px;object-fit:contain">` +
-        `<svg viewBox="0 0 220 190" style="display:none;width:64px;height:54px;overflow:visible"><path d="M24,36 L38,33 L44,39 L30,43 Z M16,49 L32,46 L36,52 L20,54 Z M98,38 L112,35 L116,41 L101,44 Z M92,50 L118,48 L120,53 L94,55 Z M46,44 L64,41 L78,47 L82,56 L74,63 L76,68 L62,67 L54,60 L45,56 Z M58,72 L76,72 L86,80 L84,89 L72,92 L62,84 Z M82,78 L94,74 L106,66 L124,54 L142,52 L162,62 L182,66 L182,168 L174,162 L166,154 L152,158 L142,155 L146,145 L156,142 L154,132 L144,122 L136,108 L122,98 L104,92 L88,88 Z" fill="#F0B90B" stroke="#FFF8DC" stroke-width="2"/></svg>` +
-      `</div>` +
-    `</div>`;
-  document.body.appendChild(ring);
-
-  setInterval(() => {
-    const onSub = !!document.querySelector(".pnl.subpage.show");
-    const onMdl = Array.from(document.querySelectorAll(".mdl, #activeMinersPopupMdl, #dappBrowserMdl")).some(m => m.style.display === "flex");
-    ring.style.display = (onSub || onMdl) ? "none" : "block";
-    if (onSub || onMdl) return;
-
-    ring.style.top = (248 - window.scrollY) + "px";
-
-    const m = (document.body.innerText || "").match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
-    if (!m) return;
-
-    const TOTAL = 43200;
-    const rem = (parseInt(m[1], 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10);
-    const prog = Math.max(0, Math.min(1, (TOTAL - rem) / TOTAL));
-    const deg = (prog * 360) + ((60 - (rem % 60)) * 0.2);
-
-    document.getElementById("papuaOrbitBodyTrack") ? null : document.getElementById("papuaDirectOrbit").style.transform = `rotate(${deg.toFixed(2)}deg)`;
-    const lit = Math.floor(prog * 72);
-    for (let i = 0; i < 72; i++) {
-      const ln = document.getElementById("pT_" + i);
-      if (ln) ln.setAttribute("stroke", i <= lit ? (i === lit ? "#0ECB81" : "#F0B90B") : "rgba(255,255,255,0.45)");
-    }
-  }, 500);
-})();
-      </script>
     <script>
 (function upgradeFlappyToCenderawasih3D() {
   const origArc = CanvasRenderingContext2D.prototype.arc;
