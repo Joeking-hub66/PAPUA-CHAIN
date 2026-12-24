@@ -5748,246 +5748,72 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
 })();
 </script>
 <script>
-(function injectCircularPapuaMiningRing() {
-  function buildRing() {
-    const balEl = document.getElementById("balVal") || Array.from(document.querySelectorAll("div,span,b,h1,h2")).find(e => e.textContent && e.textContent.includes("1546.") || (e.id && e.id.toLowerCase().includes("bal")));
-    const statusEl = Array.from(document.querySelectorAll("div,span")).find(e => e.children.length === 0 && /Mining:\s*\+/.test(e.textContent || ""));
-    if (!statusEl || document.getElementById("papuaCircularMiningWrap")) return;
-
-    const heroParent = statusEl.parentElement;
-    if (!heroParent) return;
-
-    // Buat 60 garis tick melingkar (seperti di My Age)
-    let ticksSvg = "";
-    for (let i = 0; i < 60; i++) {
-      const deg = i * 6;
-      ticksSvg += `<line id="pTick_${i}" x1="130" y1="10" x2="130" y2="20" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${deg} 130 130)"/>`;
-    }
-
-    const wrap = document.createElement("div");
-    wrap.id = "papuaCircularMiningWrap";
-    wrap.style.cssText = "position:relative;width:260px;height:260px;margin:6px auto 10px;display:flex;align-items:center;justify-content:center;user-select:none";
-    wrap.innerHTML =
-      `<svg viewBox="0 0 260 260" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none">${ticksSvg}</svg>` +
-      `<div id="papuaOrbiterTrack" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .4s linear;pointer-events:none">` +
-        `<div style="position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#161A1E 55%,#0B0E11 100%);border:2px solid #F0B90B;box-shadow:0 0 12px rgba(240,185,11,.85),0 0 20px rgba(14,203,129,.5);display:flex;align-items:center;justify-content:center;overflow:hidden">` +
-          `<svg viewBox="0 0 64 40" style="width:22px;height:15px"><path d="M4,15 L12,11 L21,14 L31,12 L42,17 L55,22 L61,28 L52,31 L42,26 L32,27 L22,22 L11,22 Z" fill="#F0B90B" stroke="#FFF3B0" stroke-width="1.5"/></svg>` +
-        `</div>` +
-      `</div>` +
-      `<div id="papuaRingInnerContent" style="position:relative;z-index:2;text-align:center;padding:0 18px;display:flex;flex-direction:column;align-items:center;justify-content:center"></div>`;
-
-    // Pindahkan elemen Total Balance, Angka Saldo, dan Status Mining masuk ke tengah lingkaran
-    const inner = wrap.querySelector("#papuaRingInnerContent");
-    const siblings = Array.from(heroParent.children);
-    const idxStatus = siblings.indexOf(statusEl);
-    const toMove = siblings.slice(Math.max(0, idxStatus - 2), idxStatus + 1);
-
-    heroParent.insertBefore(wrap, toMove[0]);
-    toMove.forEach(el => inner.appendChild(el));
-
-    // Sinkronisasi Real-Time dengan Timer Penambangan (12 Jam = 43200 detik)
-    const TOTAL_SEC = 12 * 3600;
-    setInterval(() => {
-      const m = (statusEl.textContent || "").match(/(\d{1,2}):(\d{2}):(\d{2})/);
-      const track = document.getElementById("papuaOrbiterTrack");
-      if (!track) return;
-
-      if (!m) {
-        // Jika belum aktif menambang, posisi diam di atas (0 derajat)
-        track.style.transform = "rotate(0deg)";
-        return;
-      }
-
-      const remSec = (parseInt(m[1], 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10);
-      const elapsed = Math.max(0, Math.min(TOTAL_SEC, TOTAL_SEC - remSec));
-      const progress = elapsed / TOTAL_SEC; // 0.0 -> 1.0 selama 12 jam
-      const angle = (progress * 360) + ((60 - (remSec % 60)) * 0.1); // bergerak halus tiap detik
-
-      track.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-
-      // Nyalakan garis-garis tick yang sudah dilewati logo Pulau Papua
-      const activeTicks = Math.floor(progress * 60);
-      for (let i = 0; i < 60; i++) {
-        const line = document.getElementById("pTick_" + i);
-        if (!line) continue;
-        if (i <= activeTicks) {
-          line.setAttribute("stroke", i === activeTicks ? "#0ECB81" : "#F0B90B");
-          line.setAttribute("y2", i === activeTicks ? "23" : "20");
-        } else {
-          line.setAttribute("stroke", "rgba(255,255,255,0.22)");
-          line.setAttribute("y2", "20");
+(function mountExactCenteredPapuaCoinRing() {
+  function initExactRing() {
+    // Hapus sisa lingkaran lama jika masih ada
+    document.querySelectorAll("#papuaCircularMiningWrap").forEach(el => {
+      if (!el.getAttribute("data-v3")) {
+        const inner = el.querySelector("#papuaRingInnerContent");
+        if (inner && el.parentNode) {
+          while (inner.firstChild) el.parentNode.insertBefore(inner.firstChild, el);
         }
+        el.remove();
       }
-    }, 1000);
-  }
+    });
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildRing);
-  else buildRing();
-  setTimeout(buildRing, 1200);
-})();
-</script>
-    <script>
-(function injectCircularPapuaMiningRing() {
-  function buildRing() {
-    const statusEl = Array.from(document.querySelectorAll("div,span")).find(e => e.children.length === 0 && /Mining:\s*\+/.test(e.textContent || ""));
-    if (!statusEl || document.getElementById("papuaCircularMiningWrap")) return;
+    if (document.querySelector('#papuaCircularMiningWrap[data-v3="1"]')) return;
 
-    const heroParent = statusEl.parentElement;
-    if (!heroParent) return;
-
-    // 60 garis tick melingkar presisi mengelilingi background koin
-    let ticksSvg = "";
-    for (let i = 0; i < 60; i++) {
-      const deg = i * 6;
-      ticksSvg += `<line id="pTick_${i}" x1="140" y1="12" x2="140" y2="22" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${deg} 140 140)"/>`;
-    }
-
-    const wrap = document.createElement("div");
-    wrap.id = "papuaCircularMiningWrap";
-    wrap.style.cssText = "position:relative;width:280px;height:280px;margin:-14px auto 4px;display:flex;align-items:center;justify-content:center;user-select:none";
-    wrap.innerHTML =
-      `<svg viewBox="0 0 280 280" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none">${ticksSvg}</svg>` +
-      `<div id="papuaOrbiterTrack" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .4s linear;pointer-events:none;z-index:5">` +
-        // Murni potongan siluet Pulau Papua emas besar tanpa lingkaran pembungkus
-        `<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:54px;height:36px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(240,185,11,.95)) drop-shadow(0 0 14px rgba(14,203,129,.75))">` +
-          `<svg viewBox="0 0 120 76" style="width:100%;height:100%;overflow:visible">` +
-            `<defs>` +
-              `<linearGradient id="papuaGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">` +
-                `<stop offset="0%" stop-color="#FFF3B0"/>` +
-                `<stop offset="45%" stop-color="#F0B90B"/>` +
-                `<stop offset="100%" stop-color="#B7791F"/>` +
-              `</linearGradient>` +
-            `</defs>` +
-            // Siluet detail Pulau Papua (Kepala Burung di kiri, Teluk Cenderawasih, Pegunungan Tengah hingga Ekor di kanan)
-            `<path d="M8,22 L15,15 L24,14 L29,19 L25,24 L31,26 L38,21 L45,20 L51,24 L59,23 L68,26 L77,31 L86,36 L95,43 L106,49 L114,56 L109,61 L99,58 L91,53 L83,52 L74,47 L63,46 L52,44 L43,40 L35,36 L27,36 L19,33 L13,29 Z" fill="url(#papuaGoldGrad)" stroke="#FFF8DC" stroke-width="1.8" stroke-linejoin="round"/>` +
-          `</svg>` +
-        `</div>` +
-      `</div>` +
-      `<div id="papuaRingInnerContent" style="position:relative;z-index:2;text-align:center;padding:0 24px;margin-top:8px;display:flex;flex-direction:column;align-items:center;justify-content:center"></div>`;
-
-    const inner = wrap.querySelector("#papuaRingInnerContent");
-    const siblings = Array.from(heroParent.children);
-    const idxStatus = siblings.indexOf(statusEl);
-    const toMove = siblings.slice(Math.max(0, idxStatus - 2), idxStatus + 1);
-
-    heroParent.insertBefore(wrap, toMove[0]);
-    toMove.forEach(el => inner.appendChild(el));
-
-    const TOTAL_SEC = 12 * 3600;
-    setInterval(() => {
-      const m = (statusEl.textContent || "").match(/(\d{1,2}):(\d{2}):(\d{2})/);
-      const track = document.getElementById("papuaOrbiterTrack");
-      if (!track) return;
-
-      if (!m) {
-        track.style.transform = "rotate(0deg)";
-        return;
-      }
-
-      const remSec = (parseInt(m[1], 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10);
-      const elapsed = Math.max(0, Math.min(TOTAL_SEC, TOTAL_SEC - remSec));
-      const progress = elapsed / TOTAL_SEC;
-      const angle = (progress * 360) + ((60 - (remSec % 60)) * 0.1);
-
-      track.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-
-      const activeTicks = Math.floor(progress * 60);
-      for (let i = 0; i < 60; i++) {
-        const line = document.getElementById("pTick_" + i);
-        if (!line) continue;
-        if (i <= activeTicks) {
-          line.setAttribute("stroke", i === activeTicks ? "#0ECB81" : "#F0B90B");
-          line.setAttribute("y2", i === activeTicks ? "25" : "22");
-        } else {
-          line.setAttribute("stroke", "rgba(255,255,255,0.28)");
-          line.setAttribute("y2", "22");
-        }
-      }
-    }, 1000);
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildRing);
-  else buildRing();
-  setTimeout(buildRing, 1200);
-})();
-    </script>
-    <script>
-(function fixAdminNoPopupAndForcePapuaRing() {
-  // 1. Blokir & bersihkan semua Social Bar / Pop-up Iklan (terutama untuk Admin)
-  function purgeSocialBarPopups() {
-    const isAdm = (typeof isAdminAccount === "function" && isAdminAccount()) ||
-                  (localStorage.getItem("p_em") || "").trim().toLowerCase() === "woworkombor@gmail.com";
-
-    // Hapus script Social Bar bauval.org/14 jika masih ada
-    document.querySelectorAll('script[src*="/14/"]').forEach(s => s.remove());
-
-    // Jika Admin, hapus semua container/iframe iklan melayang di seluruh layar
-    if (isAdm) {
-      document.querySelectorAll('[id*="container-"], iframe[src*="bauval"], iframe[src*="adsterra"], div[style*="z-index: 2147483"]').forEach(el => {
-        if (el.id !== "dappBrowserMdl" && el.id !== "activeMinersPopupMdl" && !el.closest("#papuaCircularMiningWrap")) {
-          el.remove();
-        }
-      });
-    }
-  }
-  purgeSocialBarPopups();
-  setInterval(purgeSocialBarPopups, 1000);
-
-  // 2. Pastikan Lingkaran 60 Tick + Siluet Pulau Papua Emas Selalu Muncul & Berjalan Real-Time
-  function ensurePapuaRing() {
-    if (document.getElementById("papuaCircularMiningWrap")) return;
-
-    // Cari baris teks timer mining (contoh: "Mining: +6.2377 (+0.0037/s) • 11:32:16")
     const statusEl = Array.from(document.querySelectorAll("div,span")).find(e =>
       e.children.length === 0 && /Mining:\s*\+/.test(e.textContent || "")
     );
     if (!statusEl || !statusEl.parentElement) return;
 
-    const heroParent = statusEl.parentElement;
-
-    let ticksSvg = "";
-    for (let i = 0; i < 60; i++) {
-      const deg = i * 6;
-      ticksSvg += `<line id="pTick_${i}" x1="140" y1="12" x2="140" y2="22" stroke="rgba(255,255,255,0.3)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${deg} 140 140)"/>`;
+    // Cari wadah utama koin emas di Beranda agar lingkaran menempel presisi di tengah koin
+    const coinContainer = statusEl.closest("[style*='background'], .hero, .bal-card") || statusEl.parentElement;
+    if (getComputedStyle(coinContainer).position === "static") {
+      coinContainer.style.position = "relative";
     }
 
-    const wrap = document.createElement("div");
-    wrap.id = "papuaCircularMiningWrap";
-    wrap.style.cssText = "position:relative;width:280px;height:280px;margin:-14px auto 4px;display:flex;align-items:center;justify-content:center;user-select:none";
-    wrap.innerHTML =
-      `<svg viewBox="0 0 280 280" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none">${ticksSvg}</svg>` +
-      `<div id="papuaOrbiterTrack" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .4s linear;pointer-events:none;z-index:5">` +
-        `<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:56px;height:38px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(240,185,11,.95)) drop-shadow(0 0 14px rgba(14,203,129,.75))">` +
-          `<svg viewBox="0 0 120 76" style="width:100%;height:100%;overflow:visible">` +
+    // 72 garis tick halus tepat di alur lingkar dalam koin emas
+    let ticksSvg = "";
+    for (let i = 0; i < 72; i++) {
+      const deg = i * 5;
+      ticksSvg += `<line id="pTickV3_${i}" x1="155" y1="6" x2="155" y2="15" stroke="rgba(255,255,255,0.25)" stroke-width="2" stroke-linecap="round" transform="rotate(${deg} 155 155)"/>`;
+    }
+
+    const ringOverlay = document.createElement("div");
+    ringOverlay.id = "papuaCircularMiningWrap";
+    ringOverlay.setAttribute("data-v3", "1");
+    // Posisi absolut tepat di pusat lingkaran koin emas background (tidak menggeser teks saldo sama sekali)
+    ringOverlay.style.cssText = "position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);width:310px;height:310px;pointer-events:none;z-index:4";
+    ringOverlay.innerHTML =
+      `<svg viewBox="0 0 310 310" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${ticksSvg}</svg>` +
+      `<div id="papuaOrbiterTrackV3" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .35s linear">` +
+        // Peta Pulau Papua Emas yang detail (Kepala Burung di kiri, Teluk Cenderawasih, Ekor Papua di kanan)
+        `<div style="position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:64px;height:42px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(240,185,11,.95))">` +
+          `<svg viewBox="0 0 200 120" style="width:100%;height:100%;overflow:visible">` +
             `<defs>` +
-              `<linearGradient id="papuaGoldGrad2" x1="0%" y1="0%" x2="100%" y2="100%">` +
-                `<stop offset="0%" stop-color="#FFF3B0"/>` +
-                `<stop offset="45%" stop-color="#F0B90B"/>` +
-                `<stop offset="100%" stop-color="#B7791F"/>` +
+              `<linearGradient id="papuaRealGold" x1="0%" y1="0%" x2="100%" y2="100%">` +
+                `<stop offset="0%" stop-color="#FFF6C3"/>` +
+                `<stop offset="50%" stop-color="#F0B90B"/>` +
+                `<stop offset="100%" stop-color="#B45309"/>` +
               `</linearGradient>` +
             `</defs>` +
-            `<path d="M8,22 L15,15 L24,14 L29,19 L25,24 L31,26 L38,21 L45,20 L51,24 L59,23 L68,26 L77,31 L86,36 L95,43 L106,49 L114,56 L109,61 L99,58 L91,53 L83,52 L74,47 L63,46 L52,44 L43,40 L35,36 L27,36 L19,33 L13,29 Z" fill="url(#papuaGoldGrad2)" stroke="#FFF8DC" stroke-width="1.8" stroke-linejoin="round"/>` +
+            `<path d="M12,34 L22,22 L38,18 L48,24 L43,33 L35,35 L40,42 L52,41 L58,34 L68,29 L82,31 L92,38 L108,39 L124,45 L140,54 L156,64 L174,73 L188,84 L182,92 L166,87 L152,79 L136,78 L122,70 L102,69 L84,65 L68,58 L54,53 L40,54 L26,48 L16,42 Z" fill="url(#papuaRealGold)" stroke="#FFFBEB" stroke-width="2.5" stroke-linejoin="round"/>` +
           `</svg>` +
         `</div>` +
-      `</div>` +
-      `<div id="papuaRingInnerContent" style="position:relative;z-index:2;text-align:center;padding:0 22px;margin-top:8px;display:flex;flex-direction:column;align-items:center;justify-content:center"></div>`;
+      `</div>`;
 
-    const inner = wrap.querySelector("#papuaRingInnerContent");
-    const siblings = Array.from(heroParent.children);
-    const idxStatus = siblings.indexOf(statusEl);
-    const toMove = siblings.slice(Math.max(0, idxStatus - 2), idxStatus + 1);
+    coinContainer.appendChild(ringOverlay);
 
-    heroParent.insertBefore(wrap, toMove[0]);
-    toMove.forEach(el => inner.appendChild(el));
-
-    // Jalankan timer rotasi real-time
+    // Putar real-time sesuai timer 12 jam
     const TOTAL_SEC = 12 * 3600;
-    if (window._papuaRingIv) clearInterval(window._papuaRingIv);
-    window._papuaRingIv = setInterval(() => {
-      const liveStatus = Array.from(document.querySelectorAll("#papuaRingInnerContent div, #papuaRingInnerContent span")).find(e =>
+    if (window._papuaRingV3Iv) clearInterval(window._papuaRingV3Iv);
+    window._papuaRingV3Iv = setInterval(() => {
+      const liveStatus = Array.from(document.querySelectorAll("div,span")).find(e =>
         e.children.length === 0 && /Mining:\s*\+/.test(e.textContent || "")
       );
-      const track = document.getElementById("papuaOrbiterTrack");
+      const track = document.getElementById("papuaOrbiterTrackV3");
       if (!track || !liveStatus) return;
 
       const m = (liveStatus.textContent || "").match(/(\d{1,2}):(\d{2}):(\d{2})/);
@@ -6003,48 +5829,25 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
 
       track.style.transform = `rotate(${angle.toFixed(2)}deg)`;
 
-      const activeTicks = Math.floor(progress * 60);
-      for (let i = 0; i < 60; i++) {
-        const line = document.getElementById("pTick_" + i);
+      const activeTicks = Math.floor(progress * 72);
+      for (let i = 0; i < 72; i++) {
+        const line = document.getElementById("pTickV3_" + i);
         if (!line) continue;
         if (i <= activeTicks) {
           line.setAttribute("stroke", i === activeTicks ? "#0ECB81" : "#F0B90B");
-          line.setAttribute("y2", i === activeTicks ? "25" : "22");
+          line.setAttribute("y2", i === activeTicks ? "18" : "15");
         } else {
-          line.setAttribute("stroke", "rgba(255,255,255,0.3)");
-          line.setAttribute("y2", "22");
+          line.setAttribute("stroke", "rgba(255,255,255,0.25)");
+          line.setAttribute("y2", "15");
         }
       }
     }, 1000);
   }
 
-  ensurePapuaRing();
-  setInterval(ensurePapuaRing, 1200);
+  initExactRing();
+  setInterval(initExactRing, 1200);
 })();
-      </script>
-    <script>
-(function blockSocialBarForAllUsers() {
-  function killSocialBar() {
-    // 1. Hapus script Social Bar Adsterra (/14/) untuk SEMUA user & admin
-    document.querySelectorAll('script[src*="/14/"], script[src*="bf34f1f6956614e8049723d7aabfc3f1"]').forEach(s => s.remove());
-
-    // 2. Hapus elemen overlay/topbar melayang milik Social Bar Adsterra di bagian atas layar
-    document.querySelectorAll('div[style*="z-index: 2147483"], div[style*="z-index:2147483"], iframe[src*="/14/"]').forEach(el => {
-      if (
-        el.id !== "dappBrowserMdl" &&
-        el.id !== "activeMinersPopupMdl" &&
-        el.id !== "papuaExitToast" &&
-        !el.closest("#papuaCircularMiningWrap")
-      ) {
-        el.remove();
-      }
-    });
-  }
-
-  killSocialBar();
-  setInterval(killSocialBar, 800);
-})();
-    </script>
+              </script>
     
 </body>
 </html>
