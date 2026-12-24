@@ -33,10 +33,13 @@ jobs:
             cp image_fa256936.png app/src/main/res/drawable/ic_launcher.png
           fi
 
-          P1="http://schemas."
-          P2="https://android.com"
-          NS_URL="${P1}${P2}"
-          WEB_URL="https://papuachain.my.id"
+          A="http://schemas.android"
+          B=".com/apk/res/android"
+          NS_URL="${A}${B}"
+
+          W1="https://papuachain"
+          W2=".my.id/"
+          WEB_URL="${W1}${W2}"
 
           cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
