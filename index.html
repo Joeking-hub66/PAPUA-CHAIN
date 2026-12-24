@@ -5273,6 +5273,107 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
     </script>
+    <script>
+(function fixVignetteAndRemoveBeforeUnload() {
+  // 1. Matikan total popup "Konfirmasi Navigasi" (beforeunload)
+  window.onbeforeunload = null;
+  window.addEventListener("beforeunload", function(e) {
+    e.stopImmediatePropagation();
+  }, true);
+
+  // 2. Fungsi pemicu ulang Vignette Banner Monetag (Zone 12561689) setiap kali tugas dijalankan
+  function triggerMonetagVignette() {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return;
+    const oldVig = document.getElementById("papuaVignetteDynamic");
+    if (oldVig) oldVig.remove();
+    const s = document.createElement("script");
+    s.id = "papuaVignetteDynamic";
+    s.dataset.zone = "12561689";
+    s.src = "https://n6wxm.com" + Date.now();
+    document.body.appendChild(s);
+  }
+
+  // 3. Pemutar Tugas dengan Detikan Pojok Kanan Atas + Iklan Bersih (Tanpa AdEx)
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+
+    window._adBusy = true;
+    window._isAdLocked = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+
+    // Panggil Vignette Banner Monetag (muncul overlay bersih dengan tombol X)
+    triggerMonetagVignette();
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:#090C10;display:flex;flex-direction:column;justify-content:space-between";
+    mdl.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#161A1E;border-bottom:1px solid #2B3139">' +
+        '<span style="background:rgba(240,185,11,.15);color:#F0B90B;border:1px solid rgba(240,185,11,.4);font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:6px">SPONSOR PARTNER</span>' +
+        '<div id="adCornerActionWrap">' +
+          '<div id="adCircleSpinner" style="width:36px;height:36px;border-radius:50%;background:#0B0E11;border:2.5px solid #F0B90B;display:flex;align-items:center;justify-content:center;color:#F0B90B;font-size:12px;font-weight:900">' + duration + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">' +
+        '<div style="width:100%;max-width:360px;background:#161A1E;border:1px solid rgba(240,185,11,.35);border-radius:14px;padding:12px;text-align:center">' +
+          '<div id="taskNativeCleanSlot" style="width:100%;min-height:250px"></div>' +
+        '</div>' +
+        '<div style="width:100%;max-width:360px;background:#161A1E;border:1px solid #2B3139;border-radius:12px;padding:8px;text-align:center">' +
+          '<div id="taskBannerCleanSlot" style="width:320px;max-width:100%;height:50px;margin:0 auto"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:10px 14px;background:#161A1E;border-top:1px solid #2B3139;text-align:center;font-size:11px;color:#848E9C">' +
+        'Tunggu hitungan mundur di pojok kanan atas selesai untuk klaim hadiah' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    if (typeof renderIsolatedAdsterra === "function") {
+      renderIsolatedAdsterra(document.getElementById("taskNativeCleanSlot"), "native");
+      renderIsolatedAdsterra(document.getElementById("taskBannerCleanSlot"), "banner320");
+    }
+
+    let rem = duration;
+    const cornerWrap = document.getElementById("adCornerActionWrap");
+    const circleEl = document.getElementById("adCircleSpinner");
+
+    const iv = setInterval(() => {
+      if (!document.getElementById("dappBrowserMdl")) {
+        clearInterval(iv);
+        window._isAdLocked = false;
+        window._adBusy = false;
+        return;
+      }
+      rem--;
+      if (rem > 0) {
+        if (circleEl) circleEl.innerText = rem;
+      } else {
+        clearInterval(iv);
+        cornerWrap.innerHTML = '<button type="button" id="btnAdSkipStep" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer">Lewati &gt;&gt;</button>';
+        document.getElementById("btnAdSkipStep").onclick = function() {
+          cornerWrap.innerHTML = '<button type="button" id="btnAdCloseX" style="width:36px;height:36px;border-radius:50%;background:#0ECB81;color:#0B0E11;border:none;font-size:16px;font-weight:900;cursor:pointer">✕</button>';
+          document.getElementById("btnAdCloseX").onclick = async function() {
+            this.disabled = true;
+            window._isAdLocked = false;
+            mdl.remove();
+            window._adBusy = false;
+            if (typeof onFinishCallback === "function") await onFinishCallback();
+          };
+        };
+      }
+    }, 1000);
+  };
+})();
+    </script>
     
 </body>
 </html>
