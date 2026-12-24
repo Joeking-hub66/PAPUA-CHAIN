@@ -36,9 +36,12 @@ jobs:
             cp image_fa256936.png app/src/main/res/drawable/ic_launcher.png
           fi
 
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          NS_URL="http://android.com"
+          WEB_URL="https://papuachain.my.id"
+
+          cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="$NS_URL">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
@@ -60,7 +63,7 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > app/src/main/java/com/papuachain/app/MainActivity.java
+          cat << EOF > app/src/main/java/com/papuachain/app/MainActivity.java
           package com.papuachain.app;
 
           import android.app.Activity;
@@ -108,7 +111,7 @@ jobs:
                       }
                   });
 
-                  webView.loadUrl("https://papuachain.my.id");
+                  webView.loadUrl("$WEB_URL");
               }
 
               @Override
