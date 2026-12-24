@@ -4384,6 +4384,125 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   setTimeout(syncWeb3SendLockLabel, 1200);
 })();
       </script>
+      <script>
+(function setupFinalTieredEventsAndAdminButtons() {
+  /* 1. Fungsi Admin: Distribusi Hadiah Top 3 Referral (50jt / 35jt / 25jt $PAPUAN) */
+  window.adminRewardTop3Referral = async function() {
+    if (!isAdminAccount()) return;
+    if (!confirm("Kirim hadiah Event Top 3 Referral sekarang?\n\n• Juara 1: +50.000.000 $PAPUAN (50.000 $PAPUA)\n• Juara 2: +35.000.000 $PAPUAN (35.000 $PAPUA)\n• Juara 3: +25.000.000 $PAPUAN (25.000 $PAPUA)")) return;
+    const btn = document.getElementById("btnRewardTop3Ref");
+    if (btn) { btn.disabled = true; btn.innerText = "Mengirim hadiah Top 3 Referral..."; }
+    try {
+      const res = await sbRpc("rpc_admin_reward_top3_referral", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      await loadAdmin();
+      await loadNetStats();
+      showNotif("Hadiah Top 3 Referral Terkirim!", "Berhasil membagikan hadiah kepada " + (res.rewarded_count || 3) + " pemenang Top 3 Referral!");
+    } catch (err) {
+      showNotif("Gagal", err.message);
+    }
+    if (btn) { btn.disabled = false; btn.innerText = "Kirim Hadiah Top 3 Referral (50jt / 35jt / 25jt $PAPUAN)"; }
+  };
+
+  /* 2. Render Banner Top 10, Banner Top 3 Referral, Klasemen Live & Tombol Admin */
+  async function renderAllEventPanels() {
+    /* A. Banner Hadiah Top 10 Miners */
+    const rankPnl = document.getElementById("p-rank");
+    if (rankPnl) {
+      let bnr = document.getElementById("top10TieredBanner");
+      if (!bnr) {
+        bnr = document.createElement("div");
+        bnr.id = "top10TieredBanner";
+        bnr.style.cssText = "background:linear-gradient(145deg,rgba(240,185,11,.15),rgba(14,203,129,.10));border:1.5px solid #F0B90B;border-radius:12px;padding:10px;margin-bottom:10px;text-align:left";
+        const rList = document.getElementById("rankList");
+        if (rList && rList.parentNode) rList.parentNode.insertBefore(bnr, rList);
+      }
+      bnr.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+          '<b style="font-size:12px;color:#F0B90B">🏆 HADIAH EVENT TOP 10 MINERS</b>' +
+          '<span class="mbadge on">POOL 4.000 $PAPUA</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#EAECEF;line-height:1.55">' +
+          '🥇 <b>Juara 1:</b> <b style="color:#0ECB81">1.000.000 $PAPUAN</b> (= 1.000 $PAPUA)<br>' +
+          '🥈 <b>Juara 2:</b> <b style="color:#0ECB81">750.000 $PAPUAN</b> (= 750 $PAPUA)<br>' +
+          '🥉 <b>Juara 3:</b> <b style="color:#0ECB81">500.000 $PAPUAN</b> (= 500 $PAPUA)<br>' +
+          '🎖️ <b>Juara 4 – 10:</b> <b style="color:#F0B90B">250.000 $PAPUAN</b> (= 250 $PAPUA) / orang' +
+        '</div>';
+    }
+
+    /* B. Banner & Klasemen Live Top 3 Referral di Menu TEAM */
+    const teamPnl = document.getElementById("p-team");
+    if (teamPnl) {
+      let refBnr = document.getElementById("top3RefTieredBanner");
+      if (!refBnr) {
+        refBnr = document.createElement("div");
+        refBnr.id = "top3RefTieredBanner";
+        refBnr.style.cssText = "background:linear-gradient(145deg,rgba(14,203,129,.14),rgba(240,185,11,.10));border:1.5px solid #0ECB81;border-radius:12px;padding:10px;margin:8px 0;text-align:left";
+        const refInput = document.getElementById("refIn");
+        if (refInput && refInput.parentNode) refInput.parentNode.insertBefore(refBnr, refInput);
+      }
+      refBnr.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+          '<b style="font-size:12px;color:#0ECB81">👑 EVENT LOMBA TOP 3 REFERRAL</b>' +
+          '<span class="mbadge on">POOL 110 JUTA $PAPUAN</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#EAECEF;line-height:1.55">' +
+          '🥇 <b>Juara 1:</b> <b style="color:#F0B90B">50.000.000 $PAPUAN</b> (= 50.000 $PAPUA)<br>' +
+          '🥈 <b>Juara 2:</b> <b style="color:#F0B90B">35.000.000 $PAPUAN</b> (= 35.000 $PAPUA)<br>' +
+          '🥉 <b>Juara 3:</b> <b style="color:#F0B90B">25.000.000 $PAPUAN</b> (= 25.000 $PAPUA)<br>' +
+          '<span style="font-size:10px;color:#848E9C">*Plus bonus langsung +100 $PAPUAN, +150 $BERRY & +10% speed setiap teman yang bergabung!</span>' +
+        '</div>';
+
+      let board = document.getElementById("liveTop3RefLeaderboardBox");
+      if (!board) {
+        board = document.createElement("div");
+        board.id = "liveTop3RefLeaderboardBox";
+        board.style.cssText = "background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0;text-align:left";
+        refBnr.parentNode.insertBefore(board, refBnr.nextSibling);
+      }
+      try {
+        const rows = await sbFetch("miners?select=name,ref_count,is_admin&or=(is_admin.is.null,is_admin.eq.false)&ref_count=gt.0&order=ref_count.desc&limit=5");
+        const top3 = (Array.isArray(rows) ? rows : []).filter(u => !u.is_admin).slice(0, 3);
+        const prizes = ["50.000.000 $PAPUAN (50.000 $PAPUA)", "35.000.000 $PAPUAN (35.000 $PAPUA)", "25.000.000 $PAPUAN (25.000 $PAPUA)"];
+        const medals = ["🥇", "🥈", "🥉"];
+        board.innerHTML = top3.length === 0
+          ? '<b style="font-size:11.5px;color:#F0B90B;display:block;margin-bottom:4px">📊 Klasemen Sementara Top 3 Referral</b><p style="font-size:11px;color:var(--text-muted)">Belum ada peserta referral. Jadilah yang pertama memimpin klasemen!</p>'
+          : '<b style="font-size:12px;color:#F0B90B;display:block;margin-bottom:6px">📊 Klasemen Live Top 3 Referral</b>' +
+            top3.map((u, idx) =>
+              '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;margin-bottom:5px">' +
+                '<div><b style="font-size:11.5px;color:#EAECEF">' + medals[idx] + ' ' + escHtml(u.name || "Miner") + '</b><div style="font-size:9.5px;color:#0ECB81">Hadiah: ' + prizes[idx] + '</div></div>' +
+                '<span class="mbadge on">' + (parseInt(u.ref_count) || 0) + ' Teman</span>' +
+              '</div>'
+            ).join("");
+      } catch (e) {}
+    }
+
+    /* C. Perbarui Tombol Pengiriman Hadiah di Panel Admin */
+    const btnTop10 = document.getElementById("btnRewardTop10");
+    if (btnTop10) {
+      btnTop10.innerText = "Kirim Hadiah Top 10 (1jt / 750rb / 500rb / 250rb $PAPUAN)";
+      if (!document.getElementById("btnRewardTop3Ref")) {
+        const btnRef3 = document.createElement("button");
+        btnRef3.id = "btnRewardTop3Ref";
+        btnRef3.type = "button";
+        btnRef3.className = "btn btn-green";
+        btnRef3.style.marginTop = "8px";
+        btnRef3.innerText = "Kirim Hadiah Top 3 Referral (50jt / 35jt / 25jt $PAPUAN)";
+        btnRef3.onclick = window.adminRewardTop3Referral;
+        btnTop10.parentNode.appendChild(btnRef3);
+      }
+    }
+  }
+
+  const origSw = window.sw;
+  if (typeof origSw === "function") {
+    window.sw = function(id, el) {
+      origSw(id, el);
+      if (id === "rank" || id === "team" || id === "admin") setTimeout(renderAllEventPanels, 250);
+    };
+  }
+  setTimeout(renderAllEventPanels, 800);
+})();
+      </script>
     
 </body>
 </html>
