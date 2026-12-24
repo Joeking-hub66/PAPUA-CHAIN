@@ -5848,6 +5848,110 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   setInterval(initExactRing, 1200);
 })();
               </script>
+    <script>
+(function mountExactCenteredPapuaCoinRing() {
+  function initExactRing() {
+    document.querySelectorAll("#papuaCircularMiningWrap").forEach(el => {
+      if (!el.getAttribute("data-v4")) el.remove();
+    });
+
+    if (document.querySelector('#papuaCircularMiningWrap[data-v4="1"]')) return;
+
+    const statusEl = Array.from(document.querySelectorAll("div,span")).find(e =>
+      e.children.length === 0 && /Mining:\s*\+/.test(e.textContent || "")
+    );
+    if (!statusEl || !statusEl.parentElement) return;
+
+    const coinContainer = statusEl.closest("[style*='background'], .hero, .bal-card") || statusEl.parentElement;
+    if (getComputedStyle(coinContainer).position === "static") {
+      coinContainer.style.position = "relative";
+    }
+
+    // 72 garis tick halus mengelilingi lingkar dalam koin emas
+    let ticksSvg = "";
+    for (let i = 0; i < 72; i++) {
+      const deg = i * 5;
+      ticksSvg += `<line id="pTickV4_${i}" x1="155" y1="6" x2="155" y2="15" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round" transform="rotate(${deg} 155 155)"/>`;
+    }
+
+    const ringOverlay = document.createElement("div");
+    ringOverlay.id = "papuaCircularMiningWrap";
+    ringOverlay.setAttribute("data-v4", "1");
+    ringOverlay.style.cssText = "position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);width:310px;height:310px;pointer-events:none;z-index:4";
+    ringOverlay.innerHTML =
+      `<svg viewBox="0 0 310 310" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${ticksSvg}</svg>` +
+      `<div id="papuaOrbiterTrackV4" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .35s linear">` +
+        // Peta Papua (Sisi Indonesia) Emas 3D + Sirkuit Biru Cyan sesuai gambar referensi Anda
+        `<div style="position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:62px;height:52px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(240,185,11,.95))">` +
+          `<svg viewBox="0 0 220 190" style="width:100%;height:100%;overflow:visible">` +
+            `<defs>` +
+              `<linearGradient id="papuaGold3D" x1="0%" y1="0%" x2="100%" y2="100%">` +
+                `<stop offset="0%" stop-color="#FFF3B0"/>` +
+                `<stop offset="45%" stop-color="#D4AF37"/>` +
+                `<stop offset="85%" stop-color="#9A721C"/>` +
+                `<stop offset="100%" stop-color="#F0B90B"/>` +
+              `</linearGradient>` +
+            `</defs>` +
+            // Kepulauan Raja Ampat (Kiri Atas)
+            `<path d="M24,36 L38,33 L44,39 L30,43 Z M16,49 L32,46 L36,52 L20,54 Z M15,64 L28,61 L30,67 L17,69 Z" fill="url(#papuaGold3D)" stroke="#FFF6C3" stroke-width="1.5"/>` +
+            // Kepulauan Biak, Supiori & Yapen (Teluk Cenderawasih)
+            `<path d="M98,38 L112,35 L116,41 L101,44 Z M92,50 L118,48 L120,53 L94,55 Z" fill="url(#papuaGold3D)" stroke="#FFF6C3" stroke-width="1.5"/>` +
+            // Kepulauan Kei & Aru (Bawah Kiri)
+            `<path d="M76,112 L84,110 L86,136 L77,138 Z M46,144 L54,136 L58,142 L48,158 L41,155 Z" fill="url(#papuaGold3D)" stroke="#FFF6C3" stroke-width="1.5"/>` +
+            // Daratan Utama Papua (Kepala Burung -> Leher -> Pegunungan Tengah -> Batas Lurus Kanan -> Merauke Bawah)
+            `<path d="M46,44 L64,41 L78,47 L82,56 L74,63 L76,68 L62,67 L54,60 L45,56 Z M58,72 L76,72 L86,80 L84,89 L72,92 L62,84 Z M82,78 L94,74 L106,66 L124,54 L142,52 L162,62 L182,66 L182,168 L174,162 L166,154 L152,158 L142,155 L146,145 L156,142 L154,132 L144,122 L136,108 L122,98 L104,92 L88,88 Z" fill="url(#papuaGold3D)" stroke="#FFF8DC" stroke-width="2" stroke-linejoin="round"/>` +
+            // Jalur Sirkuit Biru Cyan menyala persis seperti di gambar referensi
+            `<path d="M62,48 L62,61 L69,61 M102,82 L134,82 L148,76 L176,94 M168,118 L168,154 M156,124 L156,144" fill="none" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+            `<circle cx="69" cy="61" r="2.5" fill="#7DD3FC"/>` +
+            `<circle cx="176" cy="94" r="3" fill="#7DD3FC"/>` +
+            `<circle cx="156" cy="124" r="2.5" fill="#7DD3FC"/>` +
+          `</svg>` +
+        `</div>` +
+      `</div>`;
+
+    coinContainer.appendChild(ringOverlay);
+
+    const TOTAL_SEC = 12 * 3600;
+    if (window._papuaRingV4Iv) clearInterval(window._papuaRingV4Iv);
+    window._papuaRingV4Iv = setInterval(() => {
+      const liveStatus = Array.from(document.querySelectorAll("div,span")).find(e =>
+        e.children.length === 0 && /Mining:\s*\+/.test(e.textContent || "")
+      );
+      const track = document.getElementById("papuaOrbiterTrackV4");
+      if (!track || !liveStatus) return;
+
+      const m = (liveStatus.textContent || "").match(/(\d{1,2}):(\d{2}):(\d{2})/);
+      if (!m) {
+        track.style.transform = "rotate(0deg)";
+        return;
+      }
+
+      const remSec = (parseInt(m[1], 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10);
+      const elapsed = Math.max(0, Math.min(TOTAL_SEC, TOTAL_SEC - remSec));
+      const progress = elapsed / TOTAL_SEC;
+      const angle = (progress * 360) + ((60 - (remSec % 60)) * 0.1);
+
+      track.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+
+      const activeTicks = Math.floor(progress * 72);
+      for (let i = 0; i < 72; i++) {
+        const line = document.getElementById("pTickV4_" + i);
+        if (!line) continue;
+        if (i <= activeTicks) {
+          line.setAttribute("stroke", i === activeTicks ? "#0ECB81" : "#F0B90B");
+          line.setAttribute("y2", i === activeTicks ? "18" : "15");
+        } else {
+          line.setAttribute("stroke", "rgba(255,255,255,0.28)");
+          line.setAttribute("y2", "15");
+        }
+      }
+    }, 1000);
+  }
+
+  initExactRing();
+  setInterval(initExactRing, 1200);
+})();
+    </script>
     
 </body>
 </html>
