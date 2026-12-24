@@ -4503,6 +4503,177 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   setTimeout(renderAllEventPanels, 800);
 })();
       </script>
+      <script>
+(function renderLiveTop3ReferralLeaderboard() {
+  async function loadTop3RefBoard() {
+    const teamPnl = document.getElementById("p-team");
+    if (!teamPnl) return;
+
+    let board = document.getElementById("liveTop3RefLeaderboardBox");
+    if (!board) {
+      board = document.createElement("div");
+      board.id = "liveTop3RefLeaderboardBox";
+      board.style.cssText = "background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px;margin:10px 0;text-align:left";
+      const refBnr = document.getElementById("top3RefTieredBanner");
+      if (refBnr && refBnr.parentNode) {
+        refBnr.parentNode.insertBefore(board, refBnr.nextSibling);
+      } else {
+        teamPnl.appendChild(board);
+      }
+    }
+
+    try {
+      const rows = await sbFetch("miners?select=name,ref_count,is_admin&or=(is_admin.is.null,is_admin.eq.false)&ref_count=gt.0&order=ref_count.desc&limit=5");
+      const top3 = (Array.isArray(rows) ? rows : []).filter(u => !u.is_admin).slice(0, 3);
+      const prizes = ["1.000.000 $PAPUAN (1.000 $PAPUA)", "750.000 $PAPUAN (750 $PAPUA)", "500.000 $PAPUAN (500 $PAPUA)"];
+      const medals = ["🥇", "🥈", "🥉"];
+
+      if (top3.length === 0) {
+        board.innerHTML = '<b style="font-size:11.5px;color:#F0B90B;display:block;margin-bottom:4px">📊 Klasemen Sementara Top 3 Referral</b><p style="font-size:11px;color:var(--text-muted)">Belum ada peserta referral. Jadilah yang pertama memimpin klasemen!</p>';
+        return;
+      }
+
+      board.innerHTML =
+        '<b style="font-size:12px;color:#F0B90B;display:block;margin-bottom:6px">📊 Klasemen Live Top 3 Referral</b>' +
+        top3.map((u, idx) =>
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;margin-bottom:5px">' +
+            '<div><b style="font-size:11.5px;color:#EAECEF">' + medals[idx] + ' ' + escHtml(u.name || "Miner") + '</b><div style="font-size:9.5px;color:#0ECB81">Hadiah: ' + prizes[idx] + '</div></div>' +
+            '<span class="mbadge on">' + (parseInt(u.ref_count) || 0) + ' Teman</span>' +
+          '</div>'
+        ).join("");
+    } catch (e) {}
+  }
+
+  const origSw = window.sw;
+  if (typeof origSw === "function") {
+    window.sw = function(id, el) {
+      origSw(id, el);
+      if (id === "team") loadTop3RefBoard();
+    };
+  }
+  setTimeout(loadTop3RefBoard, 1500);
+})();
+      </script>
+      <script>
+(function updateTop3ReferralTo50M35M25M() {
+  /* 1. Perbarui fungsi konfirmasi tombol Admin Top 3 Referral */
+  window.adminRewardTop3Referral = async function() {
+    if (!isAdminAccount()) return;
+    if (!confirm("Kirim hadiah Event Top 3 Referral sekarang?\n\n• Juara 1: +50.000.000 $PAPUAN (50.000 $PAPUA)\n• Juara 2: +35.000.000 $PAPUAN (35.000 $PAPUA)\n• Juara 3: +25.000.000 $PAPUAN (25.000 $PAPUA)")) return;
+    const btn = document.getElementById("btnRewardTop3Ref");
+    if (btn) { btn.disabled = true; btn.innerText = "Mengirim hadiah Top 3 Referral..."; }
+    try {
+      const res = await sbRpc("rpc_admin_reward_top3_referral", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      await loadAdmin();
+      await loadNetStats();
+      showNotif("Hadiah Top 3 Referral Terkirim!", "Berhasil membagikan hadiah kepada " + (res.rewarded_count || 3) + " pemenang Top 3 Referral!");
+    } catch (err) {
+      showNotif("Gagal", err.message);
+    }
+    if (btn) { btn.disabled = false; btn.innerText = "Kirim Hadiah Top 3 Referral (50jt / 35jt / 25jt $PAPUAN)"; }
+  };
+
+  /* 2. Perbarui Banner & Klasemen Live di menu TEAM serta Tombol di Panel Admin */
+  function refreshReferralUiLabels() {
+    const refBnr = document.getElementById("top3RefTieredBanner");
+    if (refBnr) {
+      refBnr.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+          '<b style="font-size:12px;color:#0ECB81">👑 EVENT LOMBA TOP 3 REFERRAL</b>' +
+          '<span class="mbadge on">POOL 110 JUTA $PAPUAN</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#EAECEF;line-height:1.55">' +
+          '🥇 <b>Juara 1:</b> <b style="color:#F0B90B">50.000.000 $PAPUAN</b> (= 50.000 $PAPUA)<br>' +
+          '🥈 <b>Juara 2:</b> <b style="color:#F0B90B">35.000.000 $PAPUAN</b> (= 35.000 $PAPUA)<br>' +
+          '🥉 <b>Juara 3:</b> <b style="color:#F0B90B">25.000.000 $PAPUAN</b> (= 25.000 $PAPUA)<br>' +
+          '<span style="font-size:10px;color:#848E9C">*Plus bonus langsung +100 $PAPUAN, +150 $BERRY & +10% speed setiap teman yang bergabung!</span>' +
+        '</div>';
+    }
+
+    const board = document.getElementById("liveTop3RefLeaderboardBox");
+    if (board) {
+      board.innerHTML = board.innerHTML
+        .replace(/1\.000\.000 \$PAPUAN \(1\.000 \$PAPUA\)/g, "50.000.000 $PAPUAN (50.000 $PAPUA)")
+        .replace(/750\.000 \$PAPUAN \(750 \$PAPUA\)/g, "35.000.000 $PAPUAN (35.000 $PAPUA)")
+        .replace(/500\.000 \$PAPUAN \(500 \$PAPUA\)/g, "25.000.000 $PAPUAN (25.000 $PAPUA)");
+    }
+
+    const btnRef3 = document.getElementById("btnRewardTop3Ref");
+    if (btnRef3) {
+      btnRef3.innerText = "Kirim Hadiah Top 3 Referral (50jt / 35jt / 25jt $PAPUAN)";
+      btnRef3.onclick = window.adminRewardTop3Referral;
+    }
+  }
+
+  const origSw = window.sw;
+  if (typeof origSw === "function") {
+    window.sw = function(id, el) {
+      origSw(id, el);
+      setTimeout(refreshReferralUiLabels, 400);
+    };
+  }
+  setTimeout(refreshReferralUiLabels, 900);
+  setTimeout(refreshReferralUiLabels, 2000);
+})();
+      </script>
+      <script>
+(function bindEventDeadlineDec302026() {
+  const EVENT_DEADLINE_MS = new Date("2026-12-30T23:59:59+07:00").getTime();
+
+  function formatEventCountdown() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const diff = EVENT_DEADLINE_MS - now;
+    if (diff <= 0) return "🔒 EVENT BERAKHIR (30 DES 2026)";
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    return "⏳ Berakhir 30 Des 2026 (" + d + " Hari " + h + " Jam " + m + " Menit lagi)";
+  }
+
+  function injectDeadlineBadges() {
+    const cdText = formatEventCountdown();
+
+    /* 1. Tampilkan batas waktu 30 Des 2026 di Banner Event TOP 10 Miners */
+    const bnrTop10 = document.getElementById("top10TieredBanner");
+    if (bnrTop10) {
+      let d1 = document.getElementById("top10DeadlineTxt");
+      if (!d1) {
+        d1 = document.createElement("div");
+        d1.id = "top10DeadlineTxt";
+        d1.style.cssText = "margin-top:6px;padding-top:5px;border-top:1px dashed rgba(240,185,11,.4);font-size:10.5px;font-weight:800;color:#F0B90B";
+        bnrTop10.appendChild(d1);
+      }
+      d1.innerText = cdText;
+    }
+
+    /* 2. Tampilkan batas waktu 30 Des 2026 di Banner Event TOP 3 Referral */
+    const bnrRef3 = document.getElementById("top3RefTieredBanner");
+    if (bnrRef3) {
+      let d2 = document.getElementById("top3RefDeadlineTxt");
+      if (!d2) {
+        d2 = document.createElement("div");
+        d2.id = "top3RefDeadlineTxt";
+        d2.style.cssText = "margin-top:6px;padding-top:5px;border-top:1px dashed rgba(14,203,129,.4);font-size:10.5px;font-weight:800;color:#0ECB81";
+        bnrRef3.appendChild(d2);
+      }
+      d2.innerText = cdText;
+    }
+
+    /* 3. Tampilkan pengingat jadwal distribusi di Panel Admin */
+    const btnRef3 = document.getElementById("btnRewardTop3Ref");
+    if (btnRef3 && !document.getElementById("admEventDeadlineNote")) {
+      const note = document.createElement("div");
+      note.id = "admEventDeadlineNote";
+      note.style.cssText = "margin-top:6px;font-size:10.5px;color:var(--gold);font-weight:700;text-align:center";
+      note.innerText = "📅 Jadwal Penutupan Event: 30 Desember 2026 (23:59 WIB)";
+      btnRef3.parentNode.appendChild(note);
+    }
+  }
+
+  setTimeout(injectDeadlineBadges, 1000);
+  setInterval(injectDeadlineBadges, 30000);
+})();
+      </script>
     
 </body>
 </html>
