@@ -4860,6 +4860,200 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   setTimeout(injectBanners, 1500);
 })();
 </script>
+    <script>
+(function ultimateAntiExitFix() {
+  // 1. Hapus sisa penyimpanan redirect lama yang bikin keluar aplikasi
+  localStorage.removeItem("p_monetag_active_task_v4");
+  sessionStorage.removeItem("p_mt_direct_pending_v2");
+
+  // 2. Kunci History WebView dengan Hash Unik agar Android tidak pernah menganggap history kosong
+  function pushSafeGuard() {
+    try {
+      const base = window.location.pathname + window.location.search;
+      history.replaceState({ guard: 1 }, "", base + "#app-root");
+      history.pushState({ guard: 2 }, "", base + "#app-active");
+    } catch (e) {}
+  }
+  pushSafeGuard();
+
+  // 3. Cegah navigasi halaman utama keluar dari papuachain.my.id (kecuali download APK)
+  window.addEventListener("beforeunload", function(e) {
+    if (!window._allowApkDownload) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  // Update tombol download APK agar diizinkan keluar khusus untuk download file .apk
+  document.addEventListener("click", function(e) {
+    if (e.target && e.target.closest(".download-apk-btn")) {
+      window._allowApkDownload = true;
+      setTimeout(() => { window._allowApkDownload = false; }, 4000);
+    }
+  }, true);
+
+  // 4. Tangkap tombol Back fisik Android (1 pintu tunggal, anti bentrok)
+  let lastBackTs = 0;
+  window.addEventListener("popstate", function(ev) {
+    // Dorong kembali state agar tidak pernah exit
+    pushSafeGuard();
+
+    // Jika sedang nonton iklan wajib, tahan tombol Back
+    if (window._isAdLocked) {
+      if (typeof showNotif === "function") {
+        showNotif("⏳ Tunggu Sebentar", "Selesaikan hitung mundur iklan sponsor untuk mencairkan hadiah.");
+      }
+      return;
+    }
+
+    // Tutup DApp Browser internal jika terbuka
+    const dappMdl = document.getElementById("dappBrowserMdl");
+    if (dappMdl) {
+      dappMdl.remove();
+      return;
+    }
+
+    // Tutup Game 3D jika terbuka
+    const gameMdl = document.getElementById("papuaGameArenaModal");
+    if (gameMdl && gameMdl.style.display === "flex") {
+      if (typeof _gStop === "function") _gStop();
+      gameMdl.style.display = "none";
+      return;
+    }
+
+    // Tutup popup/modal lain yang terbuka
+    let closedAnyModal = false;
+    document.querySelectorAll(".mdl").forEach(m => {
+      if (m.style.display === "flex") {
+        m.style.display = "none";
+        closedAnyModal = true;
+      }
+    });
+    if (closedAnyModal) return;
+
+    // Kembali ke Beranda jika sedang di sub-halaman (Wallet, Swap, Team, dll)
+    if (document.querySelector(".pnl.subpage.show")) {
+      if (typeof goHome === "function") goHome();
+      return;
+    }
+
+    // Di Beranda utama: tampilkan toast peringatan agar tidak tidak sengaja keluar
+    const now = Date.now();
+    if (now - lastBackTs > 2200) {
+      lastBackTs = now;
+      let toast = document.getElementById("papuaExitToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "papuaExitToast";
+        toast.style.cssText = "position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#161A1E;color:#F0B90B;border:1.5px solid #F0B90B;padding:8px 16px;border-radius:20px;font-size:11.5px;font-weight:700;z-index:2147483647;box-shadow:0 4px 16px rgba(0,0,0,.85)";
+        toast.innerText = "Tekan Back sekali lagi untuk keluar aplikasi";
+        document.body.appendChild(toast);
+      }
+      toast.style.display = "block";
+      setTimeout(() => { if (toast) toast.style.display = "none"; }, 2000);
+    }
+  }, true);
+
+  // 5. Timpa playAd10Sec agar 100% berjalan di dalam modal Iframe (DILARANG window.location.href)
+  let _adTimerIv = null;
+  window.closeDappBrowser = function() {
+    if (window._isAdLocked) {
+      if (typeof showNotif === "function") showNotif("Timer Aktif", "Tunggu hitung mundur selesai untuk klaim.");
+      return;
+    }
+    if (_adTimerIv) { clearInterval(_adTimerIv); _adTimerIv = null; }
+    window._adBusy = false;
+    const mdl = document.getElementById("dappBrowserMdl");
+    if (mdl) mdl.remove();
+  };
+
+  window.openDappBrowser = function(initialUrl, titleLabel, minTargetSec = 0, onRewardComplete = null) {
+    if (_adTimerIv) { clearInterval(_adTimerIv); _adTimerIv = null; }
+    pushSafeGuard();
+
+    const startUrl = initialUrl || getNextMonetagUrl();
+    const target = Math.max(0, parseInt(minTargetSec) || 0);
+    const isTask = target > 0 && typeof onRewardComplete === "function";
+    window._isAdLocked = isTask;
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647;padding:0";
+    mdl.innerHTML =
+      '<div style="width:100%;height:100%;background:#0B0E11;display:flex;flex-direction:column">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+          '<button type="button" id="dappBackActionBtn" onclick="closeDappBrowser()" style="background:#2B3139;color:#EAECEF;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer">' +
+            (isTask ? ('🔒 ' + target + 'd') : '← Kembali') +
+          '</button>' +
+          '<div style="flex:1;min-width:0;text-align:center">' +
+            '<div style="font-size:11.5px;font-weight:800;color:#F0B90B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (titleLabel || "SPONSOR PARTNER") + '</div>' +
+            '<div style="font-size:9.5px;color:#0ECB81">🔒 Tetap di Dalam Aplikasi PAPUA-CHAIN</div>' +
+          '</div>' +
+          '<span id="dappLiveTimerBadge" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:5px 10px;border-radius:10px;font-size:11.5px;font-weight:900">' +
+            (target > 0 ? ('⏳ ' + target + 'd') : 'DApp') +
+          '</span>' +
+        '</div>' +
+        '<div style="flex:1;width:100%;position:relative;background:#fff">' +
+          '<iframe id="dappWebFrame" src="' + startUrl + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    if (isTask) {
+      let rem = target;
+      const backBtn = document.getElementById("dappBackActionBtn");
+      const badge = document.getElementById("dappLiveTimerBadge");
+      _adTimerIv = setInterval(() => {
+        if (!document.getElementById("dappBrowserMdl")) {
+          clearInterval(_adTimerIv);
+          window._isAdLocked = false;
+          window._adBusy = false;
+          return;
+        }
+        rem--;
+        if (rem > 0) {
+          if (badge) badge.innerText = "⏳ " + rem + "d";
+          if (backBtn) backBtn.innerText = "🔒 " + rem + "d";
+        } else {
+          clearInterval(_adTimerIv);
+          window._isAdLocked = false;
+          if (badge) { badge.style.background = "#0ECB81"; badge.style.color = "#0B0E11"; badge.innerText = "✓ Selesai!"; }
+          if (backBtn) {
+            backBtn.style.background = "#0ECB81";
+            backBtn.style.color = "#0B0E11";
+            backBtn.innerText = "🎁 Klaim";
+            backBtn.onclick = async function() {
+              this.disabled = true;
+              mdl.remove();
+              window._adBusy = false;
+              await onRewardComplete();
+            };
+          }
+        }
+      }, 1000);
+    }
+  };
+
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+    window._adBusy = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : getNextMonetagUrl();
+    window.openDappBrowser(adUrl, "SPONSOR PARTNER (" + duration + "s)", duration, onFinishCallback);
+  };
+})();
+    </script>
     
 </body>
 </html>
