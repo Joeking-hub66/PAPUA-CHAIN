@@ -3917,7 +3917,7 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
         /* KUNCI UTAMA: Tanpa 'allow-top-navigation', AdEx mustahil membajak layar APK atau melempar ke browser luar! */
         ifr.setAttribute(
           "sandbox",
-          "allow-scripts allow-same-origin allow-forms allow-popups allow-storage-access-by-user-activation"
+          "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation"
         );
         ifr.setAttribute("referrerpolicy", "no-referrer");
 
@@ -4998,7 +4998,7 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
           '</span>' +
         '</div>' +
         '<div style="flex:1;width:100%;position:relative;background:#fff">' +
-          '<iframe id="dappWebFrame" src="' + startUrl + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+        '<iframe id="dappWebFrame" src="' + startUrl + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" style="width:100%;height:100%;border:none;display:block"></iframe>'
         '</div>' +
       '</div>';
     document.body.appendChild(mdl);
@@ -5054,6 +5054,192 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
     </script>
+    <script>
+(function finalCleanPapuaGuardAndAdEngine() {
+  // 1. Bersihkan sisa state redirect lama & paksa pembaruan Service Worker
+  localStorage.removeItem("p_monetag_active_task_v4");
+  sessionStorage.removeItem("p_mt_direct_pending_v1");
+  sessionStorage.removeItem("p_mt_direct_pending_v2");
+  sessionStorage.removeItem("p_mt_direct_pending_v3");
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => r.update());
+    }).catch(() => {});
+  }
+
+  // 2. Kunci History WebView dengan Hash Unik agar tombol Back tidak keluar APK
+  function lockHistoryState() {
+    try {
+      const base = window.location.pathname + window.location.search;
+      history.replaceState({ papuaLock: 1 }, "", base + "#home");
+      history.pushState({ papuaLock: 2 }, "", base + "#active");
+    } catch (e) {}
+  }
+  lockHistoryState();
+
+  let lastBackTime = 0;
+  window.addEventListener("popstate", function() {
+    lockHistoryState();
+
+    // Tahan tombol Back jika sedang menonton iklan wajib
+    if (window._isAdLocked) {
+      if (typeof showNotif === "function") {
+        showNotif("⏳ Tunggu Sebentar", "Selesaikan hitung mundur iklan sponsor untuk mencairkan hadiah.");
+      }
+      return;
+    }
+
+    // Tutup DApp / Iklan Modal jika sedang terbuka
+    const dappMdl = document.getElementById("dappBrowserMdl");
+    if (dappMdl) {
+      dappMdl.remove();
+      window._adBusy = false;
+      return;
+    }
+
+    // Tutup Arena Game 3D jika terbuka
+    const gameMdl = document.getElementById("papuaGameArenaModal");
+    if (gameMdl && gameMdl.style.display === "flex") {
+      if (typeof _gStop === "function") _gStop();
+      gameMdl.style.display = "none";
+      return;
+    }
+
+    // Tutup popup/modal lain yang sedang terbuka
+    let modalClosed = false;
+    document.querySelectorAll(".mdl").forEach(m => {
+      if (m.style.display === "flex") {
+        m.style.display = "none";
+        modalClosed = true;
+      }
+    });
+    if (modalClosed) return;
+
+    // Jika sedang di sub-menu, kembali ke Beranda
+    if (document.querySelector(".pnl.subpage.show")) {
+      if (typeof goHome === "function") goHome();
+      return;
+    }
+
+    // Di Beranda utama: cegah keluar kecuali tekan Back 2x dalam 2.2 detik
+    const now = Date.now();
+    if (now - lastBackTime > 2200) {
+      lastBackTime = now;
+      let toast = document.getElementById("papuaExitToast");
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "papuaExitToast";
+        toast.style.cssText = "position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#161A1E;color:#F0B90B;border:1.5px solid #F0B90B;padding:8px 16px;border-radius:20px;font-size:11.5px;font-weight:700;z-index:2147483647;box-shadow:0 4px 16px rgba(0,0,0,.85)";
+        toast.innerText = "Tekan Back sekali lagi untuk keluar aplikasi";
+        document.body.appendChild(toast);
+      }
+      toast.style.display = "block";
+      setTimeout(() => { if (toast) toast.style.display = "none"; }, 2000);
+    }
+  }, true);
+
+  // 3. Tutup DApp Browser Internal
+  let _dappTimer = null;
+  window.closeDappBrowser = function() {
+    if (window._isAdLocked) {
+      if (typeof showNotif === "function") showNotif("Timer Aktif", "Tunggu hitung mundur selesai untuk klaim.");
+      return;
+    }
+    if (_dappTimer) { clearInterval(_dappTimer); _dappTimer = null; }
+    window._adBusy = false;
+    const mdl = document.getElementById("dappBrowserMdl");
+    if (mdl) mdl.remove();
+  };
+
+  // 4. Pembuka DApp & Iklan Sponsor 100% di Dalam Aplikasi (Dengan Sandbox Aman)
+  window.openDappBrowser = function(initialUrl, titleLabel, minTargetSec = 0, onRewardComplete = null) {
+    if (_dappTimer) { clearInterval(_dappTimer); _dappTimer = null; }
+    lockHistoryState();
+
+    const startUrl = initialUrl || getNextMonetagUrl();
+    const target = Math.max(0, parseInt(minTargetSec) || 0);
+    const isTask = target > 0 && typeof onRewardComplete === "function";
+    window._isAdLocked = isTask;
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647;padding:0";
+    mdl.innerHTML =
+      '<div style="width:100%;height:100%;background:#0B0E11;display:flex;flex-direction:column">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+          '<button type="button" id="dappBackActionBtn" onclick="closeDappBrowser()" style="background:#2B3139;color:#EAECEF;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer">' +
+            (isTask ? ('🔒 ' + target + 'd') : '← Kembali') +
+          '</button>' +
+          '<div style="flex:1;min-width:0;text-align:center">' +
+            '<div style="font-size:11.5px;font-weight:800;color:#F0B90B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (titleLabel || "SPONSOR PARTNER") + '</div>' +
+            '<div style="font-size:9.5px;color:#0ECB81">🔒 PAPUA-CHAIN Internal Browser</div>' +
+          '</div>' +
+          '<span id="dappLiveTimerBadge" style="background:rgba(240,185,11,.15);border:1px solid #F0B90B;color:#F0B90B;padding:5px 10px;border-radius:10px;font-size:11.5px;font-weight:900">' +
+            (target > 0 ? ('⏳ ' + target + 'd') : 'DApp') +
+          '</span>' +
+        '</div>' +
+        '<div style="flex:1;width:100%;position:relative;background:#fff">' +
+          '<iframe id="dappWebFrame" src="' + startUrl + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    if (isTask) {
+      let rem = target;
+      const backBtn = document.getElementById("dappBackActionBtn");
+      const badge = document.getElementById("dappLiveTimerBadge");
+      _dappTimer = setInterval(() => {
+        if (!document.getElementById("dappBrowserMdl")) {
+          clearInterval(_dappTimer);
+          window._isAdLocked = false;
+          window._adBusy = false;
+          return;
+        }
+        rem--;
+        if (rem > 0) {
+          if (badge) badge.innerText = "⏳ " + rem + "d";
+          if (backBtn) backBtn.innerText = "🔒 " + rem + "d";
+        } else {
+          clearInterval(_dappTimer);
+          window._isAdLocked = false;
+          if (badge) { badge.style.background = "#0ECB81"; badge.style.color = "#0B0E11"; badge.innerText = "✓ Selesai!"; }
+          if (backBtn) {
+            backBtn.style.background = "#0ECB81";
+            backBtn.style.color = "#0B0E11";
+            backBtn.innerText = "🎁 Klaim";
+            backBtn.onclick = async function() {
+              this.disabled = true;
+              mdl.remove();
+              window._adBusy = false;
+              await onRewardComplete();
+            };
+          }
+        }
+      }, 1000);
+    }
+  };
+
+  // 5. Pemutar Tugas Iklan Monetag (Menimpa bersih fungsi lama tanpa redirect)
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+    window._adBusy = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const adUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : getNextMonetagUrl();
+    window.openDappBrowser(adUrl, "SPONSOR PARTNER (" + duration + "s)", duration, onFinishCallback);
+  };
+})();
+  </script>
     
 </body>
 </html>
