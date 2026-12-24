@@ -5655,6 +5655,148 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   };
 })();
     </script>
+    <script>
+(function injectAdminMinerAssetMonitor() {
+  function initMonitorBox() {
+    const adminPanel = document.getElementById("adminPnl") || document.querySelector("#pnlAdmin, .pnl[id*='admin' i]");
+    // Cari elemen spesifik di dalam panel admin sebagai patokan posisi
+    const adminCards = document.querySelectorAll(".pnl");
+    let targetAdmin = null;
+    adminCards.forEach(p => {
+      if (p.innerText && p.innerText.includes("PAPUA-CHAIN Admin Control")) targetAdmin = p;
+    });
+
+    if (!targetAdmin || document.getElementById("adminMinerAssetMonitorCard")) return;
+
+    const box = document.createElement("div");
+    box.id = "adminMinerAssetMonitorCard";
+    box.style.cssText = "background:#161A1E;border:1.5px solid rgba(240,185,11,.45);border-radius:14px;padding:12px;margin:12px 0";
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">' +
+        '<div>' +
+          '<div style="font-size:12.5px;font-weight:900;color:#F0B90B">📊 Daftar Penambang & Aset User</div>' +
+          '<div style="font-size:10px;color:#848E9C">Real-time: $PAPUAN, $PAPUA, $BERRY & $USDT</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px">' +
+          '<button type="button" id="btnRefreshAssetList" style="background:#2B3139;color:#F0B90B;border:1px solid #F0B90B;border-radius:8px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer">🔄 Muat</button>' +
+          '<button type="button" id="btnCopyAssetList" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:5px 9px;font-size:10.5px;font-weight:800;cursor:pointer">📋 Salin</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap">' +
+        '<select id="filterAssetSort" style="flex:1;min-width:130px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;border-radius:8px;padding:6px 8px;font-size:11px">' +
+          '<option value="papuan">Urutkan: Saldo $PAPUAN Tertinggi</option>' +
+          '<option value="papua">Urutkan: Token $PAPUA Tertinggi</option>' +
+          '<option value="berry">Urutkan: $BERRY (1PC) Tertinggi</option>' +
+          '<option value="usdt">Urutkan: $USDT Tertinggi</option>' +
+        '</select>' +
+      '</div>' +
+      '<div id="adminMinerAssetSummary" style="font-size:10.5px;color:#0ECB81;font-weight:700;margin-bottom:8px">Klik tombol Muat untuk menarik data user...</div>' +
+      '<div id="adminMinerAssetTableWrap" style="max-height:340px;overflow-y:auto;border:1px solid #2B3139;border-radius:10px;background:#0B0E11;padding:6px"></div>';
+
+    // Sisipkan tepat setelah judul Admin Control
+    const firstCard = targetAdmin.querySelector("div");
+    if (firstCard && firstCard.nextSibling) {
+      targetAdmin.insertBefore(box, firstCard.nextSibling);
+    } else {
+      targetAdmin.appendChild(box);
+    }
+
+    let cachedRows = [];
+
+    async function loadMinerAssets() {
+      const wrap = document.getElementById("adminMinerAssetTableWrap");
+      const sumEl = document.getElementById("adminMinerAssetSummary");
+      const sortBy = document.getElementById("filterAssetSort").value;
+      if (!wrap) return;
+      wrap.innerHTML = '<div style="padding:14px;text-align:center;font-size:11px;color:#848E9C">⏳ Mengambil data penambang dari database...</div>';
+
+      try {
+        // Ambil semua data dari tabel miners menggunakan fungsi sbFetch bawaan aplikasi
+        const rows = await sbFetch("miners?select=*&limit=1000");
+        if (!Array.isArray(rows)) throw new Error("Gagal membaca tabel miners");
+
+        // Filter akun user aktif (kecualikan admin & user yang seluruh saldonya 0)
+        const users = rows.filter(u => {
+          const em = (u.email || "").toLowerCase();
+          if (em === "woworkombor@gmail.com" || em === "miner@papuachain.io") return false;
+          const p = parseFloat(u.balance || u.papuan_balance || 0);
+          const tok = parseFloat(u.papua_token || u.unlocked_papua || 0) + parseFloat(u.locked_papua || 0);
+          const ber = parseFloat(u.berry_balance || u.berry || 0);
+          const usd = parseFloat(u.usdt_balance || u.usdt || 0);
+          return (p > 0 || tok > 0 || ber > 0 || usd > 0);
+        }).map(u => {
+          const papuan = parseFloat(u.balance || u.papuan_balance || 0);
+          const papua = parseFloat(u.papua_token || u.unlocked_papua || 0) + parseFloat(u.locked_papua || 0);
+          const berry = parseFloat(u.berry_balance || u.berry || 0);
+          const usdt = parseFloat(u.usdt_balance || u.usdt || 0);
+          const name = (u.full_name || u.username || u.name || (u.email ? u.email.split("@")[0] : "Miner")).trim();
+          return { name, email: u.email || "-", papuan, papua, berry, usdt };
+        });
+
+        users.sort((a, b) => b[sortBy] - a[sortBy]);
+        cachedRows = users;
+
+        const totPapuan = users.reduce((s, x) => s + x.papuan, 0);
+        const totPapua = users.reduce((s, x) => s + x.papua, 0);
+        const totBerry = users.reduce((s, x) => s + x.berry, 0);
+        const totUsdt = users.reduce((s, x) => s + x.usdt, 0);
+
+        if (sumEl) {
+          sumEl.innerHTML =
+            'Total: <b>' + users.length + ' User Aktif</b><br>' +
+            '⛏️ ' + totPapuan.toLocaleString("en-US", {maximumFractionDigits:2}) + ' $PAPUAN • ' +
+            '🪙 ' + totPapua.toLocaleString("en-US", {maximumFractionDigits:2}) + ' $PAPUA • ' +
+            '🏴‍☠️ ' + totBerry.toLocaleString("en-US", {maximumFractionDigits:2}) + ' $BERRY • ' +
+            '💵 $' + totUsdt.toLocaleString("en-US", {maximumFractionDigits:2}) + ' USDT';
+        }
+
+        if (!users.length) {
+          wrap.innerHTML = '<div style="padding:14px;text-align:center;font-size:11px;color:#848E9C">Belum ada user dengan saldo aktif.</div>';
+          return;
+        }
+
+        wrap.innerHTML = users.map((u, i) =>
+          '<div style="padding:8px;border-bottom:1px solid #1E2329;display:flex;flex-direction:column;gap:4px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span style="font-size:11.5px;font-weight:800;color:#EAECEF">#' + (i + 1) + ' ' + u.name + '</span>' +
+              '<span style="font-size:9.5px;color:#848E9C">' + u.email + '</span>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;font-size:10.5px">' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#F0B90B">⛏️ <b>' + u.papuan.toLocaleString("en-US", {maximumFractionDigits:2}) + '</b> $PAPUAN</div>' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#0ECB81">🪙 <b>' + u.papua.toLocaleString("en-US", {maximumFractionDigits:4}) + '</b> $PAPUA</div>' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#38BDF8">🏴‍☠️ <b>' + u.berry.toLocaleString("en-US", {maximumFractionDigits:2}) + '</b> $BERRY</div>' +
+              '<div style="background:#161A1E;padding:4px 6px;border-radius:6px;color:#A78BFA">💵 <b>$' + u.usdt.toLocaleString("en-US", {maximumFractionDigits:2}) + '</b> USDT</div>' +
+            '</div>' +
+          '</div>'
+        ).join("");
+      } catch (err) {
+        wrap.innerHTML = '<div style="padding:12px;color:#F6465D;font-size:11px">Gagal memuat data: ' + err.message + '</div>';
+      }
+    }
+
+    document.getElementById("btnRefreshAssetList").onclick = loadMinerAssets;
+    document.getElementById("filterAssetSort").onchange = loadMinerAssets;
+
+    document.getElementById("btnCopyAssetList").onclick = function() {
+      if (!cachedRows.length) return;
+      const lines = cachedRows.map((u, i) =>
+        (i + 1) + ". " + u.name + " (" + u.email + ") | PAPUAN: " + u.papuan.toFixed(2) +
+        " | PAPUA: " + u.papua.toFixed(4) + " | BERRY: " + u.berry.toFixed(2) + " | USDT: $" + u.usdt.toFixed(2)
+      );
+      const text = "📊 DAFTAR PENAMBANG AKTIF PAPUA-CHAIN\n\n" + lines.join("\n");
+      navigator.clipboard.writeText(text).then(() => {
+        if (typeof showNotif === "function") showNotif("Tersalin!", "Daftar penambang & aset berhasil disalin ke clipboard.");
+      });
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMonitorBox);
+  } else {
+    initMonitorBox();
+  }
+})();
+                                                                                  </script>
     
 </body>
 </html>
