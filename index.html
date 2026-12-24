@@ -5240,6 +5240,33 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
   </script>
+    <script>
+(function fixAdExVerificationInWebView() {
+  const origOpenDapp = window.openDappBrowser;
+  if (typeof origOpenDapp !== "function") return;
+
+  window.openDappBrowser = function(initialUrl, titleLabel, minTargetSec = 0, onRewardComplete = null) {
+    origOpenDapp(initialUrl, titleLabel, minTargetSec, onRewardComplete);
+
+    setTimeout(() => {
+      const oldIfr = document.getElementById("dappWebFrame");
+      if (!oldIfr || !oldIfr.parentNode) return;
+
+      const targetUrl = oldIfr.getAttribute("src");
+      const cleanIfr = document.createElement("iframe");
+      cleanIfr.id = "dappWebFrame";
+      cleanIfr.src = targetUrl;
+      // 1. HAPUS sandbox total agar centang Verifikasi AdEx bisa memproses redirect iklan
+      // 2. Gunakan referrerpolicy="origin" agar AdEx membaca domain asli papuachain.my.id (bukan bot anonim)
+      cleanIfr.setAttribute("referrerpolicy", "origin");
+      cleanIfr.setAttribute("allow", "autoplay; fullscreen; clipboard-read; clipboard-write; payment");
+      cleanIfr.style.cssText = "width:100%;height:100%;border:none;display:block;background:#fff";
+
+      oldIfr.parentNode.replaceChild(cleanIfr, oldIfr);
+    }, 30);
+  };
+})();
+    </script>
     
 </body>
 </html>
