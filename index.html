@@ -5480,6 +5480,42 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
     </script>
-    
+    <script>
+    function renderIsolatedAdsterra(targetEl, type) {
+  if (!targetEl || (typeof isAdminAccount === "function" && isAdminAccount())) return;
+  if (targetEl.getAttribute("data-adsterra-loaded") === type) return;
+  targetEl.setAttribute("data-adsterra-loaded", type);
+
+  const isNative = (type === "native");
+  targetEl.innerHTML = "";
+
+  if (isNative) {
+    targetEl.style.cssText = "width:100%;max-width:100%;min-height:245px;display:block;overflow:hidden;margin:0 auto";
+    const container = document.createElement("div");
+    container.id = "container-" + NATIVE_ID;
+    targetEl.appendChild(container);
+
+    const sNat = document.createElement("script");
+    sNat.async = true;
+    sNat.setAttribute("fetchpriority", "high");
+    sNat.setAttribute("data-cfasync", "false");
+    sNat.src = NATIVE_SRC + "?t=" + Date.now();
+    targetEl.appendChild(sNat);
+    return;
+  }
+
+  // Untuk Banner 320x50 di semua sub-halaman: gunakan iframe srcdoc (mewarisi origin papuachain.my.id tanpa blob:)
+  targetEl.style.cssText = "width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto";
+  const ifr = document.createElement("iframe");
+  ifr.style.cssText = "width:320px;height:50px;border:none;display:block;background:transparent";
+  ifr.setAttribute("scrolling", "no");
+  ifr.srcdoc =
+    '<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:320px;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style></head><body>' +
+    '<script>atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":50,"width":320,"params":{}};<\/script>' +
+    '<script data-cfasync="false" src="' + ADSTERRA_BANNER_SRC + '"><\/script>' +
+    '</body></html>';
+  targetEl.appendChild(ifr);
+}
+    </script>
 </body>
 </html>
