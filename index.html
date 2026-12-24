@@ -4674,6 +4674,88 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   setInterval(injectDeadlineBadges, 30000);
 })();
       </script>
+    <!-- UPDATE SYARAT EVENT REFERRAL: JUARA 1 (10 REF), JUARA 2 (5 REF), JUARA 3 (3 REF) -->
+<script>
+(function updateFastTrackReferralChallengeUI() {
+  window.adminRewardTop3Referral = async function() {
+    if (!isAdminAccount()) return;
+    if (!confirm("Kirim hadiah Event Fast-Track Referral sekarang?\n\n• Juara 1 (Min. 10 Referral): +50.000.000 $PAPUAN (50.000 $PAPUA)\n• Juara 2 (Min. 5 Referral): +35.000.000 $PAPUAN (35.000 $PAPUA)\n• Juara 3 (Min. 3 Referral): +25.000.000 $PAPUAN (25.000 $PAPUA)")) return;
+    const btn = document.getElementById("btnRewardTop3Ref");
+    if (btn) { btn.disabled = true; btn.innerText = "Mengirim hadiah Referral..."; }
+    try {
+      const res = await sbRpc("rpc_admin_reward_top3_referral", { p_admin_email: uEmail, p_admin_password: uPassSaved });
+      await loadAdmin();
+      await loadNetStats();
+      showNotif("Hadiah Referral Terkirim!", "Berhasil membagikan hadiah kepada " + (res.rewarded_count || 0) + " pemenang yang memenuhi target referral!");
+    } catch (err) {
+      showNotif("Gagal", err.message);
+    }
+    if (btn) { btn.disabled = false; btn.innerText = "Kirim Hadiah Referral (10 / 5 / 3 Ref)"; }
+  };
+
+  async function renderTargetReferralLeaderboard() {
+    const refBnr = document.getElementById("top3RefTieredBanner");
+    if (refBnr) {
+      refBnr.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+          '<b style="font-size:12px;color:#0ECB81">⚡ FAST-TRACK REFERRAL CHALLENGE</b>' +
+          '<span class="mbadge on">3 PEMENANG TERCEPAT</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#EAECEF;line-height:1.6">' +
+          '🥇 <b>Juara 1 (Min. 10 Referral):</b> <b style="color:#F0B90B">50.000.000 $PAPUAN</b> (= 50.000 $PAPUA)<br>' +
+          '🥈 <b>Juara 2 (Min. 5 Referral):</b> <b style="color:#F0B90B">35.000.000 $PAPUAN</b> (= 35.000 $PAPUA)<br>' +
+          '🥉 <b>Juara 3 (Min. 3 Referral):</b> <b style="color:#F0B90B">25.000.000 $PAPUAN</b> (= 25.000 $PAPUA)<br>' +
+          '<span style="font-size:10px;color:#848E9C">*Sistem siapa cepat mencapai target dialah pemenangnya! Deadline: 30 Des 2026.</span>' +
+        '</div>';
+    }
+
+    const board = document.getElementById("liveTop3RefLeaderboardBox");
+    if (board) {
+      try {
+        const rows = await sbFetch("miners?select=name,ref_count,is_admin&or=(is_admin.is.null,is_admin.eq.false)&ref_count=gte.3&order=ref_count.desc&limit=10");
+        const candidates = (Array.isArray(rows) ? rows : []).filter(u => !u.is_admin);
+        const w1 = candidates.find(u => (parseInt(u.ref_count) || 0) >= 10) || null;
+        const w2 = candidates.find(u => u !== w1 && (parseInt(u.ref_count) || 0) >= 5) || null;
+        const w3 = candidates.find(u => u !== w1 && u !== w2 && (parseInt(u.ref_count) || 0) >= 3) || null;
+
+        const slots = [
+          { medal: "🥇 Juara 1 (Target 10 Ref)", user: w1, prize: "50.000.000 $PAPUAN (50.000 $PAPUA)" },
+          { medal: "🥈 Juara 2 (Target 5 Ref)", user: w2, prize: "35.000.000 $PAPUAN (35.000 $PAPUA)" },
+          { medal: "🥉 Juara 3 (Target 3 Ref)", user: w3, prize: "25.000.000 $PAPUAN (25.000 $PAPUA)" }
+        ];
+
+        board.innerHTML =
+          '<b style="font-size:12px;color:#F0B90B;display:block;margin-bottom:6px">📊 Status Slot Pemenang Referral</b>' +
+          slots.map(s =>
+            '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;margin-bottom:5px">' +
+              '<div>' +
+                '<b style="font-size:11px;color:#EAECEF">' + s.medal + ': ' + (s.user ? escHtml(s.user.name || "Miner") : '<span style="color:#0ECB81">Slot Masih Kosong!</span>') + '</b>' +
+                '<div style="font-size:9.5px;color:#F0B90B">Hadiah: ' + s.prize + '</div>' +
+              '</div>' +
+              '<span class="mbadge ' + (s.user ? 'on' : '') + '">' + (s.user ? ((parseInt(s.user.ref_count) || 0) + ' Ref ✓') : 'Tersedia') + '</span>' +
+            '</div>'
+          ).join("");
+      } catch (e) {}
+    }
+
+    const btnRef3 = document.getElementById("btnRewardTop3Ref");
+    if (btnRef3) {
+      btnRef3.innerText = "Kirim Hadiah Referral (10 / 5 / 3 Ref)";
+      btnRef3.onclick = window.adminRewardTop3Referral;
+    }
+  }
+
+  const prevSw = window.sw;
+  if (typeof prevSw === "function") {
+    window.sw = function(id, el) {
+      prevSw(id, el);
+      if (id === "team" || id === "admin") setTimeout(renderTargetReferralLeaderboard, 300);
+    };
+  }
+  setTimeout(renderTargetReferralLeaderboard, 1200);
+})();
+    </script>
+    
     <!-- AUTO-INJECT BANNER MIGRASI DOMAIN & APK ULTRA LITE (FIXED SELECTOR & DIRECT DOWNLOAD) -->
 <script>
 (function() {
