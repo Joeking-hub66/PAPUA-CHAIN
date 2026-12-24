@@ -1,4 +1,4 @@
-const CACHE_NAME = "papua-chain-clean-v2";
+const CACHE_NAME = "papua-chain-clean-v3";
 const ASSETS = [
   "./",
   "./index.html",
