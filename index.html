@@ -5576,8 +5576,19 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
     window._adBusy = true;
     window._isAdLocked = true;
     const duration = Math.max(12, parseInt(secTotal) || 15);
-    const smartlinkUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : ADSTERRA_SMARTLINK;
-
+const pool = (typeof ADSTERRA_SMARTLINKS !== "undefined" && ADSTERRA_SMARTLINKS.length)
+  ? ADSTERRA_SMARTLINKS
+  : [ADSTERRA_SMARTLINK];
+window._slIdx = ((window._slIdx || 0) + 1) % pool.length;
+const picked = (customUrl && String(customUrl).startsWith("http")) ? customUrl : pool[window._slIdx];
+const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.now();
+const pool = (typeof ADSTERRA_SMARTLINKS !== "undefined" && ADSTERRA_SMARTLINKS.length)
+  ? ADSTERRA_SMARTLINKS
+  : [ADSTERRA_SMARTLINK];
+window._slIdx = ((window._slIdx || 0) + 1) % pool.length;
+const picked = (customUrl && String(customUrl).startsWith("http")) ? customUrl : pool[window._slIdx];
+const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.now();
+    
     const oldMdl = document.getElementById("dappBrowserMdl");
     if (oldMdl) oldMdl.remove();
 
