@@ -4674,9 +4674,9 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   setInterval(injectDeadlineBadges, 30000);
 })();
       </script>
-<!-- UPDATE EVENT REFERRAL: JUARA 1 (10 JT / 10 REF), JUARA 2 (7 JT / 5 REF), JUARA 3 (5 JT / 3 REF) -->
+    <!-- LOCK PERMANEN EVENT REFERRAL: JUARA 1 (10 JT / 10 REF), JUARA 2 (7 JT / 5 REF), JUARA 3 (5 JT / 3 REF) -->
 <script>
-(function updateFastTrackReferralChallengeUI() {
+(function lockFastTrackReferralChallengeForever() {
   window.adminRewardTop3Referral = async function() {
     if (!isAdminAccount()) return;
     if (!confirm("Kirim hadiah Event Fast-Track Referral sekarang?\n\n• Juara 1 (Min. 10 Referral): +10.000.000 $PAPUAN (10.000 $PAPUA)\n• Juara 2 (Min. 5 Referral): +7.000.000 $PAPUAN (7.000 $PAPUA)\n• Juara 3 (Min. 3 Referral): +5.000.000 $PAPUAN (5.000 $PAPUA)")) return;
@@ -4693,26 +4693,33 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
     if (btn) { btn.disabled = false; btn.innerText = "Kirim Hadiah Referral (10jt / 7jt / 5jt $PAPUAN)"; }
   };
 
-  async function renderTargetReferralLeaderboard() {
-    const refBnr = document.getElementById("top3RefTieredBanner");
-    if (refBnr) {
-      refBnr.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
-          '<b style="font-size:12px;color:#0ECB81">⚡ FAST-TRACK REFERRAL CHALLENGE</b>' +
-          '<span class="mbadge on">POOL 22 JUTA $PAPUAN</span>' +
-        '</div>' +
-        '<div style="font-size:11px;color:#EAECEF;line-height:1.6">' +
-          '🥇 <b>Juara 1 (Min. 10 Referral):</b> <b style="color:#F0B90B">10.000.000 $PAPUAN</b> (= 10.000 $PAPUA)<br>' +
-          '🥈 <b>Juara 2 (Min. 5 Referral):</b> <b style="color:#F0B90B">7.000.000 $PAPUAN</b> (= 7.000 $PAPUA)<br>' +
-          '🥉 <b>Juara 3 (Min. 3 Referral):</b> <b style="color:#F0B90B">5.000.000 $PAPUAN</b> (= 5.000 $PAPUA)<br>' +
-          '<span style="font-size:10px;color:#848E9C">*Sistem siapa cepat mencapai target dialah pemenangnya! Deadline: 30 Des 2026.</span>' +
-        '</div>';
-    }
+  let _isUpdatingBoard = false;
 
-    const board = document.getElementById("liveTop3RefLeaderboardBox");
-    if (board) {
-      try {
-        const rows = await sbFetch("miners?select=name,ref_count,is_admin&or=(is_admin.is.null,is_admin.eq.false)&ref_count=gte.3&order=ref_count.desc&limit=10");
+  async function enforceNewReferralUI() {
+    if (_isUpdatingBoard) return;
+    _isUpdatingBoard = true;
+
+    try {
+      // 1. Kunci Banner Event Referral
+      const refBnr = document.getElementById("top3RefTieredBanner");
+      if (refBnr && !refBnr.innerHTML.includes("10.000.000 $PAPUAN")) {
+        refBnr.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+            '<b style="font-size:12px;color:#0ECB81">⚡ FAST-TRACK REFERRAL CHALLENGE</b>' +
+            '<span class="mbadge on">POOL 22 JUTA $PAPUAN</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#EAECEF;line-height:1.6">' +
+            '🥇 <b>Juara 1 (Min. 10 Referral):</b> <b style="color:#F0B90B">10.000.000 $PAPUAN</b> (= 10.000 $PAPUA)<br>' +
+            '🥈 <b>Juara 2 (Min. 5 Referral):</b> <b style="color:#F0B90B">7.000.000 $PAPUAN</b> (= 7.000 $PAPUA)<br>' +
+            '🥉 <b>Juara 3 (Min. 3 Referral):</b> <b style="color:#F0B90B">5.000.000 $PAPUAN</b> (= 5.000 $PAPUA)<br>' +
+            '<span style="font-size:10px;color:#848E9C">*Sistem siapa cepat mencapai target dialah pemenangnya! Deadline: 30 Des 2026.</span>' +
+          '</div>';
+      }
+
+      // 2. Kunci Kotak Klasemen Slot Pemenang (Hanya yang >= 10, >= 5, >= 3 Ref)
+      const board = document.getElementById("liveTop3RefLeaderboardBox");
+      if (board && !board.innerHTML.includes("Status Slot Pemenang Referral")) {
+        const rows = await sbFetch("miners?select=name,ref_count,is_admin&or=(is_admin.is.null,is_admin.eq.false)&ref_count=gte.3&order=ref_count.desc&limit=10").catch(() => []);
         const candidates = (Array.isArray(rows) ? rows : []).filter(u => !u.is_admin);
         const w1 = candidates.find(u => (parseInt(u.ref_count) || 0) >= 10) || null;
         const w2 = candidates.find(u => u !== w1 && (parseInt(u.ref_count) || 0) >= 5) || null;
@@ -4735,26 +4742,27 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
               '<span class="mbadge ' + (s.user ? 'on' : '') + '">' + (s.user ? ((parseInt(s.user.ref_count) || 0) + ' Ref ✓') : 'Tersedia') + '</span>' +
             '</div>'
           ).join("");
-      } catch (e) {}
-    }
+      }
 
-    const btnRef3 = document.getElementById("btnRewardTop3Ref");
-    if (btnRef3) {
-      btnRef3.innerText = "Kirim Hadiah Referral (10jt / 7jt / 5jt $PAPUAN)";
-      btnRef3.onclick = window.adminRewardTop3Referral;
+      // 3. Kunci Tombol Admin
+      const btnRef3 = document.getElementById("btnRewardTop3Ref");
+      if (btnRef3 && !btnRef3.innerText.includes("10jt / 7jt / 5jt")) {
+        btnRef3.innerText = "Kirim Hadiah Referral (10jt / 7jt / 5jt $PAPUAN)";
+        btnRef3.onclick = window.adminRewardTop3Referral;
+      }
+    } finally {
+      _isUpdatingBoard = false;
     }
   }
 
-  const prevSw = window.sw;
-  if (typeof prevSw === "function") {
-    window.sw = function(id, el) {
-      prevSw(id, el);
-      if (id === "team" || id === "admin") setTimeout(renderTargetReferralLeaderboard, 300);
-    };
-  }
-  setTimeout(renderTargetReferralLeaderboard, 1200);
+  // Pantau setiap kali skrip lama mencoba mengubah isi halaman TEAM atau ADMIN
+  const observer = new MutationObserver(() => { enforceNewReferralUI(); });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  setTimeout(enforceNewReferralUI, 500);
+  setTimeout(enforceNewReferralUI, 2500);
 })();
-                                                                  </script>
+        </script>
     
 <script>
 (function() {
