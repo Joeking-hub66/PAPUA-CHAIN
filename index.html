@@ -5740,85 +5740,88 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
 })();
 </script>
 <script>
-(function fixPapuaRingAndKillTopAd() {
-  // 1. Hapus paksa Social Bar / Pop-up iklan di atas layar (untuk Admin & semua user)
-  setInterval(() => {
-    document.querySelectorAll('script[src*="/14/"], script[src*="bf34f1f6"]').forEach(s => s.remove());
-    document.querySelectorAll("body > div, body > iframe").forEach(el => {
-      if (el.id || el.className === "mdl") return;
-      const rect = el.getBoundingClientRect();
-      // Hapus banner/iframe melayang di bagian atas layar (tinggi 50-160px) yang bukan bagian aplikasi
-      if (rect.top >= 0 && rect.top < 150 && rect.height > 40 && rect.height < 180 && rect.width > 250) {
-        if (!el.closest(".hdr, #homePnl, .pnl")) el.remove();
-      }
+(function mountGuaranteedPapuaMiningRing() {
+  function renderPapuaRing() {
+    const homePnl = document.getElementById("homePnl") || document.querySelector(".pnl.show") || document.body;
+    if (!homePnl) return;
+
+    // Cari elemen angka saldo besar (contoh: 1559.3313)
+    const balNode = Array.from(homePnl.querySelectorAll("*")).find(el => {
+      if (el.children.length > 0) return false;
+      const txt = (el.textContent || "").trim();
+      return /^\d[\d,]*\.\d{4}$/.test(txt) && el.offsetWidth > 40;
     });
-  }, 600);
 
-  // 2. Pasang Lingkaran 72 Tick + papua-map.png tepat di pusat koin (berpatokan pada angka saldo)
-  function mountRing() {
-    if (document.getElementById("papuaCircularMiningWrap")) return;
+    if (!balNode) return;
 
-    // Cari angka saldo besar (contoh: 1557.9376)
-    const balEl = document.getElementById("balVal") || Array.from(document.querySelectorAll("div,span,b,h1,h2")).find(e =>
-      e.children.length === 0 && /^\d+\.\d{4}$/.test((e.textContent || "").trim())
-    );
-    if (!balEl || !balEl.parentElement) return;
-
-    const host = balEl.parentElement;
-    if (getComputedStyle(host).position === "static") host.style.position = "relative";
-
-    let ticksSvg = "";
-    for (let i = 0; i < 72; i++) {
-      ticksSvg += `<line id="pTickV6_${i}" x1="150" y1="6" x2="150" y2="15" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round" transform="rotate(${i * 5} 150 150)"/>`;
+    if (getComputedStyle(homePnl).position === "static") {
+      homePnl.style.position = "relative";
     }
 
-    const wrap = document.createElement("div");
-    wrap.id = "papuaCircularMiningWrap";
-    // Dipasang tepat di pusat angka saldo & koin background
-    wrap.style.cssText = "position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;pointer-events:none;z-index:3";
-    wrap.innerHTML =
-      `<svg viewBox="0 0 300 300" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${ticksSvg}</svg>` +
-      `<div id="papuaOrbiterTrackV6" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .35s linear">` +
-        `<img src="./papua-map.png" alt="Papua" style="position:absolute;top:-24px;left:50%;transform:translateX(-50%);width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(240,185,11,.9))">` +
-      `</div>`;
-
-    host.appendChild(wrap);
-
-    // Sinkronisasi rotasi real-time dengan jam hitung mundur (HH:MM:SS)
-    const TOTAL_SEC = 12 * 3600;
-    if (window._papuaRingV6Iv) clearInterval(window._papuaRingV6Iv);
-    window._papuaRingV6Iv = setInterval(() => {
-      const timerNode = Array.from(host.querySelectorAll("div,span")).find(e =>
-        /\b\d{1,2}:\d{2}:\d{2}\b/.test(e.textContent || "")
-      );
-      const track = document.getElementById("papuaOrbiterTrackV6");
-      if (!track || !timerNode) return;
-
-      const m = (timerNode.textContent || "").match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
-      if (!m) return;
-
-      const remSec = (parseInt(m[1], 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10);
-      const elapsed = Math.max(0, Math.min(TOTAL_SEC, TOTAL_SEC - remSec));
-      const progress = elapsed / TOTAL_SEC;
-      const angle = (progress * 360) + ((60 - (remSec % 60)) * 0.1);
-
-      track.style.transform = `rotate(${angle.toFixed(2)}deg)`;
-
-      const activeTicks = Math.floor(progress * 72);
+    let wrap = document.getElementById("papuaCircularMiningWrap");
+    if (!wrap) {
+      let ticksSvg = "";
       for (let i = 0; i < 72; i++) {
-        const line = document.getElementById("pTickV6_" + i);
-        if (!line) continue;
-        line.setAttribute("stroke", i <= activeTicks ? (i === activeTicks ? "#0ECB81" : "#F0B90B") : "rgba(255,255,255,0.28)");
-        line.setAttribute("y2", i === activeTicks ? "18" : "15");
+        ticksSvg += `<line id="pTickFinal_${i}" x1="150" y1="6" x2="150" y2="16" stroke="rgba(255,255,255,0.32)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${i * 5} 150 150)"/>`;
       }
-    }, 1000);
+
+      wrap = document.createElement("div");
+      wrap.id = "papuaCircularMiningWrap";
+      wrap.style.cssText = "position:absolute;width:300px;height:300px;transform:translate(-50%,-50%);pointer-events:none;z-index:15";
+      wrap.innerHTML =
+        `<svg viewBox="0 0 300 300" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible">${ticksSvg}</svg>` +
+        `<div id="papuaOrbiterTrackFinal" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .35s linear">` +
+          `<div style="position:absolute;top:-26px;left:50%;transform:translateX(-50%);width:64px;height:64px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(240,185,11,.95))">` +
+            `<img src="./papua-map.png" alt="Papua" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" style="width:100%;height:100%;object-fit:contain">` +
+            `<svg viewBox="0 0 220 190" style="display:none;width:100%;height:100%;overflow:visible">` +
+              `<path d="M24,36 L38,33 L44,39 L30,43 Z M16,49 L32,46 L36,52 L20,54 Z M98,38 L112,35 L116,41 L101,44 Z M92,50 L118,48 L120,53 L94,55 Z M46,44 L64,41 L78,47 L82,56 L74,63 L76,68 L62,67 L54,60 L45,56 Z M58,72 L76,72 L86,80 L84,89 L72,92 L62,84 Z M82,78 L94,74 L106,66 L124,54 L142,52 L162,62 L182,66 L182,168 L174,162 L166,154 L152,158 L142,155 L146,145 L156,142 L154,132 L144,122 L136,108 L122,98 L104,92 L88,88 Z" fill="#F0B90B" stroke="#FFF8DC" stroke-width="2"/>` +
+            `</svg>` +
+          `</div>` +
+        `</div>`;
+      homePnl.appendChild(wrap);
+    }
+
+    // Posisikan tepat di pusat koin & angka saldo
+    const homeRect = homePnl.getBoundingClientRect();
+    const balRect = balNode.getBoundingClientRect();
+    if (balRect.width > 0 && homeRect.width > 0) {
+      const centerX = (balRect.left - homeRect.left) + (balRect.width / 2);
+      const centerY = (balRect.top - homeRect.top) + (balRect.height / 2) + 6;
+      wrap.style.left = centerX + "px";
+      wrap.style.top = centerY + "px";
+      wrap.style.display = "block";
+    }
+
+    // Update rotasi real-time berdasarkan hitung mundur (HH:MM:SS)
+    const timerNode = Array.from(homePnl.querySelectorAll("*")).find(el =>
+      el.children.length === 0 && /\b\d{1,2}:\d{2}:\d{2}\b/.test(el.textContent || "")
+    );
+    const track = document.getElementById("papuaOrbiterTrackFinal");
+    if (track && timerNode) {
+      const m = (timerNode.textContent || "").match(/\b(\d{1,2}):(\d{2}):(\d{2})\b/);
+      if (m) {
+        const TOTAL_SEC = 12 * 3600;
+        const remSec = (parseInt(m[1], 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10);
+        const elapsed = Math.max(0, Math.min(TOTAL_SEC, TOTAL_SEC - remSec));
+        const progress = elapsed / TOTAL_SEC;
+        const angle = (progress * 360) + ((60 - (remSec % 60)) * 0.1);
+        track.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+
+        const activeTicks = Math.floor(progress * 72);
+        for (let i = 0; i < 72; i++) {
+          const line = document.getElementById("pTickFinal_" + i);
+          if (!line) continue;
+          line.setAttribute("stroke", i <= activeTicks ? (i === activeTicks ? "#0ECB81" : "#F0B90B") : "rgba(255,255,255,0.32)");
+          line.setAttribute("y2", i === activeTicks ? "19" : "16");
+        }
+      }
+    }
   }
 
-  mountRing();
-  setInterval(mountRing, 1000);
+  renderPapuaRing();
+  setInterval(renderPapuaRing, 1000);
 })();
-</script>
-    
+    </script>
   </body>
 </html>
       
