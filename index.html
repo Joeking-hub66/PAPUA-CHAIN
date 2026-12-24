@@ -726,8 +726,13 @@ const ADSTERRA_KEY = "4bb9ad8f7826d67e52a9bc884100a35a";
 const ADSTERRA_BANNER_SRC = "https://bauval" + ".org/22/" + ADSTERRA_KEY;
 const NATIVE_ID = "b9276b5572f29d5213b170f94815c575";
 const NATIVE_SRC = "https://bauval" + ".org/21/" + NATIVE_ID;
-const ADSTERRA_SMARTLINK = "https://araplhn" + ".org/4/ad3dc7a33b887eca94a92e0f98ba7c64";
-const MONETAG_URLS = [ ADSTERRA_SMARTLINK ];
+const ADSTERRA_SMARTLINKS = [
+  "https://araplhn" + ".org/4/ad3dc7a33b887eca94a92e0f98ba7c64",
+  "https://asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
+  "https://asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6"
+];
+const ADSTERRA_SMARTLINK = ADSTERRA_SMARTLINKS[0];
+const MONETAG_URLS = ADSTERRA_SMARTLINKS;
 const GITHUB_AD_HOST = "https://papuachain" + ".my.id/";
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
