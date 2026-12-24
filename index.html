@@ -5517,5 +5517,128 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   targetEl.appendChild(ifr);
 }
     </script>
+    <script>
+(function setupCleanSmartlinkAndBannerPlayer() {
+  // 1. Matikan popup Konfirmasi Navigasi
+  window.onbeforeunload = null;
+  window.addEventListener("beforeunload", e => e.stopImmediatePropagation(), true);
+
+  // 2. Pastikan fungsi renderIsolatedAdsterra memakai domain baru tanpa blob: (untuk Native & Banner di halaman utama/sub-menu)
+  window.renderIsolatedAdsterra = function(targetEl, type) {
+    if (!targetEl || (typeof isAdminAccount === "function" && isAdminAccount())) return;
+    if (targetEl.getAttribute("data-adsterra-loaded") === type) return;
+    targetEl.setAttribute("data-adsterra-loaded", type);
+
+    targetEl.innerHTML = "";
+    if (type === "native") {
+      targetEl.style.cssText = "width:100%;max-width:100%;min-height:245px;display:block;overflow:hidden;margin:0 auto";
+      const container = document.createElement("div");
+      container.id = "container-" + NATIVE_ID;
+      targetEl.appendChild(container);
+
+      const sNat = document.createElement("script");
+      sNat.async = true;
+      sNat.setAttribute("fetchpriority", "high");
+      sNat.setAttribute("data-cfasync", "false");
+      sNat.src = NATIVE_SRC + "?t=" + Date.now();
+      targetEl.appendChild(sNat);
+      return;
+    }
+
+    targetEl.style.cssText = "width:320px;max-width:100%;height:50px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto";
+    const ifr = document.createElement("iframe");
+    ifr.style.cssText = "width:320px;height:50px;border:none;display:block;background:transparent";
+    ifr.setAttribute("scrolling", "no");
+    ifr.srcdoc =
+      '<!DOCTYPE html><html><head><meta charset="utf-8"><style>*{margin:0;padding:0;box-sizing:border-box}html,body{width:320px;height:50px;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center}</style></head><body>' +
+      '<script>atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":50,"width":320,"params":{}};<\/script>' +
+      '<script data-cfasync="false" src="' + ADSTERRA_BANNER_SRC + '"><\/script>' +
+      '</body></html>';
+    targetEl.appendChild(ifr);
+  };
+
+  // 3. Pemutar Tugas: Langsung tampilkan Smartlink Adsterra di dalam kotak + Banner 320x50 di bawahnya (Tanpa Social Bar pengganggu)
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+
+    window._adBusy = true;
+    window._isAdLocked = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+    const smartlinkUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : ADSTERRA_SMARTLINK;
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090C10;display:flex;flex-direction:column;justify-content:space-between";
+    mdl.innerHTML =
+      // Header Atas: Label Sponsor + Lingkaran Detikan Pojok Kanan Atas
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#161A1E;border-bottom:1px solid #2B3139;flex-shrink:0">' +
+        '<span style="background:rgba(240,185,11,.15);color:#F0B90B;border:1px solid rgba(240,185,11,.4);font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:6px">SPONSOR PARTNER</span>' +
+        '<div id="adCornerActionWrap">' +
+          '<div id="adCircleSpinner" style="width:36px;height:36px;border-radius:50%;background:#0B0E11;border:2.5px solid #F0B90B;display:flex;align-items:center;justify-content:center;color:#F0B90B;font-size:12px;font-weight:900">' + duration + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      // Tengah: Langsung Muat Smartlink Adsterra Penuh + Banner 320x50 di Bawahnya
+      '<div style="flex:1;padding:10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;overflow:hidden">' +
+        '<div style="flex:1;width:100%;max-width:420px;background:#fff;border:1.5px solid rgba(240,185,11,.5);border-radius:12px;overflow:hidden;position:relative">' +
+          '<iframe id="adSmartlinkFrame" src="' + smartlinkUrl + '" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="origin" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+        '</div>' +
+        '<div style="width:100%;max-width:420px;background:#161A1E;border:1px solid #2B3139;border-radius:10px;padding:6px;text-align:center;flex-shrink:0">' +
+          '<div id="taskBannerRealSlot" style="width:320px;max-width:100%;height:50px;margin:0 auto"></div>' +
+        '</div>' +
+      '</div>' +
+
+      // Footer Bawah
+      '<div style="padding:8px 14px;background:#161A1E;border-top:1px solid #2B3139;text-align:center;font-size:11px;color:#848E9C;flex-shrink:0">' +
+        'Tunggu hitungan mundur di pojok kanan atas selesai untuk klaim hadiah' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    // Muat Banner 320x50 di slot bawah
+    window.renderIsolatedAdsterra(document.getElementById("taskBannerRealSlot"), "banner320");
+
+    let rem = duration;
+    const cornerWrap = document.getElementById("adCornerActionWrap");
+    const circleEl = document.getElementById("adCircleSpinner");
+
+    const iv = setInterval(() => {
+      if (!document.getElementById("dappBrowserMdl")) {
+        clearInterval(iv);
+        window._isAdLocked = false;
+        window._adBusy = false;
+        return;
+      }
+      rem--;
+      if (rem > 0) {
+        if (circleEl) circleEl.innerText = rem;
+      } else {
+        clearInterval(iv);
+        cornerWrap.innerHTML = '<button type="button" id="btnAdSkipStep" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer">Lewati &gt;&gt;</button>';
+        document.getElementById("btnAdSkipStep").onclick = function() {
+          cornerWrap.innerHTML = '<button type="button" id="btnAdCloseX" style="width:36px;height:36px;border-radius:50%;background:#0ECB81;color:#0B0E11;border:none;font-size:16px;font-weight:900;cursor:pointer">✕</button>';
+          document.getElementById("btnAdCloseX").onclick = async function() {
+            this.disabled = true;
+            window._isAdLocked = false;
+            mdl.remove();
+            window._adBusy = false;
+            if (typeof onFinishCallback === "function") await onFinishCallback();
+          };
+        };
+      }
+    }, 1000);
+  };
+})();
+    </script>
+    
 </body>
 </html>
