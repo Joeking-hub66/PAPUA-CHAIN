@@ -5826,6 +5826,91 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   setTimeout(buildRing, 1200);
 })();
 </script>
+    <script>
+(function injectCircularPapuaMiningRing() {
+  function buildRing() {
+    const statusEl = Array.from(document.querySelectorAll("div,span")).find(e => e.children.length === 0 && /Mining:\s*\+/.test(e.textContent || ""));
+    if (!statusEl || document.getElementById("papuaCircularMiningWrap")) return;
+
+    const heroParent = statusEl.parentElement;
+    if (!heroParent) return;
+
+    // 60 garis tick melingkar presisi mengelilingi background koin
+    let ticksSvg = "";
+    for (let i = 0; i < 60; i++) {
+      const deg = i * 6;
+      ticksSvg += `<line id="pTick_${i}" x1="140" y1="12" x2="140" y2="22" stroke="rgba(255,255,255,0.28)" stroke-width="2.2" stroke-linecap="round" transform="rotate(${deg} 140 140)"/>`;
+    }
+
+    const wrap = document.createElement("div");
+    wrap.id = "papuaCircularMiningWrap";
+    wrap.style.cssText = "position:relative;width:280px;height:280px;margin:-14px auto 4px;display:flex;align-items:center;justify-content:center;user-select:none";
+    wrap.innerHTML =
+      `<svg viewBox="0 0 280 280" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none">${ticksSvg}</svg>` +
+      `<div id="papuaOrbiterTrack" style="position:absolute;inset:0;transform:rotate(0deg);transition:transform .4s linear;pointer-events:none;z-index:5">` +
+        // Murni potongan siluet Pulau Papua emas besar tanpa lingkaran pembungkus
+        `<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:54px;height:36px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(240,185,11,.95)) drop-shadow(0 0 14px rgba(14,203,129,.75))">` +
+          `<svg viewBox="0 0 120 76" style="width:100%;height:100%;overflow:visible">` +
+            `<defs>` +
+              `<linearGradient id="papuaGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">` +
+                `<stop offset="0%" stop-color="#FFF3B0"/>` +
+                `<stop offset="45%" stop-color="#F0B90B"/>` +
+                `<stop offset="100%" stop-color="#B7791F"/>` +
+              `</linearGradient>` +
+            `</defs>` +
+            // Siluet detail Pulau Papua (Kepala Burung di kiri, Teluk Cenderawasih, Pegunungan Tengah hingga Ekor di kanan)
+            `<path d="M8,22 L15,15 L24,14 L29,19 L25,24 L31,26 L38,21 L45,20 L51,24 L59,23 L68,26 L77,31 L86,36 L95,43 L106,49 L114,56 L109,61 L99,58 L91,53 L83,52 L74,47 L63,46 L52,44 L43,40 L35,36 L27,36 L19,33 L13,29 Z" fill="url(#papuaGoldGrad)" stroke="#FFF8DC" stroke-width="1.8" stroke-linejoin="round"/>` +
+          `</svg>` +
+        `</div>` +
+      `</div>` +
+      `<div id="papuaRingInnerContent" style="position:relative;z-index:2;text-align:center;padding:0 24px;margin-top:8px;display:flex;flex-direction:column;align-items:center;justify-content:center"></div>`;
+
+    const inner = wrap.querySelector("#papuaRingInnerContent");
+    const siblings = Array.from(heroParent.children);
+    const idxStatus = siblings.indexOf(statusEl);
+    const toMove = siblings.slice(Math.max(0, idxStatus - 2), idxStatus + 1);
+
+    heroParent.insertBefore(wrap, toMove[0]);
+    toMove.forEach(el => inner.appendChild(el));
+
+    const TOTAL_SEC = 12 * 3600;
+    setInterval(() => {
+      const m = (statusEl.textContent || "").match(/(\d{1,2}):(\d{2}):(\d{2})/);
+      const track = document.getElementById("papuaOrbiterTrack");
+      if (!track) return;
+
+      if (!m) {
+        track.style.transform = "rotate(0deg)";
+        return;
+      }
+
+      const remSec = (parseInt(m[1], 10) * 3600) + (parseInt(m[2], 10) * 60) + parseInt(m[3], 10);
+      const elapsed = Math.max(0, Math.min(TOTAL_SEC, TOTAL_SEC - remSec));
+      const progress = elapsed / TOTAL_SEC;
+      const angle = (progress * 360) + ((60 - (remSec % 60)) * 0.1);
+
+      track.style.transform = `rotate(${angle.toFixed(2)}deg)`;
+
+      const activeTicks = Math.floor(progress * 60);
+      for (let i = 0; i < 60; i++) {
+        const line = document.getElementById("pTick_" + i);
+        if (!line) continue;
+        if (i <= activeTicks) {
+          line.setAttribute("stroke", i === activeTicks ? "#0ECB81" : "#F0B90B");
+          line.setAttribute("y2", i === activeTicks ? "25" : "22");
+        } else {
+          line.setAttribute("stroke", "rgba(255,255,255,0.28)");
+          line.setAttribute("y2", "22");
+        }
+      }
+    }, 1000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildRing);
+  else buildRing();
+  setTimeout(buildRing, 1200);
+})();
+    </script>
     
 </body>
 </html>
