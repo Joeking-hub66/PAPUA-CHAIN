@@ -5828,134 +5828,118 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   };
 })();
     </script>
-    <script>
-(function upgradeAll10PapuaArcadeGames() {
+          <script>
+(function upgradeSpecificPapuaArcadeSprites() {
   const origArc = CanvasRenderingContext2D.prototype.arc;
-  const origFillRect = CanvasRenderingContext2D.prototype.fillRect;
 
   function isInGameModal(ctx) {
     const mdl = document.getElementById("papuaGameArenaModal");
     return mdl && mdl.style.display === "flex" && ctx && ctx.canvas && mdl.contains(ctx.canvas);
   }
 
-  function getGameHint() {
+  function getHint() {
     const mdl = document.getElementById("papuaGameArenaModal");
     return mdl ? (mdl.innerText || "").toLowerCase() : "";
   }
 
-  // 1. UPGRADE SEMUA BOLA/LINGKARAN POLOS MENJADI KARAKTER PAPUA
+  function getFillColor(ctx) {
+    return typeof ctx.fillStyle === "string" ? ctx.fillStyle.toLowerCase() : "";
+  }
+
   CanvasRenderingContext2D.prototype.arc = function(x, y, r, startAngle, endAngle, ccw) {
-    if (isInGameModal(this) && r >= 6 && r <= 34 && Math.abs(endAngle - startAngle) > 6) {
-      const ctx = this;
-      const hint = getGameHint();
+    if (!isInGameModal(this)) return origArc.apply(this, arguments);
+
+    const ctx = this;
+    const hint = getHint();
+    const isFullCircle = Math.abs(endAngle - startAngle) > 6;
+    const color = getFillColor(ctx);
+
+    // 1. GAME FLAPPY ("terbang melewati pilar") -> Burung Cenderawasih Emas Papua
+    if (hint.includes("terbang") && isFullCircle && r >= 10 && r <= 24) {
       const flap = Math.sin(Date.now() / 75) * 6;
-
-      // A. Jika Game Terbang / Flappy -> Gambar Burung Cenderawasih Emas Papua
-      if (hint.includes("terbang") || hint.includes("pilar") || hint.includes("flappy")) {
-        ctx.save();
-        ctx.translate(x, y);
-        // Ekor menjuntai
-        ctx.strokeStyle = "#F0B90B"; ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-r * 0.7, 2); ctx.quadraticCurveTo(-r * 1.9, 10 - flap * 0.6, -r * 2.5, 4 + flap);
-        ctx.moveTo(-r * 0.7, 4); ctx.quadraticCurveTo(-r * 1.8, 16 - flap * 0.5, -r * 2.3, 13 + flap);
-        ctx.stroke();
-        // Badan Emas
-        const g = ctx.createRadialGradient(-3, -3, 2, 0, 0, r);
-        g.addColorStop(0, "#FFF3B0"); g.addColorStop(0.55, "#F0B90B"); g.addColorStop(1, "#9A3412");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.ellipse(0, 0, r * 1.15, r * 0.88, -0.15, 0, Math.PI * 2); ctx.fill();
-        // Leher Hijau Zamrud
-        ctx.fillStyle = "#0ECB81"; ctx.beginPath(); ctx.arc(r * 0.48, -r * 0.15, r * 0.42, 0, Math.PI * 2); ctx.fill();
-        // Sayap Mengepak
-        ctx.fillStyle = "#FDE047"; ctx.beginPath();
-        ctx.moveTo(-r * 0.2, -2); ctx.quadraticCurveTo(-r * 0.4, -r * 1.1 + flap, r * 0.35, -r * 0.5 + flap * 0.7);
-        ctx.closePath(); ctx.fill();
-        // Paruh & Mata
-        ctx.fillStyle = "#FB923C"; ctx.beginPath(); ctx.moveTo(r * 1.02, -r * 0.25); ctx.lineTo(r * 1.65, -r * 0.05); ctx.lineTo(r * 1.02, r * 0.18); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#FFF"; ctx.beginPath(); ctx.arc(r * 0.68, -r * 0.28, r * 0.22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#0B0E11"; ctx.beginPath(); ctx.arc(r * 0.73, -r * 0.28, r * 0.11, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-        return;
-      }
-
-      // B. Jika Bola Kecil (Peluru / Mutiara / Koin Target) -> Gambar Koin Emas $PAPUA / Mutiara Hitam
-      ctx.save();
-      ctx.translate(x, y);
-      const coinG = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r);
-      coinG.addColorStop(0, "#FFFBEB");
-      coinG.addColorStop(0.5, "#F0B90B");
-      coinG.addColorStop(1, "#92400E");
-      ctx.fillStyle = coinG;
+      ctx.save(); ctx.translate(x, y);
+      ctx.strokeStyle = "#F0B90B"; ctx.lineWidth = 2.2;
       ctx.beginPath();
-      origArc.call(ctx, 0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#FFF3B0";
-      ctx.lineWidth = 1.5;
+      ctx.moveTo(-r*0.7, 2); ctx.quadraticCurveTo(-r*1.9, 10 - flap*0.6, -r*2.5, 4 + flap);
+      ctx.moveTo(-r*0.7, 4); ctx.quadraticCurveTo(-r*1.8, 16 - flap*0.5, -r*2.3, 13 + flap);
       ctx.stroke();
-      // Simbol P / Kilau di tengah koin
-      if (r >= 10) {
-        ctx.fillStyle = "#0B0E11";
-        ctx.font = `900 ${Math.floor(r * 1.05)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("P", 0, 1);
+      ctx.fillStyle = "#F0B90B"; ctx.beginPath(); ctx.ellipse(0, 0, r*1.15, r*0.88, -0.15, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#0ECB81"; ctx.beginPath(); origArc.call(ctx, r*0.48, -r*0.15, r*0.42, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.moveTo(-r*0.2, -2); ctx.quadraticCurveTo(-r*0.4, -r*1.1 + flap, r*0.35, -r*0.5 + flap*0.7); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#FB923C"; ctx.beginPath(); ctx.moveTo(r*1.02, -r*0.25); ctx.lineTo(r*1.65, -r*0.05); ctx.lineTo(r*1.02, r*0.18); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#FFF"; ctx.beginPath(); origArc.call(ctx, r*0.68, -r*0.28, r*0.22, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#000"; ctx.beginPath(); origArc.call(ctx, r*0.73, -r*0.28, r*0.11, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    // 2. GAME LOMPAT ("ketuk untuk lompat") -> Pemburu Papua Berpanah (Hijau/Emas) vs Bom Bajak Laut Hitam (Merah)
+    if (hint.includes("lompat") && isFullCircle && r >= 10 && r <= 28) {
+      ctx.save(); ctx.translate(x, y);
+      // Jika bola merah (rintangan bawah) -> Bom Bajak Laut Hitam Bersumbu Api
+      if (color.includes("ef4444") || color.includes("f6465d") || color.includes("dc2626") || y > 210) {
+        ctx.fillStyle = "#1E293B"; ctx.beginPath(); origArc.call(ctx, 0, 0, r, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = "#F6465D"; ctx.lineWidth = 2; ctx.stroke();
+        // Sumbu & percikan api
+        ctx.strokeStyle = "#F0B90B"; ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(6, -r - 7); ctx.stroke();
+        ctx.fillStyle = "#FB923C"; ctx.beginPath(); origArc.call(ctx, 7, -r - 8, 3.5, 0, Math.PI*2); ctx.fill();
+      } else {
+        // Karakter Pelompat -> Ksatria Papua Bertopi Bulu Cenderawasih
+        ctx.fillStyle = "#78350F"; ctx.beginPath(); origArc.call(ctx, 0, 0, r, 0, Math.PI*2); ctx.fill();
+        // Mahkota bulu kuning-merah Papua
+        ctx.fillStyle = "#F0B90B"; ctx.beginPath(); ctx.moveTo(-8, -r+2); ctx.lineTo(-4, -r-10); ctx.lineTo(0, -r); ctx.lineTo(4, -r-11); ctx.lineTo(8, -r+2); ctx.fill();
+        // Ikat kepala putih & mata
+        ctx.fillStyle = "#FFF"; ctx.fillRect(-r*0.8, -r*0.35, r*1.6, 4);
+        ctx.fillStyle = "#FFF"; ctx.beginPath(); origArc.call(ctx, 4, -1, 3, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#000"; ctx.beginPath(); origArc.call(ctx, 5, -1, 1.5, 0, Math.PI*2); ctx.fill();
       }
       ctx.restore();
       return;
     }
+
+    // 3. GAME ULAR (Ada tombol panah ▲ ◄ ▼ ►) -> Ular Naga Hijau Raja Ampat Berlidah Merah
+    if (document.querySelector("#papuaGameArenaModal button") && isFullCircle && r >= 8 && r <= 18 && y < 290) {
+      // Biarkan koin target (yang sudah punya huruf P) tetap jadi koin, ubah segmen ular hijau jadi bersisik emas
+      if (color.includes("0ecb81") || color.includes("10b981") || color.includes("22c55e")) {
+        ctx.save(); ctx.translate(x, y);
+        ctx.fillStyle = "#059669"; ctx.beginPath(); origArc.call(ctx, 0, 0, r, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = "#F0B90B"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#FDE047"; ctx.beginPath(); origArc.call(ctx, 0, 0, r*0.4, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+    }
+
+    // 4. GAME TANGKAP KOIN / TEMBAK ("menggerakkan pesawat/mangkuk") -> Bom Merah vs Koin Berry
+    if (hint.includes("mangkuk") && isFullCircle && r >= 10 && r <= 24) {
+      ctx.save(); ctx.translate(x, y);
+      if (color.includes("ef4444") || color.includes("f6465d") || color.includes("dc2626")) {
+        // Bom Bajak Laut
+        ctx.fillStyle = "#111827"; ctx.beginPath(); origArc.call(ctx, 0, 0, r, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = "#F6465D"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#F6465D"; ctx.font = "900 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("☠", 0, 1);
+        ctx.restore();
+        return;
+      }
+    }
+
+    // 5. GAME BREAKOUT ("kapsul pemantul 3D") -> Koin Emas $PAPUA (bukan bola polos)
+    if (hint.includes("pemantul") && isFullCircle && r >= 9 && r <= 18) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = "#F0B90B"; ctx.beginPath(); origArc.call(ctx, 0, 0, r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#FFFBEB"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#0B0E11"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("P", 0, 1);
+      ctx.restore();
+      return;
+    }
+
     return origArc.apply(this, arguments);
   };
-
-  // 2. UPGRADE KOTAK-KOTAK POLOS MENJADI PERAHU KORA-KORA PAPUA, DAYUNG ASMAT & PETI HARTA
-  CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
-    if (isInGameModal(this) && w > 12 && h > 10 && w < 180 && h < 140) {
-      const ctx = this;
-      // Abaikan jika ini background/pilar tinggi
-      if (h > 110 || w > 170) return origFillRect.apply(this, arguments);
-
-      ctx.save();
-      // A. Jika bentuk memanjang horizontal (Paddle / Dayung / Perahu Pemain) -> Ukiran Kayu Emas Papua
-      if (w > h * 1.8) {
-        const grad = ctx.createLinearGradient(x, y, x, y + h);
-        grad.addColorStop(0, "#FDE047");
-        grad.addColorStop(0.5, "#D97706");
-        grad.addColorStop(1, "#78350F");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(x, y, w, h, h / 2) : origFillRect.call(ctx, x, y, w, h);
-        ctx.fill();
-        ctx.strokeStyle = "#FFFBEB";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-        return;
-      }
-
-      // B. Jika bentuk kotak karakter/rintangan/ular -> Peti Harta Karun / Totem Ukiran Asmat
-      const boxG = ctx.createLinearGradient(x, y, x + w, y + h);
-      boxG.addColorStop(0, "#F0B90B");
-      boxG.addColorStop(1, "#B45309");
-      ctx.fillStyle = boxG;
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(x, y, w, h, 6) : origFillRect.call(ctx, x, y, w, h);
-      ctx.fill();
-      ctx.strokeStyle = "#FFF3B0";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      // Garis silang ukiran X di tengah kotak
-      ctx.strokeStyle = "rgba(11,14,17,0.45)";
-      ctx.beginPath();
-      ctx.moveTo(x + 4, y + 4); ctx.lineTo(x + w - 4, y + h - 4);
-      ctx.moveTo(x + w - 4, y + 4); ctx.lineTo(x + 4, y + h - 4);
-      ctx.stroke();
-      ctx.restore();
-      return;
-    }
-    return origFillRect.apply(this, arguments);
-  };
 })();
-    </script>
+          </script>
+    
     
   </body>
 </html>
