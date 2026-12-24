@@ -4143,6 +4143,247 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
       </script>
+      <script>
+(function setupCompleteWeb3WalletWithQrAndOneTimeGuide() {
+  function triggerOneTimeWalletLocationNotif(walletAddr) {
+    const emKey = (uEmail || localStorage.getItem("p_em") || "default").toLowerCase();
+    const flagKey = "p_w3_location_notif_shown_" + emKey;
+    if (localStorage.getItem(flagKey) === "1") return;
+    localStorage.setItem(flagKey, "1");
+
+    const shortAddr = (walletAddr && walletAddr.startsWith("0x"))
+      ? (walletAddr.slice(0, 8) + "..." + walletAddr.slice(-6))
+      : "0x...";
+
+    setTimeout(() => {
+      if (typeof showNotif === "function") {
+        showNotif(
+          "✅ $PAPUA Web3 Wallet Aktif!",
+          "Selamat! Dompet BSC (BEP-20) Anda (" + shortAddr + ") sudah aktif & terhubung otomatis.\n\n" +
+          "📍 LOKASI DOMPET ANDA:\n" +
+          "Buka menu [WALLET] (ikon dompet di navigasi bawah ke-2 dari kiri), lalu masuk ke '$PAPUA Web3 Wallet (Non-Custodial)'.\n\n" +
+          "Fitur di dalamnya:\n• Saldo On-Chain ($PAPUA & BNB)\n• 📥 Terima (QR Code & Alamat 0x)\n• 📤 Kirim ($PAPUA / BNB)\n• 🏦 Withdraw & 🔑 Backup 12 Kata"
+        );
+      }
+    }, 500);
+  }
+
+  function enhanceWeb3WalletPanels() {
+    const hasBox = document.getElementById("w3HasWallet");
+    if (!hasBox) return;
+
+    if (!document.getElementById("w3FullActionGrid")) {
+      const oldGrid = hasBox.querySelector('div[style*="grid-template-columns:repeat(3,1fr)"]');
+      if (oldGrid) {
+        oldGrid.id = "w3FullActionGrid";
+        oldGrid.style.gridTemplateColumns = "repeat(4,1fr)";
+        oldGrid.innerHTML =
+          '<button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px;color:#0ECB81" onclick="openW3SubAction(\'rcv\')">📥 Terima</button>' +
+          '<button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px;color:#F0B90B" onclick="openW3SubAction(\'snd\')">📤 Kirim</button>' +
+          '<button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px;color:#38BDF8" onclick="openW3SubAction(\'wd\')">🏦 Withdraw</button>' +
+          '<button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px" onclick="openW3SubAction(\'sec\')">🔑 Backup</button>';
+      }
+    }
+
+    const rcvPnl = document.getElementById("w3PanelRcv");
+    const addrTxt = (document.getElementById("w3AddrTxt")?.innerText || myWl || "").trim();
+    if (rcvPnl && addrTxt.startsWith("0x") && !document.getElementById("w3ReceiveQrBox")) {
+      const qrBox = document.createElement("div");
+      qrBox.id = "w3ReceiveQrBox";
+      qrBox.style.cssText = "margin:6px auto 8px;width:142px;height:142px;background:#fff;padding:6px;border-radius:10px;display:flex;align-items:center;justify-content:center;border:2px solid #0ECB81";
+      const qrApi = "https://api.qrserver" + ".com/v1/create-qr-code/?size=160x160&data=" + encodeURIComponent(addrTxt);
+      qrBox.innerHTML = '<img src="' + qrApi + '" alt="QR Wallet" style="width:100%;height:100%;display:block;border-radius:6px">';
+      rcvPnl.insertBefore(qrBox, rcvPnl.children[1] || null);
+    }
+
+    if (rcvPnl && !document.getElementById("w3FullSendPanel")) {
+      const sendPanel = document.createElement("div");
+      sendPanel.id = "w3FullSendPanel";
+      sendPanel.style.cssText = "display:none;background:var(--bg-main);border:1px solid #F0B90B;border-radius:10px;padding:10px;margin-bottom:8px;text-align:left";
+      sendPanel.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b style="font-size:11.5px;color:#F0B90B">📤 Kirim Aset On-Chain (BSC BEP-20)</b>' +
+          '<select id="w3SendAssetType" style="background:#161A1E;color:#F0B90B;border:1px solid #2B3139;border-radius:6px;padding:3px 6px;font-size:10.5px;font-weight:700">' +
+            '<option value="PAPUA">$PAPUA (BEP-20)</option><option value="BNB">BNB (Smart Chain)</option>' +
+          '</select>' +
+        '</div>' +
+        '<input id="w3OutToAddr" placeholder="Alamat Tujuan BSC (0x...)" style="font-size:11.5px;margin:4px 0">' +
+        '<div class="inp-wrap" style="margin:4px 0"><input id="w3OutAmt" type="number" step="0.0001" placeholder="Jumlah Kirim"><button type="button" class="max-btn" onclick="setMaxW3OnChainSend()">MAX</button></div>' +
+        '<button type="button" id="btnExecW3OnChainSend" onclick="executeW3OnChainSend()" class="btn" style="margin-top:4px;padding:9px;font-size:11.5px">Kirim On-Chain Sekarang</button>' +
+        '<div id="w3OnChainSendStatus" style="font-size:10px;color:#0ECB81;margin-top:5px;word-break:break-all"></div>';
+      rcvPnl.parentNode.insertBefore(sendPanel, rcvPnl.nextSibling);
+
+      const wdPanel = document.createElement("div");
+      wdPanel.id = "w3QuickWdPanel";
+      wdPanel.style.cssText = "display:none;background:var(--bg-main);border:1px solid #38BDF8;border-radius:10px;padding:10px;margin-bottom:8px;text-align:left";
+      wdPanel.innerHTML =
+        '<b style="font-size:11.5px;color:#38BDF8;display:block;margin-bottom:4px">🏦 Withdraw Saldo ke Web3 Wallet</b>' +
+        '<p style="font-size:10.5px;color:#848E9C;margin-bottom:8px">Tarik <b>Unlocked $PAPUA</b> atau <b>USDT Offerwall</b> ke Web3 Wallet:</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+          '<button type="button" onclick="sw(\'swap\')" class="btn btn-green" style="margin-top:0;padding:8px;font-size:11px">WD $PAPUA (TGE)</button>' +
+          '<button type="button" onclick="openOfferwallPage()" class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11px;color:#0ECB81">WD $USDT ($' + (typeof uUsdtBal !== "undefined" ? uUsdtBal.toFixed(2) : "0.00") + ')</button>' +
+        '</div>';
+      sendPanel.parentNode.insertBefore(wdPanel, sendPanel.nextSibling);
+    }
+  }
+  window._enhanceW3Panels = enhanceWeb3WalletPanels;
+  window._triggerW3Guide = triggerOneTimeWalletLocationNotif;
+})();
+      </script>
+      <script>
+(function bindWeb3SendAndCreationHooks() {
+  window.openW3SubAction = function(mode) {
+    const pRcv = document.getElementById("w3PanelRcv");
+    const pSnd = document.getElementById("w3FullSendPanel");
+    const pWd = document.getElementById("w3QuickWdPanel");
+    const pSec = document.getElementById("w3SeedView");
+    if (pRcv) pRcv.style.display = (mode === "rcv" && pRcv.style.display !== "block") ? "block" : "none";
+    if (pSnd) pSnd.style.display = (mode === "snd" && pSnd.style.display !== "block") ? "block" : "none";
+    if (pWd) pWd.style.display = (mode === "wd" && pWd.style.display !== "block") ? "block" : "none";
+    if (pSec) pSec.style.display = (mode === "sec" && pSec.style.display !== "block") ? "block" : "none";
+  };
+
+  window.setMaxW3OnChainSend = function() {
+    const asset = document.getElementById("w3SendAssetType")?.value || "PAPUA";
+    if (asset === "PAPUA") {
+      const val = parseFloat(cachedOnChainPapua) || 0;
+      document.getElementById("w3OutAmt").value = val > 0 ? (Math.floor(val * 10000) / 10000).toString() : "";
+    } else {
+      const bnbTxt = document.getElementById("onChainBnb")?.innerText || "0";
+      const val = Math.max(0, (parseFloat(bnbTxt) || 0) - 0.0003);
+      document.getElementById("w3OutAmt").value = val > 0 ? val.toFixed(6) : "";
+    }
+  };
+
+  window.executeW3OnChainSend = async function() {
+    if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Library Web3 sedang dimuat.");
+    const asset = document.getElementById("w3SendAssetType")?.value || "PAPUA";
+    const toAddr = (document.getElementById("w3OutToAddr")?.value || "").trim();
+    const amtStr = (document.getElementById("w3OutAmt")?.value || "").trim();
+    const stEl = document.getElementById("w3OnChainSendStatus");
+    const btn = document.getElementById("btnExecW3OnChainSend");
+
+    if (!toAddr.startsWith("0x") || toAddr.length !== 42) return showNotif("Alamat Tidak Valid", "Masukkan alamat BSC 42 karakter (0x...).");
+    if (isNaN(parseFloat(amtStr)) || parseFloat(amtStr) <= 0) return showNotif("Jumlah Tidak Valid", "Masukkan jumlah yang ingin dikirim.");
+
+    const seed = await getDecryptedSeed();
+    if (!seed) return showNotif("Wallet Terkunci", "Pastikan 12 kata pemulihan Web3 Wallet aktif.");
+    if (!confirm("KONFIRMASI TRANSFER BSC:\n\nAset: " + amtStr + " " + asset + "\nTujuan: " + toAddr + "\n\nLanjutkan?")) return;
+
+    try {
+      if (btn) btn.disabled = true;
+      if (stEl) stEl.innerText = "Menghubungkan ke BSC...";
+      const provider = new ethers.JsonRpcProvider(BSC_RPC);
+      const wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
+      let txHash = "";
+
+      if (asset === "BNB") {
+        const tx = await wallet.sendTransaction({ to: toAddr, value: ethers.parseEther(amtStr) });
+        if (stEl) stEl.innerText = "Menunggu konfirmasi BSC...";
+        await tx.wait();
+        txHash = tx.hash;
+      } else {
+        const contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, wallet);
+        const dec = await contract.decimals();
+        const tx = await contract.transfer(toAddr, ethers.parseUnits(amtStr, dec));
+        if (stEl) stEl.innerText = "Menunggu konfirmasi BSC...";
+        await tx.wait();
+        txHash = tx.hash;
+      }
+
+      if (stEl) stEl.innerText = "✓ Terkirim! TX: " + txHash;
+      document.getElementById("w3OutAmt").value = "";
+      if (typeof loadOnChainBalances === "function") loadOnChainBalances();
+      showNotif("Transfer On-Chain Berhasil!", amtStr + " " + asset + " berhasil dikirim!");
+    } catch (err) {
+      if (stEl) stEl.innerText = "Gagal: " + (err.shortMessage || err.message);
+      showNotif("Transfer Gagal", err.shortMessage || err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  const origCreateW3 = window.createWeb3Wallet;
+  if (typeof origCreateW3 === "function") {
+    window.createWeb3Wallet = async function() {
+      await origCreateW3();
+      if (window._enhanceW3Panels) window._enhanceW3Panels();
+      const addr = document.getElementById("w3AddrTxt")?.innerText || myWl;
+      if (addr && addr.startsWith("0x") && window._triggerW3Guide) window._triggerW3Guide(addr);
+    };
+  }
+
+  const origImportW3 = window.importWeb3Wallet;
+  if (typeof origImportW3 === "function") {
+    window.importWeb3Wallet = async function() {
+      await origImportW3();
+      if (window._enhanceW3Panels) window._enhanceW3Panels();
+      const addr = document.getElementById("w3AddrTxt")?.innerText || myWl;
+      if (addr && addr.startsWith("0x") && window._triggerW3Guide) window._triggerW3Guide(addr);
+    };
+  }
+
+  const origInitW3 = window.initWeb3WalletUI;
+  if (typeof origInitW3 === "function") {
+    window.initWeb3WalletUI = async function() {
+      await origInitW3();
+      if (window._enhanceW3Panels) window._enhanceW3Panels();
+    };
+  }
+  setTimeout(() => { if (window._enhanceW3Panels) window._enhanceW3Panels(); }, 700);
+})();
+        </script>
+      <script>
+(function enforceTgeLockOnWeb3SendAndWithdraw() {
+  /* 1. Kunci fungsi executeW3OnChainSend jika TGE belum resmi dibuka (kecuali Admin) */
+  const origExecSend = window.executeW3OnChainSend;
+  if (typeof origExecSend === "function") {
+    window.executeW3OnChainSend = async function() {
+      if (typeof refreshTgeStatusFromDb === "function") {
+        await refreshTgeStatusFromDb();
+      }
+      const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+      if (!window._liveTgeOpen && !isAdm) {
+        if (typeof showNotif === "function") {
+          showNotif(
+            "🔒 Terkunci Sebelum TGE",
+            "Transfer On-Chain ke wallet eksternal dan Withdraw $PAPUA masih dikunci hingga jadwal resmi TGE dibuka oleh Admin.\n\nSambil menunggu TGE, Anda tetap bisa melakukan transfer internal P2P atau Staking (+5% / 7 hari)."
+          );
+        }
+        return;
+      }
+      return origExecSend();
+    };
+  }
+
+  /* 2. Perbarui tampilan label & tombol di dalam panel Kirim Web3 sesuai status TGE */
+  function syncWeb3SendLockLabel() {
+    const btn = document.getElementById("btnExecW3OnChainSend");
+    const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+    if (!btn) return;
+
+    if (!window._liveTgeOpen && !isAdm) {
+      btn.innerText = "🔒 Kirim On-Chain (Buka Saat TGE)";
+      btn.className = "btn btn-sec";
+      btn.style.color = "var(--text-muted)";
+    } else {
+      btn.innerText = "Kirim On-Chain Sekarang";
+      btn.className = "btn";
+      btn.style.color = "#0B0E11";
+    }
+  }
+
+  const origOpenSub = window.openW3SubAction;
+  if (typeof origOpenSub === "function") {
+    window.openW3SubAction = function(mode) {
+      origOpenSub(mode);
+      if (mode === "snd") syncWeb3SendLockLabel();
+    };
+  }
+
+  setTimeout(syncWeb3SendLockLabel, 1200);
+})();
+      </script>
     
 </body>
 </html>
