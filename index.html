@@ -722,13 +722,12 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
     </div>
   </div>
   <script>
-    const ADSTERRA_KEY = "c97700f9973a2bf8ee8803d1c5892fc6";
-const ADSTERRA_BANNER_SRC = "https://bicea" + ".org/22/" + ADSTERRA_KEY;
-const NATIVE_ID = "574a853025239a3f42aa4a87a5684dcf";
-const NATIVE_SRC = "https://bicea" + ".org/21/" + NATIVE_ID;
-const MONETAG_URLS = [
-  "https://uplcm" + ".com/4/12561691",
-];
+const ADSTERRA_KEY = "4bb9ad8f7826d67e52a9bc884100a35a";
+const ADSTERRA_BANNER_SRC = "https://bauval" + ".org/22/" + ADSTERRA_KEY;
+const NATIVE_ID = "b9276b5572f29d5213b170f94815c575";
+const NATIVE_SRC = "https://bauval" + ".org/21/" + NATIVE_ID;
+const ADSTERRA_SMARTLINK = "https://araplhn" + ".org/4/ad3dc7a33b887eca94a92e0f98ba7c64";
+const MONETAG_URLS = [ ADSTERRA_SMARTLINK ];
 const GITHUB_AD_HOST = "https://papuachain" + ".my.id/";
 const SB_URL = "https://wpelemllgcajtezmpyax" + ".supabase.co";
 const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
@@ -5340,6 +5339,113 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
     if (typeof renderIsolatedAdsterra === "function") {
       renderIsolatedAdsterra(document.getElementById("taskNativeCleanSlot"), "native");
       renderIsolatedAdsterra(document.getElementById("taskBannerCleanSlot"), "banner320");
+    }
+
+    let rem = duration;
+    const cornerWrap = document.getElementById("adCornerActionWrap");
+    const circleEl = document.getElementById("adCircleSpinner");
+
+    const iv = setInterval(() => {
+      if (!document.getElementById("dappBrowserMdl")) {
+        clearInterval(iv);
+        window._isAdLocked = false;
+        window._adBusy = false;
+        return;
+      }
+      rem--;
+      if (rem > 0) {
+        if (circleEl) circleEl.innerText = rem;
+      } else {
+        clearInterval(iv);
+        cornerWrap.innerHTML = '<button type="button" id="btnAdSkipStep" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer">Lewati &gt;&gt;</button>';
+        document.getElementById("btnAdSkipStep").onclick = function() {
+          cornerWrap.innerHTML = '<button type="button" id="btnAdCloseX" style="width:36px;height:36px;border-radius:50%;background:#0ECB81;color:#0B0E11;border:none;font-size:16px;font-weight:900;cursor:pointer">✕</button>';
+          document.getElementById("btnAdCloseX").onclick = async function() {
+            this.disabled = true;
+            window._isAdLocked = false;
+            mdl.remove();
+            window._adBusy = false;
+            if (typeof onFinishCallback === "function") await onFinishCallback();
+          };
+        };
+      }
+    }, 1000);
+  };
+})();
+    </script>
+    <script>
+(function setupFullAdsterraMonetization() {
+  // 1. Matikan popup Konfirmasi Navigasi
+  window.onbeforeunload = null;
+  window.addEventListener("beforeunload", e => e.stopImmediatePropagation(), true);
+
+  // 2. Aktifkan Social Bar Adsterra (kecuali akun Admin)
+  if (typeof isAdminAccount === "function" && !isAdminAccount()) {
+    const sb = document.createElement("script");
+    sb.setAttribute("data-cfasync", "false");
+    sb.src = "https://bauval" + ".org/14/bf34f1f6956614e8049723d7aabfc3f1";
+    document.body.appendChild(sb);
+  }
+
+  // 3. Pemutar Tugas dengan Lingkaran Detikan + Native Banner + Banner 320x50 + Tombol Penawaran Smartlink
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      return showAdBlockWarning();
+    }
+
+    window._adBusy = true;
+    window._isAdLocked = true;
+    const duration = Math.max(12, parseInt(secTotal) || 15);
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:#090C10;display:flex;flex-direction:column;justify-content:space-between";
+    mdl.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#161A1E;border-bottom:1px solid #2B3139">' +
+        '<span style="background:rgba(240,185,11,.15);color:#F0B90B;border:1px solid rgba(240,185,11,.4);font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:6px">SPONSOR PARTNER</span>' +
+        '<div id="adCornerActionWrap">' +
+          '<div id="adCircleSpinner" style="width:36px;height:36px;border-radius:50%;background:#0B0E11;border:2.5px solid #F0B90B;display:flex;align-items:center;justify-content:center;color:#F0B90B;font-size:12px;font-weight:900">' + duration + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">' +
+        '<div style="width:100%;max-width:360px;background:#161A1E;border:1px solid rgba(240,185,11,.35);border-radius:14px;padding:10px;text-align:center">' +
+          '<div id="taskNativeRealSlot" style="width:100%;min-height:240px"></div>' +
+        '</div>' +
+        '<div style="width:100%;max-width:360px;background:#161A1E;border:1px solid #2B3139;border-radius:12px;padding:8px;text-align:center">' +
+          '<div id="taskBannerRealSlot" style="width:320px;max-width:100%;min-height:50px;margin:0 auto"></div>' +
+        '</div>' +
+        '<button type="button" onclick="openDappBrowser(ADSTERRA_SMARTLINK, \'Special Partner Offer\')" style="width:100%;max-width:360px;background:linear-gradient(90deg,#0ECB81,#059669);color:#0B0E11;border:none;border-radius:10px;padding:10px;font-size:12px;font-weight:800;cursor:pointer">🎁 Buka Penawaran Sponsor (Smartlink)</button>' +
+      '</div>' +
+      '<div style="padding:10px 14px;background:#161A1E;border-top:1px solid #2B3139;text-align:center;font-size:11px;color:#848E9C">' +
+        'Tunggu hitungan mundur di pojok kanan atas selesai untuk klaim hadiah' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    // Suntikkan Native & Banner 320x50 langsung ke DOM (tanpa blob: iframe)
+    const natWrap = document.getElementById("taskNativeRealSlot");
+    if (natWrap) {
+      natWrap.innerHTML = '<div id="container-' + NATIVE_ID + '"></div>';
+      const sNat = document.createElement("script");
+      sNat.async = true;
+      sNat.setAttribute("data-cfasync", "false");
+      sNat.src = NATIVE_SRC + "?t=" + Date.now();
+      natWrap.appendChild(sNat);
+    }
+    const banWrap = document.getElementById("taskBannerRealSlot");
+    if (banWrap) {
+      window.atOptions = { key: ADSTERRA_KEY, format: "iframe", height: 50, width: 320, params: {} };
+      const sBan = document.createElement("script");
+      sBan.setAttribute("data-cfasync", "false");
+      sBan.src = ADSTERRA_BANNER_SRC + "?t=" + Date.now();
+      banWrap.appendChild(sBan);
     }
 
     let rem = duration;
