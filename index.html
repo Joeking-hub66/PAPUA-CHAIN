@@ -5384,14 +5384,6 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   window.onbeforeunload = null;
   window.addEventListener("beforeunload", e => e.stopImmediatePropagation(), true);
 
-  // 2. Aktifkan Social Bar Adsterra (kecuali akun Admin)
-  if (typeof isAdminAccount === "function" && !isAdminAccount()) {
-    const sb = document.createElement("script");
-    sb.setAttribute("data-cfasync", "false");
-    sb.src = "https://bauval" + ".org/14/bf34f1f6956614e8049723d7aabfc3f1";
-    document.body.appendChild(sb);
-  }
-
   // 3. Pemutar Tugas dengan Lingkaran Detikan + Native Banner + Banner 320x50 + Tombol Penawaran Smartlink
   window.playAd10Sec = async function(onFinishCallback, secTotal = 15) {
     if (typeof isAdminAccount === "function" && isAdminAccount()) {
