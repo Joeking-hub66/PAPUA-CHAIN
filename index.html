@@ -4427,7 +4427,7 @@ window._renderExplore9Lang = function() {
   }
 })();
   </script>
-  <script>
+<script>
 (function setupExploreBannerClaim25() {
   const EXPLORE_REWARD = 25;
 
@@ -4445,7 +4445,7 @@ window._renderExplore9Lang = function() {
     try { localStorage.setItem(getTodayKey(), "1"); } catch (_) {}
   }
 
-  // Fungsi saat banner Explore Nusantara diklik: Iklan 15 detik -> Buka Explore -> Klaim +25 $PAPUAN
+  // Saat banner Explore Nusantara diklik -> Iklan 15 detik -> Buka Explore -> Klaim +25 $PAPUAN
   window.openExploreBannerForClaim25 = function() {
     const openAndReward = async () => {
       if (typeof nav === "function") {
@@ -4496,41 +4496,33 @@ window._renderExplore9Lang = function() {
   };
 
   function updateExploreBannerLabel() {
+    // Targetkan banner kartu Explore Nusantara yang bergambar Raja Ampat
     document.querySelectorAll("[onclick*='p-explore'], [onclick*='openExplore']").forEach(el => {
       el.setAttribute("onclick", "openExploreBannerForClaim25()");
-      // Ganti teks subjudul lama "Destinasi & Biaya Wisata" menjadi "Open for Claim 25 $PAPUAN"
-      if (el.innerHTML.includes("Destinasi &amp; Biaya Wisata") || el.innerHTML.includes("Destinasi & Biaya Wisata")) {
-        el.innerHTML = el.innerHTML.replace(
-          /Destinasi\s*&(?:amp;)?\s*Biaya Wisata/gi,
-          hasClaimedToday()
-            ? '<span style="color:#0ECB81;font-weight:800">✅ Claimed 25 $PAPUAN Today</span>'
-            : '<span style="color:#0ECB81;font-weight:800">Open for Claim 25 $PAPUAN</span>'
-        );
-      } else if (!el.dataset.claimBadgeAdded && el.textContent.includes("Explore Nusantara")) {
-        el.dataset.claimBadgeAdded = "1";
-        const badge = document.createElement("span");
-        badge.id = "exploreBannerClaimSub";
-        badge.style.cssText = "display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;background:rgba(14,203,129,0.18);border:1px solid #0ECB81;color:#0ECB81;font-size:10.5px;font-weight:800";
-        badge.innerText = hasClaimedToday() ? "✅ Claimed 25 $PAPUAN" : "Open for Claim 25 $PAPUAN";
-        el.appendChild(badge);
-      }
-      const existingSub = document.getElementById("exploreBannerClaimSub");
-      if (existingSub) {
-        existingSub.innerText = hasClaimedToday() ? "✅ Claimed 25 $PAPUAN" : "Open for Claim 25 $PAPUAN";
-      }
+      const subText = hasClaimedToday()
+        ? "✅ Claimed 25 $PAPUAN Today • Buka Kalkulator Wisata ›"
+        : "🎁 Open for Claim 25 $PAPUAN ›";
+
+      // Ganti baris teks hijau di bawah tulisan "Explore Nusantara"
+      el.querySelectorAll("div, span, p").forEach(child => {
+        if (
+          child.children.length === 0 &&
+          (child.textContent.includes("Kalkulator Biaya Wisata") ||
+           child.textContent.includes("Destinasi") ||
+           child.textContent.includes("Open for Claim"))
+        ) {
+          child.textContent = subText;
+          child.style.color = "#0ECB81";
+          child.style.fontWeight = "800";
+        }
+      });
     });
   }
 
-  setTimeout(updateExploreBannerLabel, 350);
-  const origNav = window.nav;
-  if (typeof origNav === "function") {
-    window.nav = function(pgId) {
-      origNav(pgId);
-      updateExploreBannerLabel();
-    };
-  }
+  setTimeout(updateExploreBannerLabel, 250);
+  setInterval(updateExploreBannerLabel, 1500);
 })();
-  </script>
+</script>
   
 </body>
 </html>
