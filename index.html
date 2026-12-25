@@ -285,7 +285,130 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
     </div>
     <div class="rule-box" id="ruleBoxHome"></div>
   </div>
+<!-- HALAMAN EXPLORE PAPUA & TRAVEL PARTNER -->
+<div id="page-explore" class="sub-page" style="display:none; padding: 16px; color: #fff; padding-bottom: 90px;">
+  <!-- Header Navigasi -->
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+    <button onclick="closeExplorePage()" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,215,0,0.3); color:#ffd700; padding:6px 12px; border-radius:8px; cursor:pointer;">
+      ← Back
+    </button>
+    <h3 style="margin:0; font-size:16px; color:#ffd700;">🏝️ Explore Papua & Travel</h3>
+    <span style="font-size:11px; background:rgba(0,255,170,0.15); color:#00ffaa; padding:4px 8px; border-radius:6px;">Partner</span>
+  </div>
 
+  <!-- Banner Intro -->
+  <div style="background:linear-gradient(135deg, #1a2436 0%, #0d131f 100%); border:1px solid rgba(255,215,0,0.35); border-radius:14px; padding:14px; margin-bottom:16px;">
+    <div style="font-size:14px; font-weight:bold; color:#ffd700; margin-bottom:4px;">The Black Pearl Tourism Ecosystem</div>
+    <p style="font-size:12px; color:#cbd5e1; margin:0; line-height:1.5;">
+      Rencanakan perjalanan impian Anda ke Timur Indonesia. Cek estimasi biaya destinasi, hitung anggaran liburan, dan pesan akomodasi melalui partner resmi kami.
+    </p>
+  </div>
+
+  <!-- KALKULATOR ESTIMASI BUDGET WISATA -->
+  <div style="background:#111827; border:1px solid #374151; border-radius:14px; padding:14px; margin-bottom:18px;">
+    <div style="font-size:14px; font-weight:bold; color:#38bdf8; margin-bottom:10px;">🧮 Kalkulator Estimasi Biaya Wisata</div>
+    
+    <label style="font-size:12px; color:#9ca3af; display:block; margin-bottom:4px;">Pilih Destinasi Utama:</label>
+    <select id="calc-dest" onchange="hitungBudgetPapua()" style="width:100%; padding:10px; border-radius:8px; background:#1f2937; color:#fff; border:1px solid #4b5563; margin-bottom:10px; font-size:13px;">
+      <option value="rajaampat">Raja Ampat (Piaynemo & Wayag)</option>
+      <option value="baliem">Lembah Baliem (Wamena)</option>
+      <option value="sentani">Danau Sentani & Jayapura</option>
+      <option value="cenderawasih">Teluk Cenderawasih (Nabire)</option>
+    </select>
+
+    <div style="display:flex; gap:10px; margin-bottom:10px;">
+      <div style="flex:1;">
+        <label style="font-size:12px; color:#9ca3af; display:block; margin-bottom:4px;">Durasi (Hari):</label>
+        <input type="number" id="calc-days" value="4" min="1" max="30" oninput="hitungBudgetPapua()" style="width:100%; padding:10px; border-radius:8px; background:#1f2937; color:#fff; border:1px solid #4b5563; font-size:13px; box-sizing:border-box;">
+      </div>
+      <div style="flex:1;">
+        <label style="font-size:12px; color:#9ca3af; display:block; margin-bottom:4px;">Jumlah Orang:</label>
+        <input type="number" id="calc-pax" value="2" min="1" max="20" oninput="hitungBudgetPapua()" style="width:100%; padding:10px; border-radius:8px; background:#1f2937; color:#fff; border:1px solid #4b5563; font-size:13px; box-sizing:border-box;">
+      </div>
+    </div>
+
+    <label style="font-size:12px; color:#9ca3af; display:block; margin-bottom:4px;">Gaya Perjalanan:</label>
+    <select id="calc-tier" onchange="hitungBudgetPapua()" style="width:100%; padding:10px; border-radius:8px; background:#1f2937; color:#fff; border:1px solid #4b5563; margin-bottom:12px; font-size:13px;">
+      <option value="backpacker">Backpacker / Homestay Lokal</option>
+      <option value="standard" selected>Standar Nyaman (Hotel + Tour Gabungan)</option>
+      <option value="luxury">VIP Resort & Private Speedboat</option>
+    </select>
+
+    <div style="background:rgba(255,215,0,0.08); border:1px dashed rgba(255,215,0,0.4); border-radius:10px; padding:12px; text-align:center;">
+      <div style="font-size:11px; color:#cbd5e1;">Estimasi Total Biaya (Diluar Tiket Pesawat Asal):</div>
+      <div id="calc-result" style="font-size:18px; font-weight:bold; color:#ffd700; margin-top:4px;">Rp 11.200.000</div>
+      <div id="calc-note" style="font-size:11px; color:#9ca3af; margin-top:4px;">Termasuk homestay/hotel, makan, sewa kapal lokal & tiket konservasi.</div>
+    </div>
+  </div>
+
+  <!-- DAFTAR DESTINASI UNGGULAN & ESTIMASI -->
+  <div style="font-size:14px; font-weight:bold; color:#ffd700; margin-bottom:10px;">📍 Katalog Destinasi & Estimasi</div>
+  
+  <!-- Card 1: Raja Ampat -->
+  <div style="background:#111827; border:1px solid #374151; border-radius:12px; padding:12px; margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:14px; color:#fff;">1. Kepulauan Raja Ampat</strong>
+      <span style="font-size:11px; color:#00ffaa; background:rgba(0,255,170,0.1); padding:3px 7px; border-radius:6px;">Papua Barat Daya</span>
+    </div>
+    <p style="font-size:12px; color:#9ca3af; margin:6px 0;">Piaynemo, Wayag, Pasir Timbul & Desa Wisata Arborek.</p>
+    <div style="font-size:11px; color:#e5e7eb; background:#1f2937; padding:8px; border-radius:8px; margin-bottom:8px;">
+      • Tiket Masuk (PIN): Rp 500.000 (WNI) / Rp 1.000.000 (WNA)<br>
+      • Homestay Tepi Pantai: Rp 450.000 – Rp 800.000 / malam<br>
+      • Kapal Cepat Sorong–Waisai: ± Rp 125.000 – Rp 250.000
+    </div>
+    <a href="https://traveloka.com" target="_blank" rel="noopener" style="display:block; text-align:center; background:linear-gradient(90deg, #f59e0b, #d97706); color:#000; font-weight:bold; font-size:12px; padding:8px; border-radius:8px; text-decoration:none;">
+      🏨 Cek Penginapan & Homestay Raja Ampat ↗
+    </a>
+  </div>
+<!-- TOMBOL MENU EXPLORE PAPUA DI HALAMAN HOME -->
+<div onclick="openExplorePage()" style="background:linear-gradient(90deg, rgba(14,165,233,0.18), rgba(245,158,11,0.18)); border:1px solid rgba(255,215,0,0.4); border-radius:12px; padding:12px 14px; margin:12px 0; display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+  <div>
+    <div style="font-size:13px; font-weight:bold; color:#ffd700;">🏝️ Explore Papua: Destinasi & Biaya</div>
+    <div style="font-size:11px; color:#cbd5e1;">Kalkulator budget wisata, hotel & partner transportasi</div>
+  </div>
+  <span style="color:#ffd700; font-weight:bold; font-size:16px;">›</span>
+</div>
+  
+  <!-- Card 2: Lembah Baliem -->
+  <div style="background:#111827; border:1px solid #374151; border-radius:12px; padding:12px; margin-bottom:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:14px; color:#fff;">2. Lembah Baliem (Wamena)</strong>
+      <span style="font-size:11px; color:#38bdf8; background:rgba(56,189,248,0.1); padding:3px 7px; border-radius:6px;">Papua Pegunungan</span>
+    </div>
+    <p style="font-size:12px; color:#9ca3af; margin:6px 0;">Wisata budaya suku Dani, Pasir Putih Aikima & Danau Habema.</p>
+    <div style="font-size:11px; color:#e5e7eb; background:#1f2937; padding:8px; border-radius:8px; margin-bottom:8px;">
+      • Pesawat Perintis Jayapura–Wamena: ± Rp 900.000 – Rp 1.300.000<br>
+      • Hotel / Penginapan Wamena: Rp 400.000 – Rp 950.000 / malam<br>
+      • Sewa Mobil + Pemandu Lokal: ± Rp 800.000 / hari
+    </div>
+    <a href="https://tiket.com" target="_blank" rel="noopener" style="display:block; text-align:center; background:linear-gradient(90deg, #0284c7, #0369a1); color:#fff; font-weight:bold; font-size:12px; padding:8px; border-radius:8px; text-decoration:none;">
+      ✈️ Cek Tiket Pesawat ke Jayapura / Sorong ↗
+    </a>
+  </div>
+
+  <!-- PARTNER AKOMODASI & TRANSPORTASI (TEMPAT LINK AFILIASI) -->
+  <div style="font-size:14px; font-weight:bold; color:#ffd700; margin-bottom:10px;">🤝 Official Travel & Transport Partners</div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+    <!-- Ganti href di bawah dengan Deep Link Involve Asia / Travelpayouts setelah disetujui -->
+    <a href="https://agoda.com" target="_blank" rel="noopener" style="background:#1f2937; border:1px solid #4b5563; border-radius:10px; padding:10px; text-decoration:none; color:#fff; text-align:center;">
+      <div style="font-size:13px; font-weight:bold; color:#38bdf8;">Agoda Hotels</div>
+      <div style="font-size:10px; color:#9ca3af; margin-top:2px;">Hotel Sorong & Jayapura</div>
+    </a>
+    <a href="https://trip.com" target="_blank" rel="noopener" style="background:#1f2937; border:1px solid #4b5563; border-radius:10px; padding:10px; text-decoration:none; color:#fff; text-align:center;">
+      <div style="font-size:13px; font-weight:bold; color:#fbbf24;">Trip.com Flights</div>
+      <div style="font-size:10px; color:#9ca3af; margin-top:2px;">Tiket Pesawat Domestik</div>
+    </a>
+    <a href="https://klook.com" target="_blank" rel="noopener" style="background:#1f2937; border:1px solid #4b5563; border-radius:10px; padding:10px; text-decoration:none; color:#fff; text-align:center;">
+      <div style="font-size:13px; font-weight:bold; color:#fb7185;">Klook Activities</div>
+      <div style="font-size:10px; color:#9ca3af; margin-top:2px;">Tur & Sewa Transportasi</div>
+    </a>
+    <a href="https://t.me" target="_blank" rel="noopener" style="background:#1f2937; border:1px solid rgba(255,215,0,0.4); border-radius:10px; padding:10px; text-decoration:none; color:#fff; text-align:center;">
+      <div style="font-size:13px; font-weight:bold; color:#ffd700;">Local Guide (VIP)</div>
+      <div style="font-size:10px; color:#9ca3af; margin-top:2px;">Bayar Pakai $PAPUA</div>
+    </a>
+  </div>
+</div>
+    
   <div class="pnl subpage" id="p-wallet">
     <div class="sub-hdr">
       <button class="back-btn" onclick="goHome()">← Back</button>
@@ -5939,5 +6062,55 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   };
 })();
           </script>
+    <script>
+    function openExplorePage() {
+  // Sembunyikan halaman utama/lainnya sesuai struktur class aplikasi Anda
+  document.querySelectorAll('.sub-page').forEach(el => el.style.display = 'none');
+  const mainHome = document.getElementById('home-section') || document.querySelector('.main-container');
+  if (mainHome) mainHome.style.display = 'none';
+  
+  const explorePage = document.getElementById('page-explore');
+  if (explorePage) {
+    explorePage.style.display = 'block';
+    window.scrollTo(0, 0);
+    hitungBudgetPapua();
+  }
+}
+
+function closeExplorePage() {
+  document.getElementById('page-explore').style.display = 'none';
+  const mainHome = document.getElementById('home-section') || document.querySelector('.main-container');
+  if (mainHome) mainHome.style.display = 'block';
+}
+
+function hitungBudgetPapua() {
+  const dest = document.getElementById('calc-dest').value;
+  const days = parseInt(document.getElementById('calc-days').value) || 1;
+  const pax = parseInt(document.getElementById('calc-pax').value) || 1;
+  const tier = document.getElementById('calc-tier').value;
+
+  // Tarif dasar harian per orang (dalam Rupiah)
+  const baseRates = {
+    rajaampat: { backpacker: 750000, standard: 1400000, luxury: 3500000 },
+    baliem:    { backpacker: 650000, standard: 1200000, luxury: 2600000 },
+    sentani:   { backpacker: 450000, standard: 850000,  luxury: 1800000 },
+    cenderawasih: { backpacker: 700000, standard: 1300000, luxury: 3000000 }
+  };
+
+  // Biaya tetap per orang (tiket konservasi / kapal penyeberangan / pesawat lokal)
+  const fixedCosts = {
+    rajaampat: 750000,
+    baliem: 1800000,
+    sentani: 250000,
+    cenderawasih: 900000
+  };
+
+  const dailyRate = baseRates[dest][tier];
+  const fixedCost = fixedCosts[dest];
+  const total = ((dailyRate * days) + fixedCost) * pax;
+
+  document.getElementById('calc-result').innerText = 'Rp ' + total.toLocaleString('id-ID');
+}
+    </script>
   </body>
 </html>
