@@ -4428,7 +4428,7 @@ window._renderExplore9Lang = function() {
 })();
   </script>
 <script>
-(function setupExploreBannerClaim25() {
+(function fixExploreBannerAndLockMysteryBox() {
   const EXPLORE_REWARD = 25;
 
   function getTodayKey() {
@@ -4445,7 +4445,7 @@ window._renderExplore9Lang = function() {
     try { localStorage.setItem(getTodayKey(), "1"); } catch (_) {}
   }
 
-  // Saat banner Explore Nusantara diklik -> Iklan 15 detik -> Buka Explore -> Klaim +25 $PAPUAN
+  // 1. Aksi saat Banner Explore Nusantara diklik -> Iklan 15 detik -> Buka Explore -> Klaim +25 $PAPUAN
   window.openExploreBannerForClaim25 = function() {
     const openAndReward = async () => {
       if (typeof nav === "function") {
@@ -4477,7 +4477,7 @@ window._renderExplore9Lang = function() {
             if (typeof upd === "function") upd();
           }
         }
-        updateExploreBannerLabel();
+        patchExploreAndMysteryBox();
         if (typeof showNotif === "function") {
           showNotif(
             "Reward +25 $PAPUAN Berhasil! 🏝",
@@ -4487,7 +4487,7 @@ window._renderExplore9Lang = function() {
       }
     };
 
-    // Munculkan iklan 15 detik sebelum membuka halaman Explore Nusantara
+    // Paksa iklan 15 detik berjalan (termasuk untuk akun admin saat uji coba)
     if (typeof playAd10Sec === "function") {
       playAd10Sec(openAndReward, 15);
     } else {
@@ -4495,32 +4495,53 @@ window._renderExplore9Lang = function() {
     }
   };
 
-  function updateExploreBannerLabel() {
-    // Targetkan banner kartu Explore Nusantara yang bergambar Raja Ampat
-    document.querySelectorAll("[onclick*='p-explore'], [onclick*='openExplore']").forEach(el => {
-      el.setAttribute("onclick", "openExploreBannerForClaim25()");
-      const subText = hasClaimedToday()
-        ? "✅ Claimed 25 $PAPUAN Today • Buka Kalkulator Wisata ›"
-        : "🎁 Open for Claim 25 $PAPUAN ›";
+  // 2. Temukan banner berdasarkan teks "Explore Nusantara" & kunci Mystery Box jika sudah 5/5
+  function patchExploreAndMysteryBox() {
+    const allLeaves = document.querySelectorAll("div, span, p, b, strong, button");
+    allLeaves.forEach(el => {
+      if (el.children.length > 0) return;
+      const txt = (el.textContent || "").trim();
 
-      // Ganti baris teks hijau di bawah tulisan "Explore Nusantara"
-      el.querySelectorAll("div, span, p").forEach(child => {
-        if (
-          child.children.length === 0 &&
-          (child.textContent.includes("Kalkulator Biaya Wisata") ||
-           child.textContent.includes("Destinasi") ||
-           child.textContent.includes("Open for Claim"))
-        ) {
-          child.textContent = subText;
-          child.style.color = "#0ECB81";
-          child.style.fontWeight = "800";
+      // A. Ubah subjudul hijau di kartu Explore Nusantara
+      if (
+        txt.includes("Destinasi Kepulauan Indonesia") ||
+        txt.includes("Kalkulator Biaya Wisata") ||
+        txt.includes("Open for Claim 25 $PAPUAN")
+      ) {
+        el.textContent = hasClaimedToday()
+          ? "✅ Claimed 25 $PAPUAN Today • Buka Kalkulator Wisata ›"
+          : "🎁 Open for Claim 25 $PAPUAN ›";
+        el.style.color = "#0ECB81";
+        el.style.fontWeight = "800";
+
+        // Pasang klik langsung pada kartu banner Raja Ampat
+        const bannerCard = el.closest("[onclick], div[style*='background'], .card") || el.parentElement;
+        if (bannerCard && !bannerCard.dataset.exploreBound) {
+          bannerCard.dataset.exploreBound = "1";
+          bannerCard.removeAttribute("onclick");
+          bannerCard.style.cursor = "pointer";
+          bannerCard.addEventListener("click", function(ev) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            window.openExploreBannerForClaim25();
+          }, true);
         }
-      });
+      }
+
+      // B. Kunci tombol Mystery Box jika sudah Selesai (5/5) agar tidak bisa diklik lagi
+      if (txt.includes("Selesai (5/5)") || txt.includes("Completed (5/5)")) {
+        const mbBtn = el.closest("button") || el;
+        mbBtn.disabled = true;
+        mbBtn.removeAttribute("onclick");
+        mbBtn.style.opacity = "0.6";
+        mbBtn.style.pointerEvents = "none";
+        mbBtn.style.cursor = "not-allowed";
+      }
     });
   }
 
-  setTimeout(updateExploreBannerLabel, 250);
-  setInterval(updateExploreBannerLabel, 1500);
+  setTimeout(patchExploreAndMysteryBox, 200);
+  setInterval(patchExploreAndMysteryBox, 800);
 })();
 </script>
   
