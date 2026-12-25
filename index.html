@@ -4427,6 +4427,110 @@ window._renderExplore9Lang = function() {
   }
 })();
   </script>
+  <script>
+(function setupExploreBannerClaim25() {
+  const EXPLORE_REWARD = 25;
+
+  function getTodayKey() {
+    const emailKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    const d = new Date((typeof nowSrv === "function") ? nowSrv() : Date.now());
+    return "papua_explore_claim25_" + emailKey + "_" + d.toISOString().slice(0, 10);
+  }
+
+  function hasClaimedToday() {
+    try { return localStorage.getItem(getTodayKey()) === "1"; } catch (_) { return false; }
+  }
+
+  function markClaimedToday() {
+    try { localStorage.setItem(getTodayKey(), "1"); } catch (_) {}
+  }
+
+  // Fungsi saat banner Explore Nusantara diklik: Iklan 15 detik -> Buka Explore -> Klaim +25 $PAPUAN
+  window.openExploreBannerForClaim25 = function() {
+    const openAndReward = async () => {
+      if (typeof nav === "function") {
+        nav("p-explore");
+      } else {
+        document.querySelectorAll(".pg").forEach(p => p.classList.remove("act"));
+        const expPg = document.getElementById("p-explore");
+        if (expPg) expPg.classList.add("act");
+      }
+
+      if (!hasClaimedToday()) {
+        markClaimedToday();
+        try {
+          if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+            const updated = await sbRpc("rpc_add_papuan", {
+              p_email: uEmail,
+              p_password: uPassSaved,
+              p_amount: EXPLORE_REWARD,
+              p_reason: "Explore Nusantara Banner Claim"
+            });
+            if (updated && typeof loadUserData === "function") await loadUserData(updated);
+          } else if (typeof bal !== "undefined") {
+            bal += EXPLORE_REWARD;
+            if (typeof upd === "function") upd();
+          }
+        } catch (_) {
+          if (typeof bal !== "undefined") {
+            bal += EXPLORE_REWARD;
+            if (typeof upd === "function") upd();
+          }
+        }
+        updateExploreBannerLabel();
+        if (typeof showNotif === "function") {
+          showNotif(
+            "Reward +25 $PAPUAN Berhasil! 🏝",
+            "Selamat! Anda mendapatkan +25.0000 $PAPUAN dari Explore Nusantara."
+          );
+        }
+      }
+    };
+
+    // Munculkan iklan 15 detik sebelum membuka halaman Explore Nusantara
+    if (typeof playAd10Sec === "function") {
+      playAd10Sec(openAndReward, 15);
+    } else {
+      openAndReward();
+    }
+  };
+
+  function updateExploreBannerLabel() {
+    document.querySelectorAll("[onclick*='p-explore'], [onclick*='openExplore']").forEach(el => {
+      el.setAttribute("onclick", "openExploreBannerForClaim25()");
+      // Ganti teks subjudul lama "Destinasi & Biaya Wisata" menjadi "Open for Claim 25 $PAPUAN"
+      if (el.innerHTML.includes("Destinasi &amp; Biaya Wisata") || el.innerHTML.includes("Destinasi & Biaya Wisata")) {
+        el.innerHTML = el.innerHTML.replace(
+          /Destinasi\s*&(?:amp;)?\s*Biaya Wisata/gi,
+          hasClaimedToday()
+            ? '<span style="color:#0ECB81;font-weight:800">✅ Claimed 25 $PAPUAN Today</span>'
+            : '<span style="color:#0ECB81;font-weight:800">Open for Claim 25 $PAPUAN</span>'
+        );
+      } else if (!el.dataset.claimBadgeAdded && el.textContent.includes("Explore Nusantara")) {
+        el.dataset.claimBadgeAdded = "1";
+        const badge = document.createElement("span");
+        badge.id = "exploreBannerClaimSub";
+        badge.style.cssText = "display:inline-block;margin-left:6px;padding:2px 7px;border-radius:6px;background:rgba(14,203,129,0.18);border:1px solid #0ECB81;color:#0ECB81;font-size:10.5px;font-weight:800";
+        badge.innerText = hasClaimedToday() ? "✅ Claimed 25 $PAPUAN" : "Open for Claim 25 $PAPUAN";
+        el.appendChild(badge);
+      }
+      const existingSub = document.getElementById("exploreBannerClaimSub");
+      if (existingSub) {
+        existingSub.innerText = hasClaimedToday() ? "✅ Claimed 25 $PAPUAN" : "Open for Claim 25 $PAPUAN";
+      }
+    });
+  }
+
+  setTimeout(updateExploreBannerLabel, 350);
+  const origNav = window.nav;
+  if (typeof origNav === "function") {
+    window.nav = function(pgId) {
+      origNav(pgId);
+      updateExploreBannerLabel();
+    };
+  }
+})();
+  </script>
   
 </body>
 </html>
