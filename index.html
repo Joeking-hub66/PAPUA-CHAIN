@@ -4371,6 +4371,63 @@ window._renderExplore9Lang = function() {
   }, 250);
 })();
 </script>
+  <script>
+(function enableClickableBerryHoldersList() {
+  window.toggleBerryHoldersDetail = function() {
+    let listBox = document.getElementById("admBerryHoldersDetailList");
+    const rows = window._cachedBerryHolders || [];
+    if (!listBox) {
+      const monitorBox = document.getElementById("admOnePieceBerryMonitorBox");
+      if (!monitorBox || !monitorBox.firstElementChild) return;
+      listBox = document.createElement("div");
+      listBox.id = "admBerryHoldersDetailList";
+      listBox.style.cssText = "margin-top:8px;max-height:280px;overflow-y:auto;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;padding:6px;text-align:left";
+      monitorBox.firstElementChild.appendChild(listBox);
+    } else {
+      listBox.style.display = (listBox.style.display === "none") ? "block" : "none";
+      return;
+    }
+
+    if (rows.length === 0) {
+      listBox.innerHTML = '<div style="font-size:11px;color:var(--text-muted);padding:6px">Belum ada pemegang $BERRY.</div>';
+      return;
+    }
+
+    listBox.innerHTML = rows.map((u, i) => {
+      const bVal = parseFloat(u.berry_bal) || 0;
+      const wl = u.wallet || "Belum Set Wallet";
+      return (
+        '<div style="padding:7px 6px;border-bottom:1px solid #2B3139;font-size:11px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<b style="color:#EAECEF">#' + (i + 1) + ' ' + escHtml(u.name || "Miner") + '</b>' +
+            '<b style="color:#F0B90B">' + bVal.toFixed(2) + ' $BERRY <span style="color:#0ECB81">(≈ ' + (bVal * 0.5).toFixed(2) + ' $1PC)</span></b>' +
+          '</div>' +
+          '<div style="font-size:10px;color:#848E9C;margin-top:2px">' + escHtml(u.email || "-") + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px">' +
+            '<span style="font-size:9.5px;color:#0ECB81;font-family:monospace;word-break:break-all">' + escHtml(wl) + '</span>' +
+            (u.wallet ? '<button type="button" onclick="copySafeText(\'' + escHtml(u.wallet) + '\');showNotif(\'Disalin\',\'Wallet 0x disalin!\')" style="background:#1E2329;color:#F0B90B;border:1px solid #2B3139;border-radius:5px;padding:2px 6px;font-size:9px;font-weight:700;cursor:pointer;margin-left:6px;white-space:nowrap">Salin 0x</button>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+  };
+
+  const origLoadAdmin = window.loadAdmin;
+  if (typeof origLoadAdmin === "function") {
+    window.loadAdmin = async function() {
+      await origLoadAdmin();
+      const bdg = document.querySelector("#admOnePieceBerryMonitorBox .mbadge");
+      if (bdg) {
+        bdg.style.cursor = "pointer";
+        bdg.style.border = "1px solid #0ECB81";
+        bdg.innerText = (window._cachedBerryHolders?.length || 0) + " Holders (Klik Lihat ▾)";
+        bdg.onclick = window.toggleBerryHoldersDetail;
+      }
+    };
+  }
+})();
+  </script>
+  
 </body>
 </html>
 
