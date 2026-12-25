@@ -4098,6 +4098,28 @@ window._renderExplore9Lang = function() {
   setTimeout(injectTripCom, 900);
 })();
   </script>
+  <script>
+(function hideLongArcadeBannerOnHome() {
+  function removeArcadeCard() {
+    const wrap = document.getElementById("papuaHomeWidgetsContainer");
+    if (!wrap) return;
+    wrap.querySelectorAll("div").forEach(el => {
+      if ((el.innerText || "").includes("PAPUA 3D ARCADE") && el.parentElement === wrap) {
+        el.style.display = "none";
+      }
+    });
+  }
+  const origRenderWidgets = window.renderHomeProfitAndGameWidgets;
+  if (typeof origRenderWidgets === "function") {
+    window.renderHomeProfitAndGameWidgets = function() {
+      origRenderWidgets();
+      removeArcadeCard();
+    };
+  }
+  setTimeout(removeArcadeCard, 400);
+  setTimeout(removeArcadeCard, 1200);
+})();
+  </script>
   
 </body>
 </html>
