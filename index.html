@@ -3979,6 +3979,55 @@ window._renderExplore9Lang = function() {
   setTimeout(syncUI, 1200);
 })();
   </script>
+  <script>
+(function injectAdsIntoExploreNusantara() {
+  function attachExploreAdSlots() {
+    const expPnl = document.getElementById("p-explore");
+    if (!expPnl) return;
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return;
+    if (document.getElementById("subAdSlot_p-explore")) {
+      if (typeof injectAllAdsterraBanners === "function") injectAllAdsterraBanners();
+      return;
+    }
+
+    const adWrap = document.createElement("div");
+    adWrap.innerHTML =
+      '<div class="ad-slot" id="subAdSlot_p-explore" style="margin:14px 0 10px;background:rgba(22,26,30,0.88);backdrop-filter:blur(6px)">' +
+        '<div class="ad-lbl">Sponsored</div>' +
+        '<div class="ad-inner" style="width:320px;max-width:100%;height:50px"></div>' +
+      '</div>' +
+      '<div class="ad-slot" id="nativeAdSlot_p-explore" style="margin:0 0 12px;min-height:260px;background:rgba(22,26,30,0.88);backdrop-filter:blur(6px)">' +
+        '<div class="ad-lbl">Recommended Partner</div>' +
+        '<div id="nativeAdExploreInner" style="width:100%;min-height:245px"></div>' +
+      '</div>';
+
+    expPnl.appendChild(adWrap);
+
+    if (typeof renderIsolatedAdsterra === "function") {
+      renderIsolatedAdsterra(adWrap.querySelector(".ad-inner"), "banner320");
+      renderIsolatedAdsterra(document.getElementById("nativeAdExploreInner"), "native");
+    }
+  }
+
+  const prevRenderExp = window._renderExplore9Lang;
+  if (typeof prevRenderExp === "function") {
+    window._renderExplore9Lang = function() {
+      prevRenderExp();
+      attachExploreAdSlots();
+    };
+  }
+
+  const prevOpenExp = window.openExplorePage;
+  if (typeof prevOpenExp === "function") {
+    window.openExplorePage = function() {
+      prevOpenExp();
+      setTimeout(attachExploreAdSlots, 60);
+    };
+  }
+
+  setTimeout(attachExploreAdSlots, 800);
+})();
+  </script>
   
 </body>
 </html>
