@@ -3569,12 +3569,10 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
     s.src = 'https://n6wxm.com' + '/vignette.min.js';
   })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
 }
-
 // 2. Pastikan tombol kembali halaman Explore Nusantara berfungsi penuh
 window.closeExplorePage = function() {
   if (typeof goHome === "function") goHome();
 };
-
 // 3. Kembalikan DApp Browser Internal standar (untuk BscScan, Telegram, Bursa & Offerwall)
 window.openDappBrowser = function(initialUrl, titleLabel) {
   const startUrl = initialUrl || "https://flap" + ".sh/bnb/" + PAPUA_CA;
@@ -3596,7 +3594,6 @@ window.openDappBrowser = function(initialUrl, titleLabel) {
     '</div>';
   document.body.appendChild(mdl);
 };
-
 // 4. Pulihkan Monitor Daftar Seluruh Penambang Real-Time di Panel Admin
 (function restoreAdminMinerList() {
   const admPnl = document.getElementById("p-admin");
@@ -3641,7 +3638,6 @@ window.openDappBrowser = function(initialUrl, titleLabel) {
     };
   }
 })();
-
 // 2. Pulihkan Banner Info Migrasi Domain & Download APK v2.0 (3.07 MB)
 (function restoreMigrationBannerV2() {
   if (localStorage.getItem("papua_v2_banner_dismissed") === "true") return;
@@ -3653,7 +3649,6 @@ window.openDappBrowser = function(initialUrl, titleLabel) {
     localStorage.setItem("papua_v2_banner_dismissed", "true");
     document.querySelectorAll(".papua-migration-banner").forEach(el => el.remove());
   }
-
   function buildBanner(compact) {
     const box = document.createElement("div");
     box.className = "papua-migration-banner";
@@ -3682,7 +3677,6 @@ window.openDappBrowser = function(initialUrl, titleLabel) {
     };
     return box;
   }
-
   function injectMig() {
     if (localStorage.getItem("papua_v2_banner_dismissed") === "true") return;
     const authCard = document.querySelector("#authScr .acard");
@@ -3841,14 +3835,12 @@ window._renderExplore9Lang = function() {
   expPnl.className = "pnl subpage";
   expPnl.style.cssText = "background:linear-gradient(180deg,rgba(11,14,17,0.70) 0%,rgba(11,14,17,0.88) 45%,rgba(11,14,17,0.96) 100%),url('rajaampat-banner2.png') center/cover fixed no-repeat;";
   const backLbl = (typeof I18N !== "undefined" && I18N[curLang]?.back) ? I18N[curLang].back : "← Back";
-
   const cards = [
     ["1. Raja Ampat", "Papua Barat Daya", "#0ECB81", "Piaynemo, Wayag, Pasir Timbul & Desa Arborek.", "Flight + Ferry Sorong–Waisai: Rp 3.8jt – 5.5jt<br>• Homestay / Resort: Rp 450rb – 3.5jt / malam<br>• PIN Konservasi & Makan: Rp 500rb + Rp 150rb/hari", "https://www.traveloka" + ".com", t.btnStay, "#F0B90B", "#0B0E11"],
     ["2. Labuan Bajo & Komodo", "Nusa Tenggara Timur", "#38BDF8", "Pulau Padar, Pink Beach, Loh Liang & Taka Makassar.", "Flight + Boat Phinisi: Rp 2.5jt – 6jt<br>• Hotel / Kapal LOB: Rp 400rb – 3jt / malam<br>• Tiket TN Komodo & Makan: Rp 250rb + Rp 150rb/hari", "https://www.tiket" + ".com", t.btnFlight, "#0284c7", "#fff"],
     ["3. Bali, Bromo & Yogyakarta", "Bali & Jawa", "#F0B90B", "Ubud, Nusa Penida, Sunrise Bromo & Borobudur.", "Kereta / Flight + Jeep Bromo 4x4: Rp 800rb – 2.2jt<br>• Hotel / Villa: Rp 300rb – 2.5jt / malam<br>• Kuliner & Tiket Wisata: Rp 80rb – 250rb / hari", "https://www.agoda" + ".com", t.btnStay, "#0ECB81", "#0B0E11"],
     ["4. Banda Neira, Wakatobi, Derawan & Toba", "Maluku • Sulawesi • Kalimantan • Sumatra", "#A78BFA", "Benteng Belgica, Diving Wakatobi, Kakaban & Samosir.", "Flight + Speedboat / Ferry: Rp 1.7jt – 3.9jt<br>• Water Villa / Guesthouse: Rp 350rb – 2.2jt / malam<br>• Makan & Snorkeling: Rp 100rb – 250rb / hari", "https://www.klook" + ".com", t.btnStay, "#F0B90B", "#0B0E11"]
   ];
-
   const cardsHtml = cards.map(c =>
     '<div style="background:rgba(22,26,30,0.82);backdrop-filter:blur(5px);border:1px solid rgba(240,185,11,.35);border-radius:12px;padding:11px;margin-bottom:10px;text-align:left">' +
       '<div style="display:flex;justify-content:space-between"><b>' + c[0] + '</b><span style="font-size:10px;color:' + c[2] + '">' + c[1] + '</span></div>' +
@@ -3857,7 +3849,6 @@ window._renderExplore9Lang = function() {
       '<a href="' + c[5] + '" style="display:block;text-align:center;background:' + c[7] + ';color:' + c[8] + ';font-weight:800;font-size:11px;padding:8px;border-radius:8px;text-decoration:none">' + c[6] + '</a>' +
     '</div>'
   ).join("");
-
   expPnl.innerHTML =
     '<div class="sub-hdr" style="justify-content:space-between;background:rgba(11,14,17,0.85);backdrop-filter:blur(6px)">' +
       '<button type="button" class="back-btn" onclick="goHome()">' + backLbl + '</button>' +
@@ -3906,7 +3897,6 @@ window._renderExplore9Lang = function() {
     const map = window.LANG9_EXP || {};
     const t = map[typeof curLang !== "undefined" ? curLang : "en"] || map.en;
     if (!t) return;
-
     const mainGrid = document.querySelector(".card .grid");
     const mainCard = mainGrid ? mainGrid.closest(".card") : null;
     if (mainGrid && mainCard) {
@@ -3923,7 +3913,6 @@ window._renderExplore9Lang = function() {
         document.getElementById("gRef12").innerText = t.ref;
         document.getElementById("gVip12").innerText = t.vip;
       }
-
       let expBanner = document.getElementById("exploreNusantaraHeroBanner");
       if (!expBanner) {
         expBanner = document.createElement("div");
@@ -3946,27 +3935,22 @@ window._renderExplore9Lang = function() {
         document.getElementById("expHeroSub").innerText = t.expS;
       }
     }
-
     if (document.getElementById("homeVipPromoBtn")) document.getElementById("homeVipPromoBtn").innerText = t.vipPromo;
     if (document.getElementById("btnOpenWpHome")) document.getElementById("btnOpenWpHome").innerText = t.wpBtn;
     if (document.getElementById("btnOpenGlobalChatHome")) {
       document.getElementById("btnOpenGlobalChatHome").innerHTML = t.liveChatBtn + ' <span style="width:8px;height:8px;border-radius:50%;background:#0ECB81;display:inline-block"></span>';
     }
-
     document.querySelectorAll("#p-airdrop div, #p-airdrop button").forEach(el => {
       if (el.id !== "exploreNusantaraHeroBanner" && (el.innerText || "").includes("Explore") && (el.innerText || "").includes("Destinasi")) {
         el.style.display = "none";
       }
     });
-
     if (typeof window._renderExplore9Lang === "function") window._renderExplore9Lang();
   }
-
   window.openExplorePage = function() {
     if (typeof window._renderExplore9Lang === "function") window._renderExplore9Lang();
     sw("explore");
   };
-
   const origSetLang = window.setLang;
   if (typeof origSetLang === "function") {
     window.setLang = function(l) {
@@ -3974,7 +3958,6 @@ window._renderExplore9Lang = function() {
       syncUI();
     };
   }
-
   setTimeout(syncUI, 350);
   setTimeout(syncUI, 1200);
 })();
@@ -3989,7 +3972,6 @@ window._renderExplore9Lang = function() {
       if (typeof injectAllAdsterraBanners === "function") injectAllAdsterraBanners();
       return;
     }
-
     const adWrap = document.createElement("div");
     adWrap.innerHTML =
       '<div class="ad-slot" id="subAdSlot_p-explore" style="margin:14px 0 10px;background:rgba(22,26,30,0.88);backdrop-filter:blur(6px)">' +
@@ -4008,7 +3990,6 @@ window._renderExplore9Lang = function() {
       renderIsolatedAdsterra(document.getElementById("nativeAdExploreInner"), "native");
     }
   }
-
   const prevRenderExp = window._renderExplore9Lang;
   if (typeof prevRenderExp === "function") {
     window._renderExplore9Lang = function() {
@@ -4016,7 +3997,6 @@ window._renderExplore9Lang = function() {
       attachExploreAdSlots();
     };
   }
-
   const prevOpenExp = window.openExplorePage;
   if (typeof prevOpenExp === "function") {
     window.openExplorePage = function() {
@@ -4024,28 +4004,33 @@ window._renderExplore9Lang = function() {
       setTimeout(attachExploreAdSlots, 60);
     };
   }
-
   setTimeout(attachExploreAdSlots, 800);
 })();
   </script>
   <style>
 #p-explore.pnl.subpage {
   background-color: #0B0E11 !important;
-  background-image: linear-gradient(180deg, rgba(11,14,17,0.35) 0%, rgba(11,14,17,0.52) 50%, rgba(11,14,17,0.72) 100%), url('rajaampat-banner2.png') !important;
+  background-image: linear-gradient(180deg, rgba(11,14,17,0.18) 0%, rgba(11,14,17,0.32) 50%, rgba(11,14,17,0.48) 100%), url('rajaampat-banner2.png') !important;
   background-size: cover !important;
   background-position: center top !important;
   background-repeat: no-repeat !important;
   background-attachment: scroll !important;
 }
 #p-explore > div {
-  background-color: rgba(16, 20, 26, 0.72) !important;
-  backdrop-filter: blur(5px);
+  background: rgba(11, 14, 17, 0.28) !important;
+  backdrop-filter: blur(2px) !important;
+  border-color: rgba(240, 185, 11, 0.55) !important;
 }
 #p-explore .sub-hdr {
-  background-color: rgba(11, 14, 17, 0.78) !important;
+  background: rgba(11, 14, 17, 0.45) !important;
 }
-  </style>
-  
+#p-explore select, #p-explore input, #p-explore a[style*="rgba(30,35,41"], #p-explore div[style*="rgba(11,14,17,0.85)"] {
+  background: rgba(11, 14, 17, 0.42) !important;
+}
+#p-explore b, #p-explore p, #p-explore label, #p-explore div {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+</style>
 </body>
 </html>
 
