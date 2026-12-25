@@ -5965,6 +5965,29 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
     display: none !important;
   }
     </style>
+    <script>
+(function fixBrokenSplashAndCoinImages() {
+  const FULL_LOGO_URL = "https://papuachain.my.id";
+
+  function repairImages() {
+    document.querySelectorAll('img[src*="image_fa256936"]').forEach(img => {
+      // Jika gambar gagal dimuat (naturalWidth === 0), paksa muat ulang lewat URL penuh
+      if (img.complete && img.naturalWidth === 0) {
+        img.src = FULL_LOGO_URL + "&t=" + Date.now();
+      }
+      img.onerror = function() {
+        if (!this.dataset.retried) {
+          this.dataset.retried = "1";
+          this.src = FULL_LOGO_URL + "&t=" + Date.now();
+        }
+      };
+    });
+  }
+
+  repairImages();
+  setTimeout(repairImages, 600);
+})();
+    </script>
     
   </body>
 </html>
