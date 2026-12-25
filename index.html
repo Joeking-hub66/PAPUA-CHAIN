@@ -4140,32 +4140,27 @@ window._renderExplore9Lang = function() {
   flex-shrink: 0 !important;
 }
   </style>
-  <style>
-/* 1. Koin background raksasa (365px) tepat di tengah belakang */
+<style>
+/* 1. Koin background raksasa (365px) -> Pusat vertikal di 48 + 182.5 = 230.5px */
 .papua-hero-bg {
-  top: 52px !important;
+  top: 48px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
   width: 365px !important;
   height: 365px !important;
-  opacity: 0.42 !important;
+  opacity: 0.45 !important;
   z-index: 0 !important;
 }
 
-/* 2. Wadah area saldo dibuat tinggi agar cincin detikan & kotak pool tidak saling menumpuk */
-.bal {
-  position: relative !important;
-  padding-top: 8px !important;
-  padding-bottom: 6px !important;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-/* 3. Cincin Garis Detikan Besar (278px) persis seperti ukuran coretan desain Anda */
+/* 2. Cincin Garis Detikan (278px) -> Pusat vertikal SAMA PERSIS di 230.5px (91.5 + 139 = 230.5px) */
 #radialTickRing {
-  position: relative;
-  width: 278px;
-  height: 278px;
-  margin: 4px auto 8px;
+  position: absolute !important;
+  top: 91.5px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 278px !important;
+  height: 278px !important;
+  margin: 0 !important;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -4175,7 +4170,7 @@ window._renderExplore9Lang = function() {
   cursor: pointer;
 }
 
-/* Garis strip detikan tegas, jelas & tidak belepotan */
+/* Garis strip detikan tegas mengelilingi lingkaran 278px */
 .r-tick {
   position: absolute;
   top: 0;
@@ -4198,7 +4193,7 @@ window._renderExplore9Lang = function() {
   box-shadow: 0 0 9px rgba(14, 203, 129, 1);
 }
 
-/* 4. Koin Papua Tengah (236px) persis di dalam cincin garis detikan */
+/* 3. Koin Papua Tengah (236px) -> Pusat vertikal SAMA PERSIS di pusat cincin */
 #centerSpinningCoin {
   position: absolute;
   top: 50%;
@@ -4216,7 +4211,7 @@ window._renderExplore9Lang = function() {
   will-change: transform;
 }
 
-/* 5. Semua angka saldo & status mining tampil bersih di depan tengah koin */
+/* 4. Semua teks & angka tetap berada di depan tengah koin */
 #radialTickRing .front-overlay {
   position: relative;
   z-index: 5;
@@ -4242,7 +4237,15 @@ window._renderExplore9Lang = function() {
   text-shadow: 0 1px 4px #000 !important;
 }
 
-/* Kotak Sisa Pool diletakkan rapi di bawah cincin agar tidak menutupi koin berputar */
+/* 5. Atur tinggi .bal agar kotak Sisa Alokasi Pool pas di bawah cincin 278px */
+.bal {
+  position: static !important;
+  padding-top: 268px !important;
+  padding-bottom: 4px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 #poolWrap {
   position: relative !important;
   z-index: 5 !important;
@@ -4252,7 +4255,7 @@ window._renderExplore9Lang = function() {
 </style>
 
 <script>
-(function buildExactDesignCoinAndDec31() {
+(function buildExactCenterLockedCoin() {
   const DEC31_MS = new Date("2026-12-31T23:59:59+07:00").getTime();
 
   // 1. Batas semua event jadi 31 Desember 2026
@@ -4279,7 +4282,7 @@ window._renderExplore9Lang = function() {
     playAd10Sec(run, 105);
   };
 
-  // 2. Susun Cincin Detikan 278px + Koin 236px + Angka di Depan
+  // 2. Tempelkan cincin langsung ke <body> agar koordinatnya 100% sepusat dengan .papua-hero-bg
   function setupExactCenterRing() {
     const balArea = document.querySelector(".bal");
     const balEl = document.getElementById("bal");
@@ -4294,7 +4297,6 @@ window._renderExplore9Lang = function() {
     ring.id = "radialTickRing";
     ring.onclick = function() { if (typeof clkM === "function") clkM(); };
 
-    // 48 garis detikan tegas mengelilingi koin
     const totalTicks = 48;
     const stepDeg = 360 / totalTicks;
     let ticksHtml = "";
@@ -4314,13 +4316,12 @@ window._renderExplore9Lang = function() {
     ring.appendChild(coinImg);
     ring.appendChild(overlay);
 
-    balArea.insertBefore(ring, balArea.firstChild);
-    if (topLabelDiv && topLabelDiv !== ring) overlay.appendChild(topLabelDiv);
+    document.body.appendChild(ring);
+    if (topLabelDiv) overlay.appendChild(topLabelDiv);
     overlay.appendChild(balEl);
     overlay.appendChild(rtEl);
   }
 
-  // 3. Putar koin secara live & sinkron dengan bertambahnya poin mining
   let currentAngle = 0;
   let tickCounter = 0;
 
@@ -4330,7 +4331,6 @@ window._renderExplore9Lang = function() {
     const oldTap = document.getElementById("centerTapCoin");
     if (oldTap) oldTap.style.display = "none";
 
-    // Update tanggal event ke 31 Des 2026
     ["top10TieredBanner", "top3RefTieredBanner"].forEach(id => {
       const el = document.getElementById(id);
       if (el && el.innerHTML.includes("30 Des")) {
@@ -4347,7 +4347,6 @@ window._renderExplore9Lang = function() {
       if (isMining) {
         ring.classList.add("is-mining");
         tickCounter++;
-        // Putar koin 15 derajat setiap detik (halus dengan transisi CSS)
         currentAngle = (currentAngle + 15) % 360000;
         coinImg.style.transition = "transform 0.98s linear";
         coinImg.style.transform = "rotate(" + currentAngle + "deg)";
@@ -4372,7 +4371,6 @@ window._renderExplore9Lang = function() {
   }, 250);
 })();
 </script>
-
 </body>
 </html>
 
