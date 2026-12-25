@@ -1,6 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <style id="papuaSmoothBootCss">
+  /* 1. Paksa GPU merender splash screen agar mulus 60fps & anti-patah */
+  #splashScr {
+    will-change: opacity, transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    contain: strict;
+  }
+  #splashScr .splash-coin-wrap,
+  #splashScr img {
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    image-rendering: -webkit-optimize-contrast;
+  }
+  /* 2. Matikan sementara efek shadow & blur berat selama 4.5 detik pertama boot */
+  body.papua-booting * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  body.papua-booting #splashScr,
+  body.papua-booting #splashScr * {
+    animation-duration: revert !important;
+    transition-duration: revert !important;
+  }
+</style>
+
+<script>
+(function smoothBootOptimizer() {
+  // Tandai fase booting agar CPU/GPU HP fokus 100% ke animasi logo awal
+  document.documentElement.classList.add("papua-booting");
+  window.addEventListener("DOMContentLoaded", () => {
+    document.body.classList.add("papua-booting");
+  });
+
+  // Lepas mode hemat beban tepat setelah splash screen selesai (4.8 detik)
+  setTimeout(() => {
+    document.documentElement.classList.remove("papua-booting");
+    if (document.body) document.body.classList.remove("papua-booting");
+  }, 4800);
+})();
+</script>
+  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0B0E11">
