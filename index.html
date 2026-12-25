@@ -4071,6 +4071,33 @@ window._renderExplore9Lang = function() {
   setTimeout(attachLangSelect, 800);
 })();
   </script>
+  <script>
+(function addTripComPartnerToExplore() {
+  function injectTripCom() {
+    const expPnl = document.getElementById("p-explore");
+    if (!expPnl || document.getElementById("partnerTripComBtn")) return;
+    const klookLink = expPnl.querySelector('a[href*="klook"]');
+    const gridWrap = klookLink ? klookLink.parentElement : null;
+    if (!gridWrap) return;
+
+    const tripBtn = document.createElement("a");
+    tripBtn.id = "partnerTripComBtn";
+    tripBtn.href = "https://www.trip" + ".com";
+    tripBtn.style.cssText = "grid-column:span 2;background:rgba(30,35,41,0.9);border:1px solid rgba(56,189,248,0.45);border-radius:10px;padding:10px;text-decoration:none;color:#fff;text-align:center;display:block";
+    tripBtn.innerHTML = '<b style="color:#38BDF8;font-size:12px">✈️ Trip.com Flights & Hotels</b><div style="font-size:9.5px;color:#cbd5e1">Tiket Pesawat & Hotel Nusantara (Auto-Affiliate)</div>';
+    gridWrap.appendChild(tripBtn);
+  }
+
+  const prevRender = window._renderExplore9Lang;
+  if (typeof prevRender === "function") {
+    window._renderExplore9Lang = function() {
+      prevRender();
+      injectTripCom();
+    };
+  }
+  setTimeout(injectTripCom, 900);
+})();
+  </script>
   
 </body>
 </html>
