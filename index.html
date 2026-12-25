@@ -4031,6 +4031,38 @@ window._renderExplore9Lang = function() {
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 </style>
+  <script>
+(function makeExploreLangSwitchable() {
+  function attachLangSelect() {
+    const hdr = document.querySelector("#p-explore .sub-hdr");
+    if (!hdr || document.getElementById("expQuickLangSel")) return;
+    const badge = hdr.querySelector("span");
+    if (!badge) return;
+    const sel = document.createElement("select");
+    sel.id = "expQuickLangSel";
+    sel.className = "lang-sel";
+    sel.style.cssText = "padding:4px 6px;font-size:10px;background:rgba(11,14,17,0.85);color:#0ECB81;border:1px solid #0ECB81;border-radius:7px;font-weight:800";
+    sel.innerHTML =
+      '<option value="en">🇬🇧 EN</option><option value="id">🇮🇩 ID</option><option value="fr">🇫🇷 FR</option>' +
+      '<option value="zh">🇨🇳 ZH</option><option value="ja">🇯🇵 JA</option><option value="th">🇹🇭 TH</option>' +
+      '<option value="vi">🇻🇳 VI</option><option value="sg">🇸🇬 SG</option><option value="tl">🇵🇭 TL</option>';
+    sel.value = (typeof curLang !== "undefined") ? curLang : "en";
+    sel.onchange = function() {
+      if (typeof setLang === "function") setLang(this.value);
+    };
+    badge.replaceWith(sel);
+  }
+  const origOpenExp = window.openExplorePage;
+  if (typeof origOpenExp === "function") {
+    window.openExplorePage = function() {
+      origOpenExp();
+      setTimeout(attachLangSelect, 60);
+    };
+  }
+  setTimeout(attachLangSelect, 800);
+})();
+  </script>
+  
 </body>
 </html>
 
