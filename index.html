@@ -5939,7 +5939,32 @@ const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.
   };
 })();
           </script>
-    
+    <style id="fixRealSplashScr">
+  /* Pastikan logo image_fa256936.png di #splashScr tampil penuh & tajam */
+  #splashScr .splash-coin-wrap {
+    width: 170px !important;
+    height: 170px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+  #splashScr .splash-coin-wrap img {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 165px !important;
+    height: 165px !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    border-radius: 50% !important;
+  }
+  /* Sembunyikan cincin detikan selama layar #splashScr masih tampil */
+  #splashScr:not([style*="display: none"]) ~ #papuaDirectRing {
+    display: none !important;
+  }
+    </style>
     
   </body>
 </html>
