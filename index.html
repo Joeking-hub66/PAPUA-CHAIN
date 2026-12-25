@@ -4140,7 +4140,198 @@ window._renderExplore9Lang = function() {
   flex-shrink: 0 !important;
 }
   </style>
-  
+  <style>
+/* Lingkaran garis putus-putus melingkari koin penambangan di tengah */
+.mining-dashed-ring {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(240, 185, 11, 0.88);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 8px auto 6px;
+  cursor: pointer;
+  box-shadow: 0 0 22px rgba(240, 185, 11, 0.25), inset 0 0 14px rgba(240, 185, 11, 0.14);
+  transition: transform 0.2s ease, border-color 0.3s ease;
+  z-index: 3;
+}
+.mining-dashed-ring:active {
+  transform: scale(0.95);
+}
+.mining-dashed-ring.is-mining {
+  border-color: #0ECB81;
+  box-shadow: 0 0 28px rgba(14, 203, 129, 0.35), inset 0 0 16px rgba(240, 185, 11, 0.2);
+}
+.mining-dashed-ring img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: var(--bg-main);
+  object-fit: cover;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+  transition: transform 0.95s linear;
+  will-change: transform;
+}
+#centerTapCoin {
+  margin: 0 !important;
+}
+#centerTapCoin span {
+  position: absolute;
+  bottom: -11px;
+  white-space: nowrap;
+  z-index: 4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+</style>
+
+<script>
+(function applyDec31AndCenterSpinningCoin() {
+  // 1. Ubah batas waktu semua event ke 31 Desember 2026
+  const NEW_DEADLINE_MS = new Date("2026-12-31T23:59:59+07:00").getTime();
+
+  function formatDec31Countdown() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const diff = NEW_DEADLINE_MS - now;
+    if (diff <= 0) return "🔒 EVENT BERAKHIR (31 DES 2026)";
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    return "⏳ Berakhir 31 Des 2026 (" + d + " Hari " + h + " Jam lagi)";
+  }
+
+  // Perbarui tampilan teks 30 Des -> 31 Des 2026 pada Airdrop & Banner Event
+  const origRenderBerry = window.renderOnePieceAirdropCard;
+  if (typeof origRenderBerry === "function") {
+    window.renderOnePieceAirdropCard = function() {
+      origRenderBerry();
+      const adBox = document.getElementById("adContainer");
+      if (adBox) {
+        adBox.innerHTML = adBox.innerHTML.replace(/30 Des 2026/g, "31 Des 2026");
+        const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+        if (now < NEW_DEADLINE_MS && adBox.innerHTML.includes("Airdrop Selesai")) {
+          const btn = adBox.querySelector("button[disabled]");
+          if (btn) {
+            btn.disabled = false;
+            btn.setAttribute("onclick", "claimPreReleaseBerry()");
+            btn.style.background = "var(--green)";
+            btn.style.color = "#0B0E11";
+            btn.innerText = "🎁 Klaim +50 $BERRY (Iklan 105s)";
+          }
+        }
+      }
+    };
+  }
+
+  const origClaimBerry = window.claimPreReleaseBerry;
+  if (typeof origClaimBerry === "function") {
+    window.claimPreReleaseBerry = async function() {
+      const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+      if (now >= NEW_DEADLINE_MS) {
+        return showNotif("Airdrop Berakhir", "Periode klaim $BERRY telah resmi berakhir pada 31 Desember 2026.");
+      }
+      const rewardAction = async () => {
+        try {
+          const updatedUser = await sbRpc("rpc_claim_berry", { p_email: uEmail, p_password: uPassSaved, p_reward: 50 });
+          await loadUserData(updatedUser);
+          showNotif("Airdrop $BERRY Tersimpan!", "+50.00 $BERRY (≈ 25.00 $1PC) masuk ke akun server Anda!\n\nTotal Saldo: " + berryBal.toFixed(2) + " $BERRY (≈ " + (berryBal * 0.5).toFixed(2) + " $1PC).");
+        } catch (err) { showNotif("Info Airdrop $BERRY", err.message || "Gagal memproses klaim."); }
+      };
+      if (typeof isAdminAccount === "function" && isAdminAccount()) return rewardAction();
+      if (typeof playAd10Sec === "function") playAd10Sec(rewardAction, 105);
+    };
+  }
+
+  function updateEventTextsToDec31() {
+    const cdText = formatDec31Countdown();
+    ["top10TieredBanner", "top3RefTieredBanner"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.lastElementChild) {
+        el.lastElementChild.innerText = cdText;
+      }
+    });
+  }
+
+  // 2. Bungkus koin penambangan dengan lingkaran garis putus-putus & center dengan background
+  function setupCenterDashedMiningCoin() {
+    const balWrap = document.querySelector(".bal");
+    const tapCoin = document.getElementById("centerTapCoin");
+    const balNum = document.getElementById("bal");
+    if (!balWrap || !tapCoin || !balNum) return;
+
+    // Pastikan background koin besar berada tepat di tengah blok .bal
+    const heroBg = document.querySelector(".papua-hero-bg");
+    if (heroBg) {
+      heroBg.style.top = "38px";
+    }
+
+    if (!document.getElementById("miningDashedRingWrap")) {
+      const ring = document.createElement("div");
+      ring.id = "miningDashedRingWrap";
+      ring.className = "mining-dashed-ring";
+      ring.onclick = function() { if (typeof clkM === "function") clkM(); };
+      tapCoin.parentNode.insertBefore(ring, tapCoin);
+      ring.appendChild(tapCoin);
+    }
+  }
+
+  // 3. Sinkronkan putaran koin dengan bertambahnya poin setiap detik saat mining aktif
+  let coinSpinAngle = 0;
+  let lastMinedSnapshot = -1;
+
+  const origUpd = window.upd;
+  if (typeof origUpd === "function") {
+    window.upd = function() {
+      origUpd();
+      setupCenterDashedMiningCoin();
+      updateEventTextsToDec31();
+
+      const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+      const isMining = (typeof e !== "undefined" && e > now);
+      const ring = document.getElementById("miningDashedRingWrap");
+      const tapCoin = document.getElementById("centerTapCoin");
+      const tapLbl = document.getElementById("centerTapLbl");
+      const coinImg = tapCoin ? tapCoin.querySelector("img") : null;
+
+      if (tapCoin) {
+        // Koin tetap tampil di tengah lingkaran garis putus-putus baik saat idle maupun mining
+        tapCoin.style.display = "inline-flex";
+      }
+
+      if (ring && coinImg) {
+        if (isMining) {
+          ring.classList.add("is-mining");
+          if (tapLbl) tapLbl.style.display = "none";
+
+          // Hitung pertambahan poin real-time untuk menggerakkan sudut putaran koin
+          const curBalVal = parseFloat(document.getElementById("bal")?.innerText || "0") || 0;
+          if (lastMinedSnapshot >= 0 && curBalVal > lastMinedSnapshot) {
+            const deltaPts = curBalVal - lastMinedSnapshot;
+            // Berputar proporsional dengan kenaikan poin (minimal 36 derajat/detik agar halus terlihat)
+            coinSpinAngle = (coinSpinAngle + Math.max(36, deltaPts * 3600)) % 360000;
+          } else {
+            coinSpinAngle = (coinSpinAngle + 36) % 360000;
+          }
+          lastMinedSnapshot = curBalVal;
+          coinImg.style.transform = "rotate(" + coinSpinAngle.toFixed(1) + "deg)";
+        } else {
+          ring.classList.remove("is-mining");
+          if (tapLbl) tapLbl.style.display = "inline-block";
+          lastMinedSnapshot = -1;
+        }
+      }
+    };
+  }
+
+  setTimeout(() => {
+    setupCenterDashedMiningCoin();
+    updateEventTextsToDec31();
+    if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
+  }, 400);
+})();
+</script>
 </body>
 </html>
 
