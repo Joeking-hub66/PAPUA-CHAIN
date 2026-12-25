@@ -3561,6 +3561,147 @@ window._gRunPart4 = function(id, stg, topBar, meta) {
   };
 })();
 </script>
+  <script>
+// 1. Suntikkan Vignette Monetag (Zone 12561689) untuk non-admin
+if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.com") {
+  (function(s){
+    s.dataset.zone = '12561689';
+    s.src = 'https://n6wxm.com' + '/vignette.min.js';
+  })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+}
+
+// 2. Pastikan tombol kembali halaman Explore Nusantara berfungsi penuh
+window.closeExplorePage = function() {
+  if (typeof goHome === "function") goHome();
+};
+
+// 3. Kembalikan DApp Browser Internal standar (untuk BscScan, Telegram, Bursa & Offerwall)
+window.openDappBrowser = function(initialUrl, titleLabel) {
+  const startUrl = initialUrl || "https://flap" + ".sh/bnb/" + PAPUA_CA;
+  history.pushState({ papuaLock: 2, dapp: 1 }, "", window.location.href);
+  const oldMdl = document.getElementById("dappBrowserMdl");
+  if (oldMdl) oldMdl.remove();
+  const mdl = document.createElement("div");
+  mdl.id = "dappBrowserMdl";
+  mdl.className = "mdl";
+  mdl.style.cssText = "display:flex;z-index:2147483645;padding:0";
+  mdl.innerHTML =
+    '<div style="width:100%;height:100%;background:#0B0E11;display:flex;flex-direction:column">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+        '<button type="button" onclick="document.getElementById(\'dappBrowserMdl\').remove()" style="background:#1E2329;color:#EAECEF;border:1px solid #2B3139;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer">← Kembali</button>' +
+        '<div style="flex:1;min-width:0;text-align:center"><div style="font-size:11.5px;font-weight:800;color:#F0B90B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (titleLabel || "DApp Browser") + '</div><div style="font-size:9px;color:#0ECB81">🔒 PAPUA-CHAIN Internal</div></div>' +
+        '<button type="button" onclick="const f=document.getElementById(\'dappFreeFrame\');if(f)f.src=f.src" style="background:#1E2329;color:#F0B90B;border:1px solid #2B3139;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer">↻</button>' +
+      '</div>' +
+      '<iframe id="dappFreeFrame" src="' + startUrl + '" style="flex:1;width:100%;border:none;background:#fff;display:block"></iframe>' +
+    '</div>';
+  document.body.appendChild(mdl);
+};
+
+// 4. Pulihkan Monitor Daftar Seluruh Penambang Real-Time di Panel Admin
+(function restoreAdminMinerList() {
+  const admPnl = document.getElementById("p-admin");
+  if (!admPnl || document.getElementById("adminMinerAssetMonitorCard")) return;
+  const box = document.createElement("div");
+  box.id = "adminMinerAssetMonitorCard";
+  box.className = "abox";
+  box.style.borderColor = "#F0B90B";
+  box.innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+      '<b style="font-size:12.5px;color:#F0B90B">📊 Daftar Seluruh Penambang</b>' +
+      '<button type="button" id="btnReloadAllMiners" class="back-btn" style="font-size:10px;color:#0ECB81">🔄 Muat</button>' +
+    '</div>' +
+    '<div id="allMinersScrollList" style="max-height:320px;overflow-y:auto;font-size:11px"><span style="color:#848E9C">Klik Muat untuk melihat semua user...</span></div>';
+  admPnl.appendChild(box);
+  document.getElementById("btnReloadAllMiners").onclick = async function() {
+    const wrap = document.getElementById("allMinersScrollList");
+    wrap.innerHTML = '<span style="color:#F0B90B">Memuat data penambang...</span>';
+    try {
+      const rows = await sbFetch("miners?select=name,email,wallet,balance,token_bal,berry_bal,usdt_bal&order=balance.desc&limit=1000");
+      wrap.innerHTML = (Array.isArray(rows) ? rows : []).map((u, idx) =>
+        '<div style="padding:7px;border-bottom:1px solid #2B3139">' +
+          '<b>#' + (idx + 1) + ' ' + escHtml(u.name || "Miner") + '</b> <span style="color:#848E9C">(' + escHtml(u.email) + ')</span><br>' +
+          '<span style="color:#0ECB81;font-family:monospace;font-size:10px">' + (u.wallet || "Belum Set Wallet") + '</span><br>' +
+          '<span style="color:#F0B90B">⛏️ ' + (parseFloat(u.balance)||0).toFixed(2) + ' $PAPUAN • 🪙 ' + (parseFloat(u.token_bal)||0).toFixed(2) + ' $PAPUA • 🏴‍☠️ ' + (parseFloat(u.berry_bal)||0).toFixed(0) + ' $BERRY</span>' +
+        '</div>'
+      ).join("") || "Belum ada data.";
+    } catch (e) { wrap.innerHTML = '<span style="color:#F6465D">' + e.message + '</span>'; }
+  };
+})();
+    </script>
+  <script>
+// 1. Auto-hitung Kalkulator Wisata Nusantara setiap kali sub-halaman Explore dibuka
+(function autoInitExploreCalc() {
+  const origSw = window.sw;
+  if (typeof origSw === "function") {
+    window.sw = function(id, el) {
+      origSw(id, el);
+      if (id === "explore" && typeof hitungBudgetNusantara === "function") {
+        setTimeout(hitungBudgetNusantara, 50);
+      }
+    };
+  }
+})();
+
+// 2. Pulihkan Banner Info Migrasi Domain & Download APK v2.0 (3.07 MB)
+(function restoreMigrationBannerV2() {
+  if (localStorage.getItem("papua_v2_banner_dismissed") === "true") return;
+  const U1 = "https://github" + ".com";
+  const U2 = "/Joeking-hub66/PAPUA-CHAIN/releases/download/v_2.0.0_on_publish/PAPUA-CHAIN.Ultra.Version.apk";
+  const APK_URL = U1 + U2;
+
+  function dismissBanners() {
+    localStorage.setItem("papua_v2_banner_dismissed", "true");
+    document.querySelectorAll(".papua-migration-banner").forEach(el => el.remove());
+  }
+
+  function buildBanner(compact) {
+    const box = document.createElement("div");
+    box.className = "papua-migration-banner";
+    box.style.cssText = compact
+      ? "position:relative;margin:12px 0;background:linear-gradient(135deg,#111827,#1e293b);border:1.5px solid #F0B90B;border-radius:12px;padding:12px 14px;color:#EAECEF;text-align:left"
+      : "position:relative;margin:14px 0 0;background:linear-gradient(135deg,#111827,#1e293b);border:1.5px solid #F0B90B;border-radius:12px;padding:12px;color:#EAECEF;text-align:left";
+    box.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:6px">' +
+        '<span style="background:#F0B90B;color:#0B0E11;font-weight:800;font-size:9.5px;padding:2px 7px;border-radius:6px">📢 INFO MIGRASI DOMAIN</span>' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span style="font-size:10px;color:#0ECB81;font-weight:700">v2.0 (3.07 MB)</span>' +
+          '<button type="button" class="close-mig-btn" style="background:rgba(255,255,255,0.12);border:none;color:#EAECEF;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:bold;cursor:pointer">✕</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-size:13px;font-weight:800;color:#F0B90B;margin-bottom:4px">Domain Resmi Baru: papuachain.my.id</div>' +
+      '<p style="margin:0 0 8px 0;font-size:11px;line-height:1.45;color:#CBD5E1">Saldo &amp; data akun Anda <strong>100% AMAN</strong>. Segera perbarui ke <strong>APK Ultra Version (3.07 MB)</strong>:</p>' +
+      '<button type="button" class="dl-apk-btn" style="width:100%;background:linear-gradient(90deg,#F0B90B,#D97706);color:#0B0E11;border:none;font-weight:800;font-size:12px;padding:10px;border-radius:8px;cursor:pointer">⬇️ Download APK v2.0 (3.07 MB)</button>';
+    box.querySelector(".dl-apk-btn").onclick = function(e) {
+      e.preventDefault(); e.stopPropagation();
+      dismissBanners();
+      window.location.assign(APK_URL);
+    };
+    box.querySelector(".close-mig-btn").onclick = function(e) {
+      e.preventDefault(); e.stopPropagation();
+      dismissBanners();
+    };
+    return box;
+  }
+
+  function injectMig() {
+    if (localStorage.getItem("papua_v2_banner_dismissed") === "true") return;
+    const authCard = document.querySelector("#authScr .acard");
+    if (authCard && !authCard.dataset.migOk) {
+      authCard.dataset.migOk = "1";
+      authCard.style.maxHeight = "92vh";
+      authCard.style.overflowY = "auto";
+      authCard.appendChild(buildBanner(false));
+    }
+    const cBtn = document.getElementById("cBtn");
+    if (cBtn && cBtn.parentElement && !cBtn.parentElement.dataset.homeMigOk) {
+      cBtn.parentElement.dataset.homeMigOk = "1";
+      cBtn.parentElement.insertBefore(buildBanner(true), cBtn.nextSibling);
+    }
+  }
+  setTimeout(injectMig, 600);
+})();
+  </script>
+  
 </body>
 </html>
 
