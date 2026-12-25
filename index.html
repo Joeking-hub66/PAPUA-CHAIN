@@ -4140,74 +4140,110 @@ window._renderExplore9Lang = function() {
   flex-shrink: 0 !important;
 }
   </style>
-  <style>
-/* Bungkus area angka saldo & lingkaran garis putus-putus tepat di tengah koin background */
-#balCenterArena {
-  position: relative;
-  width: 156px;
-  height: 156px;
-  margin: 6px auto 8px;
-  border-radius: 50%;
-  border: 2.5px dashed #F0B90B;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 24px rgba(240, 185, 11, 0.35), inset 0 0 18px rgba(11, 14, 17, 0.75);
-  z-index: 3;
-  cursor: pointer;
-}
-#balCenterArena.is-mining {
-  border-color: #0ECB81;
-  box-shadow: 0 0 28px rgba(14, 203, 129, 0.45), inset 0 0 18px rgba(11, 14, 17, 0.8);
-}
-/* Koin Papua yang berputar di dalam lingkaran garis putus-putus */
-#spinningMiningCoin {
-  position: absolute;
-  inset: 6px;
-  width: calc(100% - 12px);
-  height: calc(100% - 12px);
-  border-radius: 50%;
-  object-fit: cover;
-  opacity: 0.92;
-  border: 1.5px solid rgba(240, 185, 11, 0.7);
-  z-index: 1;
-  pointer-events: none;
-  transition: transform 0.95s linear;
-}
-/* Angka saldo berada tepat di atas tengah koin yang berputar */
-#balCenterArena #bal {
-  position: relative;
-  z-index: 2;
-  font-size: 32px !important;
-  margin: 0 !important;
-  text-shadow: 0 2px 6px #000, 0 0 14px #000, 0 0 22px #000 !important;
-}
-#balTapHint {
-  position: relative;
-  z-index: 2;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: rgba(11, 14, 17, 0.88);
-  border: 1px solid #F0B90B;
-  color: #F0B90B;
-  font-size: 9.5px;
-  font-weight: 800;
-}
-/* Posisikan koin background raksasa tepat sejajar di tengah arena */
-.papua-hero-bg {
+  
+  
   top: 72px !important;
   width: 340px !important;
   height: 340px !important;
 }
 </style>
+<style>
+/* Koin Papua raksasa di background paling belakang */
+.papua-hero-bg {
+  top: 48px !important;
+  width: 365px !important;
+  height: 365px !important;
+  opacity: 0.45 !important;
+  z-index: 0 !important;
+}
+
+/* Wadah utama area saldo */
+.bal {
+  position: relative !important;
+  min-height: 265px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cincin 60 Garis Detikan Melingkar (Radial Ticks) */
+#radialTickRing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 246px;
+  height: 246px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  cursor: pointer;
+}
+
+/* Garis strip detikan individual */
+.r-tick {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2.5px;
+  height: 11px;
+  margin-left: -1.25px;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 2px;
+  transform-origin: 50% 123px;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.r-tick.lit {
+  background: #F0B90B;
+  box-shadow: 0 0 6px rgba(240, 185, 11, 0.9);
+}
+#radialTickRing.is-mining .r-tick.lit {
+  background: #0ECB81;
+  box-shadow: 0 0 7px rgba(14, 203, 129, 0.95);
+}
+
+/* Koin Papua penambangan tepat di tengah lingkaran, berputar pada porosnya */
+#centerSpinningCoin {
+  width: 204px;
+  height: 204px;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: 0.85;
+  border: 2px solid rgba(240, 185, 11, 0.75);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  transition: transform 0.95s linear;
+  will-change: transform;
+}
+
+/* Pastikan semua angka saldo & teks tetap berada di lapisan paling depan */
+.bal > *:not(#radialTickRing) {
+  position: relative !important;
+  z-index: 5 !important;
+}
+#bal {
+  font-size: 42px !important;
+  text-shadow: 0 2px 6px #000, 0 0 16px #000, 0 0 24px #000 !important;
+}
+#rt {
+  background: rgba(11, 14, 17, 0.78);
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(14, 203, 129, 0.4);
+}
+#poolWrap {
+  background: rgba(11, 14, 17, 0.84) !important;
+}
+</style>
 
 <script>
-(function fixMiningCoinAndDec31() {
+(function setupRadialTicksCenterCoinAndDec31() {
   const DEC31_MS = new Date("2026-12-31T23:59:59+07:00").getTime();
 
-  // 1. Paksa semua event berakhir 31 Desember 2026
+  // 1. Batas semua event menjadi 31 Desember 2026
   const origBerry = window.renderOnePieceAirdropCard;
   if (typeof origBerry === "function") {
     window.renderOnePieceAirdropCard = function() {
@@ -4231,46 +4267,41 @@ window._renderExplore9Lang = function() {
     playAd10Sec(run, 105);
   };
 
-  // 2. Bangun Arena Koin Berputar + Angka Saldo di Tengah Lingkaran Garis Putus-putus
-  function mountCenterArena() {
-    const balEl = document.getElementById("bal");
-    const oldTap = document.getElementById("centerTapCoin");
-    if (oldTap) oldTap.style.display = "none";
-    if (!balEl || document.getElementById("balCenterArena")) return;
+  // 2. Bangun Cincin 60 Garis Detikan + Koin Papua Berputar di Tengah
+  function mountRadialTickRing() {
+    const balArea = document.querySelector(".bal");
+    if (!balArea || document.getElementById("radialTickRing")) return;
 
-    const arena = document.createElement("div");
-    arena.id = "balCenterArena";
-    arena.onclick = function() { if (typeof clkM === "function") clkM(); };
+    const ring = document.createElement("div");
+    ring.id = "radialTickRing";
+    ring.onclick = function() { if (typeof clkM === "function") clkM(); };
 
-    const coinImg = document.createElement("img");
-    coinImg.id = "spinningMiningCoin";
-    coinImg.src = "image_fa256936.png";
-    coinImg.alt = "PAPUA Coin";
+    let ticksHtml = "";
+    for (let i = 0; i < 60; i++) {
+      ticksHtml += '<span class="r-tick" id="rTick_' + i + '" style="transform:rotate(' + (i * 6) + 'deg)"></span>';
+    }
 
-    const hint = document.createElement("span");
-    hint.id = "balTapHint";
-    hint.innerText = "TAP TO MINE";
-
-    balEl.parentNode.insertBefore(arena, balEl);
-    arena.appendChild(coinImg);
-    arena.appendChild(balEl);
-    arena.appendChild(hint);
+    ring.innerHTML = ticksHtml + '<img id="centerSpinningCoin" src="image_fa256936.png" alt="PAPUA Coin">';
+    balArea.insertBefore(ring, balArea.firstChild);
   }
 
-  let rotDeg = 0;
-  let prevVal = -1;
+  let tickStep = 0;
+  let lastVal = -1;
 
   const origUpd = window.upd;
   if (typeof origUpd === "function") {
     window.upd = function() {
       origUpd();
-      mountCenterArena();
+      mountRadialTickRing();
 
-      // Sembunyikan elemen tap lama agar tidak dobel
+      // Sembunyikan ikon koin kecil lama agar tidak menumpuk
       const oldTap = document.getElementById("centerTapCoin");
-      if (oldTap) oldTap.style.display = "none";
+      if (oldTap) {
+        const oldImg = oldTap.querySelector("img");
+        if (oldImg) oldImg.style.display = "none";
+      }
 
-      // Update teks 30 Des -> 31 Des pada banner event
+      // Perbarui teks tanggal event ke 31 Des 2026
       ["top10TieredBanner", "top3RefTieredBanner"].forEach(id => {
         const el = document.getElementById(id);
         if (el && el.innerHTML.includes("30 Des")) {
@@ -4278,40 +4309,47 @@ window._renderExplore9Lang = function() {
         }
       });
 
-      const arena = document.getElementById("balCenterArena");
-      const coinImg = document.getElementById("spinningMiningCoin");
-      const hint = document.getElementById("balTapHint");
+      const ring = document.getElementById("radialTickRing");
+      const centerCoin = document.getElementById("centerSpinningCoin");
       const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
-      const miningActive = (typeof e !== "undefined" && e > now);
+      const isMining = (typeof e !== "undefined" && e > now);
 
-      if (arena && coinImg) {
-        if (miningActive) {
-          arena.classList.add("is-mining");
-          if (hint) hint.style.display = "none";
+      if (ring && centerCoin) {
+        if (isMining) {
+          ring.classList.add("is-mining");
           const curVal = parseFloat(document.getElementById("bal")?.innerText || "0") || 0;
-          if (prevVal >= 0 && curVal > prevVal) {
-            rotDeg = (rotDeg + Math.max(36, (curVal - prevVal) * 3600)) % 360000;
-          } else {
-            rotDeg = (rotDeg + 36) % 360000;
+          if (lastVal < 0 || curVal > lastVal) {
+            tickStep++;
           }
-          prevVal = curVal;
-          coinImg.style.transform = "rotate(" + rotDeg.toFixed(1) + "deg)";
+          lastVal = curVal;
+
+          const activeIdx = tickStep % 60;
+          const deg = tickStep * 6;
+
+          // Nyalakan garis detikan mengikuti kenaikan poin
+          for (let i = 0; i < 60; i++) {
+            const tEl = document.getElementById("rTick_" + i);
+            if (tEl) {
+              if (i <= activeIdx) tEl.classList.add("lit");
+              else tEl.classList.remove("lit");
+            }
+          }
+
+          // Putar koin Papua di tengah pada porosnya seiring bertambahnya poin
+          centerCoin.style.transform = "rotate(" + deg + "deg)";
         } else {
-          arena.classList.remove("is-mining");
-          if (hint) hint.style.display = "inline-block";
-          prevVal = -1;
+          ring.classList.remove("is-mining");
+          lastVal = -1;
         }
       }
     };
   }
 
   setTimeout(() => {
-    mountCenterArena();
+    mountRadialTickRing();
     if (typeof renderOnePieceAirdropCard === "function") renderOnePieceAirdropCard();
   }, 300);
 })();
-</script>
-  
 </script>
 </body>
 </html>
