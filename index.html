@@ -5631,52 +5631,38 @@ setInterval(() => {
   window.fixEventRulesAndTop10Emblems();
 }, 800);
   </script>
-<style>
-<style>
-/* 1. Hapus bersih semua elemen Tema */
-#btnOpenBgTheme,
-#cleanGridThemeCard,
-#gridMenuThemeBtn,
-#bgPickerModal,
-#guaranteedThemeModal,
-#theme2AdGate,
-#papuaBgLayer,
-#papuaBgShade {
-  display: none !important;
-}
+<script>
+(function alignProfileBesideCoinOnly() {
+  function fixLayout() {
+    const hdr = document.querySelector(".hdr");
+    if (!hdr) return;
 
-/* 2. Rapatkan Koin Papua (anak ke-1) & Foto Profil + PAPUA-CHAIN (anak ke-2) sejajar 1 baris di kiri */
-.hdr {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  padding: 8px 10px 8px 8px !important;
-  margin: 0 !important;
-}
-.hdr > div:nth-child(1) {
-  flex: 0 0 auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-.hdr > div:nth-child(2) {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 8px !important;
-  margin: 0 auto 0 0 !important; /* Menarik foto profil mepet ke kanan koin & dorong BSC ke pojok kanan */
-  padding: 0 !important;
-}
-.hdr > div:nth-child(3) {
-  flex: 0 0 auto !important;
-  margin-left: auto !important;
-}
-</style>
+    // 1. Kembalikan header ke 1 baris normal agar BSC tidak terlempar keluar layar
+    hdr.style.cssText =
+      "display:flex;align-items:center;justify-content:space-between;" +
+      "padding:8px 10px;width:100%;box-sizing:border-box;overflow:hidden;";
+
+    // 2. Temukan elemen yang berisi teks "PAPUA-CHAIN" (blok foto profil + nama)
+    const kids = Array.from(hdr.children);
+    const coinBox = kids[0];
+    const profileBox = kids.find(el => (el.textContent || "").includes("PAPUA-CHAIN"));
+    const rightBox = kids[kids.length - 1];
+
+    if (coinBox && profileBox && coinBox !== profileBox) {
+      coinBox.style.cssText = "flex:0 0 auto;margin:0;padding:0;";
+      profileBox.style.cssText =
+        "display:flex;align-items:center;gap:8px;margin-left:8px;margin-right:auto;flex:0 1 auto;min-width:0;";
+    }
+    if (rightBox && rightBox !== profileBox) {
+      rightBox.style.cssText = "flex:0 0 auto;margin-left:8px;text-align:right;";
+    }
+  }
+
+  setTimeout(fixLayout, 200);
+  setInterval(fixLayout, 1000);
+})();
+</script>
   
-
 <script>
 (function cleanThemeAndSnapLeft() {
   function applyLeftAlignment() {
