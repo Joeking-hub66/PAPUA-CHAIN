@@ -5939,6 +5939,87 @@ setInterval(() => {
   setInterval(enforceLayoutAndStates, 700);
 })();
 </script>
+  <style>
+/* Mepetkan container .top ke tepi kiri & kanan layar (6px) */
+.top {
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+.hdr {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+/* Rapatkan grup Koin + Lonceng + Profil + Nama ke ujung kiri */
+.hdr > div:first-child {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+/* Pastikan kolom Koin & Lonceng lurus ke bawah rapat di sisi paling kiri */
+.hdr > div:first-child > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+.hdr .coin,
+.hdr .ann-btn {
+  margin-left: 0 !important;
+}
+/* Tempelkan Foto Profil tepat di samping kanan Koin */
+#topHeaderProfileClickable {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  transform: none !important;
+}
+#minerLeagueUnderBell {
+  margin-left: 0 !important;
+  left: 0 !important;
+}
+</style>
+
+<script>
+(function snapLeftIconsAndProfileSideBySide() {
+  function alignNow() {
+    const hdr = document.querySelector(".hdr");
+    if (!hdr) return;
+    const leftGroup = hdr.firstElementChild;
+    if (!leftGroup) return;
+
+    // Bersihkan sisa margin negatif dari skrip sebelumnya agar tidak bertabrakan
+    leftGroup.style.marginLeft = "0px";
+    leftGroup.style.paddingLeft = "0px";
+    leftGroup.style.gap = "6px";
+
+    const coinCol = leftGroup.firstElementChild;
+    if (coinCol) {
+      coinCol.style.marginLeft = "0px";
+      coinCol.style.paddingLeft = "0px";
+      coinCol.style.alignItems = "flex-start";
+    }
+
+    // Pastikan foto profil & blok nama berdampingan rapi tepat di sebelah koin
+    const avatarWrap = document.getElementById("hdrAvatarImg")?.parentElement;
+    const nameBlock = document.getElementById("mName")?.parentElement?.parentElement;
+    if (avatarWrap && nameBlock && avatarWrap.parentElement === leftGroup) {
+      avatarWrap.style.marginLeft = "0px";
+      nameBlock.style.marginLeft = "0px";
+    }
+  }
+  setTimeout(alignNow, 100);
+  setInterval(alignNow, 600);
+})();
+</script>
   
 </body>
 </html>
