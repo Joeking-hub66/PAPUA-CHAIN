@@ -197,7 +197,30 @@ jobs:
                   settings.setDatabaseEnabled(true);
                   settings.setMediaPlaybackRequiresUserGesture(false);
 
-                  webView.setWebViewClient(new WebViewClient());
+                                    webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                          String url = request.getUrl().toString();
+                          if (url.startsWith("https://papuachain.my.id") || url.startsWith("http://papuachain.my.id")) {
+                              return false;
+                          }
+                          try {
+                              if (url.startsWith("intent://")) {
+                                  android.content.Intent intent = android.content.Intent.parseUri(url, android.content.Intent.URI_INTENT_SCHEME);
+                                  if (intent != null) {
+                                      startActivity(intent);
+                                      return true;
+                                  }
+                              }
+                              android.content.Intent extIntent = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                              startActivity(extIntent);
+                              return true;
+                          } catch (Exception e) {
+                              return true;
+                          }
+                      }
+                  });
+
                   webView.setWebChromeClient(new WebChromeClient());
                   webView.addJavascriptInterface(new AndroidAdBridge(), "AndroidAds");
 
