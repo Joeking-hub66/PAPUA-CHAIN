@@ -3714,6 +3714,233 @@ window.connectWithWalletConnect = async function() {
   window.applyPapuaTheme();
 })();
 </script>
+  <script>
+(function fixAdSmartlinkAndExternalClick() {
+  // Simpan referensi window.open asli browser HP agar iklan bisa dibuka penuh di Chrome tanpa terblokir X-Frame-Options
+  const nativeBrowserOpen = window.__nativeWinOpen || window.open.bind(window);
+  window.__nativeWinOpen = nativeBrowserOpen;
+
+  window.openSponsorExternal = function(url) {
+    const target = String(url || "").trim();
+    if (!target.startsWith("http")) return;
+    try {
+      const a = document.createElement("a");
+      a.href = target;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      nativeBrowserOpen(target, "_blank");
+    }
+  };
+
+  // Perbaiki playAd10Sec: bebas blokir iframe & tersedia tombol Kunjungi Sponsor
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+      return;
+    }
+    window._adBusy = true;
+    window._isAdLocked = true;
+    const duration = Math.max(12, parseInt(secTotal, 10) || 15);
+    window._slIdx = ((window._slIdx || 0) + 1) % ADSTERRA_SMARTLINKS.length;
+    const picked = (customUrl && String(customUrl).startsWith("http")) ? customUrl : ADSTERRA_SMARTLINKS[window._slIdx];
+    const smartlinkUrl = picked + (picked.includes("?") ? "&" : "?") + "cb=" + Date.now();
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090C10;display:flex;flex-direction:column;justify-content:space-between";
+    mdl.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:#161A1E;border-bottom:1px solid #2B3139;flex-shrink:0">' +
+        '<span style="background:rgba(240,185,11,.15);color:#F0B90B;border:1px solid rgba(240,185,11,.4);font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px">SPONSOR PARTNER</span>' +
+        '<button type="button" onclick="openSponsorExternal(\'' + smartlinkUrl + '\')" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:5px 10px;font-size:10.5px;font-weight:900;cursor:pointer">🌐 Buka Iklan Penuh ↗</button>' +
+        '<div id="adCornerActionWrap"><div id="adCircleSpinner" style="width:34px;height:34px;border-radius:50%;background:#0B0E11;border:2.5px solid #F0B90B;display:flex;align-items:center;justify-content:center;color:#F0B90B;font-size:12px;font-weight:900">' + duration + '</div></div>' +
+      '</div>' +
+      '<div style="flex:1;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden">' +
+        '<div style="flex:1;width:100%;max-width:440px;background:#fff;border:1.5px solid rgba(240,185,11,.5);border-radius:12px;overflow:hidden;position:relative">' +
+          '<iframe id="adSmartlinkFrame" src="' + smartlinkUrl + '" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen; payment" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+        '</div>' +
+      '</div>' +
+      '<div style="padding:8px 12px;background:#161A1E;border-top:1px solid #2B3139;text-align:center;font-size:10.5px;color:#848E9C;flex-shrink:0">Jika halaman sponsor tidak tampil penuh, ketuk <b style="color:#0ECB81">Buka Iklan Penuh ↗</b> di atas</div>';
+    document.body.appendChild(mdl);
+
+    let rem = duration;
+    const cornerWrap = document.getElementById("adCornerActionWrap");
+    const circleEl = document.getElementById("adCircleSpinner");
+    const iv = setInterval(() => {
+      if (!document.getElementById("dappBrowserMdl")) {
+        clearInterval(iv); window._isAdLocked = false; window._adBusy = false; return;
+      }
+      rem--;
+      if (rem > 0) {
+        if (circleEl) circleEl.innerText = rem;
+      } else {
+        clearInterval(iv);
+        cornerWrap.innerHTML = '<button type="button" id="btnAdSkipStep" style="background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:6px 11px;font-size:10.5px;font-weight:800;cursor:pointer">Lewati &gt;&gt;</button>';
+        document.getElementById("btnAdSkipStep").onclick = function() {
+          cornerWrap.innerHTML = '<button type="button" id="btnAdCloseX" style="width:34px;height:34px;border-radius:50%;background:#0ECB81;color:#0B0E11;border:none;font-size:15px;font-weight:900;cursor:pointer">✕</button>';
+          document.getElementById("btnAdCloseX").onclick = async function() {
+            this.disabled = true; window._isAdLocked = false; mdl.remove(); window._adBusy = false;
+            if (typeof onFinishCallback === "function") await onFinishCallback();
+          };
+        };
+      }
+    }, 1000);
+  };
+
+  // Perbaiki playTwoAdsSequential15s (Explore Nusantara & Streak Shield): pakai 2 Adsterra Smartlink aktif (bukan halaman domain info)
+  window.playTwoAdsSequential15s = async function(onAllDone) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onAllDone === "function") onAllDone();
+      return;
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+      return;
+    }
+    window._adBusy = true;
+    window._isAdLocked = true;
+    const url1 = ADSTERRA_SMARTLINKS[0] + "?cb=" + Date.now();
+    const url2 = (ADSTERRA_SMARTLINKS[1] || ADSTERRA_SMARTLINKS[0]) + "?cb=" + (Date.now() + 1);
+    const stages = [
+      { label: "SPONSOR 1 / 2", url: url1, sec: 15 },
+      { label: "SPONSOR 2 / 2", url: url2, sec: 15 }
+    ];
+
+    const oldMdl = document.getElementById("dappBrowserMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dappBrowserMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090C10;display:flex;flex-direction:column;justify-content:space-between";
+    mdl.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+        '<span id="seqAdStageBadge" style="background:rgba(240,185,11,.15);color:#F0B90B;border:1px solid rgba(240,185,11,.45);font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px">' + stages[0].label + '</span>' +
+        '<button type="button" id="seqOpenFullBtn" onclick="openSponsorExternal(\'' + stages[0].url + '\')" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:5px 10px;font-size:10.5px;font-weight:900;cursor:pointer">🌐 Buka Iklan Penuh ↗</button>' +
+        '<div id="seqAdTimerCircle" style="width:34px;height:34px;border-radius:50%;background:#0B0E11;border:2.5px solid #0ECB81;display:flex;align-items:center;justify-content:center;color:#0ECB81;font-size:12px;font-weight:900">15</div>' +
+      '</div>' +
+      '<div style="flex:1;width:100%;background:#fff;position:relative;overflow:hidden">' +
+        '<iframe id="seqAdIframe" src="' + stages[0].url + '" referrerpolicy="no-referrer-when-downgrade" allow="autoplay; fullscreen; payment" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+      '</div>' +
+      '<div id="seqAdFooterTxt" style="padding:8px 12px;background:#161A1E;border-top:1px solid #2B3139;text-align:center;font-size:10.5px;color:#848E9C;flex-shrink:0">Iklan 1 dari 2 sedang berjalan • Ketuk <b style="color:#0ECB81">Buka Iklan Penuh ↗</b> untuk info sponsor</div>';
+    document.body.appendChild(mdl);
+
+    let idx = 0, rem = stages[0].sec;
+    const badgeEl = document.getElementById("seqAdStageBadge");
+    const timerEl = document.getElementById("seqAdTimerCircle");
+    const iframeEl = document.getElementById("seqAdIframe");
+    const footerEl = document.getElementById("seqAdFooterTxt");
+    const openBtn = document.getElementById("seqOpenFullBtn");
+
+    const iv = setInterval(async () => {
+      if (!document.getElementById("dappBrowserMdl")) {
+        clearInterval(iv); window._adBusy = false; window._isAdLocked = false; return;
+      }
+      rem--;
+      if (rem > 0) {
+        if (timerEl) timerEl.textContent = String(rem);
+      } else if (idx === 0) {
+        idx = 1; rem = stages[1].sec;
+        if (badgeEl) badgeEl.textContent = stages[1].label;
+        if (timerEl) { timerEl.style.borderColor = "#F0B90B"; timerEl.style.color = "#F0B90B"; timerEl.textContent = String(rem); }
+        if (iframeEl) iframeEl.src = stages[1].url;
+        if (openBtn) openBtn.setAttribute("onclick", "openSponsorExternal('" + stages[1].url + "')");
+        if (footerEl) footerEl.textContent = "Iklan 2 dari 2 sedang berjalan • Otomatis selesai dalam 15 detik...";
+      } else {
+        clearInterval(iv); window._adBusy = false; window._isAdLocked = false; mdl.remove();
+        if (typeof onAllDone === "function") await onAllDone();
+      }
+    }, 1000);
+  };
+})();
+  </script>
+  <script>
+(function fixAdsterraBanner300x250() {
+  let directDomUsed = false;
+
+  function renderSmartlinkFallbackCard(targetEl) {
+    if (!targetEl || targetEl.dataset.fallbackShown === "1") return;
+    targetEl.dataset.fallbackShown = "1";
+    const slUrl = ADSTERRA_SMARTLINKS[Math.floor(Math.random() * ADSTERRA_SMARTLINKS.length)];
+    targetEl.innerHTML =
+      '<div onclick="openSponsorExternal(\'' + slUrl + '\')" style="width:300px;height:250px;border-radius:10px;background:linear-gradient(145deg,#161A1E 0%,#0F172A 100%);border:1.5px solid rgba(240,185,11,.55);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-sizing:border-box">' +
+        '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:1.5px solid #F0B90B;margin-bottom:10px">' +
+        '<span style="background:rgba(14,203,129,.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;margin-bottom:6px">OFFICIAL PARTNER OFFER</span>' +
+        '<b style="font-size:14px;color:#F0B90B;line-height:1.3;margin-bottom:6px">Claim Exclusive Crypto &amp; App Rewards!</b>' +
+        '<p style="font-size:11px;color:#848E9C;line-height:1.4;margin-bottom:12px">Tap below to explore verified sponsor offers &amp; earn extra bonuses.</p>' +
+        '<span style="background:linear-gradient(90deg,#0ECB81,#10B981);color:#0B0E11;font-size:11.5px;font-weight:900;padding:8px 18px;border-radius:8px">Open Offer Now ↗</span>' +
+      '</div>';
+  }
+
+  window.renderIsolatedAdsterra = function(targetEl) {
+    if (!targetEl) return;
+    if (targetEl.dataset.ad300x250Ok === "1") return;
+    targetEl.dataset.ad300x250Ok = "1";
+    targetEl.innerHTML = "";
+    targetEl.style.cssText = "width:300px;height:250px;margin:4px auto;overflow:hidden;border-radius:8px;background:#0B0E11;display:flex;align-items:center;justify-content:center;position:relative";
+
+    // Slot pertama disuntikkan langsung ke DOM agar membawa Referer papuachain.my.id
+    if (!directDomUsed && targetEl.id === "nativeAdInner") {
+      directDomUsed = true;
+      window.atOptions = {
+        key: ADSTERRA_KEY,
+        format: "iframe",
+        height: 250,
+        width: 300,
+        params: {}
+      };
+      const s = document.createElement("script");
+      s.type = "text/javascript";
+      s.src = ADSTERRA_BANNER_SRC;
+      targetEl.appendChild(s);
+    } else {
+      // Sub-halaman memakai iframe dengan <base href="https://papuachain.my.id"> agar Referer valid
+      const ifr = document.createElement("iframe");
+      ifr.width = "300";
+      ifr.height = "250";
+      ifr.frameBorder = "0";
+      ifr.scrolling = "no";
+      ifr.style.cssText = "width:300px;height:250px;border:none;display:block;background:transparent";
+      ifr.srcdoc =
+        '<!DOCTYPE html><html><head><base href="https://papuachain.my.id"></head>' +
+        '<body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center">' +
+        '<script>atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":250,"width":300,"params":{}};<\/script>' +
+        '<script type="text/javascript" src="' + ADSTERRA_BANNER_SRC + '"><\/script>' +
+        '</body></html>';
+      targetEl.appendChild(ifr);
+    }
+
+    // Cek setelah 3.8 detik: jika Adsterra kosong/tidak terisi di WebView, tampilkan kartu Smartlink klik-cuan
+    setTimeout(() => {
+      const hasRealBanner = targetEl.querySelector("img, ins, object, embed") ||
+        (targetEl.querySelector("iframe") && targetEl.querySelector("iframe").offsetHeight >= 200 && targetEl.id === "nativeAdInner");
+      if (!hasRealBanner) {
+        renderSmartlinkFallbackCard(targetEl);
+      }
+    }, 3800);
+  };
+
+  // Reset ulang semua slot iklan agar segera memanggil versi terbaru
+  document.querySelectorAll("#nativeAdInner, .pnl.subpage .ad-inner").forEach(el => {
+    el.dataset.ad300x250Ok = "0";
+    el.dataset.fallbackShown = "0";
+  });
+  if (typeof window.injectAllAdsterraBanners === "function") {
+    window.injectAllAdsterraBanners();
+  }
+})();
+    </script>
   
 </body>
 </html>
