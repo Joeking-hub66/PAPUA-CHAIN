@@ -4409,6 +4409,45 @@ window.connectWithWalletConnect = async function() {
   window.injectAllAdsterraBanners();
 })();
 </script>
-  
+  <script>
+(function hookNativeUnityAdsIntoPapuaChain() {
+  let _unityRewardCb = null;
+
+  window.onNativeUnityAdResult = async function(isCompleted) {
+    window._adBusy = false;
+    window._isAdLocked = false;
+    if (isCompleted && typeof _unityRewardCb === "function") {
+      const fn = _unityRewardCb;
+      _unityRewardCb = null;
+      await fn();
+    } else {
+      _unityRewardCb = null;
+      if (typeof showNotif === "function") {
+        showNotif("Iklan Belum Selesai", "Tonton video sponsor hingga selesai untuk mengklaim hadiah.");
+      }
+    }
+  };
+
+  const webFallbackPlayAd = window.playAd10Sec;
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === "function") {
+      if (window._adBusy) return;
+      window._adBusy = true;
+      window._isAdLocked = true;
+      _unityRewardCb = onFinishCallback;
+      window.AndroidAds.showRewardedAd("onNativeUnityAdResult");
+      return;
+    }
+    if (typeof webFallbackPlayAd === "function") {
+      return webFallbackPlayAd(onFinishCallback, secTotal, customUrl);
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
