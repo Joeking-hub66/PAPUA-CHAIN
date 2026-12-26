@@ -5421,6 +5421,35 @@ window._renderExplore9Lang = function() {
   setInterval(monitorCheckinAndInjectShield, 2000);
 })();
         </script>
+  <script>
+(function syncDailyQuotasFromSupabase() {
+  const origLoadUser = window.loadUserData;
+  if (typeof origLoadUser !== "function") return;
+
+  window.loadUserData = async function(uObj) {
+    await origLoadUser(uObj);
+    if (!uObj || !uObj.email) return;
+
+    const emailKey = uObj.email.toLowerCase();
+    const todayWib = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+
+    // 1. Sinkronkan status klaim Explore Nusantara dari server
+    if (uObj.explore_claim_date === todayWib) {
+      try { localStorage.setItem("papua_explore_claim25_" + emailKey + "_" + todayWib, "1"); } catch (_) {}
+    }
+
+    // 2. Sinkronkan jumlah kartu Scratch Card terpakai dari server
+    if (uObj.scratch_claim_date === todayWib && typeof uObj.scratch_claim_cnt === "number") {
+      const cnt = uObj.scratch_claim_cnt;
+      const syncedState = {
+        freeUsed: cnt >= 1 ? 1 : 0,
+        adUsed: cnt > 1 ? Math.min(3, cnt - 1) : 0
+      };
+      try { localStorage.setItem("papua_scratch_" + emailKey + "_" + todayWib, JSON.stringify(syncedState)); } catch (_) {}
+    }
+  };
+})();
+  </script>
   
 </body>
 </html>
