@@ -4209,6 +4209,120 @@ window.connectWithWalletConnect = async function() {
   window.applyPapuaTheme();
 })();
 </script>
+  <script>
+(function restoreDualAdsterraBannersEveryPage() {
+  function attachSmartlinkFallback(boxEl, w, h) {
+    setTimeout(() => {
+      if (!boxEl || boxEl.dataset.fbDone === "1") return;
+      const ifr = boxEl.querySelector("iframe");
+      const hasContent = boxEl.querySelector("img, ins, object, embed") || (ifr && ifr.offsetWidth > 0 && ifr.offsetHeight > 0);
+      let emptyFrame = true;
+      try {
+        if (ifr && ifr.contentDocument && ifr.contentDocument.body && ifr.contentDocument.body.querySelector("img, a, ins, iframe")) {
+          emptyFrame = false;
+        }
+      } catch (_) {
+        emptyFrame = false;
+      }
+      if (!emptyFrame && hasContent) return;
+
+      boxEl.dataset.fbDone = "1";
+      const slUrl = ADSTERRA_SMARTLINKS[Math.floor(Math.random() * ADSTERRA_SMARTLINKS.length)];
+      if (h <= 70) {
+        boxEl.innerHTML =
+          '<div onclick="window.open(\'' + slUrl + '\',\'_blank\')" style="width:320px;max-width:100%;height:50px;border-radius:8px;background:linear-gradient(90deg,#161A1E,#0F172A);border:1px solid rgba(240,185,11,.55);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;box-sizing:border-box">' +
+            '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
+              '<img src="image_fa256936.png" style="width:32px;height:32px;border-radius:50%;border:1px solid #F0B90B;flex-shrink:0">' +
+              '<div style="text-align:left;min-width:0"><b style="font-size:11px;color:#F0B90B;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sponsored Partner Bonus</b><span style="font-size:9.5px;color:#848E9C;display:block">Tap to claim verified offer</span></div>' +
+            '</div>' +
+            '<span style="background:#0ECB81;color:#0B0E11;font-size:10px;font-weight:900;padding:5px 10px;border-radius:6px;white-space:nowrap">Open ↗</span>' +
+          '</div>';
+      } else {
+        boxEl.innerHTML =
+          '<div onclick="window.open(\'' + slUrl + '\',\'_blank\')" style="width:300px;max-width:100%;height:250px;border-radius:10px;background:linear-gradient(145deg,#161A1E 0%,#0F172A 100%);border:1.5px solid rgba(240,185,11,.55);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-sizing:border-box">' +
+            '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:1.5px solid #F0B90B;margin-bottom:10px">' +
+            '<span style="background:rgba(14,203,129,.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;margin-bottom:6px">SPONSORED ADVERTISEMENT</span>' +
+            '<b style="font-size:14px;color:#F0B90B;line-height:1.3;margin-bottom:6px">Claim Exclusive Crypto &amp; App Rewards!</b>' +
+            '<p style="font-size:11px;color:#848E9C;line-height:1.4;margin-bottom:12px">Tap below to explore verified sponsor offers &amp; earn extra bonuses.</p>' +
+            '<span style="background:linear-gradient(90deg,#0ECB81,#10B981);color:#0B0E11;font-size:11.5px;font-weight:900;padding:8px 18px;border-radius:8px">Open Offer Now ↗</span>' +
+          '</div>';
+      }
+    }, 3600);
+  }
+
+  function mountAdsterraFrame(targetEl, w, h) {
+    if (!targetEl || targetEl.dataset.adMounted === "1") return;
+    targetEl.dataset.adMounted = "1";
+    targetEl.innerHTML = "";
+    targetEl.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;margin:4px auto;overflow:hidden;border-radius:8px;background:#0B0E11;display:flex;align-items:center;justify-content:center";
+
+    const ifr = document.createElement("iframe");
+    ifr.width = String(w);
+    ifr.height = String(h);
+    ifr.frameBorder = "0";
+    ifr.scrolling = "no";
+    ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:none;display:block;background:transparent";
+    ifr.srcdoc =
+      '<!DOCTYPE html><html><head><base href="https://papuachain.my.id"></head>' +
+      '<body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center">' +
+      '<script>atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
+      '<script type="text/javascript" src="' + ADSTERRA_BANNER_SRC + '"><\/script>' +
+      '</body></html>';
+    targetEl.appendChild(ifr);
+    attachSmartlinkFallback(targetEl, w, h);
+  }
+
+  // 1. Beranda: Banner Besar (300x250) lalu Banner Kecil (320x50) tepat di bawahnya
+  function ensureHomeDualBanners() {
+    const natHome = document.getElementById("nativeAdsterraHomeSlot");
+    if (natHome) {
+      natHome.style.display = "flex";
+      const bigInner = document.getElementById("nativeAdInner");
+      if (bigInner) mountAdsterraFrame(bigInner, 300, 250);
+
+      if (!document.getElementById("homeBottomMiniAdSlot")) {
+        const miniSlot = document.createElement("div");
+        miniSlot.id = "homeBottomMiniAdSlot";
+        miniSlot.className = "ad-slot";
+        miniSlot.style.cssText = "margin:8px 16px 0;display:flex;flex-direction:column;align-items:center;justify-content:center";
+        miniSlot.innerHTML = '<div class="ad-lbl">SPONSORED</div><div id="homeBottomMiniAdInner" style="width:320px;max-width:100%;height:50px"></div>';
+        natHome.insertAdjacentElement("afterend", miniSlot);
+      }
+      const miniInner = document.getElementById("homeBottomMiniAdInner");
+      if (miniInner) mountAdsterraFrame(miniInner, 320, 50);
+    }
+  }
+
+  // 2. Setiap Sub-Halaman: Banner Besar (300x250) lalu Banner Kecil (320x50) tepat di bawahnya
+  window.renderIsolatedAdsterra = function(targetEl) {
+    mountAdsterraFrame(targetEl, 300, 250);
+  };
+
+  window.injectAllAdsterraBanners = function() {
+    ensureHomeDualBanners();
+    document.querySelectorAll(".pnl.subpage.show").forEach(subPnl => {
+      const bigSlot = subPnl.querySelector(".ad-slot:not(.sub-bottom-mini-ad)");
+      if (bigSlot) {
+        bigSlot.style.display = "flex";
+        const inner = bigSlot.querySelector(".ad-inner");
+        if (inner) mountAdsterraFrame(inner, 300, 250);
+
+        if (!subPnl.querySelector(".sub-bottom-mini-ad")) {
+          const botAd = document.createElement("div");
+          botAd.className = "ad-slot sub-bottom-mini-ad";
+          botAd.style.cssText = "margin:8px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center";
+          botAd.innerHTML = '<div class="ad-lbl">SPONSORED</div><div class="ad-mini-inner" style="width:320px;max-width:100%;height:50px"></div>';
+          bigSlot.insertAdjacentElement("afterend", botAd);
+        }
+        const miniEl = subPnl.querySelector(".ad-mini-inner");
+        if (miniEl) mountAdsterraFrame(miniEl, 320, 50);
+      }
+    });
+  };
+
+  window.injectAllAdsterraBanners();
+})();
+  </script>
   
 </body>
 </html>
