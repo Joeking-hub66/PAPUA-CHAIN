@@ -3557,5 +3557,45 @@ window.connectWithWalletConnect = async function() {
   }, 1000);
 })();
 </script>
+  <style>
+/* 1. Rapatkan Foto Profil tepat bersandingan dengan Koin di kiri atas */
+.hdr-left-group {
+  position: relative !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+}
+.hdr-coin-col {
+  width: 40px !important;
+  overflow: visible !important;
+}
+#minerLeagueUnderBell {
+  white-space: nowrap !important;
+  width: max-content !important;
+}
+.hdr-profile-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin-left: 0 !important;
+}
+
+/* 2. Tampilkan Background Raja Ampat terang & tajam di halaman Explore Nusantara */
+#p-explore.pnl.subpage {
+  background-color: #0B0E11 !important;
+  background-image: linear-gradient(180deg, rgba(11,14,17,0.18) 0%, rgba(11,14,17,0.34) 55%, rgba(11,14,17,0.52) 100%), url('rajaampat-banner2.png') !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+}
+#p-explore > div {
+  background: rgba(11, 14, 17, 0.36) !important;
+  backdrop-filter: blur(3px) !important;
+}
+#p-explore .sub-hdr {
+  background: rgba(11, 14, 17, 0.55) !important;
+}
+  </style>
+  
 </body>
 </html>
