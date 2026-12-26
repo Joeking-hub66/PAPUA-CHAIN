@@ -4602,196 +4602,15 @@ window._renderExplore9Lang = function() {
   setTimeout(syncCenterStartButton, 150);
 })();
 </script>
-  <!-- 1. Tag Resmi Vignette Banner Monetag (Zone 12561689) -->
-<script>(function(s){s.dataset.zone='12561689',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-
-<!-- 2. Pengisi Kotak Native Sponsor + Trigger Vignette Monetag + Reward 25 $PAPUAN (2x Sehari / Jeda 12 Jam) -->
+<!-- Pengisi Kotak Iklan Adsterra 300x250 (Lazy Load: Hanya Render Saat Tab/Menu Aktif) -->
 <script>
-(function setupVignetteNativeSponsor() {
-  const NATIVE_REWARD = 25;
-  const MAX_DAILY_CLAIMS = 2;
-  const COOLDOWN_MS = 12 * 60 * 60 * 1000;
-
-  function getNowMs() {
-    return (typeof nowSrv === "function") ? nowSrv() : Date.now();
+(function loadLazyAdsterra300x250Banner() {
+  function isElementVisibleOnScreen(el) {
+    if (!el) return false;
+    return el.offsetParent !== null && el.getClientRects().length > 0;
   }
 
-  function getUserKeyPrefix() {
-    const emailKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
-    return "papua_native_sponsor25_" + emailKey;
-  }
-
-  function getTodayCountKey() {
-    const d = new Date(getNowMs());
-    return getUserKeyPrefix() + "_cnt_" + d.toISOString().slice(0, 10);
-  }
-
-  function getLastClaimTimeKey() {
-    return getUserKeyPrefix() + "_last_ts";
-  }
-
-  function getTodayClaimCount() {
-    try { return parseInt(localStorage.getItem(getTodayCountKey()) || "0", 10) || 0; } catch (_) { return 0; }
-  }
-
-  function getLastClaimTime() {
-    try { return parseInt(localStorage.getItem(getLastClaimTimeKey()) || "0", 10) || 0; } catch (_) { return 0; }
-  }
-
-  function recordSuccessfulClaim() {
-    try {
-      const next = getTodayClaimCount() + 1;
-      localStorage.setItem(getTodayCountKey(), String(next));
-      localStorage.setItem(getLastClaimTimeKey(), String(getNowMs()));
-      return next;
-    } catch (_) { return 1; }
-  }
-
-  function getRemainingCooldownMs() {
-    const lastTs = getLastClaimTime();
-    if (!lastTs) return 0;
-    const rem = (lastTs + COOLDOWN_MS) - getNowMs();
-    return rem > 0 ? rem : 0;
-  }
-
-  function formatCooldownShort(ms) {
-    const totalSec = Math.ceil(ms / 1000);
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    return h + "h " + m + "m";
-  }
-
-  // Picu ulang Vignette Banner Monetag (Zone 12561689) saat kotak iklan diklik
-  function triggerMonetagVignetteNow() {
-    try {
-      const s = document.createElement("script");
-      s.dataset.zone = "12561689";
-      s.src = "https://n6wxm.com" + Date.now();
-      (document.body || document.documentElement).appendChild(s);
-    } catch (_) {}
-  }
-
-  window.claimNativeSponsor25 = function() {
-    const used = getTodayClaimCount();
-    const remMs = getRemainingCooldownMs();
-
-    // Picu Vignette Banner bergambar dari Monetag setiap kali kotak diklik
-    triggerMonetagVignetteNow();
-
-    // Jika sedang masa jeda 12 jam atau kuota 2/2 habis, cukup tampilkan Vignette tanpa menambah saldo
-    if (used >= MAX_DAILY_CLAIMS || remMs > 0) {
-      return;
-    }
-
-    const onAdFinished = async () => {
-      if (getTodayClaimCount() >= MAX_DAILY_CLAIMS || getRemainingCooldownMs() > 0) return;
-      const newCount = recordSuccessfulClaim();
-
-      try {
-        if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
-          const updated = await sbRpc("rpc_add_papuan", {
-            p_email: uEmail,
-            p_password: uPassSaved,
-            p_amount: NATIVE_REWARD,
-            p_reason: "Native Sponsor Vignette Reward (" + newCount + "/2)"
-          });
-          if (updated && typeof loadUserData === "function") await loadUserData(updated);
-        } else if (typeof bal !== "undefined") {
-          bal += NATIVE_REWARD;
-          if (typeof upd === "function") upd();
-        }
-      } catch (_) {
-        if (typeof bal !== "undefined") {
-          bal += NATIVE_REWARD;
-          if (typeof upd === "function") upd();
-        }
-      }
-
-      fillAllNativeSponsorBoxes();
-      if (typeof showNotif === "function") {
-        showNotif(
-          "Reward +25 $PAPUAN Masuk! (" + newCount + "/" + MAX_DAILY_CLAIMS + ") 🎉",
-          "Terima kasih telah menonton iklan sponsor 15 detik. +25.0000 $PAPUAN telah masuk ke saldo Anda!"
-        );
-      }
-    };
-
-    if (typeof playAd10Sec === "function") {
-      playAd10Sec(onAdFinished, 15);
-    } else {
-      onAdFinished();
-    }
-  };
-
-  function renderNativeSponsorCard() {
-    const used = getTodayClaimCount();
-    const remMs = getRemainingCooldownMs();
-    const isMaxed = used >= MAX_DAILY_CLAIMS;
-    const isCoolingDown = !isMaxed && remMs > 0;
-    const canClaimNow = !isMaxed && !isCoolingDown;
-
-    let badgeTop = "NATIVE SPONSOR • IKLAN 15 DETIK (" + used + "/2)";
-    let titleTxt = "Klik untuk Tambahan Reward 25 $PAPUAN";
-    let descTxt = "Tonton iklan sponsor 15 detik, reward otomatis masuk ke saldo (maks 2x/hari, jeda 12 jam).";
-    let btnTxt = "+25 $PAPUAN";
-
-    if (isMaxed) {
-      badgeTop = "SPONSORED • KUOTA HARIAN SELESAI (2/2)";
-      titleTxt = "Sponsored Offer • Monetag Partner";
-      descTxt = "Reward harian 2/2 sudah diklaim. Tap untuk melihat penawaran sponsor.";
-      btnTxt = "Lihat Iklan";
-    } else if (isCoolingDown) {
-      badgeTop = "SPONSORED • JEDA 12 JAM (" + used + "/2 CLAIMED)";
-      titleTxt = "Klaim Berikutnya dalam " + formatCooldownShort(remMs);
-      descTxt = "Tap banner ini kapan saja untuk melihat penawaran sponsor aktif.";
-      btnTxt = "⏳ " + formatCooldownShort(remMs);
-    }
-
-    return (
-      '<div onclick="claimNativeSponsor25()" ' +
-        'style="display:flex;align-items:center;gap:11px;cursor:pointer;margin-top:8px;padding:12px;' +
-        'border-radius:11px;background:linear-gradient(135deg,#181A20 0%,#0E1116 100%);' +
-        'border:1px solid ' + (canClaimNow ? 'rgba(240,185,11,0.45)' : 'rgba(14,203,129,0.38)') + ';' +
-        'box-shadow:0 4px 12px rgba(0,0,0,0.55);text-align:left">' +
-        '<div style="width:44px;height:44px;border-radius:10px;flex-shrink:0;' +
-          'background:rgba(240,185,11,0.12);border:1px solid rgba(240,185,11,0.4);' +
-          'display:flex;align-items:center;justify-content:center;font-size:22px">' +
-          (canClaimNow ? '🎁' : (isCoolingDown ? '⏳' : '📢')) +
-        '</div>' +
-        '<div style="flex:1;min-width:0">' +
-          '<div style="font-size:10px;font-weight:800;color:#0ECB81;margin-bottom:2px">' +
-            badgeTop +
-          '</div>' +
-          '<div style="font-size:13px;font-weight:800;color:#EAECEF;margin-bottom:2px">' +
-            titleTxt +
-          '</div>' +
-          '<div style="font-size:11px;color:#848E9C;line-height:1.3">' +
-            descTxt +
-          '</div>' +
-        '</div>' +
-        '<span style="flex-shrink:0;padding:8px 11px;border-radius:8px;' +
-          'background:' + (canClaimNow ? '#F0B90B' : '#1E2329') + ';' +
-          'color:' + (canClaimNow ? '#0B0E11' : '#0ECB81') + ';' +
-          'border:' + (canClaimNow ? 'none' : '1px solid #0ECB81') + ';' +
-          'font-size:11px;font-weight:900;white-space:nowrap">' +
-          btnTxt +
-        '</span>' +
-      '</div>'
-    );
-  }
-
-  function fillAllNativeSponsorBoxes() {
-    const used = getTodayClaimCount();
-    const remMs = getRemainingCooldownMs();
-    const isMaxed = used >= MAX_DAILY_CLAIMS;
-
-    let newHeaderLabel = "NATIVE SPONSOR • KLIK UNTUK TAMBAHAN REWARD 25 $PAPUAN (" + used + "/2)";
-    if (isMaxed) {
-      newHeaderLabel = "NATIVE SPONSOR • VERIFIED PARTNER (2/2 CLAIMED)";
-    } else if (remMs > 0) {
-      newHeaderLabel = "NATIVE SPONSOR • NEXT REWARD IN " + formatCooldownShort(remMs) + " (" + used + "/2)";
-    }
-
+  function injectAdsterraIntoVisibleBoxes() {
     document.querySelectorAll("div, section").forEach(box => {
       const headerEl = box.firstElementChild;
       if (!headerEl) return;
@@ -4800,33 +4619,78 @@ window._renderExplore9Lang = function() {
       if (
         topTxt === "RECOMMENDED PARTNER" ||
         topTxt === "SPONSORED" ||
+        topTxt === "SPONSORED ADVERTISEMENT" ||
         topTxt.startsWith("NATIVE SPONSOR")
       ) {
-        if (box.querySelector("#exploreMonetagSponsorSlot")) return;
+        // Lewati jika kotak ini berada di halaman/tab yang sedang tersembunyi
+        if (!isElementVisibleOnScreen(box)) return;
 
-        headerEl.textContent = newHeaderLabel;
-        headerEl.style.color = "#F0B90B";
-        headerEl.style.fontWeight = "800";
+        // Jika sudah terpasang di kotak ini, jangan muat ulang
+        if (box.querySelector(".adsterra-300x250-holder")) return;
 
-        box.style.minHeight = "auto";
-        let slot = box.querySelector(".monetag-native-box");
-        if (!slot) {
-          Array.from(box.children).forEach((ch, idx) => {
-            if (idx > 0 && !ch.textContent.trim()) ch.remove();
-          });
-          slot = document.createElement("div");
-          slot.className = "monetag-native-box";
-          box.appendChild(slot);
-        }
-        slot.innerHTML = renderNativeSponsorCard();
+        headerEl.textContent = "SPONSORED ADVERTISEMENT";
+        headerEl.style.color = "#848E9C";
+
+        Array.from(box.children).forEach((ch, idx) => {
+          if (idx > 0) ch.remove();
+        });
+
+        box.style.minHeight = "278px";
+        box.style.display = "flex";
+        box.style.flexDirection = "column";
+        box.style.alignItems = "center";
+
+        const holder = document.createElement("div");
+        holder.className = "adsterra-300x250-holder";
+        holder.style.cssText =
+          "width:300px;height:250px;margin:8px auto 2px;" +
+          "overflow:hidden;border-radius:8px;background:#0B0E11;";
+        box.appendChild(holder);
+
+        const ifr = document.createElement("iframe");
+        ifr.width = "300";
+        ifr.height = "250";
+        ifr.frameBorder = "0";
+        ifr.scrolling = "no";
+        ifr.loading = "lazy";
+        ifr.style.border = "none";
+        holder.appendChild(ifr);
+
+        const doc = ifr.contentWindow.document;
+        doc.open();
+        doc.write(
+          '<!DOCTYPE html><html><body style="margin:0;padding:0;background:transparent;">' +
+          '<script>' +
+            'atOptions = {' +
+              "'key' : '419859bc86f5ce5694ac9b3e5c57cd63'," +
+              "'format' : 'iframe'," +
+              "'height' : 250," +
+              "'width' : 300," +
+              "'params' : {}" +
+            '};' +
+          '<\/script>' +
+          '<script data-cfasync="false" src="https://bauval.org"><\/script>' +
+          '</body></html>'
+        );
+        doc.close();
       }
     });
   }
 
-  setTimeout(fillAllNativeSponsorBoxes, 250);
-  setInterval(fillAllNativeSponsorBoxes, 1500);
+  // Jalankan saat pertama buka & setiap kali pengguna pindah tab/menu
+  setTimeout(injectAdsterraIntoVisibleBoxes, 300);
+  setInterval(injectAdsterraIntoVisibleBoxes, 1200);
+
+  const origNav = window.nav;
+  if (typeof origNav === "function") {
+    window.nav = function(pgId) {
+      origNav(pgId);
+      setTimeout(injectAdsterraIntoVisibleBoxes, 250);
+    };
+  }
 })();
-    </script>
+</script>
+  
 </body>
 </html>
 
