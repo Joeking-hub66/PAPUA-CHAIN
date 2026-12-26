@@ -5631,6 +5631,103 @@ setInterval(() => {
   window.fixEventRulesAndTop10Emblems();
 }, 800);
   </script>
+  <style>
+/* 1. Hapus total tombol Tema di kanan atas & modal tema */
+#btnOpenBgTheme,
+#cleanGridThemeCard,
+#gridMenuThemeBtn,
+#bgPickerModal,
+#guaranteedThemeModal,
+#theme2AdGate,
+#papuaBgLayer,
+#papuaBgShade {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 2. Hapus total kotak iklan tambahan di halaman Explore Nusantara */
+#exploreMonetagSponsorSlot {
+  display: none !important;
+}
+
+/* 3. Sejajarkan Koin Papua & Foto Profil mepet kiri sejajar Kasuari Miner (12px) */
+.hdr {
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  margin-left: 0 !important;
+  justify-content: space-between !important;
+}
+.hdr > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+</style>
+
+<script>
+(function finalCleanAllAndAlignLeft() {
+  function runCleanAndAlign() {
+    // 1. Hapus elemen tombol Tema yang dilingkari & kotak iklan di Explore Nusantara
+    [
+      "btnOpenBgTheme",
+      "cleanGridThemeCard",
+      "gridMenuThemeBtn",
+      "bgPickerModal",
+      "guaranteedThemeModal",
+      "theme2AdGate",
+      "papuaBgLayer",
+      "papuaBgShade",
+      "exploreMonetagSponsorSlot"
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+
+    // Hapus juga kotak iklan yang terlanjur masuk di dalam halaman Explore Nusantara
+    const expPg = document.getElementById("p-explore") || document.getElementById("explorePage");
+    if (expPg) {
+      expPg.querySelectorAll(".adsterra-300x250-holder, .monetag-native-box, .visual-ad-banner-wrap").forEach(ad => {
+        const box = ad.parentElement;
+        ad.remove();
+        if (box && box.textContent.trim().toUpperCase().includes("SPONSORED")) {
+          box.remove();
+        }
+      });
+    }
+
+    // 2. Sejajarkan Koin Papua, Foto Profil & Lonceng lurus tepat di garis kiri Kasuari Miner (12px)
+    const homePg = document.getElementById("p-home") || document.getElementById("p-mine") || document.body;
+    const bellBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
+      const r = el.getBoundingClientRect();
+      return r.top > 45 && r.top < 125 && r.left < 95 && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
+    });
+
+    if (bellBtn && bellBtn.parentElement) {
+      const wrap = bellBtn.parentElement;
+      const curLeft = wrap.getBoundingClientRect().left;
+      if (curLeft > 14) {
+        wrap.style.marginLeft = "-" + Math.round(curLeft - 12) + "px";
+      }
+      wrap.style.paddingLeft = "0px";
+      bellBtn.style.marginLeft = "0px";
+    }
+
+    const badge = document.getElementById("minerLeagueUnderBell");
+    if (badge) {
+      badge.style.left = "12px";
+      badge.style.marginLeft = "0px";
+    }
+  }
+
+  setTimeout(runCleanAndAlign, 150);
+  setInterval(runCleanAndAlign, 800);
+})();
+</script>
+  
 </body>
 </html>
 
