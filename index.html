@@ -4544,6 +4544,64 @@ window._renderExplore9Lang = function() {
   setInterval(patchExploreAndMysteryBox, 800);
 })();
 </script>
+  <style>
+/* Sembunyikan total tombol koin lama yang nongol di bawah cincin detikan */
+#centerTapCoin {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Rapikan jarak .bal karena tombol koin lama di bawah sudah hilang */
+.bal {
+  padding-top: 282px !important;
+}
+
+/* Badge tombol mulai tambang rapi di dalam bagian bawah cincin koin tengah */
+#innerStartMineBtn {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #F0B90B 0%, #F8D33A 100%);
+  color: #0B0E11;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  box-shadow: 0 3px 12px rgba(240, 185, 11, 0.55);
+  cursor: pointer;
+}
+</style>
+
+<script>
+(function hideOldTapCoinAndBindCenterRing() {
+  function syncCenterStartButton() {
+    const oldTap = document.getElementById("centerTapCoin");
+    if (oldTap) oldTap.style.setProperty("display", "none", "important");
+
+    const overlay = document.querySelector("#radialTickRing .front-overlay");
+    if (!overlay) return;
+
+    let startBadge = document.getElementById("innerStartMineBtn");
+    if (!startBadge) {
+      startBadge = document.createElement("div");
+      startBadge.id = "innerStartMineBtn";
+      startBadge.innerText = "⛏ TAP TO START MINING";
+      overlay.appendChild(startBadge);
+    }
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const isMining = (typeof e !== "undefined" && e > now);
+    startBadge.style.display = isMining ? "none" : "inline-block";
+  }
+
+  setInterval(syncCenterStartButton, 500);
+  setTimeout(syncCenterStartButton, 150);
+})();
+</script>
   
 </body>
 </html>
