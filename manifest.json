@@ -1,12 +1,18 @@
 {
   "name": "PAPUA-CHAIN",
   "short_name": "PAPUA-CHAIN",
-  "start_url": "/PAPUA-CHAIN/index.html",
+  "start_url": "/index.html",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0B0E11",
   "theme_color": "#0B0E11",
   "icons": [
-    { "src": "image_fa256936.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "image_fa256936.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
