@@ -6020,6 +6020,193 @@ setInterval(() => {
   setInterval(alignNow, 600);
 })();
 </script>
+  <style>
+/* 1. Rapatkan & Sejajarkan Koin, Foto Profil, Nama, dan Lonceng di Sisi Kiri */
+.top {
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+.hdr {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+.hdr > div:first-child {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+/* Kolom 1: Koin & Lonceng lurus ke bawah di pojok paling kiri */
+.hdr > div:first-child > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* Kolom 2 & 3: Foto Profil & Nama tepat bersebelahan sejajar Koin */
+#hdrAvatarWrapFixed {
+  width: 40px !important;
+  height: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+#hdrNameWrapFixed {
+  padding-top: 2px !important;
+  margin: 0 !important;
+  text-align: left !important;
+}
+#topHeaderProfileClickable {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+}
+
+/* 2. Pastikan Header & Tombol Kembali di Halaman Explore Nusantara Selalu Bisa Diklik */
+#p-explore .sub-hdr {
+  position: sticky !important;
+  top: -16px !important;
+  z-index: 999 !important;
+  pointer-events: auto !important;
+}
+#p-explore .sub-hdr .back-btn {
+  position: relative !important;
+  z-index: 1000 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+</style>
+
+<script>
+(function fixHeaderProfileMboxAndExploreBack() {
+  // A. Kunci Mystery Box sebelum memanggil iklan (cegah iklan terbuka jika sudah 5/5)
+  const origTriggerMbox = window.triggerOpenMysteryBox;
+  window.triggerOpenMysteryBox = async function() {
+    const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+    if (!isAdm && typeof mboxCnt !== "undefined" && mboxCnt >= 5) {
+      if (typeof showNotif === "function") {
+        showNotif("Batas Harian Tercapai", "Anda sudah membuka 5/5 Mystery Box hari ini. Kembali besok!");
+      }
+      return;
+    }
+    if (typeof origTriggerMbox === "function") {
+      return origTriggerMbox();
+    }
+  };
+
+  // B. Sinkronkan ulang mboxCnt & lastMboxTs langsung dari data server saat login / buka ulang
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await prevLoadUser(u);
+      if (!u) return;
+      const nowMs = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+      const todayWib = new Date(nowMs + 7 * 3600 * 1000).toISOString().slice(0, 10);
+      const startWibMs = Date.parse(todayWib + "T00:00:00+07:00");
+      const srvTs = parseInt(u.last_mbox_ts) || 0;
+      const srvCnt = parseInt(u.mbox_count) || 0;
+
+      if (srvTs >= startWibMs || srvCnt >= 5) {
+        mboxCnt = Math.min(5, Math.max(0, srvCnt));
+        lastMboxTs = srvTs;
+      } else {
+        mboxCnt = 0;
+        lastMboxTs = 0;
+      }
+      if (typeof renderHomeProfitAndGameWidgets === "function") {
+        renderHomeProfitAndGameWidgets();
+      }
+      enforceAllThreeFixes();
+    };
+  }
+
+  // C. Fungsi Penyelaras Otomatis (Header Kiri, Kunci Mystery Box 5/5, & Tombol Back Explore)
+  function enforceAllThreeFixes() {
+    // 1. Rapikan posisi Koin, Foto Profil, dan Nama agar menempel bersebelahan
+    const hdr = document.querySelector(".hdr");
+    if (hdr) {
+      const leftCol = hdr.firstElementChild;
+      const avaImg = document.getElementById("hdrAvatarImg");
+      const mNameEl = document.getElementById("mName");
+      if (leftCol && avaImg && mNameEl) {
+        const avaBox = avaImg.parentElement;
+        const nameBox = mNameEl.parentElement?.parentElement;
+        if (avaBox && nameBox) {
+          avaBox.id = "hdrAvatarWrapFixed";
+          nameBox.id = "hdrNameWrapFixed";
+          avaBox.style.transform = "none";
+          nameBox.style.transform = "none";
+          // Pastikan avaBox & nameBox berada langsung di dalam leftCol tepat setelah kolom koin
+          const coinCol = leftCol.firstElementChild;
+          if (coinCol && avaBox.parentElement !== leftCol) {
+            leftCol.appendChild(avaBox);
+          }
+          if (coinCol && nameBox.parentElement !== leftCol) {
+            leftCol.appendChild(nameBox);
+          }
+        }
+      }
+    }
+
+    // 2. Paksa tombol Mystery Box terkunci & bertuliskan "✅ Selesai (5/5)" saat kuota habis
+    const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+    if (!isAdm && typeof mboxCnt !== "undefined" && mboxCnt >= 5) {
+      const wrap = document.getElementById("papuaHomeWidgetsContainer");
+      if (wrap) {
+        wrap.querySelectorAll("button").forEach(btn => {
+          const t = (btn.textContent || "").trim();
+          if (t.includes("Peti") || t.includes("Tunggu") || t.includes("Selesai (5/5)")) {
+            btn.textContent = "✅ Selesai (5/5)";
+            btn.disabled = true;
+            btn.removeAttribute("onclick");
+            btn.style.background = "#1E2329";
+            btn.style.color = "#848E9C";
+            btn.style.border = "1px solid #2B3139";
+            btn.style.opacity = "0.65";
+            btn.style.pointerEvents = "none";
+          }
+        });
+      }
+    }
+
+    // 3. Bersihkan duplikat banner klaim di dalam halaman Explore & aktifkan tombol "← Kembali"
+    const expPnl = document.getElementById("p-explore");
+    if (expPnl) {
+      expPnl.querySelectorAll("div, span, p").forEach(el => {
+        if (el.children.length === 0 && (el.textContent || "").includes("Claimed 25 $PAPUAN Today")) {
+          el.remove();
+        }
+      });
+      const backBtn = expPnl.querySelector(".back-btn");
+      if (backBtn && !backBtn.dataset.backFixed) {
+        backBtn.dataset.backFixed = "1";
+        backBtn.onclick = function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof goHome === "function") goHome();
+          else expPnl.classList.remove("show");
+        };
+      }
+    }
+  }
+
+  setTimeout(enforceAllThreeFixes, 150);
+  setInterval(enforceAllThreeFixes, 600);
+})();
+</script>
+
   
 </body>
 </html>
