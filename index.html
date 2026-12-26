@@ -5631,95 +5631,66 @@ setInterval(() => {
   window.fixEventRulesAndTop10Emblems();
 }, 800);
   </script>
-<style>
-/* 1. Geser Logo Koin & Header mepet ke paling kiri layar (0px) */
-.hdr {
-  padding-left: 4px !important;
-  padding-right: 8px !important;
-  margin-left: 0 !important;
-}
-.hdr > div:first-child {
-  margin-left: 0 !important;
-  padding-left: 0 !important;
-  gap: 6px !important;
-}
-</style>
-<style>
-/* 1. Rapatkan Foto Profil persis di samping Logo Koin Papua di tepi kiri */
-.hdr {
-  padding-left: 4px !important;
-  padding-right: 8px !important;
-  justify-content: space-between !important;
-}
-.hdr > div:first-child {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  flex: 0 1 auto !important;
-  width: auto !important;
-  margin-left: 0 !important;
-}
-
-/* 2. Tombol Tema di pojok kanan bawah kaca pembesar & bebas dari halangan cincin koin */
+  <style>
+/* Tombol Tema rapi di bawah kaca pembesar, ikut scroll halaman (bukan fixed nempel di layar) */
 #btnOpenBgTheme {
-  position: fixed !important;
-  top: 108px !important;
-  right: 8px !important;
-  left: auto !important;
-  z-index: 99999 !important;
+  position: static !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px !important;
+  background: rgba(24, 26, 32, 0.92);
+  color: #F0B90B;
+  border: 1px solid rgba(240, 185, 11, 0.55);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 50;
   pointer-events: auto !important;
-  cursor: pointer !important;
+}
+#bgPickerModal {
+  z-index: 999999 !important;
 }
 </style>
 
 <script>
-(function fixProfileLeftAndThemeClick() {
-  function applyFix() {
+(function restoreCleanHeaderAndThemeBtn() {
+  function placeThemeUnderSearch() {
     const homePg = document.getElementById("p-home") || document.getElementById("p-mine") || document.body;
-
-    // 1. Rapatkan foto profil & nama PAPUA-CHAIN langsung menempel di kanan logo koin
-    const hdr = document.querySelector(".hdr");
-    if (hdr && hdr.firstElementChild) {
-      const leftBox = hdr.firstElementChild;
-      leftBox.style.setProperty("justify-content", "flex-start", "important");
-      leftBox.style.setProperty("gap", "8px", "important");
-      leftBox.style.setProperty("width", "auto", "important");
-      Array.from(leftBox.children).forEach(ch => {
-        ch.style.marginLeft = "0px";
-        ch.style.marginRight = "0px";
-      });
-    }
-
-    // 2. Tempelkan tombol Tema di document.body paling akhir (z-index 99999) agar 100% bisa dipencet
     const themeBtn = document.getElementById("btnOpenBgTheme");
-    if (themeBtn) {
-      if (themeBtn.parentElement !== document.body) {
-        document.body.appendChild(themeBtn);
-      }
-      const isHome = !homePg || homePg === document.body || homePg.classList.contains("act") || homePg.offsetParent !== null;
-      themeBtn.style.setProperty("display", isHome ? "inline-flex" : "none", "important");
-      themeBtn.style.setProperty("z-index", "99999", "important");
-      themeBtn.style.setProperty("pointer-events", "auto", "important");
+    if (!themeBtn) return;
 
-      // Pasang event touchstart & click langsung
-      themeBtn.ontouchstart = function(ev) {
-        ev.stopPropagation();
-        if (typeof window.openBgPicker === "function") window.openBgPicker();
-      };
-      themeBtn.onclick = function(ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (typeof window.openBgPicker === "function") window.openBgPicker();
-      };
+    // Cari tombol kaca pembesar di kanan atas Beranda
+    const searchBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
+      const r = el.getBoundingClientRect();
+      return r.top > 45 && r.top < 120 && r.right > (window.innerWidth - 75) && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
+    });
+
+    if (searchBtn && searchBtn.parentElement && themeBtn.parentElement !== searchBtn.parentElement) {
+      searchBtn.parentElement.style.display = "flex";
+      searchBtn.parentElement.style.flexDirection = "column";
+      searchBtn.parentElement.style.alignItems = "flex-end";
+      searchBtn.parentElement.appendChild(themeBtn);
     }
+
+    themeBtn.onclick = function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const modal = document.getElementById("bgPickerModal");
+      if (typeof window.openBgPicker === "function") {
+        window.openBgPicker();
+      } else if (modal) {
+        modal.style.display = "block";
+      }
+    };
   }
 
-  setTimeout(applyFix, 200);
-  setInterval(applyFix, 800);
+  setTimeout(placeThemeUnderSearch, 200);
+  setInterval(placeThemeUnderSearch, 1000);
 })();
 </script>
-
   
 </body>
 </html>
