@@ -5180,11 +5180,12 @@ window._renderExplore9Lang = function() {
     </button>
   </div>
 </div>
-  <script>
-(function initMiningStreakShield() {
+<script>
+(function initServerSyncedStreakShield() {
   const BURN_COST = 50;
   const MONETAG_URL = "https://uplcm.com";
   const ADSTERRA_URL = "https://araplhn.org";
+  let lastSyncedPeak = -1;
 
   function getShieldKey() {
     const emailKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
@@ -5192,29 +5193,30 @@ window._renderExplore9Lang = function() {
   }
 
   function getSavedPeakStreak() {
-    try { return parseInt(localStorage.getItem(getShieldKey()) || "0", 10) || 0; } catch (_) { return 0; }
+    const srvPeak = (typeof window._srvPeakCheckinDays === "number") ? window._srvPeakCheckinDays : 0;
+    let locPeak = 0;
+    try { locPeak = parseInt(localStorage.getItem(getShieldKey()) || "0", 10) || 0; } catch (_) {}
+    return Math.max(srvPeak, locPeak);
   }
 
   function setSavedPeakStreak(days) {
+    window._srvPeakCheckinDays = days;
     try { localStorage.setItem(getShieldKey(), String(days)); } catch (_) {}
   }
 
-  // Baca jumlah hari check-in aktif dari tampilan halaman
   function readCurrentCheckinDays() {
     const bodyTxt = document.body.innerText || "";
     const match = bodyTxt.match(/(\d+)\s*\/\s*30\s*Days/i);
     return match ? parseInt(match[1], 10) : 0;
   }
 
-  // Terapkan pemulihan angka streak ke variabel global & tampilan
-  function applyRestoredStreak(targetDays) {
+  function applyRestoredStreakUI(targetDays) {
     const finalDays = Math.min(30, Math.max(1, targetDays));
     setSavedPeakStreak(finalDays);
 
     if (typeof checkinDays !== "undefined") window.checkinDays = finalDays;
     if (typeof streakDays !== "undefined") window.streakDays = finalDays;
 
-    // Perbarui teks "X / 30 Days" di halaman utama dan halaman KYC
     document.querySelectorAll("div, span, b, strong").forEach(el => {
       if (el.children.length === 0 && /\d+\s*\/\s*30\s*Days/i.test(el.textContent)) {
         el.textContent = el.textContent.replace(/\d+\s*\/\s*30\s*Days/i, finalDays + " / 30 Days");
@@ -5225,13 +5227,43 @@ window._renderExplore9Lang = function() {
     if (banner) banner.style.display = "none";
   }
 
+  // Sinkronkan rekor tertinggi ke server Supabase secara otomatis
+  async function syncPeakToSupabase(curDays) {
+    if (curDays <= 0 || curDays === lastSyncedPeak) return;
+    if (typeof sbRpc !== "function" || typeof uEmail !== "string" || !uEmail) return;
+    lastSyncedPeak = curDays;
+    try {
+      const updated = await sbRpc("rpc_restore_checkin_streak", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_mode: "sync_peak",
+        p_current_days: curDays,
+        p_burn_cost: BURN_COST
+      });
+      if (updated && typeof updated.peak_checkin_days === "number") {
+        setSavedPeakStreak(updated.peak_checkin_days);
+      }
+    } catch (_) {}
+  }
+
+  // Baca data peak_checkin_days saat user login / loadUserData
+  const origLoadUser = window.loadUserData;
+  if (typeof origLoadUser === "function") {
+    window.loadUserData = async function(uObj) {
+      await origLoadUser(uObj);
+      if (uObj && typeof uObj.peak_checkin_days === "number") {
+        setSavedPeakStreak(uObj.peak_checkin_days);
+      }
+    };
+  }
+
   window.openStreakShieldModal = function() {
     const peak = getSavedPeakStreak();
     const desc = document.getElementById("shieldModalDesc");
     if (desc) {
       desc.innerHTML =
         'Streak check-in Anda terputus! Gunakan <b>Mining Streak Shield</b> untuk memulihkan kembali ke <b style="color:#0ECB81">' +
-        peak + ' / 30 Hari</b>:';
+        peak + ' / 30 Hari</b> di server:';
     }
     const modal = document.getElementById("streakShieldModal");
     if (modal) modal.style.display = "flex";
@@ -5242,7 +5274,7 @@ window._renderExplore9Lang = function() {
     if (modal) modal.style.display = "none";
   };
 
-  // Opsi 1: Pulihkan via 2x Iklan Sponsor 15 Detik (Monetag -> Adsterra)
+  // Opsi 1: Pulihkan via 2x Iklan Sponsor 15 Detik -> Simpan ke Supabase
   window.recoverStreakVia2Ads = function() {
     const peak = getSavedPeakStreak();
     if (peak <= 1) return;
@@ -5282,17 +5314,30 @@ window._renderExplore9Lang = function() {
     }
 
     runStage(1, "Sponsor 1 (Monetag)", MONETAG_URL, () => {
-      runStage(2, "Sponsor 2 (Adsterra)", ADSTERRA_URL, () => {
+      runStage(2, "Sponsor 2 (Adsterra)", ADSTERRA_URL, async () => {
         gate.style.display = "none";
-        applyRestoredStreak(peak);
+        try {
+          if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+            const updated = await sbRpc("rpc_restore_checkin_streak", {
+              p_email: uEmail,
+              p_password: uPassSaved,
+              p_mode: "ads_restore",
+              p_current_days: peak,
+              p_burn_cost: BURN_COST
+            });
+            if (updated && typeof loadUserData === "function") await loadUserData(updated);
+          }
+        } catch (_) {}
+
+        applyRestoredStreakUI(peak);
         if (typeof showNotif === "function") {
-          showNotif("Streak Berhasil Dipulihkan! 🛡️", "Selamat! Daily Check-in Anda kembali ke " + peak + " / 30 Days.");
+          showNotif("Streak Berhasil Dipulihkan! 🛡️", "Daily Check-in Anda kembali ke " + peak + " / 30 Days di server.");
         }
       });
     });
   };
 
-  // Opsi 2: Pulihkan Instan dengan memotong 50 $PAPUAN
+  // Opsi 2: Pulihkan Instan dengan memotong 50 $PAPUAN di Supabase
   window.recoverStreakViaBurn = async function() {
     const peak = getSavedPeakStreak();
     if (peak <= 1) return;
@@ -5308,27 +5353,26 @@ window._renderExplore9Lang = function() {
     closeStreakShieldModal();
     try {
       if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
-        const updated = await sbRpc("rpc_add_papuan", {
+        const updated = await sbRpc("rpc_restore_checkin_streak", {
           p_email: uEmail,
           p_password: uPassSaved,
-          p_amount: -BURN_COST,
-          p_reason: "Mining Streak Shield Burn"
+          p_mode: "burn_restore",
+          p_current_days: peak,
+          p_burn_cost: BURN_COST
         });
         if (updated && typeof loadUserData === "function") await loadUserData(updated);
       } else if (typeof bal !== "undefined") {
         bal = Math.max(0, bal - BURN_COST);
         if (typeof upd === "function") upd();
       }
-    } catch (_) {
-      if (typeof bal !== "undefined") {
-        bal = Math.max(0, bal - BURN_COST);
-        if (typeof upd === "function") upd();
-      }
+    } catch (err) {
+      if (typeof showNotif === "function") showNotif("Gagal Memulihkan", err.message || "Terjadi kesalahan server.");
+      return;
     }
 
-    applyRestoredStreak(peak);
+    applyRestoredStreakUI(peak);
     if (typeof showNotif === "function") {
-      showNotif("Streak Dipulihkan! 🔥", "50 $PAPUAN telah digunakan. Daily Check-in Anda kembali ke " + peak + " / 30 Days.");
+      showNotif("Streak Dipulihkan! 🔥", "50 $PAPUAN telah dipotong. Daily Check-in Anda kembali ke " + peak + " / 30 Days.");
     }
   };
 
@@ -5336,12 +5380,11 @@ window._renderExplore9Lang = function() {
     const curDays = readCurrentCheckinDays();
     const savedPeak = getSavedPeakStreak();
 
-    // Simpan rekor hari check-in tertinggi user
     if (curDays > savedPeak) {
       setSavedPeakStreak(curDays);
+      syncPeakToSupabase(curDays);
     }
 
-    // Jika streak turun (terputus ke 0 atau 1 padahal sebelumnya > 1), munculkan banner perisai
     const isBroken = savedPeak > 1 && curDays < savedPeak;
     const claimCheckinBtn = Array.from(document.querySelectorAll("button")).find(
       b => b.textContent.includes("Daily Check-in")
@@ -5377,7 +5420,7 @@ window._renderExplore9Lang = function() {
   setTimeout(monitorCheckinAndInjectShield, 500);
   setInterval(monitorCheckinAndInjectShield, 2000);
 })();
-  </script>
+        </script>
   
 </body>
 </html>
