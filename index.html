@@ -4602,13 +4602,15 @@ window._renderExplore9Lang = function() {
   setTimeout(syncCenterStartButton, 150);
 })();
 </script>
-  <!-- Pengisi Native Sponsor Monetag + Reward 25 $PAPUAN (Maks 2x Sehari, Jeda 12 Jam) -->
+  <!-- 1. Tag Resmi Vignette Banner Monetag (Zone 12561689) -->
+<script>(function(s){s.dataset.zone='12561689',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+<!-- 2. Pengisi Kotak Native Sponsor + Trigger Vignette Monetag + Reward 25 $PAPUAN (2x Sehari / Jeda 12 Jam) -->
 <script>
-(function setupNativeSponsorReward2x12Hours() {
+(function setupVignetteNativeSponsor() {
   const NATIVE_REWARD = 25;
   const MAX_DAILY_CLAIMS = 2;
-  const COOLDOWN_MS = 12 * 60 * 60 * 1000; // 12 Jam
-  const MONETAG_DIRECT_URL = "https://uplcm.com";
+  const COOLDOWN_MS = 12 * 60 * 60 * 1000;
 
   function getNowMs() {
     return (typeof nowSrv === "function") ? nowSrv() : Date.now();
@@ -4659,15 +4661,25 @@ window._renderExplore9Lang = function() {
     return h + "h " + m + "m";
   }
 
-  // Fungsi saat Native Sponsor diklik:
-  // - Jika siap klaim (< 2x sehari & jeda 12 jam terpenuhi): Iklan 15 detik -> +25 $PAPUAN masuk saldo
-  // - Jika masih cooldown 12 jam atau kuota 2/2 selesai: Iklan tetap muncul & membuka link sponsor normal
+  // Picu ulang Vignette Banner Monetag (Zone 12561689) saat kotak iklan diklik
+  function triggerMonetagVignetteNow() {
+    try {
+      const s = document.createElement("script");
+      s.dataset.zone = "12561689";
+      s.src = "https://n6wxm.com" + Date.now();
+      (document.body || document.documentElement).appendChild(s);
+    } catch (_) {}
+  }
+
   window.claimNativeSponsor25 = function() {
     const used = getTodayClaimCount();
     const remMs = getRemainingCooldownMs();
 
+    // Picu Vignette Banner bergambar dari Monetag setiap kali kotak diklik
+    triggerMonetagVignetteNow();
+
+    // Jika sedang masa jeda 12 jam atau kuota 2/2 habis, cukup tampilkan Vignette tanpa menambah saldo
     if (used >= MAX_DAILY_CLAIMS || remMs > 0) {
-      window.open(MONETAG_DIRECT_URL, "_blank", "noopener,noreferrer");
       return;
     }
 
@@ -4681,7 +4693,7 @@ window._renderExplore9Lang = function() {
             p_email: uEmail,
             p_password: uPassSaved,
             p_amount: NATIVE_REWARD,
-            p_reason: "Native Sponsor 15s Ad Reward (" + newCount + "/2)"
+            p_reason: "Native Sponsor Vignette Reward (" + newCount + "/2)"
           });
           if (updated && typeof loadUserData === "function") await loadUserData(updated);
         } else if (typeof bal !== "undefined") {
@@ -4699,7 +4711,7 @@ window._renderExplore9Lang = function() {
       if (typeof showNotif === "function") {
         showNotif(
           "Reward +25 $PAPUAN Masuk! (" + newCount + "/" + MAX_DAILY_CLAIMS + ") 🎉",
-          "Terima kasih telah menonton iklan sponsor 15 detik. +25.0000 $PAPUAN telah masuk ke saldo Anda! Klaim berikutnya tersedia dalam 12 jam."
+          "Terima kasih telah menonton iklan sponsor 15 detik. +25.0000 $PAPUAN telah masuk ke saldo Anda!"
         );
       }
     };
@@ -4720,18 +4732,18 @@ window._renderExplore9Lang = function() {
 
     let badgeTop = "NATIVE SPONSOR • IKLAN 15 DETIK (" + used + "/2)";
     let titleTxt = "Klik untuk Tambahan Reward 25 $PAPUAN";
-    let descTxt = "Tonton iklan sponsor 15 detik, reward otomatis masuk ke saldo akun (maks 2x/hari, jeda 12 jam).";
+    let descTxt = "Tonton iklan sponsor 15 detik, reward otomatis masuk ke saldo (maks 2x/hari, jeda 12 jam).";
     let btnTxt = "+25 $PAPUAN";
 
     if (isMaxed) {
       badgeTop = "SPONSORED • KUOTA HARIAN SELESAI (2/2)";
-      titleTxt = "Explore Verified Crypto & Web3 Partner";
-      descTxt = "Reward harian 2/2 sudah diklaim. Tap untuk mengunjungi penawaran sponsor.";
-      btnTxt = "Open Ad ↗";
+      titleTxt = "Sponsored Offer • Monetag Partner";
+      descTxt = "Reward harian 2/2 sudah diklaim. Tap untuk melihat penawaran sponsor.";
+      btnTxt = "Lihat Iklan";
     } else if (isCoolingDown) {
       badgeTop = "SPONSORED • JEDA 12 JAM (" + used + "/2 CLAIMED)";
       titleTxt = "Klaim Berikutnya dalam " + formatCooldownShort(remMs);
-      descTxt = "Tap banner ini kapan saja untuk mengunjungi penawaran sponsor aktif.";
+      descTxt = "Tap banner ini kapan saja untuk melihat penawaran sponsor aktif.";
       btnTxt = "⏳ " + formatCooldownShort(remMs);
     }
 
@@ -4809,21 +4821,12 @@ window._renderExplore9Lang = function() {
         slot.innerHTML = renderNativeSponsorCard();
       }
     });
-
-    document.querySelectorAll("[id*='adSlot'], [id*='bannerAd'], .ad-slot, .sponsor-slot").forEach(el => {
-      if (el.textContent.includes("ONE PIECE")) return;
-      if (!el.textContent.trim() || el.querySelector(".monetag-native-box")) {
-        el.style.minHeight = "auto";
-        el.innerHTML = '<div class="monetag-native-box">' + renderNativeSponsorCard() + '</div>';
-      }
-    });
   }
 
   setTimeout(fillAllNativeSponsorBoxes, 250);
   setInterval(fillAllNativeSponsorBoxes, 1500);
 })();
-                                </script>
-  
+    </script>
 </body>
 </html>
 
