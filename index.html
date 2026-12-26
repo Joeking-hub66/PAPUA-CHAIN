@@ -5450,666 +5450,192 @@ window._renderExplore9Lang = function() {
   };
 })();
   </script>
-  <style>
-.league-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:10.5px;font-weight:900;border:1px solid currentColor;margin-top:4px}
+<style>
+.league-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:99px;font-size:10.5px;font-weight:900;border:1px solid currentColor;box-shadow:0 3px 10px rgba(0,0,0,.7)}
 .eco-card-box{background:#181A20;border:1px solid #2B3139;border-radius:14px;padding:13px;margin:10px 0;text-align:left}
-
-/* Bingkai Peringkat Top 10: Diamond (1), Gold (2), Silver (3), Perunggu (4-10) */
-.t10-rank-1{background:linear-gradient(135deg,rgba(232,121,249,.22) 0%,rgba(15,23,42,.96) 100%) !important;border:2px solid #E879F9 !important;box-shadow:0 0 22px rgba(232,121,249,.38) !important}
-.t10-rank-2{background:linear-gradient(135deg,rgba(240,185,11,.22) 0%,rgba(24,26,32,.96) 100%) !important;border:1.8px solid #F0B90B !important;box-shadow:0 0 18px rgba(240,185,11,.3) !important}
-.t10-rank-3{background:linear-gradient(135deg,rgba(203,213,225,.2) 0%,rgba(24,26,32,.96) 100%) !important;border:1.5px solid #CBD5E1 !important;box-shadow:0 0 14px rgba(203,213,225,.22) !important}
-.t10-rank-4to10{background:linear-gradient(135deg,rgba(205,127,50,.15) 0%,rgba(24,26,32,.96) 100%) !important;border:1.2px solid #CD7F32 !important}
-
-.t10-emblem-box{width:54px;height:54px;border-radius:12px;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(11,14,17,.9));border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;padding:3px;box-sizing:border-box}
-.t10-emblem-box img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85))}
-.t10-tier-tag{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9.5px;font-weight:900;border:1px solid currentColor}
-  </style>
+.t10-rank-1{background:linear-gradient(135deg,rgba(232,121,249,.2) 0%,rgba(15,23,42,.96) 100%) !important;border:1.8px solid #E879F9 !important;box-shadow:0 0 18px rgba(232,121,249,.32) !important}
+.t10-rank-2{background:linear-gradient(135deg,rgba(240,185,11,.2) 0%,rgba(24,26,32,.96) 100%) !important;border:1.5px solid #F0B90B !important;box-shadow:0 0 14px rgba(240,185,11,.25) !important}
+.t10-rank-3{background:linear-gradient(135deg,rgba(203,213,225,.18) 0%,rgba(24,26,32,.96) 100%) !important;border:1.5px solid #CBD5E1 !important}
+.t10-rank-4to10{background:linear-gradient(135deg,rgba(205,127,50,.14) 0%,rgba(24,26,32,.96) 100%) !important;border:1px solid #CD7F32 !important}
+</style>
   <script>
-(function initLeagueGuildAndCustomEmblemTop10() {
-  const RANK_EMBLEMS = {
-    diamond: "emblem_diamond.png",
-    gold: "emblem_gold.png",
-    silver: "emblem_silver.png",
-    bronze: "emblem_bronze.png"
-  };
+window.RANK_EMBLEMS = {
+  diamond: "emblem_diamond.png",
+  gold: "emblem_gold.png",
+  silver: "emblem_silver.png",
+  bronze: "emblem_bronze.png"
+};
 
-  function getMinerLeague(balVal, refVal) {
-    if (balVal >= 10000 || refVal >= 25) return { name: "👑 Black Pearl Legend", color: "#E879F9", bg: "rgba(232,121,249,.15)" };
-    if (balVal >= 2500 || refVal >= 10) return { name: "🦅 Cendrawasih Elite", color: "#F0B90B", bg: "rgba(240,185,11,.15)" };
-    if (balVal >= 500 || refVal >= 3) return { name: "🦤 Kasuari Miner", color: "#CBD5E1", bg: "rgba(203,213,225,.15)" };
-    return { name: "🏝 Raja Ampat Scout", color: "#CD7F32", bg: "rgba(205,127,50,.15)" };
+window.getMinerLeague = function(balVal, refVal) {
+  if (balVal >= 10000 || refVal >= 25) {
+    return { name: "Black Pearl Legend", emblem: window.RANK_EMBLEMS.diamond, color: "#E879F9", bg: "rgba(232,121,249,.18)" };
+  }
+  if (balVal >= 2500 || refVal >= 10) {
+    return { name: "Cendrawasih Elite", emblem: window.RANK_EMBLEMS.gold, color: "#F0B90B", bg: "rgba(240,185,11,.18)" };
+  }
+  if (balVal >= 500 || refVal >= 3) {
+    return { name: "Kasuari Miner", emblem: window.RANK_EMBLEMS.silver, color: "#CBD5E1", bg: "rgba(203,213,225,.18)" };
+  }
+  return { name: "Raja Ampat Scout", emblem: window.RANK_EMBLEMS.bronze, color: "#CD7F32", bg: "rgba(205,127,50,.18)" };
+};
+
+window.renderLeagueUnderBellAndGuild = function() {
+  const curBal = parseFloat(document.getElementById("bal")?.innerText || "0") || 0;
+  const curRef = (typeof refCnt === "number") ? refCnt : 0;
+  const lg = window.getMinerLeague(curBal, curRef);
+
+  const oldBadge = document.getElementById("minerLeagueHomeBadge");
+  if (oldBadge) oldBadge.remove();
+
+  let badge = document.getElementById("minerLeagueUnderBell");
+  if (!badge) {
+    badge = document.createElement("div");
+    badge.id = "minerLeagueUnderBell";
+    badge.className = "league-pill";
+    badge.style.cssText = "position:fixed;top:46px;left:12px;z-index:899;backdrop-filter:blur(4px);";
+    document.body.appendChild(badge);
   }
 
-  function renderLeagueAndGuild() {
-    const curBal = parseFloat(document.getElementById("bal")?.innerText || "0") || 0;
-    const curRef = (typeof refCnt === "number") ? refCnt : 0;
-    const lg = getMinerLeague(curBal, curRef);
+  const homePg = document.getElementById("p-home") || document.getElementById("p-mine");
+  const isHomeActive = !homePg || homePg.classList.contains("act") || homePg.offsetParent !== null;
+  badge.style.display = isHomeActive ? "inline-flex" : "none";
+  badge.style.color = lg.color;
+  badge.style.background = lg.bg;
+  const guildTxt = window._userGuildName ? " • " + window._userGuildName : "";
+  badge.innerHTML =
+    '<img src="' + lg.emblem + '" alt="Emblem" style="width:20px;height:20px;object-fit:contain">' +
+    '<span>' + lg.name + guildTxt + '</span>';
 
-    const poolEl = document.getElementById("poolWrap");
-    if (poolEl && poolEl.parentElement) {
-      let badge = document.getElementById("minerLeagueHomeBadge");
-      if (!badge) {
-        badge = document.createElement("div");
-        badge.id = "minerLeagueHomeBadge";
-        badge.className = "league-pill";
-        poolEl.parentElement.insertBefore(badge, poolEl.nextSibling);
-      }
-      badge.style.color = lg.color;
-      badge.style.background = lg.bg;
-      badge.textContent = lg.name + (window._userGuildName ? " • Suku " + window._userGuildName : "");
-    }
-
-    const teamPage = document.getElementById("p-team") || document.getElementById("p-ref");
-    if (teamPage && !document.getElementById("papuaGuildCard")) {
-      const gCard = document.createElement("div");
-      gCard.id = "papuaGuildCard";
-      gCard.className = "eco-card-box";
-      gCard.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-          '<b style="color:#F0B90B;font-size:13px">🛡️ Suku / Clan Mining (Bonus +5%)</b>' +
-          '<span id="activeGuildTag" style="font-size:10.5px;font-weight:800;color:#0ECB81">Belum Gabung</span>' +
-        '</div>' +
-        '<div style="font-size:11px;color:#848E9C;margin-bottom:8px">Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!</div>' +
-        '<div style="display:flex;gap:6px;margin-bottom:8px">' +
-          '<input id="guildNameInput" type="text" placeholder="Nama Suku (misal: CENDRAWASIH)" style="flex:1;padding:8px 10px;border-radius:8px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;font-size:11.5px">' +
-          '<button type="button" onclick="joinPapuaGuild()" style="padding:8px 12px;border-radius:8px;border:none;background:#F0B90B;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">Gabung</button>' +
-        '</div>' +
-        '<button type="button" onclick="claimGuildBoost()" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0ECB81;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">' +
-          '⚡ Klaim Boost Suku +5% (24 Jam)' +
-        '</button>';
-      teamPage.insertBefore(gCard, teamPage.firstChild.nextSibling);
-    }
-
-    const gTag = document.getElementById("activeGuildTag");
-    if (gTag && window._userGuildName) {
-      gTag.textContent = "Suku: " + window._userGuildName;
-    }
+  const teamPage = document.getElementById("p-team") || document.getElementById("p-ref");
+  if (teamPage && !document.getElementById("papuaGuildCard")) {
+    const gCard = document.createElement("div");
+    gCard.id = "papuaGuildCard";
+    gCard.className = "eco-card-box";
+    gCard.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+        '<b style="color:#F0B90B;font-size:13px">🛡️ Suku / Clan Mining (Bonus +5%)</b>' +
+        '<span id="activeGuildTag" style="font-size:10.5px;font-weight:800;color:#0ECB81">Belum Gabung</span>' +
+      '</div>' +
+      '<div style="font-size:11px;color:#848E9C;margin-bottom:8px">Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!</div>' +
+      '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+        '<input id="guildNameInput" type="text" placeholder="Nama Suku (misal: CENDRAWASIH)" style="flex:1;padding:8px 10px;border-radius:8px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;font-size:11.5px">' +
+        '<button type="button" onclick="joinPapuaGuild()" style="padding:8px 12px;border-radius:8px;border:none;background:#F0B90B;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">Gabung</button>' +
+      '</div>' +
+      '<button type="button" onclick="claimGuildBoost()" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0ECB81;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">' +
+        '⚡ Klaim Boost Suku +5% (24 Jam)' +
+      '</button>';
+    teamPage.insertBefore(gCard, teamPage.firstChild.nextSibling);
   }
 
-  function enhanceTop10Leaderboard() {
-    const topPage = document.getElementById("p-top") || document.getElementById("p-rank") || document.getElementById("p-lead");
-    if (!topPage) return;
-
-    const rows = Array.from(topPage.querySelectorAll("div")).filter(el => {
-      if (el.dataset.top10Styled) return false;
-      const txt = el.textContent || "";
-      return /\$PAPUAN/i.test(txt) && el.children.length >= 2 && el.offsetHeight > 28 && el.offsetHeight < 130;
-    });
-
-    rows.slice(0, 10).forEach((row, idx) => {
-      const rank = idx + 1;
-      row.dataset.top10Styled = "1";
-      row.style.borderRadius = "14px";
-      row.style.marginBottom = "9px";
-      row.style.padding = "10px 12px";
-
-      const balMatch = (row.textContent || "").match(/([\d.,]+)\s*\$PAPUAN/i);
-      const rowBal = balMatch ? parseFloat(balMatch[1].replace(/,/g, "")) || 0 : 0;
-      const tier = getMinerLeague(rowBal, 0);
-
-      let podiumBadge = "";
-      let emblemSrc = RANK_EMBLEMS.bronze;
-      let emblemBorder = "#CD7F32";
-
-      if (rank === 1) {
-        row.classList.add("t10-rank-1");
-        emblemSrc = RANK_EMBLEMS.diamond;
-        emblemBorder = "#E879F9";
-        podiumBadge = '<span style="display:inline-block;background:linear-gradient(90deg,#E879F9,#38BDF8);color:#0B0E11;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px">💎 JUARA 1 • DIAMOND</span>';
-      } else if (rank === 2) {
-        row.classList.add("t10-rank-2");
-        emblemSrc = RANK_EMBLEMS.gold;
-        emblemBorder = "#F0B90B";
-        podiumBadge = '<span style="display:inline-block;background:#F0B90B;color:#0B0E11;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px">👑 JUARA 2 • GOLD</span>';
-      } else if (rank === 3) {
-        row.classList.add("t10-rank-3");
-        emblemSrc = RANK_EMBLEMS.silver;
-        emblemBorder = "#CBD5E1";
-        podiumBadge = '<span style="display:inline-block;background:#CBD5E1;color:#0B0E11;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px">🥈 JUARA 3 • SILVER</span>';
-      } else {
-        row.classList.add("t10-rank-4to10");
-        emblemSrc = RANK_EMBLEMS.bronze;
-        emblemBorder = "#CD7F32";
-        podiumBadge = '<span style="display:inline-block;background:#CD7F32;color:#FFF;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:6px">🥉 #' + rank + ' • BRONZE</span>';
-      }
-
-      const topBar = document.createElement("div");
-      topBar.style.cssText = "width:100%;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:4px";
-      topBar.innerHTML =
-        '<div>' + podiumBadge + '</div>' +
-        '<span class="t10-tier-tag" style="color:' + tier.color + ';background:' + tier.bg + '">' + tier.name + '</span>';
-
-      const emblemBox = document.createElement("div");
-      emblemBox.className = "t10-emblem-box";
-      emblemBox.style.borderColor = emblemBorder;
-      emblemBox.innerHTML = '<img src="' + emblemSrc + '" alt="Rank ' + rank + '">';
-
-      row.style.display = "flex";
-      row.style.flexWrap = "wrap";
-      row.style.alignItems = "center";
-      row.style.gap = "10px";
-
-      row.insertBefore(emblemBox, row.firstChild);
-      row.insertBefore(topBar, row.firstChild);
-    });
-  }
-
-  window.joinPapuaGuild = async function() {
-    const inp = document.getElementById("guildNameInput");
-    const gName = inp ? inp.value.trim() : "";
-    if (!gName) return;
-    try {
-      const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "join", p_guild_name: gName });
-      window._userGuildName = u.guild_name;
-      if (typeof loadUserData === "function") await loadUserData(u);
-      showNotif("Berhasil Gabung Suku! 🛡️", "Anda resmi bergabung dengan Suku " + u.guild_name + ".");
-    } catch (err) { showNotif("Info Suku", err.message); }
-  };
-
-  window.claimGuildBoost = async function() {
-    try {
-      const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "claim_boost", p_guild_name: "" });
-      if (typeof loadUserData === "function") await loadUserData(u);
-      showNotif("Boost Suku Aktif! ⚡", "Kecepatan mining +5% aktif selama 24 jam ke depan!");
-    } catch (err) { showNotif("Target Suku", err.message); }
-  };
-
-  const origLoad = window.loadUserData;
-  if (typeof origLoad === "function") {
-    window.loadUserData = async function(uObj) {
-      await origLoad(uObj);
-      if (uObj && uObj.guild_name) window._userGuildName = uObj.guild_name;
-      renderLeagueAndGuild();
-    };
-  }
-
-  setTimeout(() => {
-    renderLeagueAndGuild();
-    enhanceTop10Leaderboard();
-  }, 500);
-  setInterval(() => {
-    renderLeagueAndGuild();
-    enhanceTop10Leaderboard();
-  }, 1500);
-})();
+  const gTag = document.getElementById("activeGuildTag");
+  if (gTag && window._userGuildName) gTag.textContent = "Suku: " + window._userGuildName;
+};
   </script>
   <script>
-(function initLeagueHomeEmblemGuildAndTop10() {
-  const RANK_EMBLEMS = {
-    diamond: "emblem_diamond.png",
-    gold: "emblem_gold.png",
-    silver: "emblem_silver.png",
-    bronze: "emblem_bronze.png"
-  };
+window.fixEventRulesAndTop10Emblems = function() {
+  const topPage = document.getElementById("p-top") || document.getElementById("p-rank") || document.getElementById("p-lead");
+  if (!topPage) return;
 
-  function getMinerLeague(balVal, refVal) {
-    if (balVal >= 10000 || refVal >= 25) {
-      return { name: "Black Pearl Legend", emblem: RANK_EMBLEMS.diamond, color: "#E879F9", bg: "rgba(232,121,249,.16)" };
-    }
-    if (balVal >= 2500 || refVal >= 10) {
-      return { name: "Cendrawasih Elite", emblem: RANK_EMBLEMS.gold, color: "#F0B90B", bg: "rgba(240,185,11,.16)" };
-    }
-    if (balVal >= 500 || refVal >= 3) {
-      return { name: "Kasuari Miner", emblem: RANK_EMBLEMS.silver, color: "#CBD5E1", bg: "rgba(203,213,225,.16)" };
-    }
-    return { name: "Raja Ampat Scout", emblem: RANK_EMBLEMS.bronze, color: "#CD7F32", bg: "rgba(205,127,50,.16)" };
-  }
-
-  function renderLeagueAndGuild() {
-    const curBal = parseFloat(document.getElementById("bal")?.innerText || "0") || 0;
-    const curRef = (typeof refCnt === "number") ? refCnt : 0;
-    const lg = getMinerLeague(curBal, curRef);
-
-    // Lencana Pangkat + Gambar Emblem Papua Bermahkota di Beranda
-    const poolEl = document.getElementById("poolWrap");
-    if (poolEl && poolEl.parentElement) {
-      let badge = document.getElementById("minerLeagueHomeBadge");
-      if (!badge) {
-        badge = document.createElement("div");
-        badge.id = "minerLeagueHomeBadge";
-        badge.className = "league-pill";
-        badge.style.padding = "4px 12px 4px 6px";
-        poolEl.parentElement.insertBefore(badge, poolEl.nextSibling);
-      }
-      badge.style.color = lg.color;
-      badge.style.background = lg.bg;
-      const guildTxt = window._userGuildName ? " • Suku " + window._userGuildName : "";
-      badge.innerHTML =
-        '<img src="' + lg.emblem + '" alt="Emblem" style="width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))">' +
-        '<span>' + lg.name + guildTxt + '</span>';
-    }
-
-    // Kartu Suku / Clan Mining di Halaman Team
-    const teamPage = document.getElementById("p-team") || document.getElementById("p-ref");
-    if (teamPage && !document.getElementById("papuaGuildCard")) {
-      const gCard = document.createElement("div");
-      gCard.id = "papuaGuildCard";
-      gCard.className = "eco-card-box";
-      gCard.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-          '<b style="color:#F0B90B;font-size:13px">🛡️ Suku / Clan Mining (Bonus +5%)</b>' +
-          '<span id="activeGuildTag" style="font-size:10.5px;font-weight:800;color:#0ECB81">Belum Gabung</span>' +
-        '</div>' +
-        '<div style="font-size:11px;color:#848E9C;margin-bottom:8px">Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!</div>' +
-        '<div style="display:flex;gap:6px;margin-bottom:8px">' +
-          '<input id="guildNameInput" type="text" placeholder="Nama Suku (misal: CENDRAWASIH)" style="flex:1;padding:8px 10px;border-radius:8px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;font-size:11.5px">' +
-          '<button type="button" onclick="joinPapuaGuild()" style="padding:8px 12px;border-radius:8px;border:none;background:#F0B90B;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">Gabung</button>' +
-        '</div>' +
-        '<button type="button" onclick="claimGuildBoost()" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0ECB81;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">' +
-          '⚡ Klaim Boost Suku +5% (24 Jam)' +
-        '</button>';
-      teamPage.insertBefore(gCard, teamPage.firstChild.nextSibling);
-    }
-
-    const gTag = document.getElementById("activeGuildTag");
-    if (gTag && window._userGuildName) {
-      gTag.textContent = "Suku: " + window._userGuildName;
-    }
-  }
-
-  function enhanceTop10Leaderboard() {
-    const topPage = document.getElementById("p-top") || document.getElementById("p-rank") || document.getElementById("p-lead");
-    if (!topPage) return;
-
-    const rows = Array.from(topPage.querySelectorAll("div")).filter(el => {
-      if (el.dataset.top10Styled) return false;
-      const txt = el.textContent || "";
-      return /\$PAPUAN/i.test(txt) && el.children.length >= 2 && el.offsetHeight > 28 && el.offsetHeight < 130;
-    });
-
-    rows.slice(0, 10).forEach((row, idx) => {
-      const rank = idx + 1;
-      row.dataset.top10Styled = "1";
-      row.style.borderRadius = "14px";
-      row.style.marginBottom = "9px";
-      row.style.padding = "10px 12px";
-
-      const balMatch = (row.textContent || "").match(/([\d.,]+)\s*\$PAPUAN/i);
-      const rowBal = balMatch ? parseFloat(balMatch[1].replace(/,/g, "")) || 0 : 0;
-      const tier = getMinerLeague(rowBal, 0);
-
-      let podiumBadge = "";
-      let emblemSrc = RANK_EMBLEMS.bronze;
-      let emblemBorder = "#CD7F32";
-
-      if (rank === 1) {
-        row.classList.add("t10-rank-1");
-        emblemSrc = RANK_EMBLEMS.diamond;
-        emblemBorder = "#E879F9";
-        podiumBadge = '<span style="display:inline-block;background:linear-gradient(90deg,#E879F9,#38BDF8);color:#0B0E11;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px">💎 JUARA 1 • DIAMOND</span>';
-      } else if (rank === 2) {
-        row.classList.add("t10-rank-2");
-        emblemSrc = RANK_EMBLEMS.gold;
-        emblemBorder = "#F0B90B";
-        podiumBadge = '<span style="display:inline-block;background:#F0B90B;color:#0B0E11;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px">👑 JUARA 2 • GOLD</span>';
-      } else if (rank === 3) {
-        row.classList.add("t10-rank-3");
-        emblemSrc = RANK_EMBLEMS.silver;
-        emblemBorder = "#CBD5E1";
-        podiumBadge = '<span style="display:inline-block;background:#CBD5E1;color:#0B0E11;font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:6px">🥈 JUARA 3 • SILVER</span>';
-      } else {
-        row.classList.add("t10-rank-4to10");
-        emblemSrc = RANK_EMBLEMS.bronze;
-        emblemBorder = "#CD7F32";
-        podiumBadge = '<span style="display:inline-block;background:#CD7F32;color:#FFF;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:6px">🥉 #' + rank + ' • BRONZE</span>';
-      }
-
-      const topBar = document.createElement("div");
-      topBar.style.cssText = "width:100%;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:4px";
-      topBar.innerHTML =
-        '<div>' + podiumBadge + '</div>' +
-        '<span class="t10-tier-tag" style="color:' + tier.color + ';background:' + tier.bg + '">' + tier.name + '</span>';
-
-      const emblemBox = document.createElement("div");
-      emblemBox.className = "t10-emblem-box";
-      emblemBox.style.borderColor = emblemBorder;
-      emblemBox.innerHTML = '<img src="' + emblemSrc + '" alt="Rank ' + rank + '">';
-
-      row.style.display = "flex";
-      row.style.flexWrap = "wrap";
-      row.style.alignItems = "center";
-      row.style.gap = "10px";
-
-      row.insertBefore(emblemBox, row.firstChild);
-      row.insertBefore(topBar, row.firstChild);
-    });
-  }
-
-  window.joinPapuaGuild = async function() {
-    const inp = document.getElementById("guildNameInput");
-    const gName = inp ? inp.value.trim() : "";
-    if (!gName) return;
-    try {
-      const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "join", p_guild_name: gName });
-      window._userGuildName = u.guild_name;
-      if (typeof loadUserData === "function") await loadUserData(u);
-      showNotif("Berhasil Gabung Suku! 🛡️", "Anda resmi bergabung dengan Suku " + u.guild_name + ".");
-    } catch (err) { showNotif("Info Suku", err.message); }
-  };
-
-  window.claimGuildBoost = async function() {
-    try {
-      const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "claim_boost", p_guild_name: "" });
-      if (typeof loadUserData === "function") await loadUserData(u);
-      showNotif("Boost Suku Aktif! ⚡", "Kecepatan mining +5% aktif selama 24 jam ke depan!");
-    } catch (err) { showNotif("Target Suku", err.message); }
-  };
-
-  const origLoad = window.loadUserData;
-  if (typeof origLoad === "function") {
-    window.loadUserData = async function(uObj) {
-      await origLoad(uObj);
-      if (uObj && uObj.guild_name) window._userGuildName = uObj.guild_name;
-      renderLeagueAndGuild();
-    };
-  }
-
-  setTimeout(() => {
-    renderLeagueAndGuild();
-    enhanceTop10Leaderboard();
-  }, 500);
-  setInterval(() => {
-    renderLeagueAndGuild();
-    enhanceTop10Leaderboard();
-  }, 1500);
-})();
-</script>
-<script>
-(function renderReferral15PercentBanner() {
-  function mountRefCommissionInfo() {
-    const teamPage = document.getElementById("p-team") || document.getElementById("p-ref");
-    if (!teamPage) return;
-
-    let box = document.getElementById("ref15CommissionCard");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "ref15CommissionCard";
-      box.style.cssText =
-        "background:linear-gradient(135deg,rgba(14,203,129,0.16) 0%,rgba(24,26,32,0.96) 100%);" +
-        "border:1.5px solid #0ECB81;border-radius:14px;padding:13px;margin:10px 0;text-align:left;";
-      teamPage.insertBefore(box, teamPage.firstChild.nextSibling);
-    }
-
-    const totalComm = (typeof window._refCommEarned === "number") ? window._refCommEarned : 0;
-    box.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
-        '<b style="color:#0ECB81;font-size:13px">💸 Komisi Referral 15% Otomatis</b>' +
-        '<span style="background:#0ECB81;color:#0B0E11;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px">+15% REWARD</span>' +
+  const eventBanner = document.getElementById("top10TieredBanner");
+  if (eventBanner && !eventBanner.dataset.rulesCleaned) {
+    eventBanner.dataset.rulesCleaned = "1";
+    eventBanner.classList.remove("t10-rank-1", "t10-rank-2", "t10-rank-3", "t10-rank-4to10");
+    eventBanner.style.cssText =
+      "background:linear-gradient(135deg,#181A20 0%,#0E1116 100%);" +
+      "border:1.5px solid rgba(240,185,11,.55);border-radius:14px;padding:12px;margin-bottom:12px;text-align:left;";
+    eventBanner.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<b style="color:#F0B90B;font-size:12.5px">🏆 HADIAH EVENT TOP 10 MINERS</b>' +
+        '<span style="background:rgba(14,203,129,.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px">POOL 4.000 $PAPUA</span>' +
       '</div>' +
-      '<div style="font-size:11px;color:#EAECEF;line-height:1.4;margin-bottom:8px">' +
-        'Dapatkan <b>15% komisi otomatis</b> dari setiap hasil mining, check-in, scratch card, spin, dan reward apa pun yang didapat oleh teman yang Anda undang!' +
+      '<div style="display:grid;gap:5px;font-size:11.5px;background:#0B0E11;border:1px solid #2B3139;border-radius:10px;padding:9px 10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#E879F9;font-weight:800">💎 Juara 1 (Diamond)</span><span><b style="color:#0ECB81">1.000.000 $PAPUAN</b> <small style="color:#848E9C">(= 1.000 $PAPUA)</small></span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#F0B90B;font-weight:800">👑 Juara 2 (Gold)</span><span><b style="color:#0ECB81">750.000 $PAPUAN</b> <small style="color:#848E9C">(= 750 $PAPUA)</small></span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#CBD5E1;font-weight:800">🥈 Juara 3 (Silver)</span><span><b style="color:#0ECB81">500.000 $PAPUAN</b> <small style="color:#848E9C">(= 500 $PAPUA)</small></span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#CD7F32;font-weight:800">🥉 Juara 4 – 10 (Bronze)</span><span><b style="color:#0ECB81">250.000 $PAPUAN</b> <small style="color:#848E9C">(= 250 $PAPUA/org)</small></span></div>' +
       '</div>' +
-      '<div style="background:#0B0E11;border:1px solid #2B3139;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">' +
-        '<span style="font-size:11px;color:#848E9C">Total Komisi 15% Terkumpul:</span>' +
-        '<b style="font-size:12.5px;color:#F0B90B">' + totalComm.toFixed(4) + ' $PAPUAN</b>' +
-      '</div>';
+      '<div style="font-size:10.5px;color:#F0B90B;font-weight:800;margin-top:7px">⏳ Berakhir 31 Des 2026</div>';
   }
 
-  const origLoad = window.loadUserData;
-  if (typeof origLoad === "function") {
-    window.loadUserData = async function(uObj) {
-      await origLoad(uObj);
-      if (uObj && typeof uObj.ref_commission_earned !== "undefined") {
-        window._refCommEarned = parseFloat(uObj.ref_commission_earned) || 0;
-      }
-      mountRefCommissionInfo();
-    };
-  }
+  const playerRows = Array.from(topPage.querySelectorAll("div")).filter(el => {
+    if (el.id === "top10TieredBanner" || el.closest("#top10TieredBanner")) return false;
+    const txt = (el.textContent || "").trim();
+    if (!/[\d.]+\s*\$PAPUAN/i.test(txt)) return false;
+    const firstChildTxt = (el.firstElementChild?.textContent || "").trim();
+    return /^(#?\d{1,2})$/.test(firstChildTxt) || el.dataset.playerRankProcessed === "1";
+  });
 
-  setTimeout(mountRefCommissionInfo, 400);
-  setInterval(mountRefCommissionInfo, 2000);
-})();
-</script>
-  <script>
-(function initReferralBreakdownList() {
-  window.toggleMyReferralCommList = async function() {
-    const box = document.getElementById("ref15CommissionCard");
-    if (!box) return;
+  playerRows.slice(0, 10).forEach((row, idx) => {
+    if (row.dataset.playerRankProcessed === "1") return;
+    row.dataset.playerRankProcessed = "1";
 
-    let listWrap = document.getElementById("refCommBreakdownWrap");
-    if (listWrap) {
-      listWrap.style.display = (listWrap.style.display === "none") ? "block" : "none";
-      return;
+    const rank = idx + 1;
+    row.classList.remove("t10-rank-1", "t10-rank-2", "t10-rank-3", "t10-rank-4to10");
+    row.querySelectorAll(".t10-emblem-box, .t10-injected-topbar").forEach(n => n.remove());
+
+    let emblemSrc = window.RANK_EMBLEMS.bronze;
+    let rankColor = "#CD7F32";
+
+    if (rank === 1) {
+      row.classList.add("t10-rank-1");
+      emblemSrc = window.RANK_EMBLEMS.diamond;
+      rankColor = "#E879F9";
+    } else if (rank === 2) {
+      row.classList.add("t10-rank-2");
+      emblemSrc = window.RANK_EMBLEMS.gold;
+      rankColor = "#F0B90B";
+    } else if (rank === 3) {
+      row.classList.add("t10-rank-3");
+      emblemSrc = window.RANK_EMBLEMS.silver;
+      rankColor = "#CBD5E1";
+    } else {
+      row.classList.add("t10-rank-4to10");
+      emblemSrc = window.RANK_EMBLEMS.bronze;
+      rankColor = "#CD7F32";
     }
 
-    listWrap = document.createElement("div");
-    listWrap.id = "refCommBreakdownWrap";
-    listWrap.style.cssText =
-      "margin-top:8px;max-height:240px;overflow-y:auto;background:#0B0E11;" +
-      "border:1px solid #2B3139;border-radius:9px;padding:8px;";
-    listWrap.innerHTML = '<div style="font-size:11px;color:#848E9C;text-align:center">Memuat daftar kontribusi teman...</div>';
-    box.appendChild(listWrap);
-
-    try {
-      const rows = await sbRpc("rpc_get_my_referrals_comm", {
-        p_email: uEmail,
-        p_password: uPassSaved
-      });
-
-      if (!Array.isArray(rows) || rows.length === 0) {
-        listWrap.innerHTML = '<div style="font-size:11px;color:#848E9C;text-align:center;padding:6px">Belum ada teman yang bergabung menggunakan kode undangan Anda.</div>';
-        return;
-      }
-
-      listWrap.innerHTML = rows.map((r, idx) => {
-        const comm = parseFloat(r.comm_generated) || 0;
-        const statusDot = r.is_active
-          ? '<span style="color:#0ECB81;font-size:9.5px;font-weight:800">● Mining Aktif</span>'
-          : '<span style="color:#848E9C;font-size:9.5px">○ Offline</span>';
-        return (
-          '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid #1E2329;font-size:11px">' +
-            '<div>' +
-              '<b style="color:#EAECEF">#' + (idx + 1) + ' ' + escHtml(r.miner_name || "Miner") + '</b><br>' +
-              statusDot +
-            '</div>' +
-            '<div style="text-align:right">' +
-              '<b style="color:#0ECB81">+' + comm.toFixed(4) + ' $PAPUAN</b><br>' +
-              '<span style="font-size:9.5px;color:#848E9C">Komisi 15%</span>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join("");
-    } catch (err) {
-      listWrap.innerHTML = '<div style="font-size:11px;color:#F6465D;text-align:center">' + escHtml(err.message || "Gagal memuat data") + '</div>';
+    const firstBadge = row.firstElementChild;
+    if (firstBadge) {
+      firstBadge.style.cssText =
+        "display:inline-flex;align-items:center;gap:6px;background:transparent;" +
+        "border:none;width:auto;height:auto;padding:0;margin-right:6px;flex-shrink:0;";
+      firstBadge.innerHTML =
+        '<span style="font-weight:900;font-size:13px;color:' + rankColor + ';min-width:22px">#' + rank + '</span>' +
+        '<img src="' + emblemSrc + '" alt="Rank ' + rank + '" ' +
+          'style="width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.9))">';
     }
-  };
+  });
+};
 
-  function attachBreakdownButton() {
-    const card = document.getElementById("ref15CommissionCard");
-    if (!card || document.getElementById("btnToggleRefBreakdown")) return;
+window.joinPapuaGuild = async function() {
+  const inp = document.getElementById("guildNameInput");
+  const gName = inp ? inp.value.trim() : "";
+  if (!gName) return;
+  try {
+    const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "join", p_guild_name: gName });
+    window._userGuildName = u.guild_name;
+    if (typeof loadUserData === "function") await loadUserData(u);
+    showNotif("Berhasil Gabung Suku! 🛡️", "Anda resmi bergabung dengan Suku " + u.guild_name + ".");
+  } catch (err) { showNotif("Info Suku", err.message); }
+};
 
-    const btn = document.createElement("button");
-    btn.id = "btnToggleRefBreakdown";
-    btn.type = "button";
-    btn.onclick = window.toggleMyReferralCommList;
-    btn.textContent = "👥 Lihat Rincian Komisi per Teman ▾";
-    btn.style.cssText =
-      "width:100%;margin-top:8px;padding:7px 10px;border-radius:8px;" +
-      "background:#1E2329;color:#F0B90B;border:1px solid #2B3139;" +
-      "font-size:11px;font-weight:800;cursor:pointer;";
-    card.appendChild(btn);
-  }
+window.claimGuildBoost = async function() {
+  try {
+    const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "claim_boost", p_guild_name: "" });
+    if (typeof loadUserData === "function") await loadUserData(u);
+    showNotif("Boost Suku Aktif! ⚡", "Kecepatan mining +5% aktif selama 24 jam ke depan!");
+  } catch (err) { showNotif("Target Suku", err.message); }
+};
 
-  setTimeout(attachBreakdownButton, 500);
-  setInterval(attachBreakdownButton, 1500);
-})();
+setTimeout(() => {
+  window.renderLeagueUnderBellAndGuild();
+  window.fixEventRulesAndTop10Emblems();
+}, 400);
+setInterval(() => {
+  window.renderLeagueUnderBellAndGuild();
+  window.fixEventRulesAndTop10Emblems();
+}, 1000);
   </script>
-  <script>
-(function initCleanInlineEmblemTop10() {
-  const RANK_EMBLEMS = {
-    diamond: "emblem_diamond.png", // Juara 1 (Gambar 4)
-    gold: "emblem_gold.png",       // Juara 2 (Gambar 3)
-    silver: "emblem_silver.png",   // Juara 3 (Gambar 2)
-    bronze: "emblem_bronze.png"    // Juara 4-10 (Gambar 1)
-  };
-
-  function getMinerLeague(balVal, refVal) {
-    if (balVal >= 10000 || refVal >= 25) {
-      return { name: "Black Pearl Legend", emblem: RANK_EMBLEMS.diamond, color: "#E879F9", bg: "rgba(232,121,249,.16)" };
-    }
-    if (balVal >= 2500 || refVal >= 10) {
-      return { name: "Cendrawasih Elite", emblem: RANK_EMBLEMS.gold, color: "#F0B90B", bg: "rgba(240,185,11,.16)" };
-    }
-    if (balVal >= 500 || refVal >= 3) {
-      return { name: "Kasuari Miner", emblem: RANK_EMBLEMS.silver, color: "#CBD5E1", bg: "rgba(203,213,225,.16)" };
-    }
-    return { name: "Raja Ampat Scout", emblem: RANK_EMBLEMS.bronze, color: "#CD7F32", bg: "rgba(205,127,50,.16)" };
-  }
-
-  function renderLeagueAndGuild() {
-    const curBal = parseFloat(document.getElementById("bal")?.innerText || "0") || 0;
-    const curRef = (typeof refCnt === "number") ? refCnt : 0;
-    const lg = getMinerLeague(curBal, curRef);
-
-    // Lencana Pangkat + Gambar Emblem Papua Bermahkota di Beranda
-    const poolEl = document.getElementById("poolWrap");
-    if (poolEl && poolEl.parentElement) {
-      let badge = document.getElementById("minerLeagueHomeBadge");
-      if (!badge) {
-        badge = document.createElement("div");
-        badge.id = "minerLeagueHomeBadge";
-        badge.className = "league-pill";
-        badge.style.padding = "4px 12px 4px 6px";
-        poolEl.parentElement.insertBefore(badge, poolEl.nextSibling);
-      }
-      badge.style.color = lg.color;
-      badge.style.background = lg.bg;
-      const guildTxt = window._userGuildName ? " • Suku " + window._userGuildName : "";
-      badge.innerHTML =
-        '<img src="' + lg.emblem + '" alt="Emblem" style="width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))">' +
-        '<span>' + lg.name + guildTxt + '</span>';
-    }
-
-    // Kartu Suku / Clan Mining di Halaman Team
-    const teamPage = document.getElementById("p-team") || document.getElementById("p-ref");
-    if (teamPage && !document.getElementById("papuaGuildCard")) {
-      const gCard = document.createElement("div");
-      gCard.id = "papuaGuildCard";
-      gCard.className = "eco-card-box";
-      gCard.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
-          '<b style="color:#F0B90B;font-size:13px">🛡️ Suku / Clan Mining (Bonus +5%)</b>' +
-          '<span id="activeGuildTag" style="font-size:10.5px;font-weight:800;color:#0ECB81">Belum Gabung</span>' +
-        '</div>' +
-        '<div style="font-size:11px;color:#848E9C;margin-bottom:8px">Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!</div>' +
-        '<div style="display:flex;gap:6px;margin-bottom:8px">' +
-          '<input id="guildNameInput" type="text" placeholder="Nama Suku (misal: CENDRAWASIH)" style="flex:1;padding:8px 10px;border-radius:8px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;font-size:11.5px">' +
-          '<button type="button" onclick="joinPapuaGuild()" style="padding:8px 12px;border-radius:8px;border:none;background:#F0B90B;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">Gabung</button>' +
-        '</div>' +
-        '<button type="button" onclick="claimGuildBoost()" style="width:100%;padding:9px;border-radius:8px;border:none;background:#0ECB81;color:#0B0E11;font-size:11.5px;font-weight:900;cursor:pointer">' +
-          '⚡ Klaim Boost Suku +5% (24 Jam)' +
-        '</button>';
-      teamPage.insertBefore(gCard, teamPage.firstChild.nextSibling);
-    }
-
-    const gTag = document.getElementById("activeGuildTag");
-    if (gTag && window._userGuildName) {
-      gTag.textContent = "Suku: " + window._userGuildName;
-    }
-  }
-
-  // Tata letak bersih Top 10: #1 [Emblem Papua] Nama User   12031.0000 $PAPUAN
-  function enhanceTop10Leaderboard() {
-    const topPage = document.getElementById("p-top") || document.getElementById("p-rank") || document.getElementById("p-lead");
-    if (!topPage) return;
-
-    // Pastikan banner hadiah event di atas bersih dari emblem
-    const eventBanner = document.getElementById("top10TieredBanner");
-    if (eventBanner) {
-      eventBanner.classList.remove("t10-rank-1", "t10-rank-2", "t10-rank-3", "t10-rank-4to10");
-      eventBanner.querySelectorAll(".t10-emblem-box, .t10-injected-topbar, .t10-inline-emblem").forEach(n => n.remove());
-    }
-
-    // Cari baris pemain asli di daftar Top 10
-    const rows = Array.from(topPage.querySelectorAll("div")).filter(el => {
-      if (el.dataset.top10CleanDone) return false;
-      if (el.id === "top10TieredBanner" || el.closest("#top10TieredBanner")) return false;
-      const txt = el.textContent || "";
-      if (txt.includes("HADIAH EVENT") || txt.includes("POOL 4.000")) return false;
-      return /[\d.]+\s*\$PAPUAN/i.test(txt) && el.children.length >= 2 && el.children.length <= 5 && el.offsetHeight > 28 && el.offsetHeight < 85;
-    });
-
-    rows.slice(0, 10).forEach((row, idx) => {
-      const rank = idx + 1;
-      row.dataset.top10CleanDone = "1";
-
-      // Hapus kotak banner tambahan lama jika sempat terpasang
-      row.querySelectorAll(".t10-emblem-box, .t10-injected-topbar").forEach(n => n.remove());
-
-      let emblemSrc = RANK_EMBLEMS.bronze;
-      let rankColor = "#CD7F32";
-
-      if (rank === 1) {
-        row.classList.add("t10-rank-1");
-        emblemSrc = RANK_EMBLEMS.diamond;
-        rankColor = "#E879F9";
-      } else if (rank === 2) {
-        row.classList.add("t10-rank-2");
-        emblemSrc = RANK_EMBLEMS.gold;
-        rankColor = "#F0B90B";
-      } else if (rank === 3) {
-        row.classList.add("t10-rank-3");
-        emblemSrc = RANK_EMBLEMS.silver;
-        rankColor = "#CBD5E1";
-      } else {
-        row.classList.add("t10-rank-4to10");
-        emblemSrc = RANK_EMBLEMS.bronze;
-        rankColor = "#CD7F32";
-      }
-
-      // Ganti lingkaran angka/emot pertama (#1, #2, dst.) dengan: #1 + Gambar Emblem langsung tanpa kotak
-      const firstBadge = row.firstElementChild;
-      if (firstBadge) {
-        firstBadge.style.cssText =
-          "display:inline-flex;align-items:center;gap:6px;background:transparent;" +
-          "border:none;width:auto;height:auto;padding:0;margin-right:6px;flex-shrink:0;";
-        firstBadge.innerHTML =
-          '<span style="font-weight:900;font-size:13px;color:' + rankColor + ';min-width:22px">#' + rank + '</span>' +
-          '<img class="t10-inline-emblem" src="' + emblemSrc + '" alt="Rank ' + rank + '" ' +
-            'style="width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.9))">';
-      }
-    });
-  }
-
-  window.joinPapuaGuild = async function() {
-    const inp = document.getElementById("guildNameInput");
-    const gName = inp ? inp.value.trim() : "";
-    if (!gName) return;
-    try {
-      const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "join", p_guild_name: gName });
-      window._userGuildName = u.guild_name;
-      if (typeof loadUserData === "function") await loadUserData(u);
-      showNotif("Berhasil Gabung Suku! 🛡️", "Anda resmi bergabung dengan Suku " + u.guild_name + ".");
-    } catch (err) { showNotif("Info Suku", err.message); }
-  };
-
-  window.claimGuildBoost = async function() {
-    try {
-      const u = await sbRpc("rpc_guild_action", { p_email: uEmail, p_password: uPassSaved, p_action: "claim_boost", p_guild_name: "" });
-      if (typeof loadUserData === "function") await loadUserData(u);
-      showNotif("Boost Suku Aktif! ⚡", "Kecepatan mining +5% aktif selama 24 jam ke depan!");
-    } catch (err) { showNotif("Target Suku", err.message); }
-  };
-
-  const origLoad = window.loadUserData;
-  if (typeof origLoad === "function") {
-    window.loadUserData = async function(uObj) {
-      await origLoad(uObj);
-      if (uObj && uObj.guild_name) window._userGuildName = uObj.guild_name;
-      renderLeagueAndGuild();
-    };
-  }
-
-  setTimeout(() => {
-    renderLeagueAndGuild();
-    enhanceTop10Leaderboard();
-  }, 500);
-  setInterval(() => {
-    renderLeagueAndGuild();
-    enhanceTop10Leaderboard();
-  }, 1500);
-})();
-      </script>
   
 </body>
 </html>
