@@ -4568,12 +4568,7 @@ async function handleNotifGateClick() {
 window.openSponsorExternal = function(url) {
   const target = String(url || "").trim();
   if (!target.startsWith("http")) return;
-  if (/Android/i.test(navigator.userAgent)) {
-    const cleanUrl = target.replace(/^https?:\/\//, "");
-    window.location.href = "intent://" + cleanUrl + "#Intent;scheme=https;action=android.intent.action.VIEW;end;";
-  } else {
-    window.open(target, "_blank", "noopener,noreferrer");
-  }
+  window.location.href = target;
 };
 
 if (typeof ADSTERRA_SMARTLINKS !== "undefined" && typeof MONETAG_DIRECT_URL !== "undefined") {
