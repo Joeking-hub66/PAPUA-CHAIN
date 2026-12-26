@@ -5727,6 +5727,140 @@ setInterval(() => {
   setInterval(runCleanAndAlign, 800);
 })();
 </script>
+  <script>
+(function fixExploreNoAdAfterClaimAndSnapHeaderEdges() {
+  // 1. Jika Explore Nusantara SUDAH diklaim hari ini, langsung buka halaman TANPA iklan
+  const origExploreFlow = window.openExploreSingleAdFlow;
+  window.openExploreSingleAdFlow = function() {
+    const emailKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    const d = new Date((typeof nowSrv === "function") ? nowSrv() : Date.now());
+    const todayKey = "papua_explore_claim25_" + emailKey + "_" + d.toISOString().slice(0, 10);
+    const alreadyClaimed = (localStorage.getItem(todayKey) === "1");
+
+    if (alreadyClaimed) {
+      if (typeof nav === "function") {
+        nav("p-explore");
+      } else {
+        const expPg = document.getElementById("p-explore") || document.getElementById("explorePage");
+        if (expPg) {
+          document.querySelectorAll(".pg, .page").forEach(p => { p.classList.remove("act", "active"); p.style.display = ""; });
+          expPg.classList.add("act");
+          expPg.style.display = "block";
+        }
+      }
+      return;
+    }
+
+    if (typeof origExploreFlow === "function") origExploreFlow();
+  };
+
+  // 2. Mepetkan sisi kiri & kanan header ke tepi layar (4px) dan tempelkan profil tepat di sebelah koin
+  function alignEdgesAndProfile() {
+    const hdr = document.querySelector(".hdr");
+    if (hdr) {
+      // Tarik .hdr keluar dari padding induk agar melebar penuh dari tepi kiri ke tepi kanan layar
+      const rect = hdr.getBoundingClientRect();
+      if (rect.left > 4) {
+        hdr.style.marginLeft = "-" + Math.round(rect.left - 4) + "px";
+        hdr.style.width = "calc(100% + " + Math.round((rect.left - 4) * 2) + "px)";
+      }
+      hdr.style.paddingLeft = "4px";
+      hdr.style.paddingRight = "4px";
+
+      // Rapatkan foto profil & PAPUA-CHAIN tepat di sebelah kanan gambar koin pertama
+      const imgs = hdr.querySelectorAll("img");
+      const nameNode = Array.from(hdr.querySelectorAll("div, span, b")).find(
+        el => el.children.length === 0 && (el.textContent || "").trim() === "PAPUA-CHAIN"
+      );
+      if (imgs.length >= 2 && nameNode) {
+        let profWrap = nameNode.parentElement;
+        while (profWrap && profWrap.parentElement !== hdr && !profWrap.contains(imgs[1])) {
+          profWrap = profWrap.parentElement;
+        }
+        if (profWrap && profWrap !== hdr) {
+          profWrap.style.transform = "translateX(0px)";
+          const coinRight = imgs[0].getBoundingClientRect().right;
+          const profLeft = profWrap.getBoundingClientRect().left;
+          const shift = profLeft - coinRight - 6;
+          if (shift > 4) {
+            profWrap.style.transform = "translateX(-" + Math.round(shift) + "px)";
+          }
+        }
+      }
+    }
+
+    // Mepetkan lonceng & Kasuari Miner lurus ke tepi kiri (4px)
+    const homePg = document.getElementById("p-home") || document.getElementById("p-mine") || document.body;
+    const bellBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
+      const r = el.getBoundingClientRect();
+      return r.top > 45 && r.top < 125 && r.left < 95 && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
+    });
+    if (bellBtn && bellBtn.parentElement) {
+      const wrap = bellBtn.parentElement;
+      const l = wrap.getBoundingClientRect().left;
+      if (l > 5) wrap.style.marginLeft = "-" + Math.round(l - 4) + "px";
+    }
+    const badge = document.getElementById("minerLeagueUnderBell");
+    if (badge) badge.style.left = "4px";
+  }
+
+  setTimeout(alignEdgesAndProfile, 200);
+  setInterval(alignEdgesAndProfile, 900);
+})();
+  </script>
+  <script>
+(function makeTopProfileClickable() {
+  function openUserProfilePage() {
+    if (typeof nav === "function") {
+      // Coba arahkan ke halaman profil/akun bawaan aplikasi
+      const targetIds = ["p-prof", "p-profile", "p-acc", "p-account", "p-me", "p-set"];
+      for (const id of targetIds) {
+        if (document.getElementById(id)) {
+          nav(id);
+          return;
+        }
+      }
+    }
+
+    // Fallback: cari tombol profil/akun yang sudah ada di halaman lalu picu kliknya
+    const existingProfBtn = Array.from(document.querySelectorAll("[onclick*='prof'], [onclick*='acc'], [onclick*='Profile']")).find(
+      el => el.id !== "topHeaderProfileClickable"
+    );
+    if (existingProfBtn) existingProfBtn.click();
+  }
+
+  function bindHeaderProfileClick() {
+    const hdr = document.querySelector(".hdr");
+    if (!hdr) return;
+
+    const nameNode = Array.from(hdr.querySelectorAll("div, span, b")).find(
+      el => el.children.length === 0 && (el.textContent || "").trim() === "PAPUA-CHAIN"
+    );
+    const imgs = hdr.querySelectorAll("img");
+    if (!nameNode || imgs.length < 2) return;
+
+    let profWrap = nameNode.parentElement;
+    while (profWrap && profWrap.parentElement !== hdr && !profWrap.contains(imgs[1])) {
+      profWrap = profWrap.parentElement;
+    }
+
+    if (profWrap && profWrap !== hdr && !profWrap.dataset.profileClickBound) {
+      profWrap.dataset.profileClickBound = "1";
+      profWrap.id = "topHeaderProfileClickable";
+      profWrap.style.cursor = "pointer";
+      profWrap.title = "Buka Pengaturan Profil Akun";
+      profWrap.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openUserProfilePage();
+      }, true);
+    }
+  }
+
+  setTimeout(bindHeaderProfileClick, 300);
+  setInterval(bindHeaderProfileClick, 1500);
+})();
+  </script>
   
 </body>
 </html>
