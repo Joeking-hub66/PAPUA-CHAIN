@@ -68,8 +68,8 @@ jobs:
                   applicationId "com.papuachain.app"
                   minSdk 23
                   targetSdk 34
-                  versionCode 3
-                  versionName "2.1.0"
+                  versionCode 4
+                  versionName "2.1.1"
               }
 
               buildTypes {
@@ -89,15 +89,17 @@ jobs:
               implementation 'androidx.appcompat:appcompat:1.6.1'
               implementation 'com.google.android.material:material:1.11.0'
               implementation 'androidx.work:work-runtime:2.9.0'
+              implementation 'com.google.android.gms:play-services-ads-identifier:18.0.1'
               implementation 'com.unity3d.ads:unity-ads:4.12.2'
           }
           EOF
 
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
               <application
                   android:allowBackup="true"
@@ -117,14 +119,16 @@ jobs:
               </application>
           </manifest>
           EOF
-
-          cat << 'EOF' > app/src/main/java/com/papuachain/app/MainActivity.java
+                    cat << 'EOF' > app/src/main/java/com/papuachain/app/MainActivity.java
           package com.papuachain.app;
 
           import android.annotation.SuppressLint;
           import android.graphics.Color;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.view.Gravity;
+          import android.view.View;
           import android.view.ViewGroup;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebChromeClient;
@@ -155,11 +159,17 @@ jobs:
               private static final boolean UNITY_TEST_MODE = false;
 
               private boolean isRewardedReady = false;
+              private boolean isLoadingRewarded = false;
               private String pendingCallbackName = "";
-                        @SuppressLint("SetJavaScriptEnabled")
+              private final Handler retryHandler = new Handler(Looper.getMainLooper());
+
+              @SuppressLint("SetJavaScriptEnabled")
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+
+                  getWindow().setStatusBarColor(Color.parseColor("#0B0E11"));
+                  getWindow().setNavigationBarColor(Color.parseColor("#161A1E"));
 
                   LinearLayout rootLayout = new LinearLayout(this);
                   rootLayout.setOrientation(LinearLayout.VERTICAL);
@@ -172,6 +182,7 @@ jobs:
                   bannerContainer.setOrientation(LinearLayout.VERTICAL);
                   bannerContainer.setGravity(Gravity.CENTER);
                   bannerContainer.setBackgroundColor(Color.parseColor("#0B0E11"));
+                  bannerContainer.setVisibility(View.GONE);
 
                   rootLayout.addView(webView);
                   rootLayout.addView(bannerContainer);
@@ -189,9 +200,8 @@ jobs:
 
                   initUnityAds();
                   webView.loadUrl(APP_URL);
-              }
-
-              private void initUnityAds() {
+          }
+                        private void initUnityAds() {
                   UnityAds.initialize(getApplicationContext(), UNITY_GAME_ID, UNITY_TEST_MODE, new IUnityAdsInitializationListener() {
                       @Override
                       public void onInitializationComplete() {
@@ -201,6 +211,7 @@ jobs:
                       @Override
                       public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
                           isRewardedReady = false;
+                          retryHandler.postDelayed(() -> initUnityAds(), 10000);
                       }
                   });
               }
@@ -209,10 +220,17 @@ jobs:
                   runOnUiThread(() -> {
                       BannerView bottomBanner = new BannerView(MainActivity.this, UNITY_BANNER_ID, new UnityBannerSize(320, 50));
                       bottomBanner.setListener(new BannerView.IListener() {
-                          @Override public void onBannerLoaded(BannerView v) {}
+                          @Override
+                          public void onBannerLoaded(BannerView v) {
+                              bannerContainer.setVisibility(View.VISIBLE);
+                          }
                           @Override public void onBannerShown(BannerView v) {}
                           @Override public void onBannerClick(BannerView v) {}
-                          @Override public void onBannerFailedToLoad(BannerView v, BannerErrorInfo e) {}
+                          @Override
+                          public void onBannerFailedToLoad(BannerView v, BannerErrorInfo e) {
+                              bannerContainer.setVisibility(View.GONE);
+                              retryHandler.postDelayed(() -> loadBannerAd(), 15000);
+                          }
                           @Override public void onBannerLeftApplication(BannerView v) {}
                       });
                       bannerContainer.removeAllViews();
@@ -222,20 +240,25 @@ jobs:
               }
 
               private void loadRewardedAd() {
+                  if (isLoadingRewarded || isRewardedReady) return;
+                  isLoadingRewarded = true;
                   UnityAds.load(UNITY_REWARDED_ID, new IUnityAdsLoadListener() {
                       @Override
                       public void onUnityAdsAdLoaded(String placementId) {
+                          isLoadingRewarded = false;
                           isRewardedReady = true;
                       }
                       @Override
                       public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
+                          isLoadingRewarded = false;
                           isRewardedReady = false;
+                          retryHandler.postDelayed(() -> loadRewardedAd(), 8000);
                       }
                   });
               }
 
               public class AndroidAdBridge {
-                 @JavascriptInterface
+                  @JavascriptInterface
                   public void showRewardedAd(String callbackFunctionName) {
                       pendingCallbackName = callbackFunctionName;
                       runOnUiThread(() -> {
@@ -300,6 +323,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PAPUA-CHAIN-v2.1-UnityAds
+          name: PAPUA-CHAIN-v2.1.1-UnityAds
           path: app/build/outputs/apk/debug/app-debug.apk
           
