@@ -4475,17 +4475,115 @@ window.connectWithWalletConnect = async function() {
     }
   };
 })();
-  const SHOPEE_AFF_LINKS = [
+  let _pendingTaskCallback = null;
+let _notifGateWatcher = null;
+
+function isNotifAllowed() {
+  return ("Notification" in window) && Notification.permission === "granted";
+}
+
+function updateNotifGateUI() {
+  const modal = document.getElementById("notifGateModal");
+  if (!modal || modal.style.display === "none") return;
+
+  const titleEl = document.getElementById("notifGateTitle");
+  const descEl = document.getElementById("notifGateDesc");
+  const btnEl = document.getElementById("btnNotifGateAction");
+
+  if (isNotifAllowed()) {
+    titleEl.textContent = "✅ Notifikasi Sudah Aktif!";
+    descEl.textContent = "Mantap! Notifikasi HP kamu sudah aktif. Klik tombol di bawah untuk langsung melanjutkan tugas.";
+    btnEl.textContent = "🚀 Lanjutkan Tugas Sekarang";
+    btnEl.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+    btnEl.style.color = "#0B0E11";
+  } else if ("Notification" in window && Notification.permission === "denied") {
+    titleEl.textContent = "⚠️ Notifikasi Diblokir di Pengaturan HP";
+    descEl.textContent = "Izin notifikasi masih mati. Buka Setelan HP > Aplikasi > PAPUA-CHAIN > Notifikasi > Aktifkan, lalu kembali ke sini.";
+    btnEl.textContent = "🔄 Cek Ulang Status Notifikasi";
+    btnEl.style.background = "linear-gradient(90deg,#F0B90B,#D97706)";
+    btnEl.style.color = "#0B0E11";
+  } else {
+    titleEl.textContent = "🔔 Aktifkan Notifikasi HP Dulu";
+    descEl.textContent = "Tugas ini membuka aplikasi di luar PAPUA-CHAIN. Aktifkan notifikasi agar HP berbunyi otomatis saat hitung mundur selesai!";
+    btnEl.textContent = "🔔 Aktifkan Notifikasi Sekarang";
+    btnEl.style.background = "linear-gradient(90deg,#F0B90B,#D97706)";
+    btnEl.style.color = "#0B0E11";
+  }
+}
+
+function requireNotifBeforeTask(onReadyCallback) {
+  if (isNotifAllowed()) {
+    onReadyCallback();
+    return;
+  }
+  _pendingTaskCallback = onReadyCallback;
+  const modal = document.getElementById("notifGateModal");
+  if (modal) modal.style.display = "flex";
+  updateNotifGateUI();
+
+  if (!_notifGateWatcher) {
+    _notifGateWatcher = setInterval(updateNotifGateUI, 1000);
+  }
+}
+
+function closeNotifGate() {
+  const modal = document.getElementById("notifGateModal");
+  if (modal) modal.style.display = "none";
+  _pendingTaskCallback = null;
+  if (_notifGateWatcher) {
+    clearInterval(_notifGateWatcher);
+    _notifGateWatcher = null;
+  }
+}
+
+async function handleNotifGateClick() {
+  if (isNotifAllowed()) {
+    const fn = _pendingTaskCallback;
+    closeNotifGate();
+    if (typeof fn === "function") fn();
+    return;
+  }
+
+  if (!("Notification" in window)) {
+    if (typeof showToast === "function") showToast("⚠️ Perangkat ini tidak mendukung notifikasi web.");
+    const fn = _pendingTaskCallback;
+    closeNotifGate();
+    if (typeof fn === "function") fn();
+    return;
+  }
+
+  if (Notification.permission === "default") {
+    try {
+      const res = await Notification.requestPermission();
+      updateNotifGateUI();
+      if (res !== "granted" && typeof showToast === "function") {
+        showToast("⚠️ Kamu belum mengizinkan notifikasi! Aktifkan dulu untuk lanjut.");
+      }
+    } catch (e) {
+      updateNotifGateUI();
+    }
+  } else {
+    updateNotifGateUI();
+    if (typeof showToast === "function") {
+      showToast("⚠️ Notifikasi masih mati! Aktifkan lewat Setelan Aplikasi HP lalu kembali.");
+    }
+  }
+}
+
+const SHOPEE_AFF_LINKS = [
   { url: "https://s.shopee" + ".co.id/gSjIHhQGq", title: "Belanja Hemat di Beranda Shopee" },
   { url: "https://s.shopee" + ".co.id/qm9Uagmvt", title: "Klaim Voucher Gratis Ongkir Shopee" },
   { url: "https://s.shopee" + ".co.id/115Zgtg9aw", title: "Promo Pulsa, Data & Token Listrik" },
   { url: "https://s.shopee" + ".co.id/1BOztCfWFz", title: "Cek Flash Sale Murah Hari Ini" }
 ];
 
-const SHOPEE_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 jam sekali
+const SHOPEE_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+const SHOPEE_VISIT_MS = 30 * 1000;
 let _selectedShopee = SHOPEE_AFF_LINKS[Math.floor(Math.random() * SHOPEE_AFF_LINKS.length)];
+let _shopeeVisitEndTime = 0;
 let _shopeeReadyToClaim = false;
-let _shopeeCooldownTimer = null;
+let _shopeeNotified = false;
+let _shopeeMainTimer = null;
 
 function _formatShopeeCD(ms) {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -4493,6 +4591,19 @@ function _formatShopeeCD(ms) {
   const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
   const s = String(totalSec % 60).padStart(2, "0");
   return h + ":" + m + ":" + s;
+}
+
+function sendShopeeDoneNotification() {
+  if (_shopeeNotified) return;
+  _shopeeNotified = true;
+  if (isNotifAllowed()) {
+    try {
+      new Notification("🎉 Kunjungan Shopee Terverifikasi!", {
+        body: "Kembali ke PAPUA-CHAIN sekarang untuk klaim +100 $PAPUAN!",
+        icon: "image_fa256936.png"
+      });
+    } catch (e) {}
+  }
 }
 
 function updateShopeeMissionUI() {
@@ -4503,64 +4614,106 @@ function updateShopeeMissionUI() {
 
   if (titleEl) titleEl.textContent = _selectedShopee.title;
 
+  const now = Date.now();
   const lastClaim = Number(localStorage.getItem("papua_shopee_last_claim") || 0);
-  const remain = (lastClaim + SHOPEE_COOLDOWN_MS) - Date.now();
+  const cdRemain = (lastClaim + SHOPEE_COOLDOWN_MS) - now;
 
-  if (remain > 0) {
+  if (cdRemain > 0) {
     btnEl.disabled = true;
-    btnEl.textContent = _formatShopeeCD(remain);
+    btnEl.style.pointerEvents = "none";
+    btnEl.textContent = _formatShopeeCD(cdRemain);
     btnEl.style.background = "#1E293B";
     btnEl.style.color = "#94A3B8";
     if (descEl) descEl.textContent = "Misi selesai! Bisa diklaim lagi setelah hitung mundur habis";
-    if (!_shopeeCooldownTimer) {
-      _shopeeCooldownTimer = setInterval(updateShopeeMissionUI, 1000);
-    }
-  } else {
-    if (_shopeeCooldownTimer) {
-      clearInterval(_shopeeCooldownTimer);
-      _shopeeCooldownTimer = null;
-    }
-    if (!_shopeeReadyToClaim) {
-      btnEl.disabled = false;
-      btnEl.textContent = "Buka";
-      btnEl.style.background = "linear-gradient(90deg,#EE4D2D,#FF7337)";
-      btnEl.style.color = "#fff";
-      if (descEl) descEl.textContent = "Kunjungi halaman promo 15 detik untuk klaim +100 $PAPUAN";
-    }
+    return;
   }
+
+  if (_shopeeVisitEndTime > 0) {
+    const visitRemain = _shopeeVisitEndTime - now;
+    if (visitRemain > 0) {
+      const secLeft = Math.ceil(visitRemain / 1000);
+      btnEl.disabled = true;
+      btnEl.style.pointerEvents = "none";
+      btnEl.textContent = secLeft + "s";
+      btnEl.style.background = "#334155";
+      btnEl.style.color = "#F0B90B";
+      if (descEl) descEl.textContent = "Jangan tutup! Tunggu " + secLeft + " detik di Shopee...";
+    } else {
+      _shopeeVisitEndTime = 0;
+      _shopeeReadyToClaim = true;
+      sendShopeeDoneNotification();
+      btnEl.disabled = false;
+      btnEl.style.pointerEvents = "auto";
+      btnEl.textContent = "Klaim +100";
+      btnEl.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+      btnEl.style.color = "#0B0E11";
+      if (descEl) descEl.textContent = "Kunjungan terverifikasi! Klik Klaim untuk ambil +100 $PAPUAN";
+    }
+    return;
+  }
+
+  if (_shopeeReadyToClaim) {
+    btnEl.disabled = false;
+    btnEl.style.pointerEvents = "auto";
+    btnEl.textContent = "Klaim +100";
+    btnEl.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+    btnEl.style.color = "#0B0E11";
+    if (descEl) descEl.textContent = "Kunjungan terverifikasi! Klik Klaim untuk ambil +100 $PAPUAN";
+    return;
+  }
+
+  btnEl.disabled = false;
+  btnEl.style.pointerEvents = "auto";
+  btnEl.textContent = "Buka";
+  btnEl.style.background = "linear-gradient(90deg,#EE4D2D,#FF7337)";
+  btnEl.style.color = "#fff";
+  if (descEl) descEl.textContent = "Kunjungi halaman promo 30 detik untuk klaim +100 $PAPUAN";
 }
 
 (function initShopeeMissionUI() {
   updateShopeeMissionUI();
+  if (!_shopeeMainTimer) {
+    _shopeeMainTimer = setInterval(updateShopeeMissionUI, 1000);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      updateShopeeMissionUI();
+      updateNotifGateUI();
+    }
+  });
 })();
+
+function openShopeeExternal(url) {
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if (isAndroid) {
+    const cleanUrl = url.replace(/^https?:\/\//, "");
+    const intentUrl = "intent://" + cleanUrl + "#Intent;scheme=https;action=android.intent.action.VIEW;end;";
+    window.location.href = intentUrl;
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
 
 async function handleShopeeMission() {
   const btnEl = document.getElementById("btnShopeeMission");
-  const descEl = document.getElementById("shopeeMissionDesc");
   const lastClaim = Number(localStorage.getItem("papua_shopee_last_claim") || 0);
   if (Date.now() < lastClaim + SHOPEE_COOLDOWN_MS) return;
 
-  if (!_shopeeReadyToClaim) {
-    window.open(_selectedShopee.url, "_blank");
-    btnEl.disabled = true;
-    let sec = 15;
-    const timer = setInterval(() => {
-      sec--;
-      if (descEl) descEl.textContent = "Memverifikasi kunjungan... tunggu " + sec + " detik";
-      if (sec <= 0) {
-        clearInterval(timer);
-        _shopeeReadyToClaim = true;
-        btnEl.disabled = false;
-        btnEl.textContent = "Klaim +100";
-        btnEl.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
-        if (descEl) descEl.textContent = "Kunjungan terverifikasi! Klik Klaim untuk ambil +100 $PAPUAN";
-      }
-    }, 1000);
+  if (!_shopeeReadyToClaim && _shopeeVisitEndTime === 0) {
+    requireNotifBeforeTask(() => {
+      _shopeeNotified = false;
+      _shopeeVisitEndTime = Date.now() + SHOPEE_VISIT_MS;
+      updateShopeeMissionUI();
+      openShopeeExternal(_selectedShopee.url);
+    });
     return;
   }
 
+  if (!_shopeeReadyToClaim) return;
+
   btnEl.disabled = true;
-  btnEl.textContent = "Memproses...";
+  btnEl.style.pointerEvents = "none";
+  btnEl.textContent = "Proses...";
   try {
     if (typeof currentUser !== "undefined" && currentUser && typeof sb !== "undefined") {
       const newBal = Number(currentUser.balance || 0) + 100;
@@ -4570,15 +4723,32 @@ async function handleShopeeMission() {
     }
     localStorage.setItem("papua_shopee_last_claim", String(Date.now()));
     _shopeeReadyToClaim = false;
+    _shopeeVisitEndTime = 0;
     _selectedShopee = SHOPEE_AFF_LINKS[Math.floor(Math.random() * SHOPEE_AFF_LINKS.length)];
     updateShopeeMissionUI();
     if (typeof showToast === "function") showToast("🎉 +100 $PAPUAN dari Misi Shopee!");
   } catch (e) {
     btnEl.disabled = false;
-    btnEl.textContent = "Coba Lagi";
+    btnEl.style.pointerEvents = "auto";
+    btnEl.textContent = "Klaim +100";
   }
-}
-  
+  }
+  <div id="notifGateModal" style="display:none;position:fixed;inset:0;background:rgba(11,14,17,0.88);z-index:9999;align-items:center;justify-content:center;padding:18px">
+  <div style="background:#161A1E;border:1.5px solid #F0B90B;border-radius:16px;padding:18px;max-width:340px;width:100%;text-align:center;color:#EAECEF;box-shadow:0 10px 30px rgba(0,0,0,0.6)">
+    <div style="font-size:34px;margin-bottom:8px">🔔</div>
+    <div id="notifGateTitle" style="font-size:15px;font-weight:800;color:#F0B90B;margin-bottom:6px">Aktifkan Notifikasi HP Dulu</div>
+    <p id="notifGateDesc" style="font-size:12px;line-height:1.5;color:#CBD5E1;margin:0 0 14px 0">
+      Tugas ini membuka aplikasi di luar PAPUA-CHAIN. Aktifkan notifikasi agar HP berbunyi otomatis saat hitung mundur tugas selesai!
+    </p>
+    <button id="btnNotifGateAction" type="button" onclick="handleNotifGateClick()" style="width:100%;background:linear-gradient(90deg,#F0B90B,#D97706);color:#0B0E11;border:none;font-weight:800;font-size:12.5px;padding:11px;border-radius:10px;cursor:pointer;margin-bottom:8px">
+      🔔 Aktifkan Notifikasi Sekarang
+    </button>
+    <button type="button" onclick="closeNotifGate()" style="width:100%;background:transparent;border:1px solid #2B3139;color:#94A3B8;font-size:11.5px;padding:8px;border-radius:8px;cursor:pointer">
+      Batal
+    </button>
+  </div>
+</div>
+    
 </script>
 </body>
 </html>
