@@ -93,11 +93,9 @@ jobs:
               implementation 'com.unity3d.ads:unity-ads:4.12.2'
           }
           EOF
-
-          SCHEMA_URL=$(printf "http://schemas.%https://s.com" "android" "android")
           cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="${SCHEMA_URL}">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
