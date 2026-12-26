@@ -19,9 +19,6 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Generate Android Project Structure
         run: |
           mkdir -p app/src/main/java/com/papuachain/app
@@ -161,9 +158,7 @@ jobs:
                   rootLayout.setBackgroundColor(Color.parseColor("#0B0E11"));
 
                   webView = new WebView(this);
-                  LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
-                          ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
-                  webView.setLayoutParams(webParams);
+                  webView.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
 
                   bannerContainer = new LinearLayout(this);
                   bannerContainer.setOrientation(LinearLayout.VERTICAL);
@@ -195,7 +190,6 @@ jobs:
                           loadRewardedAd();
                           loadBannerAd();
                       }
-
                       @Override
                       public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
                           isRewardedReady = false;
@@ -207,11 +201,11 @@ jobs:
                   runOnUiThread(() -> {
                       BannerView bottomBanner = new BannerView(MainActivity.this, UNITY_BANNER_ID, new UnityBannerSize(320, 50));
                       bottomBanner.setListener(new BannerView.IListener() {
-                          @Override public void onBannerLoaded(BannerView bannerAdView) {}
-                          @Override public void onBannerShown(BannerView bannerAdView) {}
-                          @Override public void onBannerClick(BannerView bannerAdView) {}
-                          @Override public void onBannerFailedToLoad(BannerView bannerAdView, BannerErrorInfo errorInfo) {}
-                          @Override public void onBannerLeftApplication(BannerView bannerAdView) {}
+                          @Override public void onBannerLoaded(BannerView v) {}
+                          @Override public void onBannerShown(BannerView v) {}
+                          @Override public void onBannerClick(BannerView v) {}
+                          @Override public void onBannerFailedToLoad(BannerView v, BannerErrorInfo e) {}
+                          @Override public void onBannerLeftApplication(BannerView v) {}
                       });
                       bannerContainer.removeAllViews();
                       bannerContainer.addView(bottomBanner);
@@ -225,7 +219,6 @@ jobs:
                       public void onUnityAdsAdLoaded(String placementId) {
                           isRewardedReady = true;
                       }
-
                       @Override
                       public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                           isRewardedReady = false;
@@ -235,9 +228,7 @@ jobs:
 
               public class AndroidAdBridge {
                   @JavascriptInterface
-                  public boolean isNativeAdAvailable() {
-                      return true;
-                  }
+                  public boolean isNativeAdAvailable() { return true; }
 
                   @JavascriptInterface
                   public void showRewardedAd(String callbackFunctionName) {
@@ -246,17 +237,15 @@ jobs:
                           if (isRewardedReady) {
                               UnityAds.show(MainActivity.this, UNITY_REWARDED_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
                                   @Override
-                                  public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
+                                  public void onUnityAdsShowFailure(String id, UnityAds.UnityAdsShowError err, String msg) {
                                       isRewardedReady = false;
                                       loadRewardedAd();
                                       notifyWeb(false);
                                   }
-
-                                  @Override public void onUnityAdsShowStart(String placementId) {}
-                                  @Override public void onUnityAdsShowClick(String placementId) {}
-
+                                  @Override public void onUnityAdsShowStart(String id) {}
+                                  @Override public void onUnityAdsShowClick(String id) {}
                                   @Override
-                                  public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
+                                  public void onUnityAdsShowComplete(String id, UnityAds.UnityAdsShowCompletionState state) {
                                       isRewardedReady = false;
                                       loadRewardedAd();
                                       notifyWeb(state == UnityAds.UnityAdsShowCompletionState.COMPLETED);
