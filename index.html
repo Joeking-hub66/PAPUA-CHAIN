@@ -4409,26 +4409,42 @@ window.connectWithWalletConnect = async function() {
   window.injectAllAdsterraBanners();
 })();
 </script>
-  <script>
-(function hookNativeUnityAdsIntoPapuaChain() {
+<script>
+(function hookStrictUnityAdsIntoPapuaChain() {
   let _unityRewardCb = null;
+  let _lastArgs = null;
+  const webFallbackPlayAd = window.playAd10Sec;
 
-  window.onNativeUnityAdResult = async function(isCompleted) {
+  // status: "COMPLETED" | "SKIPPED" | "NO_FILL"
+  window.onNativeUnityAdResult = async function(status) {
     window._adBusy = false;
     window._isAdLocked = false;
+
+    // Dukung format boolean lama (true/false) maupun string status baru
+    const isCompleted = (status === true || status === "COMPLETED");
+    const isNoFill = (status === "NO_FILL");
+
     if (isCompleted && typeof _unityRewardCb === "function") {
       const fn = _unityRewardCb;
       _unityRewardCb = null;
+      _lastArgs = null;
       await fn();
-    } else {
+    } else if (isNoFill && _lastArgs && typeof webFallbackPlayAd === "function") {
+      // Hanya alihkan ke iklan web jika stok video Unity Ads memang kosong (NO_FILL)
+      const args = _lastArgs;
       _unityRewardCb = null;
+      _lastArgs = null;
+      return webFallbackPlayAd(args[0], args[1], args[2]);
+    } else {
+      // User sengaja menutup/skip video Unity Ads di tengah jalan -> TOLAK KLAIM
+      _unityRewardCb = null;
+      _lastArgs = null;
       if (typeof showNotif === "function") {
-        showNotif("Iklan Belum Selesai", "Tonton video sponsor hingga selesai untuk mengklaim hadiah.");
+        showNotif("Iklan Belum Selesai", "Anda keluar sebelum video sponsor selesai. Tonton hingga selesai untuk klaim hadiah!");
       }
     }
   };
 
-  const webFallbackPlayAd = window.playAd10Sec;
   window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
     if (typeof isAdminAccount === "function" && isAdminAccount()) {
       if (typeof onFinishCallback === "function") await onFinishCallback();
@@ -4439,6 +4455,7 @@ window.connectWithWalletConnect = async function() {
       window._adBusy = true;
       window._isAdLocked = true;
       _unityRewardCb = onFinishCallback;
+      _lastArgs = [onFinishCallback, secTotal, customUrl];
       window.AndroidAds.showRewardedAd("onNativeUnityAdResult");
       return;
     }
@@ -4448,6 +4465,5 @@ window.connectWithWalletConnect = async function() {
   };
 })();
 </script>
-
 </body>
 </html>
