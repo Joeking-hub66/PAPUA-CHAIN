@@ -337,6 +337,17 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
     <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+15.0000 $PAPUAN)</button>
     <div id="streakShieldBanner"></div>
     <div id="homeMigrationBannerSlot"></div>
+    <div id="shopeeDailyMissionCard" style="margin:10px 0;background:linear-gradient(135deg,#1A1412,#2B1810);border:1px solid #EE4D2D;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+  <div style="text-align:left;flex:1">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+      <span style="background:#EE4D2D;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">PARTNER PROMO</span>
+      <span style="font-size:10px;color:#F0B90B;font-weight:700">+100 $PAPUAN</span>
+    </div>
+    <div id="shopeeMissionTitle" style="font-size:12.5px;font-weight:800;color:#EAECEF">Klaim Voucher Gratis Ongkir Shopee</div>
+    <div id="shopeeMissionDesc" style="font-size:10.5px;color:#94A3B8;margin-top:2px">Kunjungi halaman promo 15 detik untuk klaim +100 $PAPUAN</div>
+  </div>
+  <button id="btnShopeeMission" type="button" onclick="handleShopeeMission()" style="background:linear-gradient(90deg,#EE4D2D,#FF7337);color:#fff;border:none;font-weight:800;font-size:11px;padding:9px 12px;border-radius:8px;white-space:nowrap;cursor:pointer">Buka</button>
+    </div>
     <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px">
       <button type="button" id="homeVipPromoBtn" onclick="openVipModal()" style="width:100%;margin-top:0;padding:12px;font-size:12.5px;font-weight:800;background:linear-gradient(90deg,#B8860B,#F0B90B);color:#0B0E11;border:none;border-radius:10px;box-shadow:0 4px 15px rgba(240,185,11,.25);cursor:pointer">👑 VIP MINER PASS & BOOSTER (2.5x – 5x) ›</button>
       <button type="button" class="btn btn-sec" style="width:100%;margin-top:0;font-size:11.5px" id="btnOpenWpHome" onclick="openWhitepaperModal(1)">Whitepaper & Info</button>
@@ -4463,6 +4474,110 @@ window.connectWithWalletConnect = async function() {
     }
   };
 })();
+  const SHOPEE_AFF_LINKS = [
+  { url: "https://s.shopee" + ".co.id/gSjIHhQGq", title: "Belanja Hemat di Beranda Shopee" },
+  { url: "https://s.shopee" + ".co.id/qm9Uagmvt", title: "Klaim Voucher Gratis Ongkir Shopee" },
+  { url: "https://s.shopee" + ".co.id/115Zgtg9aw", title: "Promo Pulsa, Data & Token Listrik" },
+  { url: "https://s.shopee" + ".co.id/1BOztCfWFz", title: "Cek Flash Sale Murah Hari Ini" }
+];
+
+const SHOPEE_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6 jam sekali
+let _selectedShopee = SHOPEE_AFF_LINKS[Math.floor(Math.random() * SHOPEE_AFF_LINKS.length)];
+let _shopeeReadyToClaim = false;
+let _shopeeCooldownTimer = null;
+
+function _formatShopeeCD(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+  const s = String(totalSec % 60).padStart(2, "0");
+  return h + ":" + m + ":" + s;
+}
+
+function updateShopeeMissionUI() {
+  const titleEl = document.getElementById("shopeeMissionTitle");
+  const descEl = document.getElementById("shopeeMissionDesc");
+  const btnEl = document.getElementById("btnShopeeMission");
+  if (!btnEl) return;
+
+  if (titleEl) titleEl.textContent = _selectedShopee.title;
+
+  const lastClaim = Number(localStorage.getItem("papua_shopee_last_claim") || 0);
+  const remain = (lastClaim + SHOPEE_COOLDOWN_MS) - Date.now();
+
+  if (remain > 0) {
+    btnEl.disabled = true;
+    btnEl.textContent = _formatShopeeCD(remain);
+    btnEl.style.background = "#1E293B";
+    btnEl.style.color = "#94A3B8";
+    if (descEl) descEl.textContent = "Misi selesai! Bisa diklaim lagi setelah hitung mundur habis";
+    if (!_shopeeCooldownTimer) {
+      _shopeeCooldownTimer = setInterval(updateShopeeMissionUI, 1000);
+    }
+  } else {
+    if (_shopeeCooldownTimer) {
+      clearInterval(_shopeeCooldownTimer);
+      _shopeeCooldownTimer = null;
+    }
+    if (!_shopeeReadyToClaim) {
+      btnEl.disabled = false;
+      btnEl.textContent = "Buka";
+      btnEl.style.background = "linear-gradient(90deg,#EE4D2D,#FF7337)";
+      btnEl.style.color = "#fff";
+      if (descEl) descEl.textContent = "Kunjungi halaman promo 15 detik untuk klaim +100 $PAPUAN";
+    }
+  }
+}
+
+(function initShopeeMissionUI() {
+  updateShopeeMissionUI();
+})();
+
+async function handleShopeeMission() {
+  const btnEl = document.getElementById("btnShopeeMission");
+  const descEl = document.getElementById("shopeeMissionDesc");
+  const lastClaim = Number(localStorage.getItem("papua_shopee_last_claim") || 0);
+  if (Date.now() < lastClaim + SHOPEE_COOLDOWN_MS) return;
+
+  if (!_shopeeReadyToClaim) {
+    window.open(_selectedShopee.url, "_blank");
+    btnEl.disabled = true;
+    let sec = 15;
+    const timer = setInterval(() => {
+      sec--;
+      if (descEl) descEl.textContent = "Memverifikasi kunjungan... tunggu " + sec + " detik";
+      if (sec <= 0) {
+        clearInterval(timer);
+        _shopeeReadyToClaim = true;
+        btnEl.disabled = false;
+        btnEl.textContent = "Klaim +100";
+        btnEl.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+        if (descEl) descEl.textContent = "Kunjungan terverifikasi! Klik Klaim untuk ambil +100 $PAPUAN";
+      }
+    }, 1000);
+    return;
+  }
+
+  btnEl.disabled = true;
+  btnEl.textContent = "Memproses...";
+  try {
+    if (typeof currentUser !== "undefined" && currentUser && typeof sb !== "undefined") {
+      const newBal = Number(currentUser.balance || 0) + 100;
+      await sb.from("users").update({ balance: newBal }).eq("id", currentUser.id);
+      currentUser.balance = newBal;
+      if (typeof updateUI === "function") updateUI();
+    }
+    localStorage.setItem("papua_shopee_last_claim", String(Date.now()));
+    _shopeeReadyToClaim = false;
+    _selectedShopee = SHOPEE_AFF_LINKS[Math.floor(Math.random() * SHOPEE_AFF_LINKS.length)];
+    updateShopeeMissionUI();
+    if (typeof showToast === "function") showToast("🎉 +100 $PAPUAN dari Misi Shopee!");
+  } catch (e) {
+    btnEl.disabled = false;
+    btnEl.textContent = "Coba Lagi";
+  }
+}
+  
 </script>
 </body>
 </html>
