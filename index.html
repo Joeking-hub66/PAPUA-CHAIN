@@ -5712,6 +5712,31 @@ setInterval(() => {
   setInterval(applyLeftAlignment, 1000);
 })();
 </script>
+  <script>
+(function snapProfileNextToCoin() {
+  function moveCloser() {
+    const hdr = document.querySelector(".hdr");
+    if (!hdr) return;
+    const coinEl = hdr.firstElementChild;
+    const profileEl = Array.from(hdr.children).find(el => (el.textContent || "").includes("PAPUA-CHAIN"));
+    if (!coinEl || !profileEl || coinEl === profileEl) return;
+
+    // Reset geseran dulu untuk menghitung jarak asli
+    profileEl.style.transform = "translateX(0px)";
+    const coinRight = coinEl.getBoundingClientRect().right;
+    const profileLeft = profileEl.getBoundingClientRect().left;
+    const gap = profileLeft - coinRight;
+
+    // Jika masih ada celah > 10px, geser foto profil ke kiri tepat 8px di sebelah koin
+    if (gap > 10) {
+      profileEl.style.transform = "translateX(-" + Math.round(gap - 8) + "px)";
+    }
+  }
+
+  setTimeout(moveCloser, 250);
+  setInterval(moveCloser, 1000);
+})();
+  </script>
   
 </body>
 </html>
