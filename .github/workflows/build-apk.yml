@@ -1,131 +1,31 @@
-name: Build PAPUA-CHAIN Lightweight APK
+name: Build PAPUA-CHAIN APK (Unity Ads Production)
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-  build-android:
+  build:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
           java-version: '17'
+          distribution: 'temurin'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.5'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Generate Lightweight Native WebView Project
+      - name: Generate Android Project Structure
         run: |
           mkdir -p app/src/main/java/com/papuachain/app
-          mkdir -p app/src/main/res/drawable
-
-          if [ -f "image_fa256936.png" ]; then
-            cp image_fa256936.png app/src/main/res/drawable/ic_launcher.png
-          fi
-
-          A="http://schemas.android"
-          B=".com/apk/res/android"
-          NS_URL="${A}${B}"
-
-          W1="https://papuachain"
-          W2=".my.id/"
-          WEB_URL="${W1}${W2}"
-
-          cat << EOF > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="$NS_URL">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <application
-                  android:label="PAPUA-CHAIN"
-                  android:icon="@drawable/ic_launcher"
-                  android:usesCleartextTraffic="true"
-                  android:hardwareAccelerated="true"
-                  android:theme="@android:style/Theme.Black.NoTitleBar">
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:configChanges="orientation|screenSize|keyboardHidden">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          cat << EOF > app/src/main/java/com/papuachain/app/MainActivity.java
-          package com.papuachain.app;
-
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.net.Uri;
-          import android.os.Bundle;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebResourceRequest;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-
-          public class MainActivity extends Activity {
-              private WebView webView;
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  webView = new WebView(this);
-                  setContentView(webView);
-
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setDatabaseEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setMediaPlaybackRequiresUserGesture(false);
-                  settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-
-                  webView.setWebChromeClient(new WebChromeClient());
-                  webView.setWebViewClient(new WebViewClient() {
-                      @Override
-                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                          String url = request.getUrl().toString();
-                          if (url.startsWith("http://") || url.startsWith("https://")) {
-                              if (url.contains("papuachain.my.id") || url.contains("supabase.co")) {
-                                  return false;
-                              }
-                          }
-                          try {
-                              Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                              startActivity(intent);
-                          } catch (Exception ignored) {}
-                          return true;
-                      }
-                  });
-
-                  webView.loadUrl("$WEB_URL");
-              }
-
-              @Override
-              public void onBackPressed() {
-                  if (webView != null && webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
-              }
-          }
-          EOF
+          mkdir -p app/src/main/res/values
 
           cat << 'EOF' > settings.gradle
           pluginManagement {
@@ -142,7 +42,7 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = "PapuaChain"
+          rootProject.name = "PAPUA-CHAIN"
           include ':app'
           EOF
 
@@ -156,21 +56,23 @@ jobs:
           plugins {
               id 'com.android.application'
           }
+
           android {
               namespace 'com.papuachain.app'
               compileSdk 34
+
               defaultConfig {
                   applicationId "com.papuachain.app"
                   minSdk 23
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "2.1.0"
               }
+
               buildTypes {
-                  debug {
-                      minifyEnabled true
-                      shrinkResources true
-                      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+                  release {
+                      minifyEnabled false
+                      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
                   }
               }
               compileOptions {
@@ -178,14 +80,225 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
+
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'com.google.android.material:material:1.11.0'
+              implementation 'com.unity3d.ads:unity-ads:4.12.2'
+          }
           EOF
 
-      - name: Build Mini APK
-        run: gradle assembleDebug
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-      - name: Upload Lightweight APK
+              <application
+                  android:allowBackup="true"
+                  android:label="PAPUA-CHAIN"
+                  android:supportsRtl="true"
+                  android:theme="@style/Theme.AppCompat.NoActionBar"
+                  android:usesCleartextTraffic="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/papuachain/app/MainActivity.java
+          package com.papuachain.app;
+
+          import android.annotation.SuppressLint;
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.Gravity;
+          import android.view.ViewGroup;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.LinearLayout;
+          import android.widget.Toast;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          import com.unity3d.ads.IUnityAdsInitializationListener;
+          import com.unity3d.ads.IUnityAdsLoadListener;
+          import com.unity3d.ads.IUnityAdsShowListener;
+          import com.unity3d.ads.UnityAds;
+          import com.unity3d.ads.UnityAdsShowOptions;
+          import com.unity3d.services.banners.BannerErrorInfo;
+          import com.unity3d.services.banners.BannerView;
+          import com.unity3d.services.banners.UnityBannerSize;
+
+          public class MainActivity extends AppCompatActivity {
+
+              private WebView webView;
+              private LinearLayout bannerContainer;
+              private static final String APP_URL = "https://papuachain.my.id";
+              private static final String UNITY_GAME_ID = "800560826";
+              private static final String UNITY_REWARDED_ID = "BP_Rewarded_Android";
+              private static final String UNITY_BANNER_ID = "BP_Banner_Android";
+              private static final boolean UNITY_TEST_MODE = false;
+
+              private boolean isRewardedReady = false;
+              private String pendingCallbackName = "";
+                        @SuppressLint("SetJavaScriptEnabled")
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  LinearLayout rootLayout = new LinearLayout(this);
+                  rootLayout.setOrientation(LinearLayout.VERTICAL);
+                  rootLayout.setBackgroundColor(Color.parseColor("#0B0E11"));
+
+                  webView = new WebView(this);
+                  LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
+                  webView.setLayoutParams(webParams);
+
+                  bannerContainer = new LinearLayout(this);
+                  bannerContainer.setOrientation(LinearLayout.VERTICAL);
+                  bannerContainer.setGravity(Gravity.CENTER);
+                  bannerContainer.setBackgroundColor(Color.parseColor("#0B0E11"));
+
+                  rootLayout.addView(webView);
+                  rootLayout.addView(bannerContainer);
+                  setContentView(rootLayout);
+
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setDatabaseEnabled(true);
+                  settings.setMediaPlaybackRequiresUserGesture(false);
+
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.addJavascriptInterface(new AndroidAdBridge(), "AndroidAds");
+
+                  initUnityAds();
+                  webView.loadUrl(APP_URL);
+              }
+
+              private void initUnityAds() {
+                  UnityAds.initialize(getApplicationContext(), UNITY_GAME_ID, UNITY_TEST_MODE, new IUnityAdsInitializationListener() {
+                      @Override
+                      public void onInitializationComplete() {
+                          loadRewardedAd();
+                          loadBannerAd();
+                      }
+
+                      @Override
+                      public void onInitializationFailed(UnityAds.UnityAdsInitializationError error, String message) {
+                          isRewardedReady = false;
+                      }
+                  });
+              }
+
+              private void loadBannerAd() {
+                  runOnUiThread(() -> {
+                      BannerView bottomBanner = new BannerView(MainActivity.this, UNITY_BANNER_ID, new UnityBannerSize(320, 50));
+                      bottomBanner.setListener(new BannerView.IListener() {
+                          @Override public void onBannerLoaded(BannerView bannerAdView) {}
+                          @Override public void onBannerShown(BannerView bannerAdView) {}
+                          @Override public void onBannerClick(BannerView bannerAdView) {}
+                          @Override public void onBannerFailedToLoad(BannerView bannerAdView, BannerErrorInfo errorInfo) {}
+                          @Override public void onBannerLeftApplication(BannerView bannerAdView) {}
+                      });
+                      bannerContainer.removeAllViews();
+                      bannerContainer.addView(bottomBanner);
+                      bottomBanner.load();
+                  });
+              }
+
+              private void loadRewardedAd() {
+                  UnityAds.load(UNITY_REWARDED_ID, new IUnityAdsLoadListener() {
+                      @Override
+                      public void onUnityAdsAdLoaded(String placementId) {
+                          isRewardedReady = true;
+                      }
+
+                      @Override
+                      public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
+                          isRewardedReady = false;
+                      }
+                  });
+              }
+
+              public class AndroidAdBridge {
+                  @JavascriptInterface
+                  public boolean isNativeAdAvailable() {
+                      return true;
+                  }
+
+                  @JavascriptInterface
+                  public void showRewardedAd(String callbackFunctionName) {
+                      pendingCallbackName = callbackFunctionName;
+                      runOnUiThread(() -> {
+                          if (isRewardedReady) {
+                              UnityAds.show(MainActivity.this, UNITY_REWARDED_ID, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
+                                  @Override
+                                  public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
+                                      isRewardedReady = false;
+                                      loadRewardedAd();
+                                      notifyWeb(false);
+                                  }
+
+                                  @Override public void onUnityAdsShowStart(String placementId) {}
+                                  @Override public void onUnityAdsShowClick(String placementId) {}
+
+                                  @Override
+                                  public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
+                                      isRewardedReady = false;
+                                      loadRewardedAd();
+                                      notifyWeb(state == UnityAds.UnityAdsShowCompletionState.COMPLETED);
+                                  }
+                              });
+                          } else {
+                              Toast.makeText(MainActivity.this, "Memuat video Unity Ads, coba sesaat lagi...", Toast.LENGTH_SHORT).show();
+                              loadRewardedAd();
+                              notifyWeb(false);
+                          }
+                      });
+                  }
+              }
+
+              private void notifyWeb(boolean success) {
+                  runOnUiThread(() -> {
+                      if (pendingCallbackName != null && !pendingCallbackName.isEmpty()) {
+                          webView.evaluateJavascript("if(typeof " + pendingCallbackName + " === 'function'){ " + pendingCallbackName + "(" + success + "); }", null);
+                      }
+                  });
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          }
+          EOF
+
+      - name: Build PAPUA-CHAIN APK
+        run: |
+          gradle wrapper --gradle-version 8.5
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PAPUA-CHAIN-Mini-APK
+          name: PAPUA-CHAIN-v2.1-UnityAds
           path: app/build/outputs/apk/debug/app-debug.apk
           
