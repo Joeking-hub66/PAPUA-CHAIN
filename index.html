@@ -4933,6 +4933,184 @@ window._renderExplore9Lang = function() {
   setInterval(injectScratchShortcutButton, 2000);
 })();
         </script>
+  <script>
+(function initPapuaHomeWallpaperWith2Ads() {
+  // 1. URL Direct Link Monetag (Tahap 1) & Smartlink Adsterra Lengkap (Tahap 2)
+  const MONETAG_URL = "https://uplcm.com";
+  const ADSTERRA_URL = "https://araplhn.org/4/ad3dc7a33b887eca94a92e0f98ba7c64";
+
+  const PRESET_BGS = [
+    { id: "default", name: "🌑 Black Pearl (Default)", url: "" },
+    { id: "rajaampat", name: "🏝 Raja Ampat Lagoon", url: "https://unsplash.com" },
+    { id: "baliem", name: "⛰ Lembah Baliem Wamena", url: "https://unsplash.com" },
+    { id: "cenderawasih", name: "🌊 Teluk Cenderawasih", url: "https://unsplash.com" },
+    { id: "sentani", name: "🌅 Sunset Danau Sentani", url: "https://unsplash.com" },
+    { id: "papuacoin", name: "🪙 Golden Papua Coin", url: "image_fa256936.png" }
+  ];
+
+  const STORAGE_KEY = "papua_chain_custom_bg_v1";
+
+  function applySavedWallpaper() {
+    let saved = { id: "default", url: "" };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (_) {}
+
+    const layer = document.getElementById("papuaBgLayer");
+    const shade = document.getElementById("papuaBgShade");
+    if (!layer || !shade) return;
+
+    if (saved.url) {
+      layer.style.backgroundImage = 'url("' + saved.url + '")';
+      shade.style.display = "block";
+      document.body.style.background = "transparent";
+    } else {
+      layer.style.backgroundImage = "none";
+      shade.style.display = "none";
+      document.body.style.background = "#0B0E11";
+    }
+
+    document.querySelectorAll(".bg-opt").forEach(el => {
+      el.classList.toggle("active", el.dataset.bgId === saved.id);
+    });
+  }
+
+  function runTwoStageSponsorUnlock(onBothAdsCompleted) {
+    let gate = document.getElementById("bgTwoStageAdGate");
+    if (!gate) {
+      gate = document.createElement("div");
+      gate.id = "bgTwoStageAdGate";
+      gate.style.cssText =
+        "position:fixed;inset:0;z-index:10000;background:rgba(11,14,17,0.96);" +
+        "display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;";
+      document.body.appendChild(gate);
+    }
+
+    function startStage(stageNum, sponsorName, targetUrl, nextStepFn) {
+      let secLeft = 15;
+      try { window.open(targetUrl, "_blank", "noopener,noreferrer"); } catch (_) {}
+
+      gate.style.display = "flex";
+      gate.innerHTML =
+        '<div style="max-width:350px;width:100%;background:#181A20;border:1.5px solid #F0B90B;border-radius:16px;padding:18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.9)">' +
+          '<div style="display:inline-block;padding:3px 10px;border-radius:99px;background:rgba(240,185,11,.15);color:#F0B90B;font-size:11px;font-weight:900;margin-bottom:8px">' +
+            'SPONSOR UNLOCK • TAHAP ' + stageNum + ' / 2' +
+          '</div>' +
+          '<div style="font-size:15px;font-weight:900;color:#EAECEF;margin-bottom:6px">' +
+            'Membuka ' + sponsorName + '...' +
+          '</div>' +
+          '<div style="font-size:11.5px;color:#848E9C;margin-bottom:12px;line-height:1.4">' +
+            'Tunggu <b id="bgStageTimerVal" style="color:#0ECB81;font-size:15px">' + secLeft + '</b> detik untuk membuka background halaman utama.' +
+          '</div>' +
+          '<a href="' + targetUrl + '" target="_blank" rel="noopener noreferrer" ' +
+            'style="display:inline-block;padding:9px 16px;border-radius:9px;background:#F0B90B;color:#0B0E11;font-size:12px;font-weight:900;text-decoration:none">' +
+            'Buka Ulang Link Sponsor ' + stageNum + ' ↗' +
+          '</a>' +
+        '</div>';
+
+      const timer = setInterval(() => {
+        secLeft--;
+        const lbl = document.getElementById("bgStageTimerVal");
+        if (lbl) lbl.textContent = String(Math.max(0, secLeft));
+        if (secLeft <= 0) {
+          clearInterval(timer);
+          nextStepFn();
+        }
+      }, 1000);
+    }
+
+    startStage(1, "Sponsor 1 (Monetag)", MONETAG_URL, () => {
+      startStage(2, "Sponsor 2 (Adsterra)", ADSTERRA_URL, () => {
+        gate.style.display = "none";
+        onBothAdsCompleted();
+      });
+    });
+  }
+
+  window.selectPresetHomeBg = function(id, url) {
+    if (!url || id === "default") {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: "default", url: "" })); } catch (_) {}
+      applySavedWallpaper();
+      return;
+    }
+
+    closeBgPicker();
+    runTwoStageSponsorUnlock(() => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: id, url: url })); } catch (_) {}
+      applySavedWallpaper();
+      if (typeof showNotif === "function") {
+        showNotif("Background Terpasang! 🎨", "Tema background halaman utama PAPUA-CHAIN berhasil diubah.");
+      }
+    });
+  };
+
+  window.uploadCustomHomeBg = function(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const dataUrl = ev.target.result;
+      closeBgPicker();
+      runTwoStageSponsorUnlock(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: "custom", url: dataUrl }));
+        } catch (_) {
+          alert("Ukuran gambar terlalu besar untuk disimpan permanen, pilih foto di bawah 2MB.");
+        }
+        applySavedWallpaper();
+        if (typeof showNotif === "function") {
+          showNotif("Wallpaper Galeri Terpasang! 🖼️", "Foto pilihan Anda berhasil dipasang sebagai background.");
+        }
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.openBgPicker = function() {
+    const grid = document.getElementById("papuaBgGrid");
+    if (grid && !grid.innerHTML) {
+      grid.innerHTML = PRESET_BGS.map(bg => {
+        const thumbStyle = bg.url
+          ? 'background-image:url(\'' + bg.url + '\')'
+          : 'background:radial-gradient(circle,#1E2329,#0B0E11)';
+        return (
+          '<div class="bg-opt" data-bg-id="' + bg.id + '" onclick="selectPresetHomeBg(\'' + bg.id + '\',\'' + bg.url + '\')">' +
+            '<div class="bg-opt-thumb" style="' + thumbStyle + '"></div>' +
+            '<div class="bg-opt-name">' + bg.name + '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+    applySavedWallpaper();
+    const modal = document.getElementById("bgPickerModal");
+    if (modal) modal.style.display = "block";
+  };
+
+  window.closeBgPicker = function() {
+    const modal = document.getElementById("bgPickerModal");
+    if (modal) modal.style.display = "none";
+  };
+
+  function injectBgThemeButton() {
+    if (document.getElementById("btnOpenBgTheme")) return;
+    const hdr = document.querySelector(".hdr") || document.body;
+    const btn = document.createElement("button");
+    btn.id = "btnOpenBgTheme";
+    btn.type = "button";
+    btn.textContent = "🎨 Tema";
+    btn.onclick = window.openBgPicker;
+    btn.style.cssText =
+      "position:fixed;top:12px;right:12px;z-index:900;background:rgba(24,26,32,.9);" +
+      "color:#F0B90B;border:1px solid rgba(240,185,11,.5);border-radius:99px;" +
+      "padding:5px 11px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.6)";
+    hdr.appendChild(btn);
+  }
+
+  applySavedWallpaper();
+  setTimeout(injectBgThemeButton, 300);
+})();
+  </script>
   
 </body>
 </html>
