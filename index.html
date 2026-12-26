@@ -3346,20 +3346,19 @@ function monitorCheckinAndInjectShield() {
     banner.style.display = "none";
   }
 }
-
 (function initMigrationBannerV2() {
-  if (localStorage.getItem("papua_v2_banner_dismissed") === "true") return;
-  const APK_URL = "https://github" + ".com/Joeking-hub66/PAPUA-CHAIN/releases/download/v_2.0.0_on_publish/PAPUA-CHAIN.Ultra.Version.apk";
+  if (localStorage.getItem("papua_v2_1_1_banner_dismissed") === "true") return;
+  const APK_URL = "https://github" + ".com/Joeking-hub66/PAPUA-CHAIN/releases/latest/download/PAPUA-CHAIN.apk";
   const html =
     '<div class="papua-migration-banner" style="position:relative;margin:12px 0;background:linear-gradient(135deg,#111827,#1e293b);border:1.5px solid #F0B90B;border-radius:12px;padding:12px;color:#EAECEF;text-align:left">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:6px">' +
-        '<span style="background:#F0B90B;color:#0B0E11;font-weight:800;font-size:9.5px;padding:2px 7px;border-radius:6px">📢 INFO MIGRASI DOMAIN</span>' +
-        '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:10px;color:#0ECB81;font-weight:700">v2.0 (3.07 MB)</span>' +
-        '<button type="button" onclick="localStorage.setItem(\'papua_v2_banner_dismissed\',\'true\');document.querySelectorAll(\'.papua-migration-banner\').forEach(el=>el.remove())" style="background:rgba(255,255,255,0.12);border:none;color:#EAECEF;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:bold;cursor:pointer">✕</button></div>' +
+        '<span style="background:#0ECB81;color:#0B0E11;font-weight:800;font-size:9.5px;padding:2px 7px;border-radius:6px">🚀 UPDATE APK TERBARU</span>' +
+        '<div style="display:flex;align-items:center;gap:6px"><span style="font-size:10px;color:#F0B90B;font-weight:700">v2.1.1 (Unity &amp; Fullscreen)</span>' +
+        '<button type="button" onclick="localStorage.setItem(\'papua_v2_1_1_banner_dismissed\',\'true\');document.querySelectorAll(\'.papua-migration-banner\').forEach(el=>el.remove())" style="background:rgba(255,255,255,0.12);border:none;color:#EAECEF;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:bold;cursor:pointer">✕</button></div>' +
       '</div>' +
-      '<div style="font-size:13px;font-weight:800;color:#F0B90B;margin-bottom:4px">Domain Resmi Baru: papuachain.my.id</div>' +
-      '<p style="margin:0 0 8px 0;font-size:11px;line-height:1.45;color:#CBD5E1">Saldo &amp; data akun Anda <strong>100% AMAN</strong>. Segera perbarui ke <strong>APK Ultra Version (3.07 MB)</strong>:</p>' +
-      '<button type="button" onclick="localStorage.setItem(\'papua_v2_banner_dismissed\',\'true\');window.location.assign(\'' + APK_URL + '\')" style="width:100%;background:linear-gradient(90deg,#F0B90B,#D97706);color:#0B0E11;border:none;font-weight:800;font-size:12px;padding:10px;border-radius:8px;cursor:pointer">⬇️ Download APK v2.0 (3.07 MB)</button>' +
+      '<div style="font-size:13px;font-weight:800;color:#F0B90B;margin-bottom:4px">Pembaruan Aplikasi PAPUA-CHAIN v2.1.1</div>' +
+      '<p style="margin:0 0 8px 0;font-size:11px;line-height:1.45;color:#CBD5E1">Perbaikan tampilan layar penuh, ikon resmi &amp; sistem reward baru. Saldo <strong>100% AMAN</strong>:</p>' +
+      '<button type="button" onclick="localStorage.setItem(\'papua_v2_1_1_banner_dismissed\',\'true\');window.location.assign(\'' + APK_URL + '\')" style="width:100%;background:linear-gradient(90deg,#F0B90B,#D97706);color:#0B0E11;border:none;font-weight:800;font-size:12px;padding:10px;border-radius:8px;cursor:pointer">⬇️ Download APK v2.1.1 Terbaru</button>' +
     '</div>';
   const s1 = document.getElementById("authMigrationBannerSlot"), s2 = document.getElementById("homeMigrationBannerSlot");
   if (s1) s1.innerHTML = html;
