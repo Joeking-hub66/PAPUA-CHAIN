@@ -5631,81 +5631,79 @@ setInterval(() => {
   window.fixEventRulesAndTop10Emblems();
 }, 800);
   </script>
-  <style>
-/* 1. Rapatkan & sejajarkan Koin Papua + Foto Profil ke kiri */
+<style>
+/* 1. Geser Logo Koin & Header mepet ke paling kiri layar (0px) */
 .hdr {
-  padding-left: 12px !important;
-  padding-right: 12px !important;
-  justify-content: space-between !important;
-  align-items: center !important;
+  padding-left: 4px !important;
+  padding-right: 8px !important;
+  margin-left: 0 !important;
 }
 .hdr > div:first-child {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
   margin-left: 0 !important;
   padding-left: 0 !important;
+  gap: 6px !important;
 }
 
-/* 2. Pindahkan tombol Tema turun tepat di bawah tombol kaca pembesar (kanan) */
+/* 2. Tombol Tema di pojok kanan bawah kaca pembesar & di lapisan paling atas agar bisa dipencet */
 #btnOpenBgTheme {
   position: absolute !important;
-  top: 112px !important;
-  right: 12px !important;
+  top: 108px !important;
+  right: 6px !important;
   left: auto !important;
-  z-index: 899 !important;
+  z-index: 9990 !important;
+  pointer-events: auto !important;
+  cursor: pointer !important;
 }
 </style>
 
 <script>
-(function alignTopHeaderToSketch() {
-  function adjustHeaderPositions() {
+(function snapLeftAndFixThemeClick() {
+  function applyExactAlignment() {
     const homePg = document.getElementById("p-home") || document.getElementById("p-mine") || document.body;
 
-    // 1. Geser tombol lonceng & badge Kasuari Miner sejajar mepet ke kiri (12px)
+    // 1. Geser Lonceng & Badge Kasuari Miner mepet ke paling kiri layar (4px dari tepi)
     const bellBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
       const r = el.getBoundingClientRect();
-      return r.top > 45 && r.top < 115 && r.left < 80 && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
+      return r.top > 45 && r.top < 120 && r.left < 90 && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
     });
 
     if (bellBtn && bellBtn.parentElement) {
-      const bellWrap = bellBtn.parentElement;
-      bellWrap.style.paddingLeft = "12px";
-      bellWrap.style.marginLeft = "0px";
-      bellWrap.style.alignItems = "flex-start";
-      bellBtn.style.marginLeft = "0px";
+      const wrap = bellBtn.parentElement;
+      // Tarik keluar dari padding kontainer induk supaya mepet tepi kiri layar
+      const leftOffset = wrap.getBoundingClientRect().left;
+      if (leftOffset > 6) {
+        wrap.style.marginLeft = "-" + (leftOffset - 4) + "px";
+      }
+      wrap.style.paddingLeft = "0px";
+      wrap.style.alignItems = "flex-start";
     }
 
     const badge = document.getElementById("minerLeagueUnderBell");
     if (badge) {
       badge.style.marginLeft = "0px";
+      badge.style.zIndex = "9985";
     }
 
-    // 2. Pastikan tombol Tema berada di dalam Beranda tepat di bawah kaca pembesar
+    // 2. Pastikan tombol Tema selalu bisa dipencet (z-index 9990) & tidak tertindih elemen lain
     const themeBtn = document.getElementById("btnOpenBgTheme");
-    const searchBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
-      const r = el.getBoundingClientRect();
-      return r.top > 45 && r.top < 115 && r.right > (window.innerWidth - 70) && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
-    });
-
     if (themeBtn) {
       if (homePg && themeBtn.parentElement !== homePg && homePg !== document.body) {
         homePg.appendChild(themeBtn);
       }
-      if (searchBtn) {
-        const sRect = searchBtn.getBoundingClientRect();
-        const topPos = Math.round(sRect.bottom + 8);
-        if (topPos > 80 && topPos < 160) {
-          themeBtn.style.setProperty("top", topPos + "px", "important");
-        }
-      }
+      themeBtn.style.setProperty("z-index", "9990", "important");
+      themeBtn.style.setProperty("pointer-events", "auto", "important");
+      themeBtn.onclick = function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof window.openBgPicker === "function") window.openBgPicker();
+      };
     }
   }
 
-  setTimeout(adjustHeaderPositions, 300);
-  setInterval(adjustHeaderPositions, 1000);
+  setTimeout(applyExactAlignment, 250);
+  setInterval(applyExactAlignment, 1000);
 })();
-        </script>
+</script>
   
 </body>
 </html>
