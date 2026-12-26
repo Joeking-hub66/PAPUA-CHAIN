@@ -5643,55 +5643,70 @@ setInterval(() => {
   padding-left: 0 !important;
   gap: 6px !important;
 }
+</style>
+<style>
+/* 1. Rapatkan Foto Profil persis di samping Logo Koin Papua di tepi kiri */
+.hdr {
+  padding-left: 4px !important;
+  padding-right: 8px !important;
+  justify-content: space-between !important;
+}
+.hdr > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  margin-left: 0 !important;
+}
 
-/* 2. Tombol Tema di pojok kanan bawah kaca pembesar & di lapisan paling atas agar bisa dipencet */
+/* 2. Tombol Tema di pojok kanan bawah kaca pembesar & bebas dari halangan cincin koin */
 #btnOpenBgTheme {
-  position: absolute !important;
+  position: fixed !important;
   top: 108px !important;
-  right: 6px !important;
+  right: 8px !important;
   left: auto !important;
-  z-index: 9990 !important;
+  z-index: 99999 !important;
   pointer-events: auto !important;
   cursor: pointer !important;
 }
 </style>
 
 <script>
-(function snapLeftAndFixThemeClick() {
-  function applyExactAlignment() {
+(function fixProfileLeftAndThemeClick() {
+  function applyFix() {
     const homePg = document.getElementById("p-home") || document.getElementById("p-mine") || document.body;
 
-    // 1. Geser Lonceng & Badge Kasuari Miner mepet ke paling kiri layar (4px dari tepi)
-    const bellBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
-      const r = el.getBoundingClientRect();
-      return r.top > 45 && r.top < 120 && r.left < 90 && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
-    });
-
-    if (bellBtn && bellBtn.parentElement) {
-      const wrap = bellBtn.parentElement;
-      // Tarik keluar dari padding kontainer induk supaya mepet tepi kiri layar
-      const leftOffset = wrap.getBoundingClientRect().left;
-      if (leftOffset > 6) {
-        wrap.style.marginLeft = "-" + (leftOffset - 4) + "px";
-      }
-      wrap.style.paddingLeft = "0px";
-      wrap.style.alignItems = "flex-start";
+    // 1. Rapatkan foto profil & nama PAPUA-CHAIN langsung menempel di kanan logo koin
+    const hdr = document.querySelector(".hdr");
+    if (hdr && hdr.firstElementChild) {
+      const leftBox = hdr.firstElementChild;
+      leftBox.style.setProperty("justify-content", "flex-start", "important");
+      leftBox.style.setProperty("gap", "8px", "important");
+      leftBox.style.setProperty("width", "auto", "important");
+      Array.from(leftBox.children).forEach(ch => {
+        ch.style.marginLeft = "0px";
+        ch.style.marginRight = "0px";
+      });
     }
 
-    const badge = document.getElementById("minerLeagueUnderBell");
-    if (badge) {
-      badge.style.marginLeft = "0px";
-      badge.style.zIndex = "9985";
-    }
-
-    // 2. Pastikan tombol Tema selalu bisa dipencet (z-index 9990) & tidak tertindih elemen lain
+    // 2. Tempelkan tombol Tema di document.body paling akhir (z-index 99999) agar 100% bisa dipencet
     const themeBtn = document.getElementById("btnOpenBgTheme");
     if (themeBtn) {
-      if (homePg && themeBtn.parentElement !== homePg && homePg !== document.body) {
-        homePg.appendChild(themeBtn);
+      if (themeBtn.parentElement !== document.body) {
+        document.body.appendChild(themeBtn);
       }
-      themeBtn.style.setProperty("z-index", "9990", "important");
+      const isHome = !homePg || homePg === document.body || homePg.classList.contains("act") || homePg.offsetParent !== null;
+      themeBtn.style.setProperty("display", isHome ? "inline-flex" : "none", "important");
+      themeBtn.style.setProperty("z-index", "99999", "important");
       themeBtn.style.setProperty("pointer-events", "auto", "important");
+
+      // Pasang event touchstart & click langsung
+      themeBtn.ontouchstart = function(ev) {
+        ev.stopPropagation();
+        if (typeof window.openBgPicker === "function") window.openBgPicker();
+      };
       themeBtn.onclick = function(ev) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -5700,10 +5715,11 @@ setInterval(() => {
     }
   }
 
-  setTimeout(applyExactAlignment, 250);
-  setInterval(applyExactAlignment, 1000);
+  setTimeout(applyFix, 200);
+  setInterval(applyFix, 800);
 })();
 </script>
+
   
 </body>
 </html>
