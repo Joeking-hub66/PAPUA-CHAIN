@@ -6206,8 +6206,263 @@ setInterval(() => {
   setInterval(enforceAllThreeFixes, 600);
 })();
 </script>
+<style>
+/* 1. Rapatkan & Sejajarkan Koin, Profil, Nama, dan Lonceng di Pojok Kiri */
+.hdr {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+.hdr > div:first-child {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.hdr > div:first-child > div {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  transform: none !important;
+}
+#topHeaderProfileClickable {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 7px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
+  transform: none !important;
+}
 
-  
+/* 2. Pastikan Tombol Kembali Explore Nusantara Berada di Lapisan Paling Atas */
+#p-explore .sub-hdr,
+#p-explore .back-btn {
+  position: relative !important;
+  z-index: 9999 !important;
+  pointer-events: auto !important;
+}
+</style>
+
+<script>
+(function fixAllFourRemainingIssues() {
+  // === 1. PERBAIKAN SLOT BANNER BESAR 300x250 ADSTERRA (ANTI-KOSONG) ===
+  function fillAllLargeAdSlots() {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return;
+    const slots = document.querySelectorAll("#nativeAdsterraHomeSlot, .ad-slot");
+    slots.forEach(slot => {
+      // Lewati slot banner kecil 320x50 atau slot yang sedang tersembunyi
+      if (slot.id === "bannerAdBox" || slot.id === "bannerAdBox2") return;
+      if (slot.offsetParent === null) return;
+      if (slot.dataset.ad300x250Ok === "1") return;
+
+      const lbl = slot.querySelector(".ad-lbl");
+      if (lbl) lbl.textContent = "SPONSORED ADVERTISEMENT";
+
+      // Hapus isi lama yang kosong
+      Array.from(slot.children).forEach(ch => {
+        if (!ch.classList.contains("ad-lbl")) ch.remove();
+      });
+
+      slot.dataset.ad300x250Ok = "1";
+      slot.style.minHeight = "276px";
+      slot.style.display = "flex";
+      slot.style.flexDirection = "column";
+      slot.style.alignItems = "center";
+      slot.style.justifyContent = "center";
+
+      const box = document.createElement("div");
+      box.style.cssText = "width:300px;height:250px;margin:4px auto;overflow:hidden;border-radius:8px;background:#0B0E11";
+      slot.appendChild(box);
+
+      const ifr = document.createElement("iframe");
+      ifr.width = "300";
+      ifr.height = "250";
+      ifr.frameBorder = "0";
+      ifr.scrolling = "no";
+      ifr.style.cssText = "width:300px;height:250px;border:none;display:block";
+      box.appendChild(ifr);
+
+      const adHost = "https://bauval" + ".org";
+      const adKey = "419859bc86f5ce5694ac9b3e5c57cd63";
+      const doc = ifr.contentWindow.document;
+      doc.open();
+      doc.write(
+        '<!DOCTYPE html><html><body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center">' +
+        '<script>atOptions={"key":"' + adKey + '","format":"iframe","height":250,"width":300,"params":{}};<\/script>' +
+        '<script type="text/javascript" src="' + adHost + '/' + adKey + '/invoke.js"><\/script>' +
+        '</body></html>'
+      );
+      doc.close();
+    });
+  }
+
+  // === 2. PERBAIKAN TOMBOL KEMBALI DI HALAMAN EXPLORE NUSANTARA ===
+  window.forceCloseExploreToHome = function(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+    const expPnl = document.getElementById("p-explore");
+    if (expPnl) {
+      expPnl.classList.remove("show", "act", "active");
+      expPnl.style.display = "none";
+      setTimeout(() => { expPnl.style.display = ""; }, 120);
+    }
+    if (typeof goHome === "function") goHome();
+    const homePnl = document.getElementById("p-airdrop");
+    if (homePnl) homePnl.classList.add("show");
+  };
+
+  // === 3. PERBAIKAN SINKRONISASI SERVER MYSTERY BOX (5/5 TERKUNCI WALAU HAPUS CACHE) ===
+  function syncMboxFromUserObject(u) {
+    if (!u) return;
+    const nowMs = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const todayWib = new Date(nowMs + 7 * 3600 * 1000).toISOString().slice(0, 10);
+    const startWibMs = Date.parse(todayWib + "T00:00:00+07:00");
+    const srvTs = Number(u.last_mbox_ts || 0);
+    const srvCnt = Number(u.mbox_count || u.mbox_cnt || 0);
+
+    if (srvTs >= startWibMs || srvCnt >= 5) {
+      mboxCnt = Math.min(5, Math.max(0, srvCnt));
+      lastMboxTs = srvTs;
+    } else {
+      mboxCnt = 0;
+      lastMboxTs = 0;
+    }
+    if (typeof renderHomeProfitAndGameWidgets === "function") {
+      renderHomeProfitAndGameWidgets();
+    }
+  }
+
+  const prevLoadUser = window.loadUserData;
+  if (typeof prevLoadUser === "function") {
+    window.loadUserData = async function(u) {
+      await prevLoadUser(u);
+      syncMboxFromUserObject(u);
+      enforceVisualAndMboxState();
+    };
+  }
+
+  // Cegah iklan terbuka jika kuota server Mystery Box sudah >= 5
+  window.triggerOpenMysteryBox = async function() {
+    const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+    if (!isAdm && Number(mboxCnt) >= 5) {
+      enforceVisualAndMboxState();
+      if (typeof showNotif === "function") {
+        showNotif("Batas Harian Tercapai", "Anda sudah membuka 5/5 Mystery Box hari ini. Kembali besok!");
+      }
+      return;
+    }
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    if (!isAdm && (Number(lastMboxTs) + 1800000) > now) {
+      if (typeof showNotif === "function") {
+        showNotif("Cooldown Mystery Box", "Peti berikutnya siap dibuka dalam " + Math.ceil(((Number(lastMboxTs) + 1800000) - now) / 60000) + " menit lagi.");
+      }
+      return;
+    }
+    playAd10Sec(async () => {
+      try {
+        const res = await sbRpc("rpc_open_mystery_box", { p_email: uEmail, p_password: uPassSaved });
+        if (res && res.user) await loadUserData(res.user);
+        showNotif("🎉 Mystery Box Terbuka!", "Selamat! Anda mendapatkan +" + parseFloat(res.reward_amt).toFixed(2) + " $PAPUAN!");
+      } catch (err) {
+        if ((err.message || "").includes("5/5")) {
+          mboxCnt = 5;
+          enforceVisualAndMboxState();
+        }
+        showNotif("Mystery Box Info", err.message);
+      }
+    }, 15);
+  };
+
+  // === 4. LOOP PENYELARAS HEADER KIRI, TOMBOL KEMBALI EXPLORE & TOMBOL MYSTERY BOX ===
+  function enforceVisualAndMboxState() {
+    // A. Satukan Foto Profil & Nama tepat di sebelah Koin Kiri
+    const hdr = document.querySelector(".hdr");
+    if (hdr) {
+      const leftGrp = hdr.firstElementChild;
+      const coinCol = leftGrp ? leftGrp.firstElementChild : null;
+      const avaImg = document.getElementById("hdrAvatarImg");
+      const nameEl = document.getElementById("mName");
+      if (leftGrp && coinCol && avaImg && nameEl) {
+        const avaWrap = avaImg.parentElement;
+        const nameWrap = nameEl.parentElement?.parentElement;
+        leftGrp.style.justifyContent = "flex-start";
+        leftGrp.style.width = "auto";
+        leftGrp.style.flex = "0 1 auto";
+        if (avaWrap) {
+          avaWrap.style.marginLeft = "0px";
+          avaWrap.style.transform = "none";
+          if (avaWrap.parentElement !== leftGrp) leftGrp.insertBefore(avaWrap, coinCol.nextSibling);
+        }
+        if (nameWrap) {
+          nameWrap.style.marginLeft = "0px";
+          nameWrap.style.transform = "none";
+          if (avaWrap && nameWrap.parentElement !== leftGrp) leftGrp.insertBefore(nameWrap, avaWrap.nextSibling);
+        }
+      }
+    }
+
+    // B. Paksa tombol "← Kembali" di Explore Nusantara langsung menutup halaman ke Beranda
+    const expPnl = document.getElementById("p-explore");
+    if (expPnl) {
+      const bBtn = expPnl.querySelector(".back-btn");
+      if (bBtn) {
+        bBtn.removeAttribute("onclick");
+        bBtn.onclick = window.forceCloseExploreToHome;
+      }
+    }
+
+    // C. Kunci tombol Mystery Box menjadi "✅ Selesai (5/5)" & abu-abu saat kuota habis
+    const isAdm = (typeof isAdminAccount === "function") && isAdminAccount();
+    if (!isAdm && Number(mboxCnt) >= 5) {
+      const wrap = document.getElementById("papuaHomeWidgetsContainer");
+      if (wrap) {
+        wrap.querySelectorAll("button").forEach(btn => {
+          const txt = (btn.textContent || "").trim();
+          if (txt.includes("Peti") || txt.includes("Tunggu") || txt.includes("Selesai (5/5)")) {
+            btn.textContent = "✅ Selesai (5/5)";
+            btn.disabled = true;
+            btn.removeAttribute("onclick");
+            btn.style.background = "#1E2329";
+            btn.style.color = "#848E9C";
+            btn.style.border = "1px solid #2B3139";
+            btn.style.opacity = "0.65";
+            btn.style.pointerEvents = "none";
+          }
+        });
+      }
+    }
+
+    fillAllLargeAdSlots();
+  }
+
+  // Jalankan sinkronisasi awal saat membuka aplikasi (termasuk setelah hapus cache)
+  setTimeout(async () => {
+    enforceVisualAndMboxState();
+    const em = localStorage.getItem("p_em") || "";
+    const pw = sessionStorage.getItem("p_sess_k") || "";
+    if (em && pw && typeof sbRpc === "function") {
+      try {
+        const freshUser = await sbRpc("rpc_login", { p_email: em, p_password: pw });
+        syncMboxFromUserObject(freshUser);
+        enforceVisualAndMboxState();
+      } catch (_) {}
+    }
+  }, 400);
+
+  setInterval(enforceVisualAndMboxState, 700);
+})();
+</script>
 </body>
 </html>
 
