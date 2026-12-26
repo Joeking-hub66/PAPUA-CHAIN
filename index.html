@@ -5111,6 +5111,21 @@ window._renderExplore9Lang = function() {
   setTimeout(injectBgThemeButton, 300);
 })();
   </script>
+  <script>
+(function syncExploreSponsorSmartlink() {
+  const ADSTERRA_SMARTLINK = "https://araplhn.org";
+
+  function applySmartlinkToExploreSlot() {
+    const slotLink = document.querySelector("#exploreMonetagSponsorSlot a");
+    if (slotLink && slotLink.href !== ADSTERRA_SMARTLINK) {
+      slotLink.href = ADSTERRA_SMARTLINK;
+    }
+  }
+
+  setTimeout(applySmartlinkToExploreSlot, 300);
+  setInterval(applySmartlinkToExploreSlot, 1200);
+})();
+  </script>
   
 </body>
 </html>
