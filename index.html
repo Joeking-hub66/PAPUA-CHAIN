@@ -3941,65 +3941,113 @@ window.connectWithWalletConnect = async function() {
   }
 })();
     </script>
-  <style>
+<style>
 @keyframes smoothCoinSpin60fps {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
-
-/* Koin besar berputar 60FPS super mulus tanpa patah-patah saat sesi mining aktif */
 #radialTickRing.is-mining #centerSpinningCoin {
   animation: smoothCoinSpin60fps 14s linear infinite !important;
   transition: none !important;
   box-shadow: 0 0 28px rgba(0, 240, 255, 0.45), 0 0 18px rgba(240, 185, 11, 0.55) !important;
 }
-
-/* 60 Strip titik melingkar default (Putih redup elegan) */
 .r-tick {
   width: 2.5px !important;
-  background: rgba(255, 255, 255, 0.35) !important;
-  transition: background 0.25s ease, box-shadow 0.25s ease, height 0.2s ease !important;
+  background: rgba(255, 255, 255, 0.32) !important;
+  transition: none !important;
 }
-
-/* Strip yang sedang menyala aktif (Putih menyala -> Biru Neon) */
-#radialTickRing.is-mining .r-tick.lit,
-.r-tick.lit {
+#radialTickRing.is-mining .r-tick.neon-on {
   background: linear-gradient(180deg, #FFFFFF 0%, #00F0FF 65%, #0284C7 100%) !important;
   box-shadow: 0 0 7px #FFFFFF, 0 0 13px #00F0FF, 0 0 20px #38BDF8 !important;
 }
-
-/* Kepala detik berjalan (berpijar Putih Terang -> Biru Neon) */
-#radialTickRing.is-mining .r-tick.head-pulse {
+#radialTickRing.is-mining .r-tick.neon-head {
   background: #FFFFFF !important;
   box-shadow: 0 0 10px #FFFFFF, 0 0 18px #00F0FF, 0 0 28px #00F0FF !important;
   height: 18px !important;
 }
-</style>
+#papuaCustomBgLayer {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: -2 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  pointer-events: none !important;
+}
+#papuaCustomBgDimmer {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+}
+#papuaHomeWidgetsContainer {
+  margin: 0 16px 10px !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+#p-airdrop.pnl.show {
+  margin-top: 0 !important;
+  padding-top: 12px !important;
+  min-height: 0 !important;
+}
+.theme-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+  max-height: 38vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.theme-swatch-btn {
+  border-radius: 10px;
+  padding: 8px;
+  border: 1.5px solid var(--border);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  min-height: 64px;
+  display: flex;
+  align-items: flex-end;
+  text-shadow: 0 1px 4px #000, 0 0 8px #000;
+  box-shadow: inset 0 -24px 20px rgba(0, 0, 0, .65);
+}
+.theme-swatch-btn.active {
+  border-color: #F0B90B;
+  box-shadow: 0 0 12px rgba(240, 185, 11, .55), inset 0 -24px 20px rgba(0, 0, 0, .65);
+}
+  </style>
+  <script>
+(function finalPolishCoin60AndThemes() {
+  const origSetLang = window.setLang;
+  if (typeof origSetLang === "function") {
+    window.setLang = function(l) {
+      origSetLang(l);
+      const el = document.getElementById("gSwap12");
+      if (el) el.innerText = (I18N[curLang] && I18N[curLang].swap) ? I18N[curLang].swap : "Swap";
+    };
+  }
 
-<script>
-(function upgradeSmoothCoinAnd60NeonTicks() {
   const ring = document.getElementById("radialTickRing");
   if (ring) {
-    // Bangun ulang menjadi tepat 60 titik (360 / 60 = 6 derajat per detik)
     ring.querySelectorAll(".r-tick").forEach(el => el.remove());
     let ticksHtml = "";
     for (let i = 0; i < 60; i++) {
-      ticksHtml += '<span class="r-tick" id="rTick_' + i + '" style="transform:rotate(' + (i * 6) + 'deg)"></span>';
+      ticksHtml += '<span class="r-tick" id="neonTick60_' + i + '" style="transform:rotate(' + (i * 6) + 'deg)"></span>';
     }
     ring.insertAdjacentHTML("afterbegin", ticksHtml);
   }
 
-  const coinEl = document.getElementById("centerSpinningCoin");
-  if (coinEl) {
-    coinEl.style.transition = "none";
-    coinEl.style.transform = "";
-  }
-
-  setInterval(() => {
+  function update60NeonTicksNow() {
     const rEl = document.getElementById("radialTickRing");
     const coinImg = document.getElementById("centerSpinningCoin");
     if (!rEl || !coinImg) return;
-
     const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
     const isMining = (typeof e !== "undefined") ? (e > now) : false;
 
@@ -4007,23 +4055,158 @@ window.connectWithWalletConnect = async function() {
       rEl.classList.add("is-mining");
       coinImg.style.transition = "none";
       coinImg.style.transform = "";
-
-      // Sinkron langsung dengan detik aktual (0 - 59 detik = 1 putaran penuh 1 menit)
       const secNow = Math.floor(now / 1000) % 60;
       for (let i = 0; i < 60; i++) {
-        const tEl = document.getElementById("rTick_" + i);
+        const tEl = document.getElementById("neonTick60_" + i);
         if (!tEl) continue;
-        tEl.classList.toggle("lit", i <= secNow);
-        tEl.classList.toggle("head-pulse", i === secNow);
+        tEl.classList.toggle("neon-on", i <= secNow);
+        tEl.classList.toggle("neon-head", i === secNow);
       }
     } else {
       rEl.classList.remove("is-mining");
       for (let i = 0; i < 60; i++) {
-        const tEl = document.getElementById("rTick_" + i);
-        if (tEl) tEl.classList.remove("lit", "head-pulse");
+        const tEl = document.getElementById("neonTick60_" + i);
+        if (tEl) tEl.classList.remove("neon-on", "neon-head");
       }
     }
-  }, 1000);
+  }
+  update60NeonTicksNow();
+  setInterval(update60NeonTicksNow, 1000);
+
+  const PRESET_THEMES = [
+    {id:"default",name:"🌑 Black Pearl (Default)",bg:"",accent:"#F0B90B",dim:0.2},
+    {id:"rajaampat1",name:"🏝️ Raja Ampat Piaynemo",bg:"url('rajaampat-banner.png')",accent:"#0ECB81",dim:0.45},
+    {id:"rajaampat2",name:"🌊 Raja Ampat Lagoon",bg:"url('rajaampat-banner2.png')",accent:"#38BDF8",dim:0.45},
+    {id:"wayag",name:"⛰️ Wayag Raja Ampat",bg:"url('themes/theme_wayag_papua.jpg')",accent:"#0ECB81",dim:0.45},
+    {id:"papuacoast",name:"🌴 Laguna Pesisir Papua",bg:"url('themes/theme_papua_coast.jpg')",accent:"#38BDF8",dim:0.45},
+    {id:"sunsetpalm",name:"🌅 Sunset Pantai Kelapa",bg:"url('themes/theme_sunset_palm.jpg')",accent:"#F59E0B",dim:0.45},
+    {id:"tropicalpalm",name:"🥥 Pantai Tropis Biru",bg:"url('themes/theme_tropical_palm.jpg')",accent:"#38BDF8",dim:0.45},
+    {id:"prambanan1",name:"🛕 Prambanan Senja",bg:"url('themes/theme_prambanan_sunset.jpg')",accent:"#F59E0B",dim:0.45},
+    {id:"prambanan2",name:"🏛️ Prambanan Langit Biru",bg:"url('themes/theme_prambanan_blue.jpg')",accent:"#38BDF8",dim:0.45},
+    {id:"waterfall",name:"🌿 Air Terjun Nusantara",bg:"url('themes/theme_waterfall.jpg')",accent:"#10B981",dim:0.45},
+    {id:"borobudur",name:"☸️ Candi Borobudur",bg:"url('themes/theme_borobudur.jpg')",accent:"#F0B90B",dim:0.45},
+    {id:"bromo1",name:"🌋 Bromo Bingkai Alam",bg:"url('themes/theme_bromo_tree.jpg')",accent:"#FBBF24",dim:0.45},
+    {id:"bromo2",name:"🌄 Bromo Lautan Awan",bg:"url('themes/theme_bromo_sunrise.jpg')",accent:"#F59E0B",dim:0.45},
+    {id:"bajosunset",name:"🌇 Sunset Labuan Bajo",bg:"url('themes/theme_bajo_sunset.jpg')",accent:"#FB923C",dim:0.45},
+    {id:"padar",name:"🏔️ Pulau Padar Komodo",bg:"url('themes/theme_padar_island.jpg')",accent:"#34D399",dim:0.45},
+    {id:"kelor",name:"⛵ Teluk Phinisi Bajo",bg:"url('themes/theme_kelor_bajo.jpg')",accent:"#38BDF8",dim:0.45},
+    {id:"komodobay",name:"🏖️ Pantai Komodo Biru",bg:"url('themes/theme_komodo_bay.jpg')",accent:"#2DD4BF",dim:0.45},
+    {id:"besakih",name:"⛩️ Pura Besakih Senja",bg:"url('themes/theme_besakih.jpg')",accent:"#F43F5E",dim:0.45},
+    {id:"nusapenida",name:"🪨 Nusa Penida Bali",bg:"url('themes/theme_nusapenida.jpg')",accent:"#38BDF8",dim:0.45},
+    {id:"ubudpool",name:"🌾 Terasering Ubud Bali",bg:"url('themes/theme_ubud_pool.jpg')",accent:"#10B981",dim:0.45},
+    {id:"ulundanu",name:"🏯 Ulun Danu Beratan",bg:"url('themes/theme_ulundanu.jpg')",accent:"#FBBF24",dim:0.45},
+    {id:"handaragate",name:"🌫️ Handara Gate Bali",bg:"url('themes/theme_handara_gate.jpg')",accent:"#34D399",dim:0.45}
+  ];
+    function getThemeKey() {
+    return "p_theme_cfg_" + (typeof uEmail === "string" && uEmail ? uEmail.toLowerCase() : "default");
+  }
+
+  window.applyPapuaTheme = function() {
+    if (!document.getElementById("papuaCustomBgLayer")) {
+      const bg = document.createElement("div");
+      bg.id = "papuaCustomBgLayer";
+      const dim = document.createElement("div");
+      dim.id = "papuaCustomBgDimmer";
+      document.body.appendChild(bg);
+      document.body.appendChild(dim);
+    }
+    let cfg = { id: "default", customImg: "", dim: 0.45, accent: "#F0B90B" };
+    try { const raw = localStorage.getItem(getThemeKey()); if (raw) cfg = Object.assign(cfg, JSON.parse(raw)); } catch (_) {}
+
+    const bgEl = document.getElementById("papuaCustomBgLayer");
+    const dimEl = document.getElementById("papuaCustomBgDimmer");
+    const hc = document.querySelector(".papua-hero-bg");
+    document.documentElement.style.setProperty("--gold", cfg.accent || "#F0B90B");
+
+    if (cfg.customImg) {
+      bgEl.style.backgroundImage = "url('" + cfg.customImg + "')";
+      dimEl.style.background = "rgba(11, 14, 17, " + (cfg.dim ?? 0.45) + ")";
+      if (hc) hc.style.opacity = "0.18";
+    } else {
+      const pr = PRESET_THEMES.find(p => p.id === cfg.id) || PRESET_THEMES[0];
+      bgEl.style.backgroundImage = pr.bg || "none";
+      dimEl.style.background = pr.bg ? ("rgba(11, 14, 17, " + (cfg.dim ?? pr.dim) + ")") : "transparent";
+      if (hc) hc.style.opacity = pr.bg ? "0.22" : "0.45";
+    }
+  };
+
+  window.selectPresetTheme = function(id) {
+    const pr = PRESET_THEMES.find(p => p.id === id) || PRESET_THEMES[0];
+    localStorage.setItem(getThemeKey(), JSON.stringify({ id: pr.id, customImg: "", dim: pr.dim, accent: pr.accent }));
+    window.applyPapuaTheme();
+    window.openThemeGalleryModal();
+  };
+
+  window.handleCustomBgUpload = function(inp) {
+    if (!inp.files || !inp.files[0]) return;
+    const r = new FileReader();
+    r.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const s = Math.min(1, 900 / img.width), c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        localStorage.setItem(getThemeKey(), JSON.stringify({ id: "custom", customImg: c.toDataURL("image/jpeg", 0.78), dim: 0.45, accent: "#F0B90B" }));
+        window.applyPapuaTheme();
+        window.openThemeGalleryModal();
+        if (typeof showNotif === "function") showNotif("Wallpaper Diterapkan!", "Foto dari galeri HP Anda berhasil dipasang sebagai background Beranda.");
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(inp.files[0]);
+  };
+
+  window.updateThemeDimOpacity = function(v) {
+    let cfg = { id: "default", customImg: "", dim: 0.45, accent: "#F0B90B" };
+    try { const raw = localStorage.getItem(getThemeKey()); if (raw) cfg = Object.assign(cfg, JSON.parse(raw)); } catch (_) {}
+    cfg.dim = parseFloat(v);
+    localStorage.setItem(getThemeKey(), JSON.stringify(cfg));
+    window.applyPapuaTheme();
+  };
+
+  window.openThemeGalleryModal = function() {
+    let cfg = { id: "default", customImg: "", dim: 0.45 };
+    try { const raw = localStorage.getItem(getThemeKey()); if (raw) cfg = Object.assign(cfg, JSON.parse(raw)); } catch (_) {}
+    let mdl = document.getElementById("papuaThemeModal");
+    if (mdl) mdl.remove();
+    mdl = document.createElement("div");
+    mdl.id = "papuaThemeModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483646";
+    mdl.onclick = (e) => { if (e.target === mdl) mdl.remove(); };
+    const sw = PRESET_THEMES.map(p => '<div class="theme-swatch-btn ' + ((!cfg.customImg && cfg.id === p.id) ? "active" : "") + '" onclick="selectPresetTheme(\'' + p.id + '\')" style="background:' + (p.bg || "linear-gradient(135deg,#161A1E,#0B0E11)") + ';background-size:cover;background-position:center">' + p.name + '</div>').join("");
+
+    const card = document.createElement("div");
+    card.className = "mcard";
+    card.style.cssText = "max-width:380px;text-align:left";
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:14.5px;color:var(--gold)">🎨 Tema Nusantara &amp; Wallpaper</b><button type="button" id="clsThemeMdlBtn" style="background:var(--bg-elevated);color:#fff;border:1px solid var(--border);border-radius:50%;width:28px;height:28px;font-weight:900;cursor:pointer">✕</button></div>' +
+      '<p style="font-size:10.5px;color:var(--text-muted);margin-bottom:6px">Pilih 22 tema wisata Nusantara atau gunakan foto pribadi dari galeri HP Anda:</p>' +
+      '<div class="theme-swatch-grid">' + sw + '</div>' +
+      '<div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:9px;margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span>Kegelapan Lapisan Teks:</span><b>' + Math.round((cfg.dim ?? 0.45) * 100) + '%</b></div><input type="range" min="0.1" max="0.85" step="0.05" value="' + (cfg.dim ?? 0.45) + '" oninput="updateThemeDimOpacity(this.value)" style="margin:0;padding:0"></div>' +
+      '<input type="file" id="customBgFileIn" accept="image/*" style="display:none" onchange="handleCustomBgUpload(this)">' +
+      '<button type="button" id="pickGalThemeBtn" class="btn btn-green" style="margin-top:0">🖼️ Pilih Foto dari Galeri HP</button>' +
+      '<button type="button" id="rstDefThemeBtn" class="btn btn-sec" style="margin-top:6px">Reset ke Tema Default</button>';
+    mdl.appendChild(card);
+    document.body.appendChild(mdl);
+    document.getElementById("clsThemeMdlBtn").onclick = () => mdl.remove();
+    document.getElementById("pickGalThemeBtn").onclick = () => document.getElementById("customBgFileIn").click();
+    document.getElementById("rstDefThemeBtn").onclick = () => window.selectPresetTheme("default");
+  };
+
+  const profCard = document.querySelector("#profMdl .mcard");
+  const adTaskEl = document.getElementById("adTaskBtn");
+  if (profCard && adTaskEl && !document.getElementById("profThemeMenuBtn")) {
+    const tMenu = document.createElement("button");
+    tMenu.id = "profThemeMenuBtn";
+    tMenu.className = "mitem";
+    tMenu.style.cssText = "border-color:var(--gold);color:var(--gold)";
+    tMenu.onclick = function() { if (typeof closeProf === "function") closeProf(); window.openThemeGalleryModal(); };
+    tMenu.innerHTML = '<span class="mitem-l"><span>🎨 Tema &amp; Wallpaper Beranda (22 Foto / Galeri)</span></span><span>›</span>';
+    profCard.insertBefore(tMenu, adTaskEl);
+  }
+
+  window.applyPapuaTheme();
 })();
 </script>
   
