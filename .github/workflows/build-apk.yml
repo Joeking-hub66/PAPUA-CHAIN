@@ -235,10 +235,7 @@ jobs:
               }
 
               public class AndroidAdBridge {
-                  @JavascriptInterface
-                  public boolean isNativeAdAvailable() { return true; }
-
-                  @JavascriptInterface
+                 @JavascriptInterface
                   public void showRewardedAd(String callbackFunctionName) {
                       pendingCallbackName = callbackFunctionName;
                       runOnUiThread(() -> {
@@ -248,7 +245,7 @@ jobs:
                                   public void onUnityAdsShowFailure(String id, UnityAds.UnityAdsShowError err, String msg) {
                                       isRewardedReady = false;
                                       loadRewardedAd();
-                                      notifyWeb(false);
+                                      notifyWebStatus("NO_FILL");
                                   }
                                   @Override public void onUnityAdsShowStart(String id) {}
                                   @Override public void onUnityAdsShowClick(String id) {}
@@ -256,33 +253,40 @@ jobs:
                                   public void onUnityAdsShowComplete(String id, UnityAds.UnityAdsShowCompletionState state) {
                                       isRewardedReady = false;
                                       loadRewardedAd();
-                                      notifyWeb(state == UnityAds.UnityAdsShowCompletionState.COMPLETED);
+                                      if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
+                                          notifyWebStatus("COMPLETED");
+                                      } else {
+                                          notifyWebStatus("SKIPPED");
+                                      }
                                   }
                               });
                           } else {
-                              Toast.makeText(MainActivity.this, "Memuat video Unity Ads, coba sesaat lagi...", Toast.LENGTH_SHORT).show();
                               loadRewardedAd();
-                              notifyWeb(false);
+                              notifyWebStatus("NO_FILL");
                           }
                       });
                   }
               }
 
-              private void notifyWeb(boolean success) {
+              private void notifyWebStatus(String status) {
                   runOnUiThread(() -> {
                       if (pendingCallbackName != null && !pendingCallbackName.isEmpty()) {
-                          webView.evaluateJavascript("if(typeof " + pendingCallbackName + " === 'function'){ " + pendingCallbackName + "(" + success + "); }", null);
+                          webView.evaluateJavascript("if(typeof " + pendingCallbackName + " === 'function'){ " + pendingCallbackName + "('" + status + "'); }", null);
                       }
                   });
               }
 
               @Override
               public void onBackPressed() {
-                  if (webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
+                  webView.evaluateJavascript("Boolean(window._isAdLocked || window._adBusy)", value -> {
+                      if ("true".equals(value)) {
+                          Toast.makeText(MainActivity.this, "Selesaikan iklan terlebih dahulu!", Toast.LENGTH_SHORT).show();
+                      } else if (webView.canGoBack()) {
+                          webView.goBack();
+                      } else {
+                          super.onBackPressed();
+                      }
+                  });
               }
           }
           EOF
