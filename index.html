@@ -338,21 +338,22 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
     <div id="streakShieldBanner"></div>
     <div id="homeMigrationBannerSlot"></div>
     <div id="shopeeDailyMissionCard" style="margin:10px 0;background:linear-gradient(135deg,#1A1412,#2B1810);border:1px solid #EE4D2D;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+  <div style="width:42px;height:42px;min-width:42px;background:linear-gradient(135deg,#EE4D2D,#FF7337);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(238,77,45,0.3)">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M8 7V6C8 3.79086 9.79086 2 12 2C14.2091 2 16 3.79086 16 6V7H19.5C20.0523 7 20.5 7.44772 20.5 8V19C20.5 20.6569 19.1569 22 17.5 22H6.5C4.84315 22 3.5 20.6569 3.5 19V8C3.5 7.44772 3.94772 7 4.5 7H8ZM10 7H14V6C14 4.89543 13.1046 4 12 4C10.8954 4 10 4.89543 10 6V7Z" fill="#FFFFFF"/>
+      <text x="12" y="18" text-anchor="middle" fill="#EE4D2D" font-family="Arial, sans-serif" font-weight="900" font-size="9.5">S</text>
+    </svg>
+  </div>
   <div style="text-align:left;flex:1">
     <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
-      <span style="background:#EE4D2D;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">PARTNER PROMO</span>
+      <span style="background:#EE4D2D;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">SHOPEE PROMO</span>
       <span style="font-size:10px;color:#F0B90B;font-weight:700">+100 $PAPUAN</span>
     </div>
     <div id="shopeeMissionTitle" style="font-size:12.5px;font-weight:800;color:#EAECEF">Klaim Voucher Gratis Ongkir Shopee</div>
     <div id="shopeeMissionDesc" style="font-size:10.5px;color:#94A3B8;margin-top:2px">Kunjungi halaman promo 15 detik untuk klaim +100 $PAPUAN</div>
   </div>
   <button id="btnShopeeMission" type="button" onclick="handleShopeeMission()" style="background:linear-gradient(90deg,#EE4D2D,#FF7337);color:#fff;border:none;font-weight:800;font-size:11px;padding:9px 12px;border-radius:8px;white-space:nowrap;cursor:pointer">Buka</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px">
-      <button type="button" id="homeVipPromoBtn" onclick="openVipModal()" style="width:100%;margin-top:0;padding:12px;font-size:12.5px;font-weight:800;background:linear-gradient(90deg,#B8860B,#F0B90B);color:#0B0E11;border:none;border-radius:10px;box-shadow:0 4px 15px rgba(240,185,11,.25);cursor:pointer">👑 VIP MINER PASS & BOOSTER (2.5x – 5x) ›</button>
-      <button type="button" class="btn btn-sec" style="width:100%;margin-top:0;font-size:11.5px" id="btnOpenWpHome" onclick="openWhitepaperModal(1)">Whitepaper & Info</button>
-      <button type="button" id="btnOpenGlobalChatHome" class="btn btn-sec" style="width:100%;margin-top:0;font-size:12px;color:#0ECB81;border:1px solid rgba(14,203,129,.45);display:flex;align-items:center;justify-content:center;gap:6px" onclick="openCommunityChatPage()">💬 Live Community Chat (Diskusi Miner) <span style="width:8px;height:8px;border-radius:50%;background:#0ECB81;display:inline-block"></span></button>
-    </div>
+</div>
     <div class="rule-box" id="ruleBoxHome"></div>
   </div>
 
