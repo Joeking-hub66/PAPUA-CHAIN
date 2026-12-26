@@ -5813,7 +5813,127 @@ window._renderExplore9Lang = function() {
     enhanceTop10Leaderboard();
   }, 1500);
 })();
-                                                  </script>
+</script>
+<script>
+(function renderReferral15PercentBanner() {
+  function mountRefCommissionInfo() {
+    const teamPage = document.getElementById("p-team") || document.getElementById("p-ref");
+    if (!teamPage) return;
+
+    let box = document.getElementById("ref15CommissionCard");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "ref15CommissionCard";
+      box.style.cssText =
+        "background:linear-gradient(135deg,rgba(14,203,129,0.16) 0%,rgba(24,26,32,0.96) 100%);" +
+        "border:1.5px solid #0ECB81;border-radius:14px;padding:13px;margin:10px 0;text-align:left;";
+      teamPage.insertBefore(box, teamPage.firstChild.nextSibling);
+    }
+
+    const totalComm = (typeof window._refCommEarned === "number") ? window._refCommEarned : 0;
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+        '<b style="color:#0ECB81;font-size:13px">💸 Komisi Referral 15% Otomatis</b>' +
+        '<span style="background:#0ECB81;color:#0B0E11;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px">+15% REWARD</span>' +
+      '</div>' +
+      '<div style="font-size:11px;color:#EAECEF;line-height:1.4;margin-bottom:8px">' +
+        'Dapatkan <b>15% komisi otomatis</b> dari setiap hasil mining, check-in, scratch card, spin, dan reward apa pun yang didapat oleh teman yang Anda undang!' +
+      '</div>' +
+      '<div style="background:#0B0E11;border:1px solid #2B3139;border-radius:9px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center">' +
+        '<span style="font-size:11px;color:#848E9C">Total Komisi 15% Terkumpul:</span>' +
+        '<b style="font-size:12.5px;color:#F0B90B">' + totalComm.toFixed(4) + ' $PAPUAN</b>' +
+      '</div>';
+  }
+
+  const origLoad = window.loadUserData;
+  if (typeof origLoad === "function") {
+    window.loadUserData = async function(uObj) {
+      await origLoad(uObj);
+      if (uObj && typeof uObj.ref_commission_earned !== "undefined") {
+        window._refCommEarned = parseFloat(uObj.ref_commission_earned) || 0;
+      }
+      mountRefCommissionInfo();
+    };
+  }
+
+  setTimeout(mountRefCommissionInfo, 400);
+  setInterval(mountRefCommissionInfo, 2000);
+})();
+</script>
+  <script>
+(function initReferralBreakdownList() {
+  window.toggleMyReferralCommList = async function() {
+    const box = document.getElementById("ref15CommissionCard");
+    if (!box) return;
+
+    let listWrap = document.getElementById("refCommBreakdownWrap");
+    if (listWrap) {
+      listWrap.style.display = (listWrap.style.display === "none") ? "block" : "none";
+      return;
+    }
+
+    listWrap = document.createElement("div");
+    listWrap.id = "refCommBreakdownWrap";
+    listWrap.style.cssText =
+      "margin-top:8px;max-height:240px;overflow-y:auto;background:#0B0E11;" +
+      "border:1px solid #2B3139;border-radius:9px;padding:8px;";
+    listWrap.innerHTML = '<div style="font-size:11px;color:#848E9C;text-align:center">Memuat daftar kontribusi teman...</div>';
+    box.appendChild(listWrap);
+
+    try {
+      const rows = await sbRpc("rpc_get_my_referrals_comm", {
+        p_email: uEmail,
+        p_password: uPassSaved
+      });
+
+      if (!Array.isArray(rows) || rows.length === 0) {
+        listWrap.innerHTML = '<div style="font-size:11px;color:#848E9C;text-align:center;padding:6px">Belum ada teman yang bergabung menggunakan kode undangan Anda.</div>';
+        return;
+      }
+
+      listWrap.innerHTML = rows.map((r, idx) => {
+        const comm = parseFloat(r.comm_generated) || 0;
+        const statusDot = r.is_active
+          ? '<span style="color:#0ECB81;font-size:9.5px;font-weight:800">● Mining Aktif</span>'
+          : '<span style="color:#848E9C;font-size:9.5px">○ Offline</span>';
+        return (
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 4px;border-bottom:1px solid #1E2329;font-size:11px">' +
+            '<div>' +
+              '<b style="color:#EAECEF">#' + (idx + 1) + ' ' + escHtml(r.miner_name || "Miner") + '</b><br>' +
+              statusDot +
+            '</div>' +
+            '<div style="text-align:right">' +
+              '<b style="color:#0ECB81">+' + comm.toFixed(4) + ' $PAPUAN</b><br>' +
+              '<span style="font-size:9.5px;color:#848E9C">Komisi 15%</span>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (err) {
+      listWrap.innerHTML = '<div style="font-size:11px;color:#F6465D;text-align:center">' + escHtml(err.message || "Gagal memuat data") + '</div>';
+    }
+  };
+
+  function attachBreakdownButton() {
+    const card = document.getElementById("ref15CommissionCard");
+    if (!card || document.getElementById("btnToggleRefBreakdown")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "btnToggleRefBreakdown";
+    btn.type = "button";
+    btn.onclick = window.toggleMyReferralCommList;
+    btn.textContent = "👥 Lihat Rincian Komisi per Teman ▾";
+    btn.style.cssText =
+      "width:100%;margin-top:8px;padding:7px 10px;border-radius:8px;" +
+      "background:#1E2329;color:#F0B90B;border:1px solid #2B3139;" +
+      "font-size:11px;font-weight:800;cursor:pointer;";
+    card.appendChild(btn);
+  }
+
+  setTimeout(attachBreakdownButton, 500);
+  setInterval(attachBreakdownButton, 1500);
+})();
+  </script>
   
 </body>
 </html>
