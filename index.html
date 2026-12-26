@@ -5484,28 +5484,36 @@ window.renderLeagueUnderBellAndGuild = function() {
   const curRef = (typeof refCnt === "number") ? refCnt : 0;
   const lg = window.getMinerLeague(curBal, curRef);
 
-  const oldBadge = document.getElementById("minerLeagueHomeBadge");
-  if (oldBadge) oldBadge.remove();
+  // Hapus badge fixed lama yang menempel di layar
+  const oldFixed = document.getElementById("minerLeagueUnderBell");
+  if (oldFixed && oldFixed.style.position === "fixed") oldFixed.remove();
+
+  // Cari tombol lonceng notifikasi di dalam halaman Beranda (bukan fixed di body)
+  const homePg = document.getElementById("p-home") || document.getElementById("p-mine") || document.body;
+  const bellBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
+    const r = el.getBoundingClientRect();
+    return r.top > 45 && r.top < 110 && r.left < 70 && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
+  });
 
   let badge = document.getElementById("minerLeagueUnderBell");
-  if (!badge) {
+  if (!badge && bellBtn && bellBtn.parentElement) {
     badge = document.createElement("div");
     badge.id = "minerLeagueUnderBell";
     badge.className = "league-pill";
-    badge.style.cssText = "position:fixed;top:46px;left:12px;z-index:899;backdrop-filter:blur(4px);";
-    document.body.appendChild(badge);
+    badge.style.cssText = "display:inline-flex;margin-top:6px;position:relative;z-index:5;";
+    bellBtn.parentElement.appendChild(badge);
   }
 
-  const homePg = document.getElementById("p-home") || document.getElementById("p-mine");
-  const isHomeActive = !homePg || homePg.classList.contains("act") || homePg.offsetParent !== null;
-  badge.style.display = isHomeActive ? "inline-flex" : "none";
-  badge.style.color = lg.color;
-  badge.style.background = lg.bg;
-  const guildTxt = window._userGuildName ? " • " + window._userGuildName : "";
-  badge.innerHTML =
-    '<img src="' + lg.emblem + '" alt="Emblem" style="width:20px;height:20px;object-fit:contain">' +
-    '<span>' + lg.name + guildTxt + '</span>';
+  if (badge) {
+    badge.style.color = lg.color;
+    badge.style.background = lg.bg;
+    const guildTxt = window._userGuildName ? " • " + window._userGuildName : "";
+    badge.innerHTML =
+      '<img src="' + lg.emblem + '" alt="Emblem" style="width:18px;height:18px;object-fit:contain">' +
+      '<span>' + lg.name + guildTxt + '</span>';
+  }
 
+  // Kartu Suku / Clan di Halaman Team
   const teamPage = document.getElementById("p-team") || document.getElementById("p-ref");
   if (teamPage && !document.getElementById("papuaGuildCard")) {
     const gCard = document.createElement("div");
@@ -5530,48 +5538,31 @@ window.renderLeagueUnderBellAndGuild = function() {
   const gTag = document.getElementById("activeGuildTag");
   if (gTag && window._userGuildName) gTag.textContent = "Suku: " + window._userGuildName;
 };
-  </script>
+      </script>
   <script>
 window.fixEventRulesAndTop10Emblems = function() {
   const topPage = document.getElementById("p-top") || document.getElementById("p-rank") || document.getElementById("p-lead");
   if (!topPage) return;
 
-  const eventBanner = document.getElementById("top10TieredBanner");
-  if (eventBanner && !eventBanner.dataset.rulesCleaned) {
-    eventBanner.dataset.rulesCleaned = "1";
-    eventBanner.classList.remove("t10-rank-1", "t10-rank-2", "t10-rank-3", "t10-rank-4to10");
-    eventBanner.style.cssText =
-      "background:linear-gradient(135deg,#181A20 0%,#0E1116 100%);" +
-      "border:1.5px solid rgba(240,185,11,.55);border-radius:14px;padding:12px;margin-bottom:12px;text-align:left;";
-    eventBanner.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-        '<b style="color:#F0B90B;font-size:12.5px">🏆 HADIAH EVENT TOP 10 MINERS</b>' +
-        '<span style="background:rgba(14,203,129,.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10px;font-weight:900;padding:2px 8px;border-radius:99px">POOL 4.000 $PAPUA</span>' +
-      '</div>' +
-      '<div style="display:grid;gap:5px;font-size:11.5px;background:#0B0E11;border:1px solid #2B3139;border-radius:10px;padding:9px 10px">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#E879F9;font-weight:800">💎 Juara 1 (Diamond)</span><span><b style="color:#0ECB81">1.000.000 $PAPUAN</b> <small style="color:#848E9C">(= 1.000 $PAPUA)</small></span></div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#F0B90B;font-weight:800">👑 Juara 2 (Gold)</span><span><b style="color:#0ECB81">750.000 $PAPUAN</b> <small style="color:#848E9C">(= 750 $PAPUA)</small></span></div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#CBD5E1;font-weight:800">🥈 Juara 3 (Silver)</span><span><b style="color:#0ECB81">500.000 $PAPUAN</b> <small style="color:#848E9C">(= 500 $PAPUA)</small></span></div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:#CD7F32;font-weight:800">🥉 Juara 4 – 10 (Bronze)</span><span><b style="color:#0ECB81">250.000 $PAPUAN</b> <small style="color:#848E9C">(= 250 $PAPUA/org)</small></span></div>' +
-      '</div>' +
-      '<div style="font-size:10.5px;color:#F0B90B;font-weight:800;margin-top:7px">⏳ Berakhir 31 Des 2026</div>';
-  }
-
-  const playerRows = Array.from(topPage.querySelectorAll("div")).filter(el => {
+  // Cari semua baris pemain berdasarkan lingkaran nomor peringkat (1 sampai 10) di dalam halaman Top 10
+  const allCircles = Array.from(topPage.querySelectorAll("div, span")).filter(el => {
     if (el.id === "top10TieredBanner" || el.closest("#top10TieredBanner")) return false;
-    const txt = (el.textContent || "").trim();
-    if (!/[\d.]+\s*\$PAPUAN/i.test(txt)) return false;
-    const firstChildTxt = (el.firstElementChild?.textContent || "").trim();
-    return /^(#?\d{1,2})$/.test(firstChildTxt) || el.dataset.playerRankProcessed === "1";
+    if (el.children.length > 0) return false;
+    const numTxt = (el.textContent || "").trim();
+    return /^([1-9]|10)$/.test(numTxt) && el.offsetWidth >= 18 && el.offsetWidth <= 42;
   });
 
-  playerRows.slice(0, 10).forEach((row, idx) => {
-    if (row.dataset.playerRankProcessed === "1") return;
-    row.dataset.playerRankProcessed = "1";
+  allCircles.forEach(numEl => {
+    const rank = parseInt((numEl.textContent || "").trim(), 10);
+    if (!rank || rank < 1 || rank > 10) return;
 
-    const rank = idx + 1;
-    row.classList.remove("t10-rank-1", "t10-rank-2", "t10-rank-3", "t10-rank-4to10");
-    row.querySelectorAll(".t10-emblem-box, .t10-injected-topbar").forEach(n => n.remove());
+    // Naik ke elemen baris kartu pemain yang memuat teks "$PAPUAN"
+    let row = numEl.parentElement;
+    while (row && row !== topPage && !/\$PAPUAN/i.test(row.textContent || "")) {
+      row = row.parentElement;
+    }
+    if (!row || row === topPage || row.dataset.emblemApplied === "1") return;
+    row.dataset.emblemApplied = "1";
 
     let emblemSrc = window.RANK_EMBLEMS.bronze;
     let rankColor = "#CD7F32";
@@ -5594,16 +5585,20 @@ window.fixEventRulesAndTop10Emblems = function() {
       rankColor = "#CD7F32";
     }
 
-    const firstBadge = row.firstElementChild;
-    if (firstBadge) {
-      firstBadge.style.cssText =
-        "display:inline-flex;align-items:center;gap:6px;background:transparent;" +
-        "border:none;width:auto;height:auto;padding:0;margin-right:6px;flex-shrink:0;";
-      firstBadge.innerHTML =
-        '<span style="font-weight:900;font-size:13px;color:' + rankColor + ';min-width:22px">#' + rank + '</span>' +
-        '<img src="' + emblemSrc + '" alt="Rank ' + rank + '" ' +
-          'style="width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 5px rgba(0,0,0,.9))">';
-    }
+    // Ubah nomor "1" menjadi "#1" lalu sisipkan gambar emblem persis di antara nomor & nama pemain
+    numEl.style.cssText =
+      "display:inline-flex;align-items:center;justify-content:center;background:transparent;" +
+      "border:none;width:auto;height:auto;font-weight:900;font-size:13px;color:" + rankColor + ";margin-right:4px;";
+    numEl.textContent = "#" + rank;
+
+    const img = document.createElement("img");
+    img.src = emblemSrc;
+    img.alt = "Juara " + rank;
+    img.style.cssText =
+      "width:34px;height:34px;object-fit:contain;margin-right:7px;flex-shrink:0;" +
+      "filter:drop-shadow(0 2px 5px rgba(0,0,0,.9));vertical-align:middle;";
+
+    numEl.parentNode.insertBefore(img, numEl.nextSibling);
   });
 };
 
@@ -5634,7 +5629,7 @@ setTimeout(() => {
 setInterval(() => {
   window.renderLeagueUnderBellAndGuild();
   window.fixEventRulesAndTop10Emblems();
-}, 1000);
+}, 800);
   </script>
   
 </body>
