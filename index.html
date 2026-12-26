@@ -5631,24 +5631,10 @@ setInterval(() => {
   window.fixEventRulesAndTop10Emblems();
 }, 800);
   </script>
-  <style>
-/* Tombol Tema rapi di bawah kaca pembesar, ikut scroll halaman (bukan fixed nempel di layar) */
+   <style>
+/* Sembunyikan total tombol Tema di pojok atas header */
 #btnOpenBgTheme {
-  position: static !important;
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
-  margin-top: 6px !important;
-  background: rgba(24, 26, 32, 0.92);
-  color: #F0B90B;
-  border: 1px solid rgba(240, 185, 11, 0.55);
-  border-radius: 99px;
-  padding: 4px 10px;
-  font-size: 11px;
-  font-weight: 800;
-  cursor: pointer;
-  z-index: 50;
-  pointer-events: auto !important;
+  display: none !important;
 }
 #bgPickerModal {
   z-index: 999999 !important;
@@ -5656,39 +5642,62 @@ setInterval(() => {
 </style>
 
 <script>
-(function restoreCleanHeaderAndThemeBtn() {
-  function placeThemeUnderSearch() {
-    const homePg = document.getElementById("p-home") || document.getElementById("p-mine") || document.body;
-    const themeBtn = document.getElementById("btnOpenBgTheme");
-    if (!themeBtn) return;
+(function moveThemeIntoGridMenu() {
+  function mountThemeGridMenuItem() {
+    // 1. Pastikan tombol lama di header hilang total
+    const oldHeaderBtn = document.getElementById("btnOpenBgTheme");
+    if (oldHeaderBtn) oldHeaderBtn.remove();
 
-    // Cari tombol kaca pembesar di kanan atas Beranda
-    const searchBtn = Array.from(homePg.querySelectorAll("button, div")).find(el => {
-      const r = el.getBoundingClientRect();
-      return r.top > 45 && r.top < 120 && r.right > (window.innerWidth - 75) && r.width > 24 && r.width < 55 && el.querySelector("svg, i, img");
+    // 2. Buat tombol menu "Tema" di dalam kotak grid menu utama Beranda (sebelah Dompet / Lucky Spin)
+    if (document.getElementById("gridMenuThemeBtn")) return;
+
+    const refBtn = Array.from(document.querySelectorAll("button, div")).find(el => {
+      if (el.children.length > 3) return false;
+      const t = (el.textContent || "").trim();
+      return t === "Lucky Spin" || t === "Scratch" || t === "Dompet";
     });
 
-    if (searchBtn && searchBtn.parentElement && themeBtn.parentElement !== searchBtn.parentElement) {
-      searchBtn.parentElement.style.display = "flex";
-      searchBtn.parentElement.style.flexDirection = "column";
-      searchBtn.parentElement.style.alignItems = "flex-end";
-      searchBtn.parentElement.appendChild(themeBtn);
-    }
+    if (refBtn && refBtn.parentElement) {
+      const card = refBtn.cloneNode(true);
+      card.id = "gridMenuThemeBtn";
+      card.removeAttribute("onclick");
 
-    themeBtn.onclick = function(ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const modal = document.getElementById("bgPickerModal");
-      if (typeof window.openBgPicker === "function") {
-        window.openBgPicker();
-      } else if (modal) {
-        modal.style.display = "block";
+      // Ganti ikon & label kartu menjadi 🎨 Tema
+      const iconBox = card.querySelector("div, span, svg, i");
+      if (iconBox) {
+        iconBox.innerHTML = "🎨";
+        iconBox.style.fontSize = "20px";
+        iconBox.style.display = "flex";
+        iconBox.style.alignItems = "center";
+        iconBox.style.justifyContent = "center";
       }
-    };
+
+      // Ganti teks label menjadi "Tema"
+      card.querySelectorAll("div, span, p, small").forEach(n => {
+        if (n.children.length === 0 && n.textContent.trim()) {
+          n.textContent = "Tema";
+        }
+      });
+
+      card.onclick = function(ev) {
+        if (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+        const modal = document.getElementById("bgPickerModal");
+        if (typeof window.openBgPicker === "function") {
+          window.openBgPicker();
+        } else if (modal) {
+          modal.style.display = "block";
+        }
+      };
+
+      refBtn.parentElement.appendChild(card);
+    }
   }
 
-  setTimeout(placeThemeUnderSearch, 200);
-  setInterval(placeThemeUnderSearch, 1000);
+  setTimeout(mountThemeGridMenuItem, 250);
+  setInterval(mountThemeGridMenuItem, 1200);
 })();
 </script>
   
