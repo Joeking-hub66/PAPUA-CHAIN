@@ -5640,66 +5640,207 @@ setInterval(() => {
   z-index: 999999 !important;
 }
 </style>
-
 <script>
-(function moveThemeIntoGridMenu() {
-  function mountThemeGridMenuItem() {
-    // 1. Pastikan tombol lama di header hilang total
-    const oldHeaderBtn = document.getElementById("btnOpenBgTheme");
-    if (oldHeaderBtn) oldHeaderBtn.remove();
+(function standaloneGuaranteedThemeMenu() {
+  const MONETAG_URL = "https://uplcm.com";
+  const ADSTERRA_URL = "https://araplhn.org";
+  const STORAGE_KEY = "papua_chain_custom_bg_v1";
 
-    // 2. Buat tombol menu "Tema" di dalam kotak grid menu utama Beranda (sebelah Dompet / Lucky Spin)
-    if (document.getElementById("gridMenuThemeBtn")) return;
+  const PRESET_BGS = [
+    { id: "default", name: "🌑 Black Pearl (Default)", url: "" },
+    { id: "rajaampat", name: "🏝 Raja Ampat Lagoon", url: "https://unsplash.com" },
+    { id: "baliem", name: "⛰ Lembah Baliem Wamena", url: "https://unsplash.com" },
+    { id: "cenderawasih", name: "🌊 Teluk Cenderawasih", url: "https://unsplash.com" },
+    { id: "sentani", name: "🌅 Sunset Danau Sentani", url: "https://unsplash.com" },
+    { id: "papuacoin", name: "🪙 Golden Papua Coin", url: "image_fa256936.png" }
+  ];
 
-    const refBtn = Array.from(document.querySelectorAll("button, div")).find(el => {
-      if (el.children.length > 3) return false;
-      const t = (el.textContent || "").trim();
-      return t === "Lucky Spin" || t === "Scratch" || t === "Dompet";
-    });
-
-    if (refBtn && refBtn.parentElement) {
-      const card = refBtn.cloneNode(true);
-      card.id = "gridMenuThemeBtn";
-      card.removeAttribute("onclick");
-
-      // Ganti ikon & label kartu menjadi 🎨 Tema
-      const iconBox = card.querySelector("div, span, svg, i");
-      if (iconBox) {
-        iconBox.innerHTML = "🎨";
-        iconBox.style.fontSize = "20px";
-        iconBox.style.display = "flex";
-        iconBox.style.alignItems = "center";
-        iconBox.style.justifyContent = "center";
-      }
-
-      // Ganti teks label menjadi "Tema"
-      card.querySelectorAll("div, span, p, small").forEach(n => {
-        if (n.children.length === 0 && n.textContent.trim()) {
-          n.textContent = "Tema";
-        }
-      });
-
-      card.onclick = function(ev) {
-        if (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-        }
-        const modal = document.getElementById("bgPickerModal");
-        if (typeof window.openBgPicker === "function") {
-          window.openBgPicker();
-        } else if (modal) {
-          modal.style.display = "block";
-        }
-      };
-
-      refBtn.parentElement.appendChild(card);
+  // 1. Pastikan lapisan background tersedia di body
+  function ensureBgLayers() {
+    if (!document.getElementById("papuaBgLayer")) {
+      const l = document.createElement("div");
+      l.id = "papuaBgLayer";
+      l.style.cssText = "position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;background-repeat:no-repeat;";
+      document.body.insertBefore(l, document.body.firstChild);
+    }
+    if (!document.getElementById("papuaBgShade")) {
+      const s = document.createElement("div");
+      s.id = "papuaBgShade";
+      s.style.cssText = "position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,14,17,.68) 0%,rgba(11,14,17,.86) 60%,#0B0E11 100%);pointer-events:none;display:none;";
+      document.body.insertBefore(s, document.body.firstChild);
     }
   }
 
-  setTimeout(mountThemeGridMenuItem, 250);
-  setInterval(mountThemeGridMenuItem, 1200);
+  function applySavedBg() {
+    ensureBgLayers();
+    let saved = { id: "default", url: "" };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (_) {}
+
+    const layer = document.getElementById("papuaBgLayer");
+    const shade = document.getElementById("papuaBgShade");
+    if (saved.url) {
+      layer.style.backgroundImage = 'url("' + saved.url + '")';
+      shade.style.display = "block";
+      document.body.style.background = "transparent";
+    } else {
+      layer.style.backgroundImage = "none";
+      shade.style.display = "none";
+      document.body.style.background = "#0B0E11";
+    }
+  }
+
+  // 2. Proses 2 tahap iklan sponsor 15s (Monetag -> Adsterra) sebelum ganti tema
+  function run2AdsUnlock(doneFn) {
+    let gate = document.getElementById("theme2AdGate");
+    if (!gate) {
+      gate = document.createElement("div");
+      gate.id = "theme2AdGate";
+      gate.style.cssText = "position:fixed;inset:0;z-index:1000001;background:rgba(11,14,17,.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+      document.body.appendChild(gate);
+    }
+
+    function runStage(num, title, url, nextFn) {
+      let sec = 15;
+      try { window.open(url, "_blank", "noopener,noreferrer"); } catch (_) {}
+      gate.style.display = "flex";
+      gate.innerHTML =
+        '<div style="max-width:340px;width:100%;background:#181A20;border:1.5px solid #F0B90B;border-radius:16px;padding:18px;text-align:center">' +
+          '<div style="font-size:11px;font-weight:900;color:#F0B90B;margin-bottom:6px">SPONSOR UNLOCK • TAHAP ' + num + ' / 2</div>' +
+          '<div style="font-size:14px;font-weight:900;color:#EAECEF;margin-bottom:6px">' + title + '</div>' +
+          '<div style="font-size:11.5px;color:#848E9C;margin-bottom:12px">Tunggu <b id="tStageSec" style="color:#0ECB81;font-size:15px">' + sec + '</b> detik untuk mengganti tema.</div>' +
+          '<a href="' + url + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 14px;border-radius:8px;background:#F0B90B;color:#0B0E11;font-size:11.5px;font-weight:900;text-decoration:none">Buka Link Sponsor ' + num + ' ↗</a>' +
+        '</div>';
+
+      const timer = setInterval(() => {
+        sec--;
+        const sEl = document.getElementById("tStageSec");
+        if (sEl) sEl.textContent = String(Math.max(0, sec));
+        if (sec <= 0) {
+          clearInterval(timer);
+          nextFn();
+        }
+      }, 1000);
+    }
+
+    runStage(1, "Sponsor 1 (Monetag)", MONETAG_URL, () => {
+      runStage(2, "Sponsor 2 (Adsterra)", ADSTERRA_URL, () => {
+        gate.style.display = "none";
+        doneFn();
+      });
+    });
+  }
+
+  // 3. Fungsi buka modal Tema (100% mandiri, tidak tergantung elemen lama)
+  window.openPapuaThemeModal = function() {
+    let modal = document.getElementById("guaranteedThemeModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "guaranteedThemeModal";
+      modal.style.cssText = "position:fixed;inset:0;z-index:1000000;background:rgba(11,14,17,.95);overflow-y:auto;padding:16px;box-sizing:border-box;";
+      document.body.appendChild(modal);
+    }
+
+    const cardsHtml = PRESET_BGS.map(bg => {
+      const thumb = bg.url ? 'background-image:url(\'' + bg.url + '\');background-size:cover;background-position:center;' : 'background:#0B0E11;';
+      return (
+        '<div data-pick-id="' + bg.id + '" data-pick-url="' + bg.url + '" ' +
+          'style="border:1.5px solid #2B3139;border-radius:12px;overflow:hidden;cursor:pointer;background:#0B0E11;text-align:center">' +
+          '<div style="height:82px;' + thumb + '"></div>' +
+          '<div style="padding:7px 4px;font-size:11px;font-weight:800;color:#EAECEF">' + bg.name + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    modal.innerHTML =
+      '<div style="max-width:380px;margin:10px auto;background:#181A20;border:1.5px solid #F0B90B;border-radius:16px;padding:16px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<b style="color:#F0B90B;font-size:14px">🎨 Pilih Tema Background</b>' +
+          '<button type="button" id="btnCloseGuaranteedTheme" style="background:#2B3139;color:#EAECEF;border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer">Tutup ✕</button>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#848E9C;margin-bottom:10px">Pilih panorama alam Papua atau unggah foto dari galeri HP Anda:</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">' + cardsHtml + '</div>' +
+        '<label style="display:block;width:100%;box-sizing:border-box;padding:11px;border-radius:10px;background:#0ECB81;color:#0B0E11;font-size:12px;font-weight:900;text-align:center;cursor:pointer">' +
+          '📁 Upload Foto Sendiri dari Galeri' +
+          '<input type="file" id="inpCustomGalleryBg" accept="image/*" style="display:none">' +
+        '</label>' +
+      '</div>';
+
+    modal.style.display = "block";
+
+    document.getElementById("btnCloseGuaranteedTheme").onclick = () => { modal.style.display = "none"; };
+
+    modal.querySelectorAll("[data-pick-id]").forEach(card => {
+      card.onclick = () => {
+        const id = card.getAttribute("data-pick-id");
+        const url = card.getAttribute("data-pick-url");
+        modal.style.display = "none";
+        if (!url || id === "default") {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: "default", url: "" })); } catch (_) {}
+          applySavedBg();
+          return;
+        }
+        run2AdsUnlock(() => {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: id, url: url })); } catch (_) {}
+          applySavedBg();
+        });
+      };
+    });
+
+    document.getElementById("inpCustomGalleryBg").onchange = function() {
+      const f = this.files && this.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        modal.style.display = "none";
+        run2AdsUnlock(() => {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ id: "custom", url: ev.target.result })); } catch (_) {}
+          applySavedBg();
+        });
+      };
+      r.readAsDataURL(f);
+    };
+  };
+
+  // 4. Buat kartu menu "Tema" baru yang bersih di kotak grid menu utama Beranda
+  function mountCleanThemeGridCard() {
+    const oldBtn = document.getElementById("btnOpenBgTheme");
+    if (oldBtn) oldBtn.remove();
+
+    if (document.getElementById("cleanGridThemeCard")) return;
+
+    // Cari grid menu utama yang berisi Dompet / Terima / Kirim
+    const dompetItem = Array.from(document.querySelectorAll("div, button")).find(
+      el => el.children.length <= 3 && (el.textContent || "").trim() === "Dompet"
+    );
+
+    if (dompetItem && dompetItem.parentElement) {
+      const card = document.createElement("div");
+      card.id = "cleanGridThemeCard";
+      card.className = dompetItem.className;
+      card.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;position:relative;z-index:20;";
+      card.innerHTML =
+        '<div style="width:46px;height:46px;border-radius:14px;background:rgba(240,185,11,.14);border:1.5px solid #F0B90B;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:6px">🎨</div>' +
+        '<div style="font-size:11.5px;font-weight:700;color:#F0B90B">Tema</div>';
+
+      card.addEventListener("click", function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.openPapuaThemeModal();
+      }, true);
+
+      dompetItem.parentElement.appendChild(card);
+    }
+  }
+
+  applySavedBg();
+  setTimeout(mountCleanThemeGridCard, 250);
+  setInterval(mountCleanThemeGridCard, 1200);
 })();
-</script>
+      </script>
+  
   
 </body>
 </html>
