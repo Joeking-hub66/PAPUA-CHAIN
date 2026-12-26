@@ -4209,76 +4209,162 @@ window.connectWithWalletConnect = async function() {
   window.applyPapuaTheme();
 })();
 </script>
-  <script>
-(function restoreDualAdsterraBannersEveryPage() {
-  function attachSmartlinkFallback(boxEl, w, h) {
-    setTimeout(() => {
-      if (!boxEl || boxEl.dataset.fbDone === "1") return;
-      const ifr = boxEl.querySelector("iframe");
-      const hasContent = boxEl.querySelector("img, ins, object, embed") || (ifr && ifr.offsetWidth > 0 && ifr.offsetHeight > 0);
-      let emptyFrame = true;
-      try {
-        if (ifr && ifr.contentDocument && ifr.contentDocument.body && ifr.contentDocument.body.querySelector("img, a, ins, iframe")) {
-          emptyFrame = false;
-        }
-      } catch (_) {
-        emptyFrame = false;
-      }
-      if (!emptyFrame && hasContent) return;
+<script>
+(function restoreRealAdsterraAnd6HourReward() {
+  const BANNER_CD_MS = 6 * 3600 * 1000;
+  let mainDomBannerInjected = false;
 
-      boxEl.dataset.fbDone = "1";
-      const slUrl = ADSTERRA_SMARTLINKS[Math.floor(Math.random() * ADSTERRA_SMARTLINKS.length)];
-      if (h <= 70) {
-        boxEl.innerHTML =
-          '<div onclick="window.open(\'' + slUrl + '\',\'_blank\')" style="width:320px;max-width:100%;height:50px;border-radius:8px;background:linear-gradient(90deg,#161A1E,#0F172A);border:1px solid rgba(240,185,11,.55);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;box-sizing:border-box">' +
-            '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
-              '<img src="image_fa256936.png" style="width:32px;height:32px;border-radius:50%;border:1px solid #F0B90B;flex-shrink:0">' +
-              '<div style="text-align:left;min-width:0"><b style="font-size:11px;color:#F0B90B;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sponsored Partner Bonus</b><span style="font-size:9.5px;color:#848E9C;display:block">Tap to claim verified offer</span></div>' +
-            '</div>' +
-            '<span style="background:#0ECB81;color:#0B0E11;font-size:10px;font-weight:900;padding:5px 10px;border-radius:6px;white-space:nowrap">Open ↗</span>' +
-          '</div>';
-      } else {
-        boxEl.innerHTML =
-          '<div onclick="window.open(\'' + slUrl + '\',\'_blank\')" style="width:300px;max-width:100%;height:250px;border-radius:10px;background:linear-gradient(145deg,#161A1E 0%,#0F172A 100%);border:1.5px solid rgba(240,185,11,.55);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-sizing:border-box">' +
-            '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:1.5px solid #F0B90B;margin-bottom:10px">' +
-            '<span style="background:rgba(14,203,129,.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;margin-bottom:6px">SPONSORED ADVERTISEMENT</span>' +
-            '<b style="font-size:14px;color:#F0B90B;line-height:1.3;margin-bottom:6px">Claim Exclusive Crypto &amp; App Rewards!</b>' +
-            '<p style="font-size:11px;color:#848E9C;line-height:1.4;margin-bottom:12px">Tap below to explore verified sponsor offers &amp; earn extra bonuses.</p>' +
-            '<span style="background:linear-gradient(90deg,#0ECB81,#10B981);color:#0B0E11;font-size:11.5px;font-weight:900;padding:8px 18px;border-radius:8px">Open Offer Now ↗</span>' +
-          '</div>';
-      }
-    }, 3600);
+  function getBannerStorageKey(slotTag) {
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    return "p_bnr6h_ts_" + em + "_" + slotTag;
   }
 
-  function mountAdsterraFrame(targetEl, w, h) {
+  function getBannerRemainingMs(slotTag) {
+    try {
+      const lastTs = parseInt(localStorage.getItem(getBannerStorageKey(slotTag)) || "0", 10) || 0;
+      const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+      return Math.max(0, (lastTs + BANNER_CD_MS) - now);
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function setBannerClaimedNow(slotTag) {
+    try {
+      const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+      localStorage.setItem(getBannerStorageKey(slotTag), String(now));
+    } catch (_) {}
+  }
+
+  window.openRewardedBannerDapp = function(slUrl, slotTag, cardEl) {
+    const targetUrl = String(slUrl || ADSTERRA_SMARTLINKS[0]);
+    const remMs = getBannerRemainingMs(slotTag);
+
+    if (remMs > 0) {
+      if (typeof openDappBrowser === "function") {
+        openDappBrowser(targetUrl, "Sponsored Partner Offer");
+      } else {
+        window.open(targetUrl, "_blank");
+      }
+      return;
+    }
+
+    const onDone15s = async () => {
+      setBannerClaimedNow(slotTag);
+      if (cardEl) {
+        const badge = cardEl.querySelector(".bnr-rew-pill");
+        if (badge) {
+          badge.textContent = "⏳ Cooldown 6h";
+          badge.style.background = "#1E2329";
+          badge.style.color = "#848E9C";
+        }
+      }
+      try {
+        if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+          const updated = await sbRpc("rpc_add_papuan", {
+            p_email: uEmail,
+            p_password: uPassSaved,
+            p_amount: 15,
+            p_reason: "Banner Sponsor 15s (" + slotTag + ")"
+          });
+          if (updated && typeof loadUserData === "function") await loadUserData(updated);
+        }
+      } catch (_) {
+        if (typeof b === "number") {
+          b = parseFloat((b + 15).toFixed(4));
+          if (typeof syncLocalOnly === "function") syncLocalOnly();
+          if (typeof upd === "function") upd();
+        }
+      }
+      if (typeof showNotif === "function") {
+        showNotif("Bonus Sponsor +15 $PAPUAN! 🎉", "Kunjungan sponsor 15 detik selesai! +15.0000 $PAPUAN masuk ke saldo Anda (Reset 6 jam lagi).");
+      }
+    };
+
+    if (typeof playAd10Sec === "function") {
+      playAd10Sec(onDone15s, 15, targetUrl);
+    } else {
+      onDone15s();
+    }
+  };
+
+  function renderBannerCard(boxEl, w, h, slotTag) {
+    if (!boxEl) return;
+    const slUrl = ADSTERRA_SMARTLINKS[Math.floor(Math.random() * ADSTERRA_SMARTLINKS.length)];
+    const remMs = getBannerRemainingMs(slotTag);
+    const isCd = remMs > 0;
+    const hrs = Math.floor(remMs / 3600000);
+    const mins = Math.max(1, Math.ceil((remMs % 3600000) / 60000));
+    const pillTxt = isCd ? ("⏳ " + (hrs > 0 ? (hrs + "j " + mins + "m") : (mins + "m"))) : "🎁 +15 $PAPUAN (15s)";
+    const pillBg = isCd ? "#1E2329" : "#0ECB81";
+    const pillClr = isCd ? "#848E9C" : "#0B0E11";
+
+    if (h <= 70) {
+      boxEl.innerHTML =
+        '<div onclick="openRewardedBannerDapp(\'' + slUrl + '\',\'' + slotTag + '\',this)" style="width:320px;max-width:100%;height:50px;border-radius:8px;background:linear-gradient(90deg,#161A1E,#0F172A);border:1px solid rgba(240,185,11,.55);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;box-sizing:border-box">' +
+          '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
+            '<img src="image_fa256936.png" style="width:32px;height:32px;border-radius:50%;border:1px solid #F0B90B;flex-shrink:0">' +
+            '<div style="text-align:left;min-width:0"><b style="font-size:11px;color:#F0B90B;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sponsored Partner Bonus</b><span style="font-size:9.5px;color:#848E9C;display:block">Visit 15s for +15 $PAPUAN (6h)</span></div>' +
+          '</div>' +
+          '<span class="bnr-rew-pill" style="background:' + pillBg + ';color:' + pillClr + ';font-size:9.5px;font-weight:900;padding:5px 8px;border-radius:6px;white-space:nowrap">' + pillTxt + '</span>' +
+        '</div>';
+    } else {
+      boxEl.innerHTML =
+        '<div onclick="openRewardedBannerDapp(\'' + slUrl + '\',\'' + slotTag + '\',this)" style="width:300px;max-width:100%;height:250px;border-radius:10px;background:linear-gradient(145deg,#161A1E 0%,#0F172A 100%);border:1.5px solid rgba(240,185,11,.55);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;box-sizing:border-box">' +
+          '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:1.5px solid #F0B90B;margin-bottom:10px">' +
+          '<span style="background:rgba(14,203,129,.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;margin-bottom:6px">SPONSORED ADVERTISEMENT</span>' +
+          '<b style="font-size:14px;color:#F0B90B;line-height:1.3;margin-bottom:6px">Claim Exclusive Crypto &amp; App Rewards!</b>' +
+          '<p style="font-size:11px;color:#848E9C;line-height:1.4;margin-bottom:12px">Open sponsor in DApp for 15 seconds &amp; earn <b style="color:#0ECB81">+15.0000 $PAPUAN</b> (every 6h)!</p>' +
+          '<span class="bnr-rew-pill" style="background:' + pillBg + ';color:' + pillClr + ';font-size:11px;font-weight:900;padding:8px 16px;border-radius:8px">' + pillTxt + '</span>' +
+        '</div>';
+    }
+  }
+         function mountAdsterraDirect(targetEl, w, h, slotTag) {
     if (!targetEl || targetEl.dataset.adMounted === "1") return;
     targetEl.dataset.adMounted = "1";
     targetEl.innerHTML = "";
-    targetEl.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;margin:4px auto;overflow:hidden;border-radius:8px;background:#0B0E11;display:flex;align-items:center;justify-content:center";
+    targetEl.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;margin:4px auto;overflow:hidden;border-radius:8px;background:#0B0E11;display:flex;align-items:center;justify-content:center;position:relative";
 
-    const ifr = document.createElement("iframe");
-    ifr.width = String(w);
-    ifr.height = String(h);
-    ifr.frameBorder = "0";
-    ifr.scrolling = "no";
-    ifr.style.cssText = "width:" + w + "px;max-width:100%;height:" + h + "px;border:none;display:block;background:transparent";
-    ifr.srcdoc =
-      '<!DOCTYPE html><html><head><base href="https://papuachain.my.id"></head>' +
-      '<body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center">' +
-      '<script>atOptions={"key":"' + ADSTERRA_KEY + '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
-      '<script type="text/javascript" src="' + ADSTERRA_BANNER_SRC + '"><\/script>' +
-      '</body></html>';
-    targetEl.appendChild(ifr);
-    attachSmartlinkFallback(targetEl, w, h);
+    if (!mainDomBannerInjected && w === 300 && h === 250) {
+      mainDomBannerInjected = true;
+      window.atOptions = {
+        key: ADSTERRA_KEY,
+        format: "iframe",
+        height: 250,
+        width: 300,
+        params: {}
+      };
+      const sc = document.createElement("script");
+      sc.type = "text/javascript";
+      sc.src = ADSTERRA_BANNER_SRC;
+      targetEl.appendChild(sc);
+
+      setTimeout(() => {
+        const adIfr = targetEl.querySelector("iframe");
+        const loaded = adIfr && adIfr.offsetHeight >= 200;
+        if (!loaded) {
+          renderBannerCard(targetEl, w, h, slotTag);
+        } else {
+          const bar = document.createElement("div");
+          const remMs = getBannerRemainingMs(slotTag);
+          const slUrl = ADSTERRA_SMARTLINKS[0];
+          bar.style.cssText = "margin-top:4px;text-align:center";
+          bar.innerHTML = '<button type="button" onclick="openRewardedBannerDapp(\'' + slUrl + '\',\'' + slotTag + '\',this)" style="background:' + (remMs > 0 ? '#1E2329' : '#0ECB81') + ';color:' + (remMs > 0 ? '#848E9C' : '#0B0E11') + ';border:none;border-radius:6px;padding:4px 10px;font-size:10px;font-weight:800;cursor:pointer"><span class="bnr-rew-pill">' + (remMs > 0 ? '⏳ Cooldown 6h' : '🎁 Klaim +15 $PAPUAN (15s)') + '</span></button>';
+          targetEl.parentNode.appendChild(bar);
+        }
+      }, 5000);
+      return;
+    }
+
+    renderBannerCard(targetEl, w, h, slotTag);
   }
 
-  // 1. Beranda: Banner Besar (300x250) lalu Banner Kecil (320x50) tepat di bawahnya
   function ensureHomeDualBanners() {
     const natHome = document.getElementById("nativeAdsterraHomeSlot");
     if (natHome) {
       natHome.style.display = "flex";
       const bigInner = document.getElementById("nativeAdInner");
-      if (bigInner) mountAdsterraFrame(bigInner, 300, 250);
+      if (bigInner) mountAdsterraDirect(bigInner, 300, 250, "home_big");
 
       if (!document.getElementById("homeBottomMiniAdSlot")) {
         const miniSlot = document.createElement("div");
@@ -4289,23 +4375,23 @@ window.connectWithWalletConnect = async function() {
         natHome.insertAdjacentElement("afterend", miniSlot);
       }
       const miniInner = document.getElementById("homeBottomMiniAdInner");
-      if (miniInner) mountAdsterraFrame(miniInner, 320, 50);
+      if (miniInner) mountAdsterraDirect(miniInner, 320, 50, "home_mini");
     }
   }
 
-  // 2. Setiap Sub-Halaman: Banner Besar (300x250) lalu Banner Kecil (320x50) tepat di bawahnya
   window.renderIsolatedAdsterra = function(targetEl) {
-    mountAdsterraFrame(targetEl, 300, 250);
+    mountAdsterraDirect(targetEl, 300, 250, targetEl.id || "sub_big");
   };
 
   window.injectAllAdsterraBanners = function() {
     ensureHomeDualBanners();
     document.querySelectorAll(".pnl.subpage.show").forEach(subPnl => {
+      const pageTag = subPnl.id || "sub";
       const bigSlot = subPnl.querySelector(".ad-slot:not(.sub-bottom-mini-ad)");
       if (bigSlot) {
         bigSlot.style.display = "flex";
         const inner = bigSlot.querySelector(".ad-inner");
-        if (inner) mountAdsterraFrame(inner, 300, 250);
+        if (inner) mountAdsterraDirect(inner, 300, 250, pageTag + "_big");
 
         if (!subPnl.querySelector(".sub-bottom-mini-ad")) {
           const botAd = document.createElement("div");
@@ -4315,14 +4401,14 @@ window.connectWithWalletConnect = async function() {
           bigSlot.insertAdjacentElement("afterend", botAd);
         }
         const miniEl = subPnl.querySelector(".ad-mini-inner");
-        if (miniEl) mountAdsterraFrame(miniEl, 320, 50);
+        if (miniEl) mountAdsterraDirect(miniEl, 320, 50, pageTag + "_mini");
       }
     });
   };
 
   window.injectAllAdsterraBanners();
 })();
-  </script>
+</script>
   
 </body>
 </html>
