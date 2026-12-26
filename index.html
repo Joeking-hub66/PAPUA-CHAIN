@@ -3941,6 +3941,91 @@ window.connectWithWalletConnect = async function() {
   }
 })();
     </script>
+  <style>
+@keyframes smoothCoinSpin60fps {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Koin besar berputar 60FPS super mulus tanpa patah-patah saat sesi mining aktif */
+#radialTickRing.is-mining #centerSpinningCoin {
+  animation: smoothCoinSpin60fps 14s linear infinite !important;
+  transition: none !important;
+  box-shadow: 0 0 28px rgba(0, 240, 255, 0.45), 0 0 18px rgba(240, 185, 11, 0.55) !important;
+}
+
+/* 60 Strip titik melingkar default (Putih redup elegan) */
+.r-tick {
+  width: 2.5px !important;
+  background: rgba(255, 255, 255, 0.35) !important;
+  transition: background 0.25s ease, box-shadow 0.25s ease, height 0.2s ease !important;
+}
+
+/* Strip yang sedang menyala aktif (Putih menyala -> Biru Neon) */
+#radialTickRing.is-mining .r-tick.lit,
+.r-tick.lit {
+  background: linear-gradient(180deg, #FFFFFF 0%, #00F0FF 65%, #0284C7 100%) !important;
+  box-shadow: 0 0 7px #FFFFFF, 0 0 13px #00F0FF, 0 0 20px #38BDF8 !important;
+}
+
+/* Kepala detik berjalan (berpijar Putih Terang -> Biru Neon) */
+#radialTickRing.is-mining .r-tick.head-pulse {
+  background: #FFFFFF !important;
+  box-shadow: 0 0 10px #FFFFFF, 0 0 18px #00F0FF, 0 0 28px #00F0FF !important;
+  height: 18px !important;
+}
+</style>
+
+<script>
+(function upgradeSmoothCoinAnd60NeonTicks() {
+  const ring = document.getElementById("radialTickRing");
+  if (ring) {
+    // Bangun ulang menjadi tepat 60 titik (360 / 60 = 6 derajat per detik)
+    ring.querySelectorAll(".r-tick").forEach(el => el.remove());
+    let ticksHtml = "";
+    for (let i = 0; i < 60; i++) {
+      ticksHtml += '<span class="r-tick" id="rTick_' + i + '" style="transform:rotate(' + (i * 6) + 'deg)"></span>';
+    }
+    ring.insertAdjacentHTML("afterbegin", ticksHtml);
+  }
+
+  const coinEl = document.getElementById("centerSpinningCoin");
+  if (coinEl) {
+    coinEl.style.transition = "none";
+    coinEl.style.transform = "";
+  }
+
+  setInterval(() => {
+    const rEl = document.getElementById("radialTickRing");
+    const coinImg = document.getElementById("centerSpinningCoin");
+    if (!rEl || !coinImg) return;
+
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const isMining = (typeof e !== "undefined") ? (e > now) : false;
+
+    if (isMining) {
+      rEl.classList.add("is-mining");
+      coinImg.style.transition = "none";
+      coinImg.style.transform = "";
+
+      // Sinkron langsung dengan detik aktual (0 - 59 detik = 1 putaran penuh 1 menit)
+      const secNow = Math.floor(now / 1000) % 60;
+      for (let i = 0; i < 60; i++) {
+        const tEl = document.getElementById("rTick_" + i);
+        if (!tEl) continue;
+        tEl.classList.toggle("lit", i <= secNow);
+        tEl.classList.toggle("head-pulse", i === secNow);
+      }
+    } else {
+      rEl.classList.remove("is-mining");
+      for (let i = 0; i < 60; i++) {
+        const tEl = document.getElementById("rTick_" + i);
+        if (tEl) tEl.classList.remove("lit", "head-pulse");
+      }
+    }
+  }, 1000);
+})();
+</script>
   
 </body>
 </html>
