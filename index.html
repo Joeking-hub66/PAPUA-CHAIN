@@ -4627,5 +4627,44 @@ async function handleShopeeMission() {
   }
 }
 </script>
+  <script>
+window.ensureEthersReady = function() {
+  if (window.ethers) return Promise.resolve(window.ethers);
+  return new Promise(function(resolve, reject) {
+    var urls = [
+      'https:' + '//' + 'cdn' + '.' + 'jsdelivr' + '.' + 'net' + '/npm/ethers@6.13.4/dist/ethers.umd.min.js',
+      'https:' + '//' + 'unpkg' + '.' + 'com' + '/ethers@6.13.4/dist/ethers.umd.min.js',
+      'https:' + '//' + 'cdnjs' + '.' + 'cloudflare' + '.' + 'com' + '/ajax/libs/ethers/6.13.4/ethers.umd.min.js'
+    ];
+    var i = 0;
+    function next() {
+      if (window.ethers) return resolve(window.ethers);
+      if (i >= urls.length) return reject(new Error('Gagal memuat Web3. Cek koneksi internet.'));
+      var s = document.createElement('script');
+      s.src = urls[i++];
+      s.onload = function() { window.ethers ? resolve(window.ethers) : next(); };
+      s.onerror = next;
+      document.head.appendChild(s);
+    }
+    next();
+  });
+};
+(function patchWeb3Buttons() {
+  var origCreate = window.createWeb3Wallet;
+  window.createWeb3Wallet = async function() {
+    try { await window.ensureEthersReady(); } catch (e) { return showNotif('Koneksi Lambat', e.message); }
+    return origCreate.apply(this, arguments);
+  };
+  var origImport = window.importWeb3Wallet;
+  window.importWeb3Wallet = async function() {
+    try { await window.ensureEthersReady(); } catch (e) { return showNotif('Koneksi Lambat', e.message); }
+    return origImport.apply(this, arguments);
+  };
+  window.ensureEthersReady().then(function() {
+    if (typeof initWeb3WalletUI === 'function') initWeb3WalletUI();
+  }).catch(function(){});
+})();
+  </script>
+  
 </body>
 </html>
