@@ -10,8 +10,9 @@
 <link rel="icon" type="image/png" href="image_fa256936.png">
 <link rel="apple-touch-icon" href="image_fa256936.png">
 <title>PAPUA-CHAIN</title>
-<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
-<script>
+<script> nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  </script>
+  <script>
 (function(){
   var s = document.createElement('script');
   s.src = 'https:' + '//' + 'cdn' + '.' + 'jsdelivr' + '.' + 'net' + '/npm/ethers@6.13.4/dist/ethers.umd.min.js';
@@ -3493,43 +3494,85 @@ async function installPWA() {
   if (btn) btn.style.display = "none";
 }
 </script>
-<script type="module">
-const wcModUrl = "https://esm" + ".sh/@walletconnect/ethereum-provider@2.17.0";
-const { EthereumProvider } = await import(wcModUrl);
-const WC_PROJECT_ID = "7b910300836f975f064159502b891e8b";
+<script>
 window.connectWithWalletConnect = async function() {
   if (typeof window.ethereum !== "undefined") {
     try {
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+      var accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
       if (accounts && accounts[0]) {
         localStorage.setItem("p_ext_wl_" + (uEmail || "default"), accounts[0]);
-        await bindWeb3AddressToDB(accounts[0]);
+        if (typeof bindWeb3AddressToDB === "function") await bindWeb3AddressToDB(accounts[0]);
         showNotif("Wallet Connected!", accounts[0]);
       }
-    } catch (_) {}
+    } catch (e) {
+      showNotif("Wallet Info", e.message || "Canceled");
+    }
     return;
   }
-  try {
-    const bscChains = new Array(1);
-    bscChains[0] = 56;
-    const wcProvider = await EthereumProvider.init({
-      projectId: WC_PROJECT_ID,
-      chains: bscChains,
-      optionalChains: bscChains,
-      showQrModal: true,
-      qrModalOptions: { themeMode: "dark", themeVariables: { "--wcm-z-index": "10010", "--wcm-accent-color": "#F0B90B" } }
-    });
-    const accounts = await wcProvider.enable();
-    if (accounts && accounts[0]) {
-      localStorage.setItem("p_ext_wl_" + (uEmail || "default"), accounts[0]);
-      await bindWeb3AddressToDB(accounts[0]);
-      showNotif("WalletConnect Connected!", accounts[0]);
+  var oldMdl = document.getElementById("extWalletBridgeMdl");
+  if (oldMdl) oldMdl.remove();
+  var mdl = document.createElement("div");
+  mdl.id = "extWalletBridgeMdl";
+  mdl.className = "mdl";
+  mdl.style.cssText = "display:flex;z-index:2147483647";
+  mdl.onclick = function(e) { if (e.target === mdl) mdl.remove(); };
+  mdl.innerHTML =
+    '<div class="mcard" style="max-width:360px;text-align:center">' +
+      '<img src="image_fa256936.png" class="ntf-ico">' +
+      '<h3 style="font-size:15px;color:var(--gold);margin-bottom:4px">Connect External Web3 Wallet</h3>' +
+      '<p style="font-size:11px;color:var(--text-muted);margin-bottom:12px">Pilih aplikasi Web3 Wallet di HP Anda atau hubungkan alamat BSC (BEP-20):</p>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' +
+        '<button type="button" id="wBtnMm" style="background:#F6851B;color:#fff;border:none;border-radius:10px;padding:10px;font-size:11.5px;font-weight:800;cursor:pointer">🦊 MetaMask</button>' +
+        '<button type="button" id="wBtnTw" style="background:#3375BB;color:#fff;border:none;border-radius:10px;padding:10px;font-size:11.5px;font-weight:800;cursor:pointer">🛡️ Trust Wallet</button>' +
+        '<button type="button" id="wBtnOkx" style="background:#111827;color:#fff;border:1px solid #4B5563;border-radius:10px;padding:10px;font-size:11.5px;font-weight:800;cursor:pointer">⚫ OKX Wallet</button>' +
+        '<button type="button" id="wBtnBnb" style="background:#F0B90B;color:#0B0E11;border:none;border-radius:10px;padding:10px;font-size:11.5px;font-weight:800;cursor:pointer">🔶 Binance Web3</button>' +
+      '</div>' +
+      '<div style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;text-align:left">' +
+        '<div style="font-size:10.5px;color:var(--gold);font-weight:700;margin-bottom:4px">Atau Tempel Alamat BSC (0x...) Cepat:</div>' +
+        '<input id="quickExt0xIn" placeholder="0x..." value="' + (myWl || "") + '" style="margin:4px 0;font-size:12px">' +
+        '<button type="button" id="wBtnBind0x" class="btn btn-green" style="margin-top:4px;padding:8px;font-size:11.5px">Hubungkan Alamat BSC</button>' +
+      '</div>' +
+      '<button type="button" id="wBtnCls" class="btn btn-sec" style="margin-top:0;font-size:11.5px">Tutup</button>' +
+    '</div>';
+  document.body.appendChild(mdl);
+  document.getElementById("wBtnCls").onclick = function() { mdl.remove(); };
+  document.getElementById("wBtnMm").onclick = function() {
+    window.location.href = "https:" + "//" + "metamask" + ".app.link/dapp/papuachain.my.id";
+  };
+  document.getElementById("wBtnTw").onclick = function() {
+    window.location.href = "trust:" + "//" + "open_url?coin_id=20000714&url=" + encodeURIComponent(window.location.href);
+  };
+  document.getElementById("wBtnOkx").onclick = function() {
+    window.location.href = "okx:" + "//" + "wallet/dapp/url?dappUrl=" + encodeURIComponent(window.location.href);
+  };
+  document.getElementById("wBtnBnb").onclick = function() {
+    window.location.href = "bnc:" + "//" + "https://binance.com" + encodeURIComponent(window.location.href);
+  };
+  document.getElementById("wBtnBind0x").onclick = async function() {
+    var val = (document.getElementById("quickExt0xIn").value || "").trim();
+    if (!val.startsWith("0x") || val.length < 40) {
+      return showNotif("Alamat Tidak Valid", "Masukkan alamat BSC (BEP-20) 42 karakter yang diawali 0x...");
     }
-  } catch (err) {
-    showNotif("WalletConnect Info", err.message || "Canceled");
-  }
+    localStorage.setItem("p_ext_wl_" + (uEmail || "default"), val);
+    if (typeof bindWeb3AddressToDB === "function") await bindWeb3AddressToDB(val);
+    mdl.remove();
+    showNotif("External Wallet Terhubung!", "Alamat BSC " + val.slice(0, 6) + "..." + val.slice(-4) + " berhasil dihubungkan!");
+  };
 };
+(function forceBindExtBtn() {
+  var btn = document.getElementById("btnExtWeb3");
+  if (!btn) return;
+  btn.removeAttribute("onclick");
+  btn.style.position = "relative";
+  btn.style.zIndex = "99";
+  btn.addEventListener("click", function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.connectWithWalletConnect();
+  });
+})();
 </script>
+  
   <script>
 (function finalAuditPatchPapuaChain() {
   // 1. Terjemahan lengkap 7 bahasa tambahan untuk Explore Nusantara & Menu 12 Grid
