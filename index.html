@@ -234,7 +234,7 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
         aBtn.innerText = "Connecting...";
         aMsg.innerText = "";
         try {
-          var url = "https://supabase.co" + (window._authMode === "up" ? "rpc_register" : "rpc_login");
+          var url = "https://wpelemllgcajtezmpyax" + ".supabase.co/rest/v1/rpc/" + (window._authMode === "up" ? "rpc_register" : "rpc_login");
           var key = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
           var payload = window._authMode === "up"
             ? { p_email: em, p_password: pw, p_name: nm, p_ref_code: "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase(), p_inviter: rf, p_device_id: "DEV-" + Math.random().toString(36).substr(2, 10).toUpperCase() }
