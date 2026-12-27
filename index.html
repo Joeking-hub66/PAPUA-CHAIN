@@ -10,8 +10,6 @@
 <link rel="icon" type="image/png" href="image_fa256936.png">
 <link rel="apple-touch-icon" href="image_fa256936.png">
 <title>PAPUA-CHAIN</title>
-<script> nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
-  </script>
   <script>
 (function(){
   var s = document.createElement('script');
@@ -1937,29 +1935,6 @@ function updSpinUI() {
   const canAd = (adRem > 0 && rem > 0);
   setBtnState(adBtn, canAd, "var(--green)", "#0B0E11");
 
-  if (!canFree) {
-    txt.innerText = "Free spin used (" + Math.min(120, Math.max(1, Math.ceil(freeCd / 60000))) + "m left). Use Extra Spin!";
-  } else {
-    txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
-  }
-}
-  if (qEl) qEl.innerText = "Remaining Spins (2h): " + rem + " / 4 | Ad Limit: " + adRem + " / 3";
-  if (rem <= 0) {
-    freeBtn.disabled = true; adBtn.disabled = true;
-    const mins = Math.min(120, Math.max(1, Math.ceil(((cyc.ts + SPIN_CD_MS) - nowSrv()) / 60000)));
-    txt.innerText = "Max 4 spins reached! Next cycle in " + (mins >= 60 ? (Math.floor(mins / 60) + "h " + (mins % 60) + "m") : (mins + "m")) + ".";
-    return;
-  }
-  const freeCd = (lastSpin + SPIN_CD_MS) - nowSrv();
-  if (freeCd > 0) {
-    freeBtn.disabled = true;
-    txt.innerText = "Free spin used (" + Math.min(120, Math.max(1, Math.ceil(freeCd / 60000))) + "m left). Use Extra Spin!";
-  } else {
-    freeBtn.disabled = false;
-    txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
-  }
-  adBtn.disabled = (adRem <= 0 || rem <= 0);
-}
 async function doSpin(isAdSpin) {
   if (isSpinning) return;
   const isAdm = isAdminAccount();
@@ -5522,7 +5497,7 @@ window.refreshAllSlidesUI = function() {
     const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
     const missions = Array.isArray(window._AFF_MISSIONS) ? window._AFF_MISSIONS : [];
     const done3 = missions.length === 3 && missions.every(m => now < Number(localStorage.getItem(m.key + emKey) || 0) + CD_MS);
-    const curAds = (typeof adCnt === "number") ? adCnt : 0;
+    const curAds = (typeof getAdTaskCountNow === "function") ? getAdTaskCountNow() : (typeof srvAdCnt === "number" ? srvAdCnt : 0);
     const curStreak = (typeof st === "number") ? st : 0;
     const curRefs = (typeof refCnt === "number") ? refCnt : 0;
     const isMining = (typeof e === "number" && typeof nowSrv === "function") ? (e > nowSrv()) : false;
