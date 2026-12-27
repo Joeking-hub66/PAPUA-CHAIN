@@ -4819,8 +4819,22 @@ async function handleShopeeMission() {
   }
 })();
   </script>
-<script>
-(function fixCoin2DirectGalleryTap() {
+  <script>
+(function fixHeaderClickAndCoin2Avatar() {
+  // 1. Matikan klik pada teks PAPUA-CHAIN & nama profil agar tidak membuka menu
+  const mNameEl = document.getElementById("mName");
+  const nameTextBox = mNameEl ? mNameEl.closest("div[onclick]") : null;
+  if (nameTextBox) {
+    nameTextBox.removeAttribute("onclick");
+    nameTextBox.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    };
+    nameTextBox.style.cursor = "default";
+  }
+
+  // 2. Aktifkan koin ke-2 (#hdrAvatarImg) agar langsung membuka galeri foto HP
   const avaImg = document.getElementById("hdrAvatarImg");
   if (!avaImg) return;
   const avaWrap = avaImg.parentElement;
@@ -4830,6 +4844,7 @@ async function handleShopeeMission() {
   avaWrap.style.position = "relative";
   avaWrap.style.overflow = "hidden";
   avaWrap.style.zIndex = "50";
+  avaWrap.style.cursor = "pointer";
 
   const oldIn = document.getElementById("avaFileIn");
   if (oldIn) oldIn.remove();
@@ -4841,7 +4856,7 @@ async function handleShopeeMission() {
   fileInput.style.cssText = "position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:99;margin:0;padding:0;display:block";
   avaWrap.appendChild(fileInput);
 
-  function applySavedAvatar() {
+  function loadSavedAvatar() {
     const emKey = (typeof uEmail === "string" && uEmail)
       ? uEmail.toLowerCase()
       : (localStorage.getItem("p_em") || "default").toLowerCase();
@@ -4874,7 +4889,7 @@ async function handleShopeeMission() {
         const profImg = document.querySelector("#profMdl .mcard > img");
         if (profImg) profImg.src = dataUrl;
         if (typeof showNotif === "function") {
-          showNotif("Foto Profil Berhasil Diganti!", "Foto baru dari galeri HP Anda sudah terpasang.");
+          showNotif("Foto Profil Diperbarui!", "Foto dari galeri HP Anda berhasil dipasang.");
         }
       };
       img.src = ev.target.result;
@@ -4882,9 +4897,10 @@ async function handleShopeeMission() {
     reader.readAsDataURL(this.files[0]);
   });
 
-  applySavedAvatar();
+  loadSavedAvatar();
+  setTimeout(loadSavedAvatar, 1200);
 })();
-</script>
+  </script>
   
 </body>
 </html>
