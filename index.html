@@ -198,11 +198,10 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
             <span>Raja Ampat Scout</span>
           </div>
         </div>
-        <div class="hdr-profile-row">
-          <div onclick="document.getElementById('avaFileIn').click()" style="position:relative;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:var(--bg-main);cursor:pointer;overflow:hidden;flex-shrink:0" title="Upload Photo">
-            <img id="hdrAvatarImg" src="image_fa256936.png" style="width:100%;height:100%;object-fit:cover" alt="Profile">
-            <input type="file" id="avaFileIn" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
-          </div>
+         <label for="avaFileIn" style="position:relative;display:block;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:var(--bg-main);cursor:pointer;overflow:hidden;flex-shrink:0" title="Upload Photo">
+            <img id="hdrAvatarImg" src="image_fa256936.png" style="width:100%;height:100%;object-fit:cover;pointer-events:none" alt="Profile">
+            <input type="file" id="avaFileIn" accept="image/png,image/jpeg,image/webp,image/*" onchange="handleAvatarUpload(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10">
+          </label>
           <div onclick="openProf()" style="cursor:pointer;text-align:left">
             <div style="font-size:13px;font-weight:800;color:var(--text-main);line-height:1.2">PAPUA-CHAIN</div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:2px">
