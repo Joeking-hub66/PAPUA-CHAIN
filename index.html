@@ -4901,6 +4901,145 @@ async function handleShopeeMission() {
   setTimeout(loadSavedAvatar, 1200);
 })();
   </script>
+  <script>
+(function injectLapakgamingAffiliate() {
+  const LG_AFF_URL = "https://www.lapakgaming" + ".com?utm_campaign=papuachain1pc&utm_source=Affiliate&utm_medium=LGA";
+  const LG_CD_MS = 6 * 60 * 60 * 1000;
+  const LG_VISIT_MS = 30 * 1000;
+  let _lgEndTime = 0;
+  let _lgReady = false;
+
+  const shopeeCard = document.getElementById("shopeeDailyMissionCard");
+  if (shopeeCard && !document.getElementById("lapakgamingMissionCard")) {
+    const lgCard = document.createElement("div");
+    lgCard.id = "lapakgamingMissionCard";
+    lgCard.style.cssText = "margin:10px 0;background:linear-gradient(135deg,#0F172A,#1E1B4B);border:1px solid #38BDF8;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px";
+    lgCard.innerHTML =
+      '<div style="width:42px;height:42px;min-width:42px;background:linear-gradient(135deg,#0284C7,#38BDF8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 10px rgba(56,189,248,0.3)">🎮</div>' +
+      '<div style="text-align:left;flex:1">' +
+        '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">' +
+          '<span style="background:#0284C7;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">LAPAKGAMING</span>' +
+          '<span style="font-size:10px;color:#F0B90B;font-weight:700">+100 $PAPUAN</span>' +
+        '</div>' +
+        '<div style="font-size:12.5px;font-weight:800;color:#EAECEF">Top Up MLBB, FF &amp; Game Murah</div>' +
+        '<div id="lgMissionDesc" style="font-size:10.5px;color:#94A3B8;margin-top:2px">Kunjungi halaman promo 30 detik untuk klaim +100 $PAPUAN</div>' +
+      '</div>' +
+      '<button id="btnLgMission" type="button" style="background:linear-gradient(90deg,#0284C7,#38BDF8);color:#fff;border:none;font-weight:800;font-size:11px;padding:9px 12px;border-radius:8px;white-space:nowrap;cursor:pointer">Buka</button>';
+    shopeeCard.insertAdjacentElement("afterend", lgCard);
+  }
+
+  function updateLgUI() {
+    const btn = document.getElementById("btnLgMission");
+    const desc = document.getElementById("lgMissionDesc");
+    if (!btn) return;
+    const now = Date.now();
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const lastClaim = Number(localStorage.getItem("papua_lg_last_" + emKey) || 0);
+    const cdLeft = (lastClaim + LG_CD_MS) - now;
+
+    if (cdLeft > 0) {
+      const sec = Math.floor(cdLeft / 1000);
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      btn.disabled = true;
+      btn.textContent = h + ":" + m + ":" + s;
+      btn.style.background = "#1E293B";
+      btn.style.color = "#94A3B8";
+      if (desc) desc.textContent = "Misi selesai! Bisa diklaim lagi setelah hitung mundur habis";
+      return;
+    }
+
+    if (_lgEndTime > 0) {
+      const rem = _lgEndTime - now;
+      if (rem > 0) {
+        const sLeft = Math.ceil(rem / 1000);
+        btn.disabled = false;
+        btn.textContent = "Sisa " + sLeft + "d";
+        btn.style.background = "#334155";
+        btn.style.color = "#F0B90B";
+        if (desc) desc.textContent = "Sisa " + sLeft + " detik! Ketuk tombol untuk kembali ke Lapakgaming";
+      } else {
+        _lgEndTime = 0;
+        _lgReady = true;
+        btn.disabled = false;
+        btn.textContent = "Klaim +100";
+        btn.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+        btn.style.color = "#0B0E11";
+        if (desc) desc.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
+      }
+      return;
+    }
+
+    if (_lgReady) {
+      btn.disabled = false;
+      btn.textContent = "Klaim +100";
+      btn.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+      btn.style.color = "#0B0E11";
+      return;
+    }
+
+    btn.disabled = false;
+    btn.textContent = "Buka";
+    btn.style.background = "linear-gradient(90deg,#0284C7,#38BDF8)";
+    btn.style.color = "#fff";
+  }
+
+  const btnLg = document.getElementById("btnLgMission");
+  if (btnLg) {
+    btnLg.onclick = async function() {
+      const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+      const lastClaim = Number(localStorage.getItem("papua_lg_last_" + emKey) || 0);
+      if (Date.now() < lastClaim + LG_CD_MS) return;
+
+      if (_lgEndTime > Date.now()) {
+        if (typeof openDappBrowser === "function") openDappBrowser(LG_AFF_URL, "Lapakgaming Top Up");
+        else window.location.href = LG_AFF_URL;
+        return;
+      }
+
+      if (!_lgReady && _lgEndTime === 0) {
+        _lgEndTime = Date.now() + LG_VISIT_MS;
+        updateLgUI();
+        if (typeof openDappBrowser === "function") openDappBrowser(LG_AFF_URL, "Lapakgaming Top Up");
+        else window.location.href = LG_AFF_URL;
+        return;
+      }
+
+      if (!_lgReady) return;
+      btnLg.disabled = true;
+      btnLg.textContent = "Proses...";
+      try {
+        if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+          const updated = await sbRpc("rpc_add_papuan", {
+            p_email: uEmail,
+            p_password: uPassSaved,
+            p_amount: 100,
+            p_reason: "Lapakgaming Affiliate 30s"
+          });
+          if (updated && typeof loadUserData === "function") await loadUserData(updated);
+        } else if (typeof b === "number") {
+          b = parseFloat((b + 100).toFixed(4));
+          if (typeof syncLocalOnly === "function") syncLocalOnly();
+          if (typeof upd === "function") upd();
+        }
+        localStorage.setItem("papua_lg_last_" + emKey, String(Date.now()));
+        _lgReady = false;
+        _lgEndTime = 0;
+        updateLgUI();
+        if (typeof showNotif === "function") {
+          showNotif("Bonus Lapakgaming +100 $PAPUAN! 🎮", "Kunjungan 30 detik selesai! +100.0000 $PAPUAN masuk ke saldo Anda.");
+        }
+      } catch (err) {
+        btnLg.disabled = false;
+        btnLg.textContent = "Klaim +100";
+      }
+    };
+  }
+
+  setInterval(updateLgUI, 1000);
+})();
+      </script>
   
 </body>
 </html>
