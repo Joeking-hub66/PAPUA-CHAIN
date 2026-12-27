@@ -1558,8 +1558,8 @@ function openDappBrowser(initialUrl, titleLabel) {
     '</div>';
   document.body.appendChild(mdl);
 }
-function openTg(channel = "PAPUA_AIRDROP") {
-  openDappBrowser("https://t" + ".me/" + channel, "Telegram @" + channel);
+function openTg() {
+  window.location.href = "https://whatsapp.com/channel/0029VbEjCyCJ93wS3YgnzL1A";
 }
   window.open = function(url) {
   const clean = String(url || "").trim();
@@ -2469,8 +2469,8 @@ async function claimTelegramPromoTask(kind) {
       localStorage.setItem(key + "_ok", "1");
       await loadUserData(user);
       showNotif("Bonus Claimed!", "+25.0000 $PAPUAN berhasil ditambahkan! Membuka Telegram...");
-      const targetTg = kind === "grp" ? ("https://t" + ".me/PAPUA_AIRDROP") : ("https://t" + ".me/PapuaChain_Bot");
-      setTimeout(() => openDappBrowser(targetTg, "Telegram Community"), 800);
+     const targetTg = "https://whatsapp.com/channel/0029VbEjCyCJ93wS3YgnzL1A";
+     setTimeout(() => { window.location.href = targetTg; }, 800);
     } catch (err) { showNotif("Claim Info", err.message); }
   }, 15);
 }
