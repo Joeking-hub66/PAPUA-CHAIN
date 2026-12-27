@@ -4901,400 +4901,6 @@ async function handleShopeeMission() {
   setTimeout(loadSavedAvatar, 1200);
 })();
   </script>
- <script>
-(function initAffiliateSliderPart1() {
-  // 1. Bersihkan domain tracker uplcm.com
-  if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
-    for (let i = window.ADSTERRA_SMARTLINKS.length - 1; i >= 0; i--) {
-      if (String(window.ADSTERRA_SMARTLINKS[i]).includes("uplcm.com")) {
-        window.ADSTERRA_SMARTLINKS.splice(i, 1);
-      }
-    }
-  }
-
-  // 2. Fungsi buka browser luar (Chrome)
-  window.openSponsorExternal = function(url) {
-    const target = String(url || "").trim();
-    if (!target.startsWith("http")) return;
-    try {
-      const a = document.createElement("a");
-      a.href = target;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    } catch (_) {
-      window.location.href = target;
-    }
-  };
-
-  // 3. Arahkan partner afiliasi ke browser luar
-  const origDapp = window.openDappBrowser;
-  const EXT_DOMAINS = [
-    "lapakgaming.com", "shopee.co.id", "partnerlinks.io", "tokocrypto.com",
-    "indodax.com", "okx.ac", "okx.com", "traveloka.com", "tiket.com",
-    "agoda.com", "klook.com", "trip.com", "freecash.com", "cointiply.mobi", "rewardjoy.com", "t.me"
-  ];
-  window.openDappBrowser = function(initialUrl, titleLabel) {
-    const cleanUrl = String(initialUrl || "").trim();
-    if (EXT_DOMAINS.some(d => cleanUrl.toLowerCase().includes(d))) {
-      window.openSponsorExternal(cleanUrl);
-      return;
-    }
-    if (typeof origDapp === "function") return origDapp(cleanUrl, titleLabel);
-    window.openSponsorExternal(cleanUrl);
-  };
-
-  // 4. Ubah kotak Shopee lama menjadi Wadah Slider 3 Kolom
-  const oldCard = document.getElementById("shopeeDailyMissionCard");
-  if (!oldCard) return;
-
-  oldCard.style.cssText = "margin:12px 0;position:relative;overflow:hidden;border-radius:14px";
-  oldCard.innerHTML =
-    '<div id="affSliderTrack" style="display:flex;width:300%;transition:transform 0.45s cubic-bezier(0.25,1,0.5,1)">' +
-      // SLIDE 0: SHOPEE
-      '<div style="width:33.3333%;padding:0 1px;box-sizing:border-box">' +
-        '<div style="height:122px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #FF7337;background:linear-gradient(135deg,#2A0B05 0%,#7C1D0B 48%,#EE4D2D 100%);display:flex;align-items:flex-end;padding:12px 14px;gap:10px">' +
-          '<div style="position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">' +
-            '<span style="background:#FFF;color:#EE4D2D;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">1/3 • VOUCHER SHOPEE</span>' +
-            '<span id="pillAff0" style="background:rgba(11,14,17,0.8);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
-          '</div>' +
-          '<div style="flex:1;min-width:0;text-align:left">' +
-            '<div style="font-size:14px;font-weight:900;color:#FFF9D2;line-height:1.25">Klaim Gratis Ongkir &amp; Diskon s/d 90%!</div>' +
-            '<div id="descAff0" style="font-size:10.5px;font-weight:700;color:#FFD8C2;margin-top:3px">Belanja hemat hari ini + Bonus 100 $PAPUAN (30d)</div>' +
-          '</div>' +
-          '<button id="btnAff0" type="button" style="background:linear-gradient(90deg,#FFF,#FFE4D6);color:#D9381E;border:none;font-weight:900;font-size:11.5px;padding:10px 13px;border-radius:10px;white-space:nowrap;cursor:pointer">Buka ›</button>' +
-        '</div>' +
-      '</div>' +
-      // SLIDE 1: LAPAKGAMING
-      '<div style="width:33.3333%;padding:0 1px;box-sizing:border-box">' +
-        '<div style="height:122px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #38BDF8;background:linear-gradient(135deg,#071324 0%,#0C2D57 52%,#0284C7 100%);display:flex;align-items:flex-end;padding:12px 14px;gap:10px">' +
-          '<div style="position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">' +
-            '<span style="background:#38BDF8;color:#0B0E11;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">2/3 • LAPAKGAMING TOP UP</span>' +
-            '<span id="pillAff1" style="background:rgba(11,14,17,0.8);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
-          '</div>' +
-          '<div style="flex:1;min-width:0;text-align:left">' +
-            '<div style="font-size:14px;font-weight:900;color:#FFF9D2;line-height:1.25">Diskon Diamond MLBB, FF &amp; Robux!</div>' +
-            '<div id="descAff1" style="font-size:10.5px;font-weight:700;color:#BAE6FD;margin-top:3px">Proses instan 1 detik + Bonus 100 $PAPUAN (30d)</div>' +
-          '</div>' +
-          '<button id="btnAff1" type="button" style="background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;border:none;font-weight:900;font-size:11.5px;padding:10px 13px;border-radius:10px;white-space:nowrap;cursor:pointer">Top Up ›</button>' +
-        '</div>' +
-      '</div>' +
-      // SLIDE 2: TIKTOK BUSINESS ADS
-      '<div style="width:33.3333%;padding:0 1px;box-sizing:border-box">' +
-        '<div style="height:122px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #FE2C55;background:linear-gradient(135deg,#090A0F 0%,#1E1024 50%,#4A0E24 100%);display:flex;align-items:flex-end;padding:12px 14px;gap:10px">' +
-          '<div style="position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">' +
-            '<span style="background:linear-gradient(90deg,#25F4EE,#FE2C55);color:#fff;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">3/3 • TIKTOK BUSINESS ADS</span>' +
-            '<span id="pillAff2" style="background:rgba(11,14,17,0.8);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
-          '</div>' +
-          '<div style="flex:1;min-width:0;text-align:left">' +
-            '<div style="font-size:14px;font-weight:900;color:#FFF9D2;line-height:1.25">Punya Usaha? Klaim Iklan TikTok $6,000!</div>' +
-            '<div id="descAff2" style="font-size:10.5px;font-weight:700;color:#FDA4AF;margin-top:3px">Promosi toko online &amp; produk + 100 $PAPUAN (30d)</div>' +
-          '</div>' +
-          '<button id="btnAff2" type="button" style="background:linear-gradient(90deg,#FE2C55,#FF4D6D);color:#fff;border:none;font-weight:900;font-size:11.5px;padding:10px 13px;border-radius:10px;white-space:nowrap;cursor:pointer">Daftar ›</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-    // INDIKATOR SLIDE & TOMBOL GESER
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:0 4px">' +
-      '<button type="button" onclick="goAffSlide((window._curAffSlide+2)%3)" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer">◀ Geser</button>' +
-      '<div style="display:flex;gap:6px;align-items:center">' +
-        '<span id="dotAff0" onclick="goAffSlide(0)" style="width:18px;height:6px;border-radius:99px;background:#EE4D2D;cursor:pointer;transition:all .3s"></span>' +
-        '<span id="dotAff1" onclick="goAffSlide(1)" style="width:7px;height:6px;border-radius:99px;background:#475569;cursor:pointer;transition:all .3s"></span>' +
-        '<span id="dotAff2" onclick="goAffSlide(2)" style="width:7px;height:6px;border-radius:99px;background:#475569;cursor:pointer;transition:all .3s"></span>' +
-      '</div>' +
-      '<button type="button" onclick="goAffSlide((window._curAffSlide+1)%3)" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer">Geser ▶</button>' +
-    '</div>';
-})();
- </script>
-  <script>
-(function initAffiliateSliderPart2() {
-  window._curAffSlide = 0;
-  const SLIDE_COLORS = ["#EE4D2D", "#38BDF8", "#FE2C55"];
-
-  window.goAffSlide = function(idx) {
-    window._curAffSlide = (idx + 3) % 3;
-    const track = document.getElementById("affSliderTrack");
-    if (track) track.style.transform = "translateX(-" + (window._curAffSlide * 33.3333) + "%)";
-    for (let i = 0; i < 3; i++) {
-      const dot = document.getElementById("dotAff" + i);
-      if (dot) {
-        dot.style.width = (i === window._curAffSlide) ? "18px" : "7px";
-        dot.style.background = (i === window._curAffSlide) ? SLIDE_COLORS[i] : "#475569";
-      }
-    }
-  };
-
-  // Dukungan geser layar dengan jari (Touch Swipe)
-  const trackEl = document.getElementById("affSliderTrack");
-  if (trackEl) {
-    let startX = 0;
-    trackEl.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
-    trackEl.addEventListener("touchend", e => {
-      const diff = e.changedTouches[0].clientX - startX;
-      if (Math.abs(diff) > 38) window.goAffSlide(window._curAffSlide + (diff < 0 ? 1 : -1));
-    }, { passive: true });
-  }
-
-  const SHOPEE_URLS = [
-    "https://s.shopee" + ".co.id/qm9Uagmvt",
-    "https://s.shopee" + ".co.id/1BOztCfWFz",
-    "https://s.shopee" + ".co.id/115Zgtg9aw",
-    "https://s.shopee" + ".co.id/gSjIHhQGq"
-  ];
-
-  const MISSIONS = [
-    {
-      key: "papua_shopee_last_",
-      name: "Shopee",
-      reason: "Shopee Affiliate Promo 30s",
-      getUrl: () => SHOPEE_URLS[Math.floor(Math.random() * SHOPEE_URLS.length)],
-      idleTxt: "Buka ›",
-      cdTxt: "Belanja ↗",
-      idleBg: "linear-gradient(90deg,#FFF,#FFE4D6)",
-      idleClr: "#D9381E",
-      cdClr: "#FFD8C2",
-      idleDesc: "Belanja hemat hari ini + Bonus 100 $PAPUAN (30d)",
-      cdDesc: "Bonus diklaim! Geser kanan untuk tugas berikutnya atau klik Belanja ↗",
-      nextMsg: "Bonus Shopee +100 $PAPUAN cair! Geser otomatis ke tugas ke-2: Lapakgaming Top Up!",
-      endTime: 0, ready: false, activeUrl: ""
-    },
-    {
-      key: "papua_lg_last_",
-      name: "Lapakgaming",
-      reason: "Lapakgaming Affiliate 30s",
-      getUrl: () => "https://www.lapakgaming" + ".com?utm_campaign=papuachain1pc&utm_source=Affiliate&utm_medium=LGA",
-      idleTxt: "Top Up ›",
-      cdTxt: "Top Up ↗",
-      idleBg: "linear-gradient(90deg,#F0B90B,#F8D33A)",
-      idleClr: "#0B0E11",
-      cdClr: "#38BDF8",
-      idleDesc: "Proses instan 1 detik + Bonus 100 $PAPUAN (30d)",
-      cdDesc: "Bonus diklaim! Geser kanan untuk tugas ke-3 atau klik Top Up ↗",
-      nextMsg: "Bonus Lapakgaming +100 $PAPUAN cair! Geser otomatis ke tugas ke-3: TikTok Business Ads!",
-      endTime: 0, ready: false, activeUrl: ""
-    },
-    {
-      key: "papua_tt_last_",
-      name: "TikTok Business Ads",
-      reason: "TikTok Ads Affiliate 30s",
-      getUrl: () => "https://getstartedtiktok" + ".partnerlinks.io/e0fnzw5ve98p",
-      idleTxt: "Daftar ›",
-      cdTxt: "Klaim Saldo ↗",
-      idleBg: "linear-gradient(90deg,#FE2C55,#FF4D6D)",
-      idleClr: "#fff",
-      cdClr: "#25F4EE",
-      idleDesc: "Promosi toko online & produk + 100 $PAPUAN (30d)",
-      cdDesc: "Semua 3 bonus diklaim! Tetap bisa daftar promo kredit iklan TikTok ↗",
-      nextMsg: "Selamat! Semua 3 misi afiliasi hari ini (+300 $PAPUAN) telah selesai diklaim!",
-      endTime: 0, ready: false, activeUrl: ""
-    }
-  ];
-
-  const CD_MS = 6 * 60 * 60 * 1000;
-  const VISIT_MS = 30 * 1000;
-
-  function fmtTime(ms) {
-    const sec = Math.max(0, Math.floor(ms / 1000));
-    const h = String(Math.floor(sec / 3600)).padStart(2, "0");
-    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-    const s = String(sec % 60).padStart(2, "0");
-    return h + ":" + m + ":" + s;
-  }
-
-  function refreshAllSlidesUI() {
-    const now = Date.now();
-    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
-
-    MISSIONS.forEach((m, idx) => {
-      const btn = document.getElementById("btnAff" + idx);
-      const desc = document.getElementById("descAff" + idx);
-      const pill = document.getElementById("pillAff" + idx);
-      if (!btn) return;
-
-      const lastClaim = Number(localStorage.getItem(m.key + emKey) || 0);
-      const cdLeft = (lastClaim + CD_MS) - now;
-
-      // Sudah klaim (masa tunggu 6 jam): tidak dapat hadiah, tapi tombol TETAP AKTIF ke browser luar
-      if (cdLeft > 0) {
-        btn.disabled = false;
-        btn.style.pointerEvents = "auto";
-        btn.textContent = m.cdTxt;
-        btn.style.background = "rgba(11,14,17,0.88)";
-        btn.style.color = m.cdClr;
-        btn.style.border = "1px solid rgba(255,255,255,0.35)";
-        if (pill) pill.textContent = "⏳ " + fmtTime(cdLeft);
-        if (desc) desc.textContent = m.cdDesc;
-        return;
-      }
-
-      if (pill) pill.textContent = "+100 $PAPUAN";
-      btn.style.border = "none";
-
-      if (m.endTime > 0) {
-        const rem = m.endTime - now;
-        if (rem > 0) {
-          const sLeft = Math.ceil(rem / 1000);
-          btn.disabled = false;
-          btn.style.pointerEvents = "auto";
-          btn.textContent = "Lanjut (" + sLeft + "d)";
-          btn.style.background = "#0B0E11";
-          btn.style.color = "#F0B90B";
-          if (desc) desc.textContent = "Kurang " + sLeft + " detik lagi! Klik Lanjut untuk kembali ke " + m.name;
-        } else {
-          m.endTime = 0;
-          m.ready = true;
-          btn.disabled = false;
-          btn.style.pointerEvents = "auto";
-          btn.textContent = "Klaim +100";
-          btn.style.background = "#0ECB81";
-          btn.style.color = "#0B0E11";
-          if (desc) desc.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
-        }
-        return;
-      }
-
-      if (m.ready) {
-        btn.disabled = false;
-        btn.style.pointerEvents = "auto";
-        btn.textContent = "Klaim +100";
-        btn.style.background = "#0ECB81";
-        btn.style.color = "#0B0E11";
-        if (desc) desc.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
-        return;
-      }
-
-      btn.disabled = false;
-      btn.style.pointerEvents = "auto";
-      btn.textContent = m.idleTxt;
-      btn.style.background = m.idleBg;
-      btn.style.color = m.idleClr;
-      if (desc) desc.textContent = m.idleDesc;
-    });
-  }
-
-  // Peringatan otomatis saat user kembali lebih cepat sebelum 30 detik
-  document.addEventListener("visibilitychange", function() {
-    if (!document.hidden) {
-      refreshAllSlidesUI();
-      const activeIdx = MISSIONS.findIndex(m => m.endTime > Date.now());
-      if (activeIdx !== -1) {
-        window.goAffSlide(activeIdx);
-        const m = MISSIONS[activeIdx];
-        const sisa = Math.ceil((m.endTime - Date.now()) / 1000);
-        if (typeof showNotif === "function") {
-          showNotif(
-            "⏳ Kunjungan " + m.name + " Belum Selesai!",
-            "Waktu kunjungan masih kurang " + sisa + " detik lagi.\n\nSilakan klik tombol Lanjut (" + sisa + "d) untuk melanjutkan!"
-          );
-        }
-      }
-    }
-  });
-
-  // Pasang aksi klik pada masing-masing tombol slide (0, 1, 2)
-  MISSIONS.forEach((m, idx) => {
-    const btn = document.getElementById("btnAff" + idx);
-    if (!btn) return;
-    btn.onclick = async function() {
-      const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
-      const lastClaim = Number(localStorage.getItem(m.key + emKey) || 0);
-
-      // Sudah klaim -> tetap bisa diklik buka browser luar (tanpa hadiah)
-      if (Date.now() < lastClaim + CD_MS) {
-        window.openSponsorExternal(m.activeUrl || m.getUrl());
-        return;
-      }
-
-      // Sedang berjalan -> lanjutkan ke browser luar
-      if (m.endTime > Date.now()) {
-        window.openSponsorExternal(m.activeUrl || m.getUrl());
-        return;
-      }
-
-      // Mulai timer 30 detik & buka browser luar
-      if (!m.ready && m.endTime === 0) {
-        m.activeUrl = m.getUrl();
-        m.endTime = Date.now() + VISIT_MS;
-        refreshAllSlidesUI();
-        window.openSponsorExternal(m.activeUrl);
-        return;
-      }
-
-      if (!m.ready) return;
-
-      // Klaim +100 $PAPUAN & otomatis geser ke slide berikutnya
-      btn.disabled = true;
-      btn.textContent = "Proses...";
-      try {
-        if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
-          const updated = await sbRpc("rpc_add_papuan", {
-            p_email: uEmail,
-            p_password: uPassSaved,
-            p_amount: 100,
-            p_reason: m.reason
-          });
-          if (updated && typeof loadUserData === "function") await loadUserData(updated);
-        } else if (typeof b === "number") {
-          b = parseFloat((b + 100).toFixed(4));
-          if (typeof syncLocalOnly === "function") syncLocalOnly();
-          if (typeof upd === "function") upd();
-        }
-        localStorage.setItem(m.key + emKey, String(Date.now()));
-        m.ready = false;
-        m.endTime = 0;
-        m.activeUrl = "";
-        refreshAllSlidesUI();
-
-        // Otomatis geser ke slide berikutnya jika masih di slide 0 atau 1
-        if (idx < 2) {
-          setTimeout(() => window.goAffSlide(idx + 1), 650);
-        }
-        if (typeof showNotif === "function") {
-          showNotif("Bonus +100 $PAPUAN Berhasil! 🎉", m.nextMsg);
-        }
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = "Klaim +100";
-      }
-    };
-  });
-
-  // Otomatis arahkan ke slide yang belum diklaim saat aplikasi dibuka
-  const initEm = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
-  const firstUnclaimed = MISSIONS.findIndex(m => Date.now() >= Number(localStorage.getItem(m.key + initEm) || 0) + CD_MS);
-  if (firstUnclaimed > 0) window.goAffSlide(firstUnclaimed);
-
-  refreshAllSlidesUI();
-  setInterval(refreshAllSlidesUI, 1000);
-})();
-        </script>
-  <script>
-(function enableAutoSlideAffiliate() {
-  let _autoSlidePaused = false;
-  const sliderBox = document.getElementById("shopeeDailyMissionCard");
-
-  if (sliderBox) {
-    sliderBox.addEventListener("touchstart", () => { _autoSlidePaused = true; }, { passive: true });
-    sliderBox.addEventListener("touchend", () => {
-      setTimeout(() => { _autoSlidePaused = false; }, 6000);
-    }, { passive: true });
-  }
-
-  setInterval(() => {
-    if (_autoSlidePaused || document.hidden || typeof window.goAffSlide !== "function") return;
-    // Jangan geser otomatis jika salah satu misi sedang dalam hitungan mundur 30 detik atau siap diklaim
-    const hasBusyBtn = [0, 1, 2].some(i => {
-      const txt = (document.getElementById("btnAff" + i)?.textContent || "").trim();
-      return txt.startsWith("Lanjut") || txt.startsWith("Klaim +100");
-    });
-    if (hasBusyBtn) return;
-
-    window.goAffSlide(((window._curAffSlide || 0) + 1) % 3);
-  }, 5000);
-})();
-    </script>
   <script>
 (function injectDanaGiveawayAndGpsBox() {
   // 1. Banner Event Giveaway DANA Rp 10.000 Mingguan
@@ -5471,6 +5077,362 @@ async function handleShopeeMission() {
   };
 })();
             </script>
+  <script>
+(function init4SlideAffiliateAndDanaPart1() {
+  if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
+    for (let i = window.ADSTERRA_SMARTLINKS.length - 1; i >= 0; i--) {
+      if (String(window.ADSTERRA_SMARTLINKS[i]).includes("uplcm.com")) {
+        window.ADSTERRA_SMARTLINKS.splice(i, 1);
+      }
+    }
+  }
+
+  window.openSponsorExternal = function(url) {
+    const target = String(url || "").trim();
+    if (!target.startsWith("http")) return;
+    try {
+      const a = document.createElement("a");
+      a.href = target;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      window.location.href = target;
+    }
+  };
+
+  const origDapp = window.openDappBrowser;
+  const EXT_DOMAINS = [
+    "lapakgaming.com", "shopee.co.id", "partnerlinks.io", "tokocrypto.com",
+    "indodax.com", "okx.ac", "okx.com", "traveloka.com", "tiket.com",
+    "agoda.com", "klook.com", "trip.com", "freecash.com", "cointiply.mobi", "rewardjoy.com", "t.me"
+  ];
+  window.openDappBrowser = function(initialUrl, titleLabel) {
+    const cleanUrl = String(initialUrl || "").trim();
+    if (EXT_DOMAINS.some(d => cleanUrl.toLowerCase().includes(d))) {
+      window.openSponsorExternal(cleanUrl);
+      return;
+    }
+    if (typeof origDapp === "function") return origDapp(cleanUrl, titleLabel);
+    window.openSponsorExternal(cleanUrl);
+  };
+
+  const oldCard = document.getElementById("shopeeDailyMissionCard");
+  if (!oldCard) return;
+
+  oldCard.style.cssText = "margin:12px 0;position:relative;overflow:hidden;border-radius:14px";
+  oldCard.innerHTML =
+    '<div id="affSliderTrack" style="display:flex;width:400%;transition:transform 0.45s cubic-bezier(0.25,1,0.5,1)">' +
+      // SLIDE 0: SHOPEE (25%)
+      '<div style="width:25%;padding:0 1px;box-sizing:border-box">' +
+        '<div style="height:124px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #FF7337;background:linear-gradient(135deg,#2A0B05 0%,#7C1D0B 48%,#EE4D2D 100%);display:flex;align-items:flex-end;padding:12px 14px;gap:10px">' +
+          '<div style="position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="background:#FFF;color:#EE4D2D;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">1/4 • VOUCHER SHOPEE</span>' +
+            '<span id="pillAff0" style="background:rgba(11,14,17,0.8);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
+          '</div>' +
+          '<div style="flex:1;min-width:0;text-align:left">' +
+            '<div style="font-size:14px;font-weight:900;color:#FFF9D2;line-height:1.25">Klaim Gratis Ongkir &amp; Diskon s/d 90%!</div>' +
+            '<div id="descAff0" style="font-size:10.5px;font-weight:700;color:#FFD8C2;margin-top:3px">Syarat 1 buka kunci DANA + Bonus 100 $PAPUAN</div>' +
+          '</div>' +
+          '<button id="btnAff0" type="button" style="background:linear-gradient(90deg,#FFF,#FFE4D6);color:#D9381E;border:none;font-weight:900;font-size:11.5px;padding:10px 13px;border-radius:10px;white-space:nowrap;cursor:pointer">Buka ›</button>' +
+        '</div>' +
+      '</div>' +
+      // SLIDE 1: LAPAKGAMING (25%)
+      '<div style="width:25%;padding:0 1px;box-sizing:border-box">' +
+        '<div style="height:124px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #38BDF8;background:linear-gradient(135deg,#071324 0%,#0C2D57 52%,#0284C7 100%);display:flex;align-items:flex-end;padding:12px 14px;gap:10px">' +
+          '<div style="position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="background:#38BDF8;color:#0B0E11;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">2/4 • LAPAKGAMING TOP UP</span>' +
+            '<span id="pillAff1" style="background:rgba(11,14,17,0.8);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
+          '</div>' +
+          '<div style="flex:1;min-width:0;text-align:left">' +
+            '<div style="font-size:14px;font-weight:900;color:#FFF9D2;line-height:1.25">Diskon Diamond MLBB, FF &amp; Robux!</div>' +
+            '<div id="descAff1" style="font-size:10.5px;font-weight:700;color:#BAE6FD;margin-top:3px">Syarat 2 buka kunci DANA + Bonus 100 $PAPUAN</div>' +
+          '</div>' +
+          '<button id="btnAff1" type="button" style="background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;border:none;font-weight:900;font-size:11.5px;padding:10px 13px;border-radius:10px;white-space:nowrap;cursor:pointer">Top Up ›</button>' +
+        '</div>' +
+      '</div>' +
+      // SLIDE 2: TIKTOK BUSINESS ADS (25%)
+      '<div style="width:25%;padding:0 1px;box-sizing:border-box">' +
+        '<div style="height:124px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #FE2C55;background:linear-gradient(135deg,#090A0F 0%,#1E1024 50%,#4A0E24 100%);display:flex;align-items:flex-end;padding:12px 14px;gap:10px">' +
+          '<div style="position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="background:linear-gradient(90deg,#25F4EE,#FE2C55);color:#fff;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">3/4 • TIKTOK BUSINESS ADS</span>' +
+            '<span id="pillAff2" style="background:rgba(11,14,17,0.8);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
+          '</div>' +
+          '<div style="flex:1;min-width:0;text-align:left">' +
+            '<div style="font-size:14px;font-weight:900;color:#FFF9D2;line-height:1.25">Punya Usaha? Klaim Iklan TikTok $6,000!</div>' +
+            '<div id="descAff2" style="font-size:10.5px;font-weight:700;color:#FDA4AF;margin-top:3px">Syarat 3 buka kunci DANA + Bonus 100 $PAPUAN</div>' +
+          '</div>' +
+          '<button id="btnAff2" type="button" style="background:linear-gradient(90deg,#FE2C55,#FF4D6D);color:#fff;border:none;font-weight:900;font-size:11.5px;padding:10px 13px;border-radius:10px;white-space:nowrap;cursor:pointer">Daftar ›</button>' +
+        '</div>' +
+      '</div>' +
+      // SLIDE 3: KLAIM REWARD DANA RP 10.000 (25%)
+      '<div style="width:25%;padding:0 1px;box-sizing:border-box">' +
+        '<div style="height:124px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #0ECB81;background:linear-gradient(135deg,#041C14 0%,#064E3B 50%,#0284C7 100%);display:flex;align-items:flex-end;padding:12px 14px;gap:10px">' +
+          '<div style="position:absolute;top:9px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="background:#FFF;color:#0284C7;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">4/4 • REWARD DANA MINGGUAN</span>' +
+            '<span id="pillAff3" style="background:rgba(11,14,17,0.85);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">RP 10.000</span>' +
+          '</div>' +
+          '<div style="flex:1;min-width:0;text-align:left">' +
+            '<div style="font-size:14px;font-weight:900;color:#FFF9D2;line-height:1.25">Cairkan Saldo DANA Rp 10.000!</div>' +
+            '<div id="descAff3" style="font-size:10px;font-weight:700;color:#A7F3D0;margin-top:3px">Wajib 3 Misi + 7 Hari Absen + 2 Referral + Mining Aktif</div>' +
+          '</div>' +
+          '<button id="btnAff3" type="button" onclick="openDanaClaimCheckModal()" style="background:linear-gradient(90deg,#0ECB81,#10B981);color:#0B0E11;border:none;font-weight:900;font-size:11px;padding:10px 12px;border-radius:10px;white-space:nowrap;cursor:pointer">Cek Syarat ›</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    // INDIKATOR 4 SLIDE & TOMBOL GESER
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:0 4px">' +
+      '<button type="button" onclick="goAffSlide((window._curAffSlide+3)%4)" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer">◀ Geser</button>' +
+      '<div style="display:flex;gap:6px;align-items:center">' +
+        '<span id="dotAff0" onclick="goAffSlide(0)" style="width:18px;height:6px;border-radius:99px;background:#EE4D2D;cursor:pointer;transition:all .3s"></span>' +
+        '<span id="dotAff1" onclick="goAffSlide(1)" style="width:7px;height:6px;border-radius:99px;background:#475569;cursor:pointer;transition:all .3s"></span>' +
+        '<span id="dotAff2" onclick="goAffSlide(2)" style="width:7px;height:6px;border-radius:99px;background:#475569;cursor:pointer;transition:all .3s"></span>' +
+        '<span id="dotAff3" onclick="goAffSlide(3)" style="width:7px;height:6px;border-radius:99px;background:#475569;cursor:pointer;transition:all .3s"></span>' +
+      '</div>' +
+      '<button type="button" onclick="goAffSlide((window._curAffSlide+1)%4)" style="background:var(--bg-elevated);color:var(--text-main);border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:10px;font-weight:800;cursor:pointer">Geser ▶</button>' +
+    '</div>';
+})();
+  </script>
+  <script>
+window._curAffSlide = 0;
+window._affAutoPaused = false;
+window._AFF_SLIDE_COLORS = ["#EE4D2D", "#38BDF8", "#FE2C55", "#0ECB81"];
+window._AFF_CD_MS = 6 * 60 * 60 * 1000;
+window._AFF_VISIT_MS = 30 * 1000;
+
+window.goAffSlide = function(idx) {
+  window._curAffSlide = (idx + 4) % 4;
+  const track = document.getElementById("affSliderTrack");
+  if (track) track.style.transform = "translateX(-" + (window._curAffSlide * 25) + "%)";
+  for (let i = 0; i < 4; i++) {
+    const dot = document.getElementById("dotAff" + i);
+    if (dot) {
+      dot.style.width = (i === window._curAffSlide) ? "18px" : "7px";
+      dot.style.background = (i === window._curAffSlide) ? window._AFF_SLIDE_COLORS[i] : "#475569";
+    }
+  }
+};
+
+window._AFF_MISSIONS = [
+  {
+    key: "papua_shopee_last_", name: "Shopee", reason: "Shopee Affiliate Promo 30s",
+    getUrl: () => {
+      const u = ["https://s.shopee" + ".co.id/qm9Uagmvt", "https://s.shopee" + ".co.id/1BOztCfWFz", "https://s.shopee" + ".co.id/115Zgtg9aw", "https://s.shopee" + ".co.id/gSjIHhQGq"];
+      return u[Math.floor(Math.random() * u.length)];
+    },
+    idleTxt: "Buka ›", cdTxt: "Belanja ↗", idleBg: "linear-gradient(90deg,#FFF,#FFE4D6)", idleClr: "#D9381E", cdClr: "#FFD8C2",
+    idleDesc: "Syarat 1 buka kunci DANA + Bonus 100 $PAPUAN",
+    cdDesc: "Misi 1 selesai! Geser ke tugas ke-2 atau klik Belanja ↗",
+    nextMsg: "Bonus Shopee +100 $PAPUAN cair! Geser otomatis ke tugas ke-2: Lapakgaming!",
+    endTime: 0, ready: false, activeUrl: ""
+  },
+  {
+    key: "papua_lg_last_", name: "Lapakgaming", reason: "Lapakgaming Affiliate 30s",
+    getUrl: () => "https://www.lapakgaming" + ".com?utm_campaign=papuachain1pc&utm_source=Affiliate&utm_medium=LGA",
+    idleTxt: "Top Up ›", cdTxt: "Top Up ↗", idleBg: "linear-gradient(90deg,#F0B90B,#F8D33A)", idleClr: "#0B0E11", cdClr: "#38BDF8",
+    idleDesc: "Syarat 2 buka kunci DANA + Bonus 100 $PAPUAN",
+    cdDesc: "Misi 2 selesai! Geser ke tugas ke-3 atau klik Top Up ↗",
+    nextMsg: "Bonus Lapakgaming +100 $PAPUAN cair! Geser otomatis ke tugas ke-3: TikTok Ads!",
+    endTime: 0, ready: false, activeUrl: ""
+  },
+  {
+    key: "papua_tt_last_", name: "TikTok Business Ads", reason: "TikTok Ads Affiliate 30s",
+    getUrl: () => "https://getstartedtiktok" + ".partnerlinks.io/e0fnzw5ve98p",
+    idleTxt: "Daftar ›", cdTxt: "Klaim Saldo ↗", idleBg: "linear-gradient(90deg,#FE2C55,#FF4D6D)", idleClr: "#fff", cdClr: "#25F4EE",
+    idleDesc: "Syarat 3 buka kunci DANA + Bonus 100 $PAPUAN",
+    cdDesc: "Semua 3 misi sponsor selesai! Geser ke Slide 4 untuk Cek Syarat DANA ↗",
+    nextMsg: "Bonus TikTok Ads +100 $PAPUAN cair! Geser otomatis ke Slide 4: Klaim DANA Rp 10.000!",
+    endTime: 0, ready: false, activeUrl: ""
+  }
+];
+
+window.refreshAllSlidesUI = function() {
+  const now = Date.now();
+  const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+  let doneCount = 0;
+
+  window._AFF_MISSIONS.forEach((m, idx) => {
+    const btn = document.getElementById("btnAff" + idx);
+    const desc = document.getElementById("descAff" + idx);
+    const pill = document.getElementById("pillAff" + idx);
+    if (!btn) return;
+
+    const lastClaim = Number(localStorage.getItem(m.key + emKey) || 0);
+    const cdLeft = (lastClaim + window._AFF_CD_MS) - now;
+
+    if (cdLeft > 0) {
+      doneCount++;
+      const sec = Math.floor(cdLeft / 1000);
+      const tStr = String(Math.floor(sec / 3600)).padStart(2, "0") + ":" + String(Math.floor((sec % 3600) / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      btn.disabled = false; btn.textContent = m.cdTxt; btn.style.background = "rgba(11,14,17,0.88)"; btn.style.color = m.cdClr; btn.style.border = "1px solid rgba(255,255,255,0.35)";
+      if (pill) pill.textContent = "✓ " + tStr;
+      if (desc) desc.textContent = m.cdDesc;
+      return;
+    }
+
+    if (pill) pill.textContent = "+100 $PAPUAN";
+    btn.style.border = "none";
+
+    if (m.endTime > 0) {
+      const rem = m.endTime - now;
+      if (rem > 0) {
+        const sLeft = Math.ceil(rem / 1000);
+        btn.disabled = false; btn.textContent = "Lanjut (" + sLeft + "d)"; btn.style.background = "#0B0E11"; btn.style.color = "#F0B90B";
+        if (desc) desc.textContent = "Kurang " + sLeft + " detik lagi! Klik Lanjut ke " + m.name;
+      } else {
+        m.endTime = 0; m.ready = true;
+        btn.disabled = false; btn.textContent = "Klaim +100"; btn.style.background = "#0ECB81"; btn.style.color = "#0B0E11";
+        if (desc) desc.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
+      }
+      return;
+    }
+
+    if (m.ready) {
+      btn.disabled = false; btn.textContent = "Klaim +100"; btn.style.background = "#0ECB81"; btn.style.color = "#0B0E11";
+      if (desc) desc.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
+      return;
+    }
+
+    btn.disabled = false; btn.textContent = m.idleTxt; btn.style.background = m.idleBg; btn.style.color = m.idleClr;
+    if (desc) desc.textContent = m.idleDesc;
+  });
+
+  const curStreak = (typeof st === "number") ? st : 0;
+  const curRefs = (typeof refCnt === "number") ? refCnt : 0;
+  const isMining = (typeof e === "number" && typeof nowSrv === "function") ? (e > nowSrv()) : false;
+  const allOk = (doneCount === 3 && curStreak >= 7 && curRefs >= 2 && isMining);
+  const btn3 = document.getElementById("btnAff3");
+  if (btn3) {
+    btn3.textContent = allOk ? "Cairkan DANA ›" : "Cek Syarat ›";
+    btn3.style.background = allOk ? "linear-gradient(90deg,#F0B90B,#F8D33A)" : "linear-gradient(90deg,#0ECB81,#10B981)";
+  }
+};
+  </script>
+  <script>
+(function bindAffEventsAndDanaModal() {
+  const trackEl = document.getElementById("affSliderTrack");
+  if (trackEl) {
+    let startX = 0;
+    trackEl.addEventListener("touchstart", e => { startX = e.touches[0].clientX; window._affAutoPaused = true; }, { passive: true });
+    trackEl.addEventListener("touchend", e => {
+      const diff = e.changedTouches[0].clientX - startX;
+      if (Math.abs(diff) > 38) window.goAffSlide(window._curAffSlide + (diff < 0 ? 1 : -1));
+      setTimeout(() => { window._affAutoPaused = false; }, 6000);
+    }, { passive: true });
+  }
+
+  window.openDanaClaimCheckModal = function() {
+    const now = Date.now();
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const done3 = window._AFF_MISSIONS.every(m => now < Number(localStorage.getItem(m.key + emKey) || 0) + window._AFF_CD_MS);
+    const curStreak = (typeof st === "number") ? st : 0;
+    const curRefs = (typeof refCnt === "number") ? refCnt : 0;
+    const isMining = (typeof e === "number" && typeof nowSrv === "function") ? (e > nowSrv()) : false;
+    const canSubmit = done3 && curStreak >= 7 && curRefs >= 2 && isMining;
+
+    let mdl = document.getElementById("danaGiveawayModal");
+    if (mdl) mdl.remove();
+    mdl = document.createElement("div");
+    mdl.id = "danaGiveawayModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483646";
+    mdl.onclick = ev => { if (ev.target === mdl) mdl.remove(); };
+
+    const row = (ok, lbl, val) => '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:11.5px"><span>' + lbl + '</span><b style="color:' + (ok ? '#0ECB81' : '#F6465D') + '">' + val + '</b></div>';
+
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:360px;text-align:left">' +
+        '<div style="text-align:center;margin-bottom:8px"><b style="font-size:15px;color:#0ECB81">💸 Pencairan DANA Rp 10.000</b><div style="font-size:10.5px;color:var(--text-muted)">Program Reward Mingguan PAPUA-CHAIN (Kuota Minggu Malam)</div></div>' +
+        '<div style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px">' +
+          row(done3, "1. 3 Misi Sponsor (Slide 1–3)", done3 ? "Selesai ✓" : "Belum Lengkap") +
+          row(curStreak >= 7, "2. Rutin Absen Check-in", curStreak + " / 7 Hari") +
+          row(curRefs >= 2, "3. Undang Teman Aktif", curRefs + " / 2 Referral") +
+          row(isMining, "4. Cloud Mining 12 Jam", isMining ? "Aktif ✓" : "Belum Aktif") +
+        '</div>' +
+        (canSubmit
+          ? '<input id="danaPhoneInput" type="tel" placeholder="Masukkan Nomor DANA Anda (08...)" style="margin-bottom:6px"><button type="button" onclick="submitDanaRewardToAdmin()" class="btn btn-green" style="margin-top:0">Kirim Pengajuan DANA Rp 10.000</button>'
+          : '<div style="font-size:11px;color:#F0B90B;text-align:center;margin-bottom:8px">Lengkapi ke-4 syarat rutin di atas untuk membuka tombol pengajuan DANA!</div>') +
+        '<button type="button" onclick="document.getElementById(\'danaGiveawayModal\').remove()" class="btn btn-sec" style="margin-top:6px">Tutup</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+  };
+
+  window.submitDanaRewardToAdmin = function() {
+    const phone = (document.getElementById("danaPhoneInput")?.value || "").trim();
+    if (phone.length < 9) {
+      if (typeof showNotif === "function") showNotif("Nomor Tidak Valid", "Masukkan nomor akun DANA yang benar (08...).");
+      return;
+    }
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail : "Miner";
+    const msg = "Halo Admin PAPUA-CHAIN! Saya telah memenuhi 4 syarat rutin mingguan (3 Misi Sponsor + 7 Hari Check-in + 2 Referral + Mining Aktif).\n\nEmail: " + em + "\nNomor DANA: " + phone + "\nNominal: Rp 10.000";
+    document.getElementById("danaGiveawayModal")?.remove();
+    window.openSponsorExternal("https://t" + ".me/PAPUA_AIRDROP?text=" + encodeURIComponent(msg));
+  };
+
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden && Array.isArray(window._AFF_MISSIONS)) {
+      window.refreshAllSlidesUI();
+      const activeIdx = window._AFF_MISSIONS.findIndex(m => m.endTime > Date.now());
+      if (activeIdx !== -1) {
+        window.goAffSlide(activeIdx);
+        const m = window._AFF_MISSIONS[activeIdx];
+        const sisa = Math.ceil((m.endTime - Date.now()) / 1000);
+        if (typeof showNotif === "function") showNotif("⏳ Kunjungan " + m.name + " Belum Selesai!", "Kurang " + sisa + " detik lagi. Klik Lanjut (" + sisa + "d) untuk melanjutkan!");
+      }
+    }
+  });
+
+  window._AFF_MISSIONS.forEach((m, idx) => {
+    const btn = document.getElementById("btnAff" + idx);
+    if (!btn) return;
+    btn.onclick = async function() {
+      const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+      const lastClaim = Number(localStorage.getItem(m.key + emKey) || 0);
+      if (Date.now() < lastClaim + window._AFF_CD_MS || m.endTime > Date.now()) {
+        window.openSponsorExternal(m.activeUrl || m.getUrl());
+        return;
+      }
+      if (!m.ready && m.endTime === 0) {
+        m.activeUrl = m.getUrl();
+        m.endTime = Date.now() + window._AFF_VISIT_MS;
+        window.refreshAllSlidesUI();
+        window.openSponsorExternal(m.activeUrl);
+        return;
+      }
+      if (!m.ready) return;
+
+      btn.disabled = true; btn.textContent = "Proses...";
+      try {
+        if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+          const updated = await sbRpc("rpc_add_papuan", { p_email: uEmail, p_password: uPassSaved, p_amount: 100, p_reason: m.reason });
+          if (updated && typeof loadUserData === "function") await loadUserData(updated);
+        } else if (typeof b === "number") {
+          b = parseFloat((b + 100).toFixed(4));
+          if (typeof syncLocalOnly === "function") syncLocalOnly();
+          if (typeof upd === "function") upd();
+        }
+        localStorage.setItem(m.key + emKey, String(Date.now()));
+        m.ready = false; m.endTime = 0; m.activeUrl = "";
+        window.refreshAllSlidesUI();
+        setTimeout(() => window.goAffSlide(idx + 1), 650);
+        if (typeof showNotif === "function") showNotif("Bonus +100 $PAPUAN Berhasil! 🎉", m.nextMsg);
+      } catch (err) {
+        btn.disabled = false; btn.textContent = "Klaim +100";
+      }
+    };
+  });
+
+  window.refreshAllSlidesUI();
+  setInterval(window.refreshAllSlidesUI, 1000);
+  setInterval(() => {
+    if (window._affAutoPaused || document.hidden || !Array.isArray(window._AFF_MISSIONS)) return;
+    if (window._AFF_MISSIONS.some(m => m.endTime > 0 || m.ready)) return;
+    window.goAffSlide(((window._curAffSlide || 0) + 1) % 4);
+  }, 5000);
+})();
+    </script>
   
 </body>
 </html>
