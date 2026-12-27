@@ -1773,8 +1773,12 @@ function updAdTaskUI() {
   const cnt = getAdTaskCountNow();
   const bdg = document.getElementById("adTaskBadge"), btn = document.getElementById("adTaskBtn");
   if (!bdg || !btn) return;
+  const isDone = cnt >= 10;
   bdg.innerText = cnt + " / 10";
-  btn.style.opacity = cnt >= 10 ? "0.6" : "1";
+  bdg.className = isDone ? "mbadge" : "mbadge on";
+  btn.style.opacity = isDone ? "0.5" : "1";
+  btn.style.borderColor = isDone ? "var(--border)" : "rgba(240,185,11,.38)";
+  btn.style.color = isDone ? "var(--text-muted)" : "var(--text-main)";
 }
 async function doAdTask() {
   if (getAdTaskCountNow() >= 10) return showNotif("Task Completed", "10/10 ad tasks completed for this 6-hour cycle!");
@@ -1905,16 +1909,40 @@ async function claimStake() {
   return { cnt: srvSpinCnt, adCnt: srvSpinAdCnt, ts: srvSpinReset };
 }
 function updSpinUI() {
-  const isAdm = isAdminAccount();
   const cyc = getSpinStateNow(), rem = Math.max(0, 4 - cyc.cnt), adRem = Math.min(rem, Math.max(0, 3 - cyc.adCnt));
   const freeBtn = document.getElementById("spinFreeBtn"), adBtn = document.getElementById("spinAdBtn"), txt = document.getElementById("spinCd"), qEl = document.getElementById("spinQuota");
   if (!freeBtn || !adBtn || !txt) return;
-  if (isAdm) {
-    if (qEl) qEl.innerText = "Mode Admin: Unlimited Spin (Bebas Iklan)";
-    txt.innerText = "Admin Bypass Aktif • Klik tombol di bawah untuk uji putaran!";
-    freeBtn.disabled = false; adBtn.disabled = false;
+  if (qEl) qEl.innerText = "Remaining Spins (2h): " + rem + " / 4 | Ad Limit: " + adRem + " / 3";
+
+  const setBtnState = (el, enabled, activeBg, activeColor) => {
+    el.disabled = !enabled;
+    el.style.background = enabled ? activeBg : "var(--bg-elevated)";
+    el.style.color = enabled ? activeColor : "var(--text-muted)";
+    el.style.border = enabled ? "none" : "1px solid var(--border)";
+    el.style.opacity = enabled ? "1" : "0.55";
+  };
+
+  if (rem <= 0) {
+    setBtnState(freeBtn, false);
+    setBtnState(adBtn, false);
+    const mins = Math.min(120, Math.max(1, Math.ceil(((cyc.ts + SPIN_CD_MS) - nowSrv()) / 60000)));
+    txt.innerText = "Max 4 spins reached! Next cycle in " + (mins >= 60 ? (Math.floor(mins / 60) + "h " + (mins % 60) + "m") : (mins + "m")) + ".";
     return;
   }
+
+  const freeCd = (lastSpin + SPIN_CD_MS) - nowSrv();
+  const canFree = freeCd <= 0;
+  setBtnState(freeBtn, canFree, "var(--gold)", "#0B0E11");
+
+  const canAd = (adRem > 0 && rem > 0);
+  setBtnState(adBtn, canAd, "var(--green)", "#0B0E11");
+
+  if (!canFree) {
+    txt.innerText = "Free spin used (" + Math.min(120, Math.max(1, Math.ceil(freeCd / 60000))) + "m left). Use Extra Spin!";
+  } else {
+    txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
+  }
+}
   if (qEl) qEl.innerText = "Remaining Spins (2h): " + rem + " / 4 | Ad Limit: " + adRem + " / 3";
   if (rem <= 0) {
     freeBtn.disabled = true; adBtn.disabled = true;
@@ -1950,6 +1978,7 @@ async function doSpin(isAdSpin) {
       document.getElementById("wheelEl").style.transform = `rotate(${wheelDeg}deg)`;
       setTimeout(async () => {
         isSpinning = false;
+      if (!isAdSpin) { lastSpin = nowSrv(); localStorage.setItem("p_spin", lastSpin); }
         await loadUserData(res.user);
         updSpinUI();
         showNotif("Lucky Spin Winner!", "You won +" + parseFloat(res.won).toFixed(4) + " $PAPUAN!");
