@@ -4670,9 +4670,11 @@ async function handleShopeeMission() {
   }
 }
 </script>
-<script>
+  
+</body<script>
 (function injectRoadmapAndOfficialCaWarning() {
   const OFFICIAL_CA = "0xb8C666B0bb9C9F360B562b05C909D158aa147777";
+  const BSCSCAN_CA_URL = "https://bscscan" + ".com/address/" + OFFICIAL_CA;
 
   window.copyOfficialPapuaCa = function() {
     if (typeof copySafeText === "function") copySafeText(OFFICIAL_CA);
@@ -4684,25 +4686,31 @@ async function handleShopeeMission() {
   function getCaWarningHtml(isId) {
     return (
       '<div style="background:rgba(246,70,93,.12);border:1.5px solid #F6465D;border-radius:10px;padding:10px;margin-top:10px;text-align:left">' +
-        '<div style="font-size:11.5px;font-weight:800;color:#F6465D;margin-bottom:4px">' +
-          (isId ? "⚠️ PERINGATAN RESMI: HANYA JARINGAN BSC (BEP-20)" : "⚠️ OFFICIAL WARNING: BSC (BEP-20) NETWORK ONLY") +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+          '<span style="font-size:11px;font-weight:800;color:#F6465D">' +
+            (isId ? "⚠️ KONTRAK RESMI BSC (BEP-20)" : "⚠️ OFFICIAL BSC (BEP-20) CONTRACT") +
+          '</span>' +
+          '<span style="background:rgba(14,203,129,.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:1px 6px;border-radius:5px">Deploy: 14 Des 2026</span>' +
         '</div>' +
         '<p style="font-size:10.5px;color:var(--text-main);line-height:1.45;margin-bottom:6px">' +
           (isId
-            ? "<b>PAPUA-CHAIN ($PAPUA)</b> hanya beroperasi secara resmi di jaringan <b>BNB Smart Chain (BEP-20)</b>. Kami tidak berafiliasi dengan token bernama serupa di jaringan lain (seperti Solana/lainnya). Selalu verifikasi alamat kontrak resmi di bawah ini:"
-            : "<b>PAPUA-CHAIN ($PAPUA)</b> officially operates exclusively on <b>BNB Smart Chain (BEP-20)</b>. We are not affiliated with similarly named tokens on other networks (such as Solana). Always verify our official contract address below:") +
+            ? "<b>Papua The Black Pearl ($PAPUA)</b> diciptakan resmi pada <b>14 Desember 2026</b> di jaringan <b>BNB Smart Chain (BEP-20)</b>. Kami tidak berafiliasi dengan token lain di jaringan Solana maupun jaringan lainnya."
+            : "<b>Papua The Black Pearl ($PAPUA)</b> was officially deployed on <b>December 14, 2026</b> on <b>BNB Smart Chain (BEP-20)</b>. We are not affiliated with tokens on Solana or any other network.") +
         '</p>' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg-main);border:1px solid var(--border);border-radius:7px;padding:6px 8px">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg-main);border:1px solid var(--border);border-radius:7px;padding:6px 8px;margin-bottom:6px">' +
           '<code style="font-size:10px;color:var(--gold);word-break:break-all;user-select:text">' + OFFICIAL_CA + '</code>' +
           '<button type="button" onclick="copyOfficialPapuaCa()" style="background:var(--gold);color:#0B0E11;border:none;border-radius:6px;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer">' +
             (isId ? "Salin CA" : "Copy CA") +
           '</button>' +
         '</div>' +
+        '<button type="button" onclick="openDappBrowser(\'' + BSCSCAN_CA_URL + '\',\'BscScan Contract Verification\')" style="width:100%;background:var(--bg-elevated);color:#0ECB81;border:1px solid rgba(14,203,129,.45);border-radius:7px;padding:6px;font-size:10.5px;font-weight:800;cursor:pointer">' +
+          (isId ? "🔍 Verifikasi Tanggal Pembuatan di BscScan ↗" : "🔍 Verify Creation Date on BscScan ↗") +
+        '</button>' +
       '</div>'
     );
   }
 
-  // 1. Suntikkan peringatan Smart Contract resmi ke dalam modal Whitepaper & Tokenomics
+  // 1. Suntikkan bukti kontrak 14 Des 2026 ke modal Whitepaper & Tokenomics
   const origUpdWp = window.updWhitepaperUI;
   if (typeof origUpdWp === "function") {
     window.updWhitepaperUI = function() {
@@ -4715,7 +4723,7 @@ async function handleShopeeMission() {
     };
   }
 
-  // 2. Halaman Sub-Menu Roadmap (2025 - 2027) + Peringatan Kontrak Resmi
+  // 2. Halaman Sub-Menu Roadmap (Desember 2026 – Q3 2027)
   window.openRoadmapPage = function() {
     let page = document.getElementById("p-roadmap");
     if (!page) {
@@ -4733,30 +4741,30 @@ async function handleShopeeMission() {
       '</div>' +
       '<div class="abox" style="text-align:left;border-color:var(--gold)">' +
         '<div style="font-size:12.5px;font-weight:800;color:var(--gold);margin-bottom:4px">' +
-          (isId ? "Peta Jalan Ekosistem (2025 – 2027)" : "Ecosystem Development Roadmap (2025 – 2027)") +
+          (isId ? "Peta Jalan Ekosistem (Des 2026 – Q3 2027)" : "Ecosystem Development Roadmap (Dec 2026 – Q3 2027)") +
         '</div>' +
         '<p style="font-size:11px;color:var(--text-muted);line-height:1.45">' +
           (isId
-            ? "Tahapan resmi pengembangan jaringan PAPUA-CHAIN ($PAPUA BEP-20) menuju distribusi KYC dan Token Generation Event (TGE) pada Q3 2027."
-            : "Official development milestones of the PAPUA-CHAIN ($PAPUA BEP-20) network toward KYC distribution and Token Generation Event (TGE) in Q3 2027.") +
+            ? "Tahapan resmi pengembangan jaringan PAPUA-CHAIN ($PAPUA BEP-20) sejak peluncuran kontrak 14 Desember 2026 menuju KYC massal dan TGE pada Q3 2027."
+            : "Official milestones of PAPUA-CHAIN ($PAPUA BEP-20) since contract creation on December 14, 2026 toward mass KYC and TGE in Q3 2027.") +
         '</p>' +
       '</div>' +
       '<div style="display:flex;flex-direction:column;gap:10px;text-align:left">' +
         '<div class="abox" style="margin:0;border-left:4px solid #0ECB81">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
-            '<b style="font-size:12.5px;color:#0ECB81">Phase 1: Foundation & Contract</b>' +
-            '<span class="mbadge on">Q4 2025 – Q1 2026 ✅</span>' +
+            '<b style="font-size:12.5px;color:#0ECB81">Phase 1: Genesis & Contract Launch</b>' +
+            '<span class="mbadge on">14 Des 2026 ✅</span>' +
           '</div>' +
           '<div style="font-size:11px;color:var(--text-main);line-height:1.55">' +
             (isId
-              ? "• Peluncuran Smart Contract $PAPUA (BEP-20) Total Suplai 1 Miliar.<br>• Rilis Aplikasi Cloud Mining 12 Jam, Dompet 12 Frasa & Sistem Suku."
-              : "• $PAPUA (BEP-20) Smart Contract deployment (1B Max Supply).<br>• 12-Hour Cloud Mining App, 12-Word Web3 Wallet & Guild System launch.") +
+              ? "• <b>14 Desember 2026:</b> Deploy resmi Smart Contract <i>Papua The Black Pearl ($PAPUA BEP-20)</i> dengan suplai 1 Miliar.<br>• Rilis Aplikasi Cloud Mining 12 Jam, Dompet 12 Frasa & Sistem Suku."
+              : "• <b>December 14, 2026:</b> Official deployment of <i>Papua The Black Pearl ($PAPUA BEP-20)</i> Smart Contract (1B Max Supply).<br>• Launch of 12-Hour Cloud Mining App, 12-Word Wallet & Guild System.") +
           '</div>' +
         '</div>' +
         '<div class="abox" style="margin:0;border-left:4px solid #F0B90B">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
             '<b style="font-size:12.5px;color:#F0B90B">Phase 2: Ecosystem & Utility</b>' +
-            '<span class="mbadge" style="color:#F0B90B;border-color:#F0B90B">Q2 – Q4 2026 🔄</span>' +
+            '<span class="mbadge" style="color:#F0B90B;border-color:#F0B90B">Des 2026 – Q1 2027 🔄</span>' +
           '</div>' +
           '<div style="font-size:11px;color:var(--text-main);line-height:1.55">' +
             (isId
@@ -4767,7 +4775,7 @@ async function handleShopeeMission() {
         '<div class="abox" style="margin:0;border-left:4px solid #38BDF8">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
             '<b style="font-size:12.5px;color:#38BDF8">Phase 3: Mass KYC & Pool Audit</b>' +
-            '<span class="mbadge" style="color:#38BDF8;border-color:#38BDF8">Q1 – Q2 2027 ⏳</span>' +
+            '<span class="mbadge" style="color:#38BDF8;border-color:#38BDF8">Q2 2027 ⏳</span>' +
           '</div>' +
           '<div style="font-size:11px;color:var(--text-main);line-height:1.55">' +
             (isId
@@ -4794,7 +4802,7 @@ async function handleShopeeMission() {
     history.pushState({ papuaLock: 2, tab: "roadmap" }, "", window.location.href);
   };
 
-  // 3. Tambahkan tombol sub-menu Roadmap tepat di bawah Whitepaper & Tokenomics
+  // 3. Tambahkan tombol sub-menu Roadmap di bawah Whitepaper & Tokenomics (koin kiri atas)
   const wpSpan = document.getElementById("lblWpProf");
   const wpBtn = wpSpan ? wpSpan.closest("button") : null;
   if (wpBtn && wpBtn.parentNode && !document.getElementById("btnProfRoadmapMenu")) {
@@ -4806,11 +4814,11 @@ async function handleShopeeMission() {
       if (typeof closeProf === "function") closeProf();
       window.openRoadmapPage();
     };
-    rmBtn.innerHTML = '<span class="mitem-l" style="color:var(--green)">🗺️ Roadmap (2025 – 2027)</span><span>›</span>';
+    rmBtn.innerHTML = '<span class="mitem-l" style="color:var(--green)">🗺️ Roadmap (Des 2026 – Q3 2027)</span><span>›</span>';
     wpBtn.insertAdjacentElement("afterend", rmBtn);
   }
 })();
-      </script>
+  </script>
   
 </body>
 </html>
