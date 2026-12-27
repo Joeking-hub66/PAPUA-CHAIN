@@ -5719,6 +5719,18 @@ window.refreshAllSlidesUI = function() {
   };
 })();
       </script>
+  <script>
+(function forceUnlockAuthScreen() {
+  const sp = document.getElementById("splashScr");
+  if (sp) {
+    sp.addEventListener("click", () => { sp.style.display = "none"; });
+    setTimeout(() => { sp.style.display = "none"; }, 2500);
+  }
+  const auth = document.getElementById("authScr");
+  if (auth) auth.style.zIndex = "21000";
+})();
+  </script>
+  
   
 </body>
 </html>
