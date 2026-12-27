@@ -2576,21 +2576,21 @@ function runAutoSponsorUsdtTask() {
     try {
       const u = await sbRpc("rpc_claim_sponsor_usdt", { p_email: uEmail, p_password: uPassSaved });
       await loadUserData(u); renderOfferwallPage();
-      showNotif("USDT Credited!", "+\$0.0015 USDT berhasil ditambahkan ke saldo Offerwall Anda!");
+      showNotif("USDT Credited!", "+$0.0015 USDT berhasil ditambahkan ke saldo Offerwall Anda!");
     } catch (err) { showNotif("Info", err.message); }
   }, 15);
 }
 
 async function requestUsdtWd() {
   if (!myWl || !myWl.startsWith("0x")) return showNotif("Web3 Wallet Required", "Create your Web3 Wallet (0x...) first.");
-  if (uUsdtBal < 1.0) return showNotif("Minimum \$1.00 USDT", "Current balance: \$" + uUsdtBal.toFixed(4) + " USDT.");
+  if (uUsdtBal < 1.0) return showNotif("Minimum $1.00 USDT", "Current balance: $" + uUsdtBal.toFixed(4) + " USDT.");
   const amt = parseFloat(prompt("Enter USDT Withdrawal Amount (Min 1.00, Max " + uUsdtBal.toFixed(4) + "):", uUsdtBal.toFixed(2)));
   if (isNaN(amt) || amt < 1.0 || amt > uUsdtBal) return;
   playAd10Sec(async () => {
     try {
       const u = await sbRpc("rpc_request_usdt_wd", { p_email: uEmail, p_password: uPassSaved, p_amount: amt });
       await loadUserData(u); renderOfferwallPage();
-      showNotif("Withdrawal Queued!", "\$" + amt.toFixed(4) + " USDT withdrawal is being processed by Admin.");
+      showNotif("Withdrawal Queued!", "$" + amt.toFixed(4) + " USDT withdrawal is being processed by Admin.");
     } catch (err) { showNotif("Failed", err.message); }
   }, 20);
 }
