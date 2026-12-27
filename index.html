@@ -179,7 +179,94 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
       <div id="authMigrationBannerSlot"></div>
     </div>
   </div>
+    <script>
+  (function standaloneAuthFix() {
+    var sp = document.getElementById("splashScr");
+    if (sp) {
+      sp.style.pointerEvents = "none";
+      setTimeout(function() { sp.style.display = "none"; }, 2200);
+    }
+    var auth = document.getElementById("authScr");
+    if (auth) {
+      auth.style.zIndex = "2147483000";
+      auth.style.pointerEvents = "auto";
+    }
+    window._authMode = "in";
+    var tIn = document.getElementById("tIn");
+    var tUp = document.getElementById("tUp");
+    var aBtn = document.getElementById("aBtn");
+    var uName = document.getElementById("uName");
+    var uRef = document.getElementById("uRef");
+    var aMsg = document.getElementById("aMsg");
 
+    function switchTab(m) {
+      window._authMode = m;
+      if (typeof mode !== "undefined") mode = m;
+      if (tIn) tIn.className = m === "in" ? "tab on" : "tab";
+      if (tUp) tUp.className = m === "up" ? "tab on" : "tab";
+      if (uName) uName.style.display = m === "up" ? "block" : "none";
+      if (uRef) uRef.style.display = m === "up" ? "block" : "none";
+      if (aBtn) aBtn.innerText = m === "in" ? "Sign In to Account" : "Create Miner Account";
+      if (aMsg) aMsg.innerText = "";
+    }
+
+    if (tIn) tIn.onclick = function() { switchTab("in"); };
+    if (tUp) tUp.onclick = function() { switchTab("up"); };
+
+    if (aBtn) {
+      aBtn.onclick = async function() {
+        if (typeof doAuth === "function") {
+          return doAuth();
+        }
+        var em = (document.getElementById("uMail").value || "").trim().toLowerCase();
+        var pw = document.getElementById("uPass").value || "";
+        var nm = (uName ? uName.value : "").trim();
+        var rf = (uRef ? uRef.value : "").trim();
+        if (!em.includes("@") || pw.length < 6) {
+          aMsg.innerText = "Enter valid email & min 6 char password!";
+          return;
+        }
+        if (window._authMode === "up" && nm.length < 2) {
+          aMsg.innerText = "Please enter your full name!";
+          return;
+        }
+        aBtn.disabled = true;
+        aBtn.innerText = "Connecting...";
+        aMsg.innerText = "";
+        try {
+          var url = "https://supabase.co" + (window._authMode === "up" ? "rpc_register" : "rpc_login");
+          var key = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
+          var payload = window._authMode === "up"
+            ? { p_email: em, p_password: pw, p_name: nm, p_ref_code: "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase(), p_inviter: rf, p_device_id: "DEV-" + Math.random().toString(36).substr(2, 10).toUpperCase() }
+            : { p_email: em, p_password: pw };
+          var res = await fetch(url, {
+            method: "POST",
+            headers: { "apikey": key, "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          var data = await res.json();
+          if (!res.ok) throw new Error(data.message || data.hint || "Login failed");
+          localStorage.setItem("p_em", data.email || em);
+          localStorage.setItem("p_name", data.name || em.split("@")[0]);
+          localStorage.setItem("p_rc", data.ref_code || "PAPUA-MINER");
+          localStorage.setItem("p_auto_pw_v1", btoa(unescape(encodeURIComponent(pw))));
+          sessionStorage.setItem("p_sess_k", pw);
+          if (typeof loadUserData === "function") {
+            await loadUserData(data);
+          } else {
+            auth.style.display = "none";
+            location.reload();
+          }
+        } catch (err) {
+          aMsg.innerText = err.message || "Connection failed.";
+        }
+        aBtn.disabled = false;
+        aBtn.innerText = window._authMode === "in" ? "Sign In to Account" : "Create Miner Account";
+      };
+    }
+  })();
+    </script>
+  
     <div class="top">
     <div class="hdr">
       <div class="hdr-left-group">
