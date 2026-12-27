@@ -4901,9 +4901,226 @@ async function handleShopeeMission() {
   setTimeout(loadSavedAvatar, 1200);
 })();
   </script>
+<script>
+(function setupPart1ShopeeAndCleanAds() {
+  if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
+    for (let i = window.ADSTERRA_SMARTLINKS.length - 1; i >= 0; i--) {
+      if (String(window.ADSTERRA_SMARTLINKS[i]).includes("uplcm.com")) {
+        window.ADSTERRA_SMARTLINKS.splice(i, 1);
+      }
+    }
+  }
+
+  window.openSponsorExternal = function(url) {
+    const target = String(url || "").trim();
+    if (!target.startsWith("http")) return;
+    try {
+      const a = document.createElement("a");
+      a.href = target;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      window.location.href = target;
+    }
+  };
+
+  const origDapp = window.openDappBrowser;
+  const EXT_DOMAINS = [
+    "lapakgaming.com", "shopee.co.id", "tokocrypto.com", "indodax.com",
+    "okx.ac", "okx.com", "traveloka.com", "tiket.com", "agoda.com",
+    "klook.com", "trip.com", "freecash.com", "cointiply.mobi", "rewardjoy.com", "t.me"
+  ];
+  window.openDappBrowser = function(initialUrl, titleLabel) {
+    const cleanUrl = String(initialUrl || "").trim();
+    if (EXT_DOMAINS.some(d => cleanUrl.toLowerCase().includes(d))) {
+      window.openSponsorExternal(cleanUrl);
+      return;
+    }
+    if (typeof origDapp === "function") return origDapp(cleanUrl, titleLabel);
+    window.openSponsorExternal(cleanUrl);
+  };
+
+  const SHOPEE_LIST = [
+    {
+      url: "https://s.shopee" + ".co.id/qm9Uagmvt",
+      tag: "🔥 VOUCHER GRATIS ONGKIR RP 0",
+      title: "Klaim Voucher Shopee & Diskon s/d 90%",
+      sub: "Belanja hemat hari ini + Bonus 100 $PAPUAN (30d)"
+    },
+    {
+      url: "https://s.shopee" + ".co.id/1BOztCfWFz",
+      tag: "⚡ FLASH SALE SERBA MURAH",
+      title: "Borong Promo Flash Sale Shopee Hari Ini!",
+      sub: "Harga miring terbatas + Klaim 100 $PAPUAN (30d)"
+    },
+    {
+      url: "https://s.shopee" + ".co.id/115Zgtg9aw",
+      tag: "📱 CASHBACK PULSA & TOKEN PLN",
+      title: "Isi Pulsa, Paket Data & Listrik Lebih Hemat",
+      sub: "Klaim cashback spesial + Bonus 100 $PAPUAN (30d)"
+    },
+    {
+      url: "https://s.shopee" + ".co.id/gSjIHhQGq",
+      tag: "🛍️ PROMO SPESIAL PENGGUNA",
+      title: "Cek Katalog Diskon Harian di Shopee",
+      sub: "Voucher belanja menanti + Bonus 100 $PAPUAN (30d)"
+    }
+  ];
+  let _pickedShopee = SHOPEE_LIST[Math.floor(Math.random() * SHOPEE_LIST.length)];
+
+  const shopeeCard = document.getElementById("shopeeDailyMissionCard");
+  if (shopeeCard) {
+    shopeeCard.style.cssText =
+      "margin:12px 0;height:112px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #FF7337;" +
+      "box-shadow:0 6px 20px rgba(238,77,45,0.28),inset 0 0 24px rgba(0,0,0,0.45);" +
+      "background:linear-gradient(135deg,#2A0B05 0%,#7C1D0B 48%,#EE4D2D 100%);" +
+      "display:flex;align-items:flex-end;padding:12px 14px;gap:10px";
+
+    shopeeCard.innerHTML =
+      '<div style="position:absolute;top:9px;left:12px;display:flex;align-items:center;gap:6px;z-index:2">' +
+        '<span id="shopeePromoTag" style="background:#FFF;color:#EE4D2D;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">' + _pickedShopee.tag + '</span>' +
+        '<span id="shopeeRewardPill" style="background:rgba(11,14,17,0.78);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
+      '</div>' +
+      '<div style="position:relative;z-index:2;flex:1;min-width:0;text-align:left">' +
+        '<div id="shopeeMissionTitle" style="font-size:14.5px;font-weight:900;color:#FFF9D2;line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,0.9)">' + _pickedShopee.title + '</div>' +
+        '<div id="shopeeMissionDesc" style="font-size:10.5px;font-weight:700;color:#FFD8C2;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,0.9)">' + _pickedShopee.sub + '</div>' +
+      '</div>' +
+      '<button id="btnShopeeMission" type="button" onclick="handleShopeeMission()" style="position:relative;z-index:2;background:linear-gradient(90deg,#FFF,#FFE4D6);color:#D9381E;border:none;font-weight:900;font-size:11.5px;padding:10px 14px;border-radius:10px;white-space:nowrap;cursor:pointer">Buka ›</button>';
+  }
+
+  window.updateShopeeMissionUI = function() {
+    const titleEl = document.getElementById("shopeeMissionTitle");
+    const descEl = document.getElementById("shopeeMissionDesc");
+    const tagEl = document.getElementById("shopeePromoTag");
+    const pillEl = document.getElementById("shopeeRewardPill");
+    const btnEl = document.getElementById("btnShopeeMission");
+    if (!btnEl) return;
+
+    if (titleEl) titleEl.textContent = _pickedShopee.title;
+    if (tagEl) tagEl.textContent = _pickedShopee.tag;
+
+    const now = Date.now();
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const lastClaim = Number(localStorage.getItem("papua_shopee_last_" + emKey) || 0);
+    const cdRemain = (lastClaim + SHOPEE_COOLDOWN_MS) - now;
+
+    if (cdRemain > 0) {
+      const fmt = (typeof _formatShopeeCD === "function") ? _formatShopeeCD(cdRemain) : "Cooldown";
+      btnEl.disabled = false;
+      btnEl.style.pointerEvents = "auto";
+      btnEl.textContent = "Belanja ↗";
+      btnEl.style.background = "rgba(11,14,17,0.88)";
+      btnEl.style.color = "#FFD8C2";
+      btnEl.style.border = "1px solid rgba(255,255,255,0.35)";
+      if (pillEl) pillEl.textContent = "⏳ Reset " + fmt;
+      if (descEl) descEl.textContent = "Bonus diklaim! Tetap bisa cek promo & voucher Shopee kapan saja";
+      return;
+    }
+
+    if (pillEl) pillEl.textContent = "+100 $PAPUAN";
+    btnEl.style.border = "none";
+
+    if (_shopeeVisitEndTime > 0) {
+      const rem = _shopeeVisitEndTime - now;
+      if (rem > 0) {
+        const sLeft = Math.ceil(rem / 1000);
+        btnEl.disabled = false;
+        btnEl.style.pointerEvents = "auto";
+        btnEl.textContent = "Lanjut (" + sLeft + "d)";
+        btnEl.style.background = "#0B0E11";
+        btnEl.style.color = "#F0B90B";
+        if (descEl) descEl.textContent = "Kurang " + sLeft + " detik lagi! Klik Lanjut untuk kembali ke Shopee";
+      } else {
+        _shopeeVisitEndTime = 0;
+        _shopeeReadyToClaim = true;
+        btnEl.disabled = false;
+        btnEl.style.pointerEvents = "auto";
+        btnEl.textContent = "Klaim +100";
+        btnEl.style.background = "#0ECB81";
+        btnEl.style.color = "#0B0E11";
+        if (descEl) descEl.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
+      }
+      return;
+    }
+
+    if (_shopeeReadyToClaim) {
+      btnEl.disabled = false;
+      btnEl.style.pointerEvents = "auto";
+      btnEl.textContent = "Klaim +100";
+      btnEl.style.background = "#0ECB81";
+      btnEl.style.color = "#0B0E11";
+      if (descEl) descEl.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
+      return;
+    }
+
+    btnEl.disabled = false;
+    btnEl.style.pointerEvents = "auto";
+    btnEl.textContent = "Buka ›";
+    btnEl.style.background = "linear-gradient(90deg,#FFF,#FFE4D6)";
+    btnEl.style.color = "#D9381E";
+    if (descEl) descEl.textContent = _pickedShopee.sub;
+  };
+
+  window.handleShopeeMission = async function() {
+    const btnEl = document.getElementById("btnShopeeMission");
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const lastClaim = Number(localStorage.getItem("papua_shopee_last_" + emKey) || 0);
+
+    if (Date.now() < lastClaim + SHOPEE_COOLDOWN_MS) {
+      window.openSponsorExternal(_pickedShopee.url);
+      return;
+    }
+    if (_shopeeVisitEndTime > Date.now()) {
+      window.openSponsorExternal(_pickedShopee.url);
+      return;
+    }
+    if (!_shopeeReadyToClaim && _shopeeVisitEndTime === 0) {
+      _shopeeVisitEndTime = Date.now() + SHOPEE_VISIT_MS;
+      window.updateShopeeMissionUI();
+      window.openSponsorExternal(_pickedShopee.url);
+      return;
+    }
+    if (!_shopeeReadyToClaim) return;
+
+    btnEl.disabled = true;
+    btnEl.textContent = "Proses...";
+    try {
+      if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+        const updated = await sbRpc("rpc_add_papuan", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_amount: 100,
+          p_reason: "Shopee Affiliate Promo 30s"
+        });
+        if (updated && typeof loadUserData === "function") await loadUserData(updated);
+      } else if (typeof b === "number") {
+        b = parseFloat((b + 100).toFixed(4));
+        if (typeof syncLocalOnly === "function") syncLocalOnly();
+        if (typeof upd === "function") upd();
+      }
+      localStorage.setItem("papua_shopee_last_" + emKey, String(Date.now()));
+      _shopeeReadyToClaim = false;
+      _shopeeVisitEndTime = 0;
+      _pickedShopee = SHOPEE_LIST[Math.floor(Math.random() * SHOPEE_LIST.length)];
+      window.updateShopeeMissionUI();
+      if (typeof showNotif === "function") {
+        showNotif("Bonus Shopee +100 $PAPUAN! 🎉", "Kunjungan Shopee 30 detik selesai! +100.0000 $PAPUAN masuk ke saldo Anda.");
+      }
+    } catch (err) {
+      btnEl.disabled = false;
+      btnEl.textContent = "Klaim +100";
+    }
+  };
+
+  window.updateShopeeMissionUI();
+})();
+        </script>
   <script>
-(function injectLapakgamingAffiliate() {
-  const LG_AFF_URL = "https://www.lapakgaming" + ".com?utm_campaign=papuachain1pc&utm_source=Affiliate&utm_medium=LGA";
+(function setupPart2LapakgamingBanner() {
+  const LG_URL = "https://www.lapakgaming" + ".com?utm_campaign=papuachain1pc&utm_source=Affiliate&utm_medium=LGA";
   const LG_CD_MS = 6 * 60 * 60 * 1000;
   const LG_VISIT_MS = 30 * 1000;
   let _lgEndTime = 0;
@@ -4913,25 +5130,32 @@ async function handleShopeeMission() {
   if (shopeeCard && !document.getElementById("lapakgamingMissionCard")) {
     const lgCard = document.createElement("div");
     lgCard.id = "lapakgamingMissionCard";
-    lgCard.style.cssText = "margin:10px 0;background:linear-gradient(135deg,#0F172A,#1E1B4B);border:1px solid #38BDF8;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px";
+    lgCard.style.cssText =
+      "margin:12px 0;height:112px;border-radius:14px;position:relative;overflow:hidden;border:1.5px solid #38BDF8;" +
+      "box-shadow:0 6px 20px rgba(2,132,199,0.28),inset 0 0 24px rgba(0,0,0,0.45);" +
+      "background:linear-gradient(135deg,#071324 0%,#0C2D57 52%,#0284C7 100%);" +
+      "display:flex;align-items:flex-end;padding:12px 14px;gap:10px";
+
     lgCard.innerHTML =
-      '<div style="width:42px;height:42px;min-width:42px;background:linear-gradient(135deg,#0284C7,#38BDF8);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 10px rgba(56,189,248,0.3)">🎮</div>' +
-      '<div style="text-align:left;flex:1">' +
-        '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">' +
-          '<span style="background:#0284C7;color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px">LAPAKGAMING</span>' +
-          '<span style="font-size:10px;color:#F0B90B;font-weight:700">+100 $PAPUAN</span>' +
-        '</div>' +
-        '<div style="font-size:12.5px;font-weight:800;color:#EAECEF">Top Up MLBB, FF &amp; Game Murah</div>' +
-        '<div id="lgMissionDesc" style="font-size:10.5px;color:#94A3B8;margin-top:2px">Kunjungi halaman promo 30 detik untuk klaim +100 $PAPUAN</div>' +
+      '<div style="position:absolute;top:9px;left:12px;display:flex;align-items:center;gap:6px;z-index:2">' +
+        '<span style="background:#38BDF8;color:#0B0E11;font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">🎮 TOP UP GAME TERMURAH</span>' +
+        '<span id="lgRewardBadge" style="background:rgba(11,14,17,0.78);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:800;padding:2px 7px;border-radius:20px">+100 $PAPUAN</span>' +
       '</div>' +
-      '<button id="btnLgMission" type="button" style="background:linear-gradient(90deg,#0284C7,#38BDF8);color:#fff;border:none;font-weight:800;font-size:11px;padding:9px 12px;border-radius:8px;white-space:nowrap;cursor:pointer">Buka</button>';
+      '<div style="position:relative;z-index:2;flex:1;min-width:0;text-align:left">' +
+        '<div style="font-size:14.5px;font-weight:900;color:#FFF9D2;line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,0.9)">Diskon Diamond MLBB, FF &amp; Robux!</div>' +
+        '<div id="lgMissionDesc" style="font-size:10.5px;font-weight:700;color:#BAE6FD;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,0.9)">Proses instan 1 detik di Lapakgaming + 100 $PAPUAN (30d)</div>' +
+      '</div>' +
+      '<button id="btnLgMission" type="button" style="position:relative;z-index:2;background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;border:none;font-weight:900;font-size:11.5px;padding:10px 14px;border-radius:10px;white-space:nowrap;cursor:pointer">Top Up ›</button>';
+
     shopeeCard.insertAdjacentElement("afterend", lgCard);
   }
 
   function updateLgUI() {
     const btn = document.getElementById("btnLgMission");
     const desc = document.getElementById("lgMissionDesc");
+    const badge = document.getElementById("lgRewardBadge");
     if (!btn) return;
+
     const now = Date.now();
     const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
     const lastClaim = Number(localStorage.getItem("papua_lg_last_" + emKey) || 0);
@@ -4942,29 +5166,37 @@ async function handleShopeeMission() {
       const h = String(Math.floor(sec / 3600)).padStart(2, "0");
       const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
       const s = String(sec % 60).padStart(2, "0");
-      btn.disabled = true;
-      btn.textContent = h + ":" + m + ":" + s;
-      btn.style.background = "#1E293B";
-      btn.style.color = "#94A3B8";
-      if (desc) desc.textContent = "Misi selesai! Bisa diklaim lagi setelah hitung mundur habis";
+      btn.disabled = false;
+      btn.style.pointerEvents = "auto";
+      btn.textContent = "Top Up ↗";
+      btn.style.background = "rgba(11,14,17,0.88)";
+      btn.style.color = "#38BDF8";
+      btn.style.border = "1px solid rgba(56,189,248,0.45)";
+      if (badge) badge.textContent = "⏳ Reset " + h + ":" + m + ":" + s;
+      if (desc) desc.textContent = "Bonus diklaim! Tetap bisa top up game murah di Lapakgaming kapan saja";
       return;
     }
+
+    if (badge) badge.textContent = "+100 $PAPUAN";
+    btn.style.border = "none";
 
     if (_lgEndTime > 0) {
       const rem = _lgEndTime - now;
       if (rem > 0) {
         const sLeft = Math.ceil(rem / 1000);
         btn.disabled = false;
-        btn.textContent = "Sisa " + sLeft + "d";
-        btn.style.background = "#334155";
+        btn.style.pointerEvents = "auto";
+        btn.textContent = "Lanjut (" + sLeft + "d)";
+        btn.style.background = "#0B0E11";
         btn.style.color = "#F0B90B";
-        if (desc) desc.textContent = "Sisa " + sLeft + " detik! Ketuk tombol untuk kembali ke Lapakgaming";
+        if (desc) desc.textContent = "Kurang " + sLeft + " detik lagi! Klik Lanjut untuk kembali ke Lapakgaming";
       } else {
         _lgEndTime = 0;
         _lgReady = true;
         btn.disabled = false;
+        btn.style.pointerEvents = "auto";
         btn.textContent = "Klaim +100";
-        btn.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+        btn.style.background = "#0ECB81";
         btn.style.color = "#0B0E11";
         if (desc) desc.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
       }
@@ -4973,40 +5205,59 @@ async function handleShopeeMission() {
 
     if (_lgReady) {
       btn.disabled = false;
+      btn.style.pointerEvents = "auto";
       btn.textContent = "Klaim +100";
-      btn.style.background = "linear-gradient(90deg,#0ECB81,#059669)";
+      btn.style.background = "#0ECB81";
       btn.style.color = "#0B0E11";
+      if (desc) desc.textContent = "Selesai 30 detik! Klik Klaim untuk ambil +100 $PAPUAN";
       return;
     }
 
     btn.disabled = false;
-    btn.textContent = "Buka";
-    btn.style.background = "linear-gradient(90deg,#0284C7,#38BDF8)";
-    btn.style.color = "#fff";
+    btn.style.pointerEvents = "auto";
+    btn.textContent = "Top Up ›";
+    btn.style.background = "linear-gradient(90deg,#F0B90B,#F8D33A)";
+    btn.style.color = "#0B0E11";
+    if (desc) desc.textContent = "Proses instan 1 detik di Lapakgaming + 100 $PAPUAN (30d)";
   }
+
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden) {
+      updateLgUI();
+      if (_lgEndTime > Date.now()) {
+        const sisa = Math.ceil((_lgEndTime - Date.now()) / 1000);
+        if (typeof showNotif === "function") {
+          showNotif(
+            "⏳ Waktu Kunjungan Belum Selesai!",
+            "Kunjungan Lapakgaming masih kurang " + sisa + " detik lagi.\n\nSilakan klik tombol Lanjut (" + sisa + "d) untuk melanjutkan!"
+          );
+        }
+      }
+    }
+  });
 
   const btnLg = document.getElementById("btnLgMission");
   if (btnLg) {
     btnLg.onclick = async function() {
       const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
       const lastClaim = Number(localStorage.getItem("papua_lg_last_" + emKey) || 0);
-      if (Date.now() < lastClaim + LG_CD_MS) return;
 
-      if (_lgEndTime > Date.now()) {
-        if (typeof openDappBrowser === "function") openDappBrowser(LG_AFF_URL, "Lapakgaming Top Up");
-        else window.location.href = LG_AFF_URL;
+      if (Date.now() < lastClaim + LG_CD_MS) {
+        window.openSponsorExternal(LG_URL);
         return;
       }
-
+      if (_lgEndTime > Date.now()) {
+        window.openSponsorExternal(LG_URL);
+        return;
+      }
       if (!_lgReady && _lgEndTime === 0) {
         _lgEndTime = Date.now() + LG_VISIT_MS;
         updateLgUI();
-        if (typeof openDappBrowser === "function") openDappBrowser(LG_AFF_URL, "Lapakgaming Top Up");
-        else window.location.href = LG_AFF_URL;
+        window.openSponsorExternal(LG_URL);
         return;
       }
-
       if (!_lgReady) return;
+
       btnLg.disabled = true;
       btnLg.textContent = "Proses...";
       try {
@@ -5037,9 +5288,10 @@ async function handleShopeeMission() {
     };
   }
 
+  updateLgUI();
   setInterval(updateLgUI, 1000);
 })();
-      </script>
+  </script>
   
 </body>
 </html>
