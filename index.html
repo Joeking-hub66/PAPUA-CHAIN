@@ -184,7 +184,7 @@ if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.co
     var sp = document.getElementById("splashScr");
     if (sp) {
       sp.style.pointerEvents = "none";
-      setTimeout(function() { sp.style.display = "none"; }, 2200);
+      setTimeout(function() { sp.style.display = "none"; }, 6000);
     }
     var auth = document.getElementById("authScr");
     if (auth) {
@@ -2021,7 +2021,13 @@ function updSpinUI() {
 
   const canAd = (adRem > 0 && rem > 0);
   setBtnState(adBtn, canAd, "var(--green)", "#0B0E11");
-
+  if (!canFree) {
+    txt.innerText = "Free spin used (" + Math.min(120, Math.max(1, Math.ceil(freeCd / 60000))) + "m left). Use Extra Spin!";
+  } else {
+    txt.innerText = "Free Spin is ready! (" + rem + " spins left in 2h)";
+  }
+ }
+  
 async function doSpin(isAdSpin) {
   if (isSpinning) return;
   const isAdm = isAdminAccount();
@@ -5806,18 +5812,6 @@ window.refreshAllSlidesUI = function() {
   };
 })();
       </script>
-  <script>
-(function forceUnlockAuthScreen() {
-  const sp = document.getElementById("splashScr");
-  if (sp) {
-    sp.addEventListener("click", () => { sp.style.display = "none"; });
-    setTimeout(() => { sp.style.display = "none"; }, 2500);
-  }
-  const auth = document.getElementById("authScr");
-  if (auth) auth.style.zIndex = "21000";
-})();
-  </script>
-  
-  
+
 </body>
 </html>
