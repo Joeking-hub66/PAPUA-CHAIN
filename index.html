@@ -4671,7 +4671,51 @@ async function handleShopeeMission() {
 }
 </script>
 <script>
-(function injectRoadmapSubmenu() {
+(function injectRoadmapAndOfficialCaWarning() {
+  const OFFICIAL_CA = "0xb8C666B0bb9C9F360B562b05C909D158aa147777";
+
+  window.copyOfficialPapuaCa = function() {
+    if (typeof copySafeText === "function") copySafeText(OFFICIAL_CA);
+    if (typeof showNotif === "function") {
+      showNotif("Smart Contract Disalin!", "Kontrak resmi BSC (BEP-20):\n" + OFFICIAL_CA);
+    }
+  };
+
+  function getCaWarningHtml(isId) {
+    return (
+      '<div style="background:rgba(246,70,93,.12);border:1.5px solid #F6465D;border-radius:10px;padding:10px;margin-top:10px;text-align:left">' +
+        '<div style="font-size:11.5px;font-weight:800;color:#F6465D;margin-bottom:4px">' +
+          (isId ? "⚠️ PERINGATAN RESMI: HANYA JARINGAN BSC (BEP-20)" : "⚠️ OFFICIAL WARNING: BSC (BEP-20) NETWORK ONLY") +
+        '</div>' +
+        '<p style="font-size:10.5px;color:var(--text-main);line-height:1.45;margin-bottom:6px">' +
+          (isId
+            ? "<b>PAPUA-CHAIN ($PAPUA)</b> hanya beroperasi secara resmi di jaringan <b>BNB Smart Chain (BEP-20)</b>. Kami tidak berafiliasi dengan token bernama serupa di jaringan lain (seperti Solana/lainnya). Selalu verifikasi alamat kontrak resmi di bawah ini:"
+            : "<b>PAPUA-CHAIN ($PAPUA)</b> officially operates exclusively on <b>BNB Smart Chain (BEP-20)</b>. We are not affiliated with similarly named tokens on other networks (such as Solana). Always verify our official contract address below:") +
+        '</p>' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg-main);border:1px solid var(--border);border-radius:7px;padding:6px 8px">' +
+          '<code style="font-size:10px;color:var(--gold);word-break:break-all;user-select:text">' + OFFICIAL_CA + '</code>' +
+          '<button type="button" onclick="copyOfficialPapuaCa()" style="background:var(--gold);color:#0B0E11;border:none;border-radius:6px;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer">' +
+            (isId ? "Salin CA" : "Copy CA") +
+          '</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  // 1. Suntikkan peringatan Smart Contract resmi ke dalam modal Whitepaper & Tokenomics
+  const origUpdWp = window.updWhitepaperUI;
+  if (typeof origUpdWp === "function") {
+    window.updWhitepaperUI = function() {
+      origUpdWp();
+      const box = document.getElementById("wpContentBox");
+      if (box && !box.querySelector(".papua-ca-warn-flag")) {
+        const isId = (typeof curLang !== "undefined" && curLang === "id");
+        box.insertAdjacentHTML("beforeend", '<div class="papua-ca-warn-flag">' + getCaWarningHtml(isId) + '</div>');
+      }
+    };
+  }
+
+  // 2. Halaman Sub-Menu Roadmap (2025 - 2027) + Peringatan Kontrak Resmi
   window.openRoadmapPage = function() {
     let page = document.getElementById("p-roadmap");
     if (!page) {
@@ -4742,12 +4786,15 @@ async function handleShopeeMission() {
               : "• <b>Official TGE (July – September 2027):</b> External Web3 withdrawals open.<br>• Gradual 50% Vesting unlock & 35% Liquidity Pool launch on PancakeSwap.") +
           '</div>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      getCaWarningHtml(isId);
+
     document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
     page.classList.add("show");
     history.pushState({ papuaLock: 2, tab: "roadmap" }, "", window.location.href);
   };
 
+  // 3. Tambahkan tombol sub-menu Roadmap tepat di bawah Whitepaper & Tokenomics
   const wpSpan = document.getElementById("lblWpProf");
   const wpBtn = wpSpan ? wpSpan.closest("button") : null;
   if (wpBtn && wpBtn.parentNode && !document.getElementById("btnProfRoadmapMenu")) {
@@ -4763,7 +4810,7 @@ async function handleShopeeMission() {
     wpBtn.insertAdjacentElement("afterend", rmBtn);
   }
 })();
-</script>
+      </script>
   
 </body>
 </html>
