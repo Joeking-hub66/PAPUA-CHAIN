@@ -4819,6 +4819,71 @@ async function handleShopeeMission() {
   }
 })();
   </script>
+  <script>
+(function setupDirectAvatarPicker() {
+  const avaImg = document.getElementById("hdrAvatarImg");
+  if (!avaImg) return;
+  const avaWrap = avaImg.parentElement;
+
+  let fileInp = document.getElementById("avaFileIn");
+  if (!fileInp) {
+    fileInp = document.createElement("input");
+    fileInp.type = "file";
+    fileInp.id = "avaFileIn";
+    fileInp.accept = "image/*";
+    fileInp.style.display = "none";
+    document.body.appendChild(fileInp);
+  }
+
+  function openGallery(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    fileInp.value = "";
+    fileInp.click();
+  }
+
+  avaImg.style.cursor = "pointer";
+  avaImg.onclick = openGallery;
+  if (avaWrap) {
+    avaWrap.style.cursor = "pointer";
+    avaWrap.onclick = openGallery;
+  }
+
+  fileInp.onchange = function() {
+    if (!this.files || !this.files[0]) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 160;
+        canvas.height = 160;
+        const ctx = canvas.getContext("2d");
+        const s = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 160, 160);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        const key = "p_avatar_" + (localStorage.getItem("p_em") || "default").toLowerCase();
+        localStorage.setItem(key, dataUrl);
+        avaImg.src = dataUrl;
+        const profAva = document.querySelector("#profMdl .mcard > img");
+        if (profAva) profAva.src = dataUrl;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(this.files[0]);
+  };
+
+  const savedKey = "p_avatar_" + (localStorage.getItem("p_em") || "default").toLowerCase();
+  const savedPic = localStorage.getItem(savedKey);
+  if (savedPic) {
+    avaImg.src = savedPic;
+    const profAva = document.querySelector("#profMdl .mcard > img");
+    if (profAva) profAva.src = savedPic;
+  }
+})();
+  </script>
   
 </body>
 </html>
