@@ -4670,6 +4670,100 @@ async function handleShopeeMission() {
   }
 }
 </script>
+<script>
+(function injectRoadmapSubmenu() {
+  window.openRoadmapPage = function() {
+    let page = document.getElementById("p-roadmap");
+    if (!page) {
+      page = document.createElement("div");
+      page.id = "p-roadmap";
+      page.className = "pnl subpage";
+      document.body.appendChild(page);
+    }
+    const isId = (typeof curLang !== "undefined" && curLang === "id");
+    page.innerHTML =
+      '<div class="sub-hdr" style="justify-content:space-between">' +
+        '<button type="button" class="back-btn" onclick="goHome()">' + (isId ? "← Kembali" : "← Back") + '</button>' +
+        '<b style="font-size:14px;color:var(--gold)">🗺️ PAPUA-CHAIN Roadmap</b>' +
+        '<span class="mbadge on">TGE Q3 2027</span>' +
+      '</div>' +
+      '<div class="abox" style="text-align:left;border-color:var(--gold)">' +
+        '<div style="font-size:12.5px;font-weight:800;color:var(--gold);margin-bottom:4px">' +
+          (isId ? "Peta Jalan Ekosistem (2025 – 2027)" : "Ecosystem Development Roadmap (2025 – 2027)") +
+        '</div>' +
+        '<p style="font-size:11px;color:var(--text-muted);line-height:1.45">' +
+          (isId
+            ? "Tahapan resmi pengembangan jaringan PAPUA-CHAIN ($PAPUA BEP-20) menuju distribusi KYC dan Token Generation Event (TGE) pada Q3 2027."
+            : "Official development milestones of the PAPUA-CHAIN ($PAPUA BEP-20) network toward KYC distribution and Token Generation Event (TGE) in Q3 2027.") +
+        '</p>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;text-align:left">' +
+        '<div class="abox" style="margin:0;border-left:4px solid #0ECB81">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+            '<b style="font-size:12.5px;color:#0ECB81">Phase 1: Foundation & Contract</b>' +
+            '<span class="mbadge on">Q4 2025 – Q1 2026 ✅</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--text-main);line-height:1.55">' +
+            (isId
+              ? "• Peluncuran Smart Contract $PAPUA (BEP-20) Total Suplai 1 Miliar.<br>• Rilis Aplikasi Cloud Mining 12 Jam, Dompet 12 Frasa & Sistem Suku."
+              : "• $PAPUA (BEP-20) Smart Contract deployment (1B Max Supply).<br>• 12-Hour Cloud Mining App, 12-Word Web3 Wallet & Guild System launch.") +
+          '</div>' +
+        '</div>' +
+        '<div class="abox" style="margin:0;border-left:4px solid #F0B90B">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+            '<b style="font-size:12.5px;color:#F0B90B">Phase 2: Ecosystem & Utility</b>' +
+            '<span class="mbadge" style="color:#F0B90B;border-color:#F0B90B">Q2 – Q4 2026 🔄</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--text-main);line-height:1.55">' +
+            (isId
+              ? "• Aktivasi Burn 2x Booster, Staking Vault (+5%), Arcade 3D & Offerwall USDT.<br>• Kolaborasi Pra-Rilis Airdrop $BERRY ($1PC) hingga 31 Desember 2026."
+              : "• 2x Burn Booster, Staking Vault (+5%), 3D Arcade & USDT Offerwall.<br>• Pre-Release $BERRY ($1PC) Cross-Airdrop campaign until Dec 31, 2026.") +
+          '</div>' +
+        '</div>' +
+        '<div class="abox" style="margin:0;border-left:4px solid #38BDF8">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+            '<b style="font-size:12.5px;color:#38BDF8">Phase 3: Mass KYC & Pool Audit</b>' +
+            '<span class="mbadge" style="color:#38BDF8;border-color:#38BDF8">Q1 – Q2 2027 ⏳</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--text-main);line-height:1.55">' +
+            (isId
+              ? "• Pembukaan verifikasi KYC massal (+100 $PAPUA & +50% speed permanen).<br>• Audit final alokasi 450 Juta $PAPUA Mining Pool & pembersihan akun bot."
+              : "• Mass KYC verification (+100 $PAPUA & +50% permanent speed).<br>• Final audit of 450M $PAPUA Mining Pool & anti-Sybil filtering.") +
+          '</div>' +
+        '</div>' +
+        '<div class="abox" style="margin:0;border-left:4px solid #E879F9">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">' +
+            '<b style="font-size:12.5px;color:#E879F9">Phase 4: Official TGE & DEX Listing</b>' +
+            '<span class="mbadge" style="color:#E879F9;border-color:#E879F9">Q3 2027 🚀</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:var(--text-main);line-height:1.55">' +
+            (isId
+              ? "• <b>TGE Resmi (Juli – September 2027):</b> Buka WD saldo Unlocked ke Web3.<br>• Pembukaan bertahap kunci Vesting 50% & penyediaan Likuiditas 35% di PancakeSwap."
+              : "• <b>Official TGE (July – September 2027):</b> External Web3 withdrawals open.<br>• Gradual 50% Vesting unlock & 35% Liquidity Pool launch on PancakeSwap.") +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+    page.classList.add("show");
+    history.pushState({ papuaLock: 2, tab: "roadmap" }, "", window.location.href);
+  };
 
+  const wpSpan = document.getElementById("lblWpProf");
+  const wpBtn = wpSpan ? wpSpan.closest("button") : null;
+  if (wpBtn && wpBtn.parentNode && !document.getElementById("btnProfRoadmapMenu")) {
+    const rmBtn = document.createElement("button");
+    rmBtn.id = "btnProfRoadmapMenu";
+    rmBtn.className = "mitem";
+    rmBtn.type = "button";
+    rmBtn.onclick = function() {
+      if (typeof closeProf === "function") closeProf();
+      window.openRoadmapPage();
+    };
+    rmBtn.innerHTML = '<span class="mitem-l" style="color:var(--green)">🗺️ Roadmap (2025 – 2027)</span><span>›</span>';
+    wpBtn.insertAdjacentElement("afterend", rmBtn);
+  }
+})();
+</script>
+  
 </body>
 </html>
