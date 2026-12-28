@@ -5095,83 +5095,104 @@ async function handleShopeeMission() {
     else window.location.href = url;
   }
 
+  function renderNearbyPlacesList(uLat, uLon, sourceLabel) {
+    const stEl = document.getElementById("gpsNearbyStatus");
+    const resEl = document.getElementById("gpsNearbyResults");
+    const btn = document.getElementById("btnScanGps200");
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 Perbarui Lokasi"; }
+
+    const places = Array.isArray(window.PAPUA_GPS_PLACES) ? window.PAPUA_GPS_PLACES : [];
+    const nearby = places
+      .map(d => Object.assign({}, d, { distKm: calcDistKm(uLat, uLon, d.lat, d.lon) }))
+      .filter(d => d.distKm <= 200)
+      .sort((a, b) => a.distKm - b.distKm);
+
+    const allMapsUrl = "https://www.google" + ".com/maps/search/tempat+wisata/@" + uLat.toFixed(5) + "," + uLon.toFixed(5) + ",10z";
+    stEl.innerHTML =
+      '✅ <b>Lokasi Aktif (' + sourceLabel + '):</b> <code>' + uLat.toFixed(4) + ', ' + uLon.toFixed(4) + '</code><br>' +
+      'Ditemukan <b style="color:#0ECB81">' + nearby.length + ' tempat wisata</b> dalam radius <b>≤ 200 km</b> dari posisi Anda:';
+
+    let html = nearby.map((item, idx) => {
+      const rUrl = "https://www.google" + ".com/maps/dir/?api=1&origin=" + uLat + "," + uLon + "&destination=" + item.lat + "," + item.lon;
+      const hUrl = "https://www.traveloka" + ".com";
+      return (
+        '<div style="background:rgba(11,14,17,0.88);border:1px solid rgba(14,203,129,0.4);border-radius:10px;padding:10px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
+            '<div>' +
+              '<b style="font-size:12.5px;color:#FFF9D2">#' + (idx + 1) + ' ' + item.name + '</b>' +
+              '<div style="font-size:10px;color:#94A3B8">' + item.prov + ' • ' + item.tag + '</div>' +
+            '</div>' +
+            '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:8px;white-space:nowrap">' + item.distKm.toFixed(1) + ' km</span>' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:#F0B90B;margin:5px 0 7px">💰 Estimasi Biaya: <b>' + item.est + '</b></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+            '<button type="button" data-url="' + rUrl + '" class="gps-tour-ext" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:7px;font-size:10.5px;font-weight:900;cursor:pointer">🗺️ Rute Maps ↗</button>' +
+            '<button type="button" data-url="' + hUrl + '" class="gps-tour-ext" style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.45);border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;cursor:pointer">🏨 Penginapan ↗</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    html +=
+      '<button type="button" data-url="' + allMapsUrl + '" class="gps-tour-ext" style="width:100%;margin-top:4px;background:rgba(240,185,11,0.15);color:#F0B90B;border:1px solid #F0B90B;border-radius:8px;padding:9px;font-size:11px;font-weight:900;cursor:pointer">' +
+        '🔍 Lihat Semua Wisata 200 km di Google Maps ↗' +
+      '</button>';
+
+    resEl.innerHTML = html;
+    resEl.querySelectorAll(".gps-tour-ext").forEach(el => {
+      el.onclick = function() { openUrlSafe(this.getAttribute("data-url")); };
+    });
+  }
+
+  async function fallbackDetectByIp() {
+    const stEl = document.getElementById("gpsNearbyStatus");
+    const btn = document.getElementById("btnScanGps200");
+    try {
+      const res = await fetch("https://ipapi.co");
+      const data = await res.json();
+      if (data && typeof data.latitude === "number" && typeof data.longitude === "number") {
+        renderNearbyPlacesList(data.latitude, data.longitude, "Jaringan • " + (data.city || "Indonesia"));
+        return;
+      }
+    } catch (_) {}
+    if (btn) { btn.disabled = false; btn.textContent = "📡 Coba Lagi"; }
+    if (stEl) {
+      stEl.innerHTML =
+        '<span style="color:#F6465D">⚠️ Izin lokasi WebView APK belum diaktifkan.</span><br>' +
+        '<span style="font-size:10px;color:#cbd5e1">Buka <b>Setelan HP → Aplikasi → PAPUA-CHAIN → Izin → Lokasi (Izinkan)</b>, atau buka Google Maps langsung di bawah:</span>' +
+        '<button type="button" onclick="window.openSponsorExternal(\'https://google.com\')" style="width:100%;margin-top:6px;background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:8px;font-size:11px;font-weight:900;cursor:pointer">🗺️ Buka Wisata Terdekat di Google Maps ↗</button>';
+    }
+  }
+
   window.scanNearbyTourism200Km = function() {
     const stEl = document.getElementById("gpsNearbyStatus");
     const resEl = document.getElementById("gpsNearbyResults");
     const btn = document.getElementById("btnScanGps200");
     if (!stEl || !resEl) return;
 
+    if (btn) { btn.disabled = true; btn.textContent = "Mencari..."; }
+    stEl.innerHTML = '<span style="color:#F0B90B">⏳ Mendeteksi titik lokasi Anda...</span>';
+    resEl.innerHTML = "";
+
     if (!navigator.geolocation) {
-      stEl.innerHTML = '<span style="color:#F6465D">Perangkat/browser Anda tidak mendukung GPS.</span>';
+      fallbackDetectByIp();
       return;
     }
 
-    if (btn) { btn.disabled = true; btn.textContent = "Mencari GPS..."; }
-    stEl.innerHTML = '<span style="color:#F0B90B">⏳ Mengambil titik koordinat GPS Anda... (Izinkan akses lokasi jika diminta)</span>';
-    resEl.innerHTML = "";
-
+    // Tahap 1: Coba GPS cepat berbasis jaringan/Wi-Fi agar langsung merespons di dalam ruangan & WebView
     navigator.geolocation.getCurrentPosition(
       function(pos) {
-        if (btn) { btn.disabled = false; btn.textContent = "🔄 Perbarui GPS"; }
-        const uLat = pos.coords.latitude;
-        const uLon = pos.coords.longitude;
-        const acc = Math.round(pos.coords.accuracy || 0);
-        const places = Array.isArray(window.PAPUA_GPS_PLACES) ? window.PAPUA_GPS_PLACES : [];
-
-        const nearby = places
-          .map(d => Object.assign({}, d, { distKm: calcDistKm(uLat, uLon, d.lat, d.lon) }))
-          .filter(d => d.distKm <= 200)
-          .sort((a, b) => a.distKm - b.distKm);
-
-        const allMapsUrl = "https://www.google" + ".com/maps/search/tempat+wisata/@" + uLat.toFixed(5) + "," + uLon.toFixed(5) + ",10z";
-
-        stEl.innerHTML =
-          '✅ <b>Lokasi Terdeteksi:</b> <code>' + uLat.toFixed(4) + ', ' + uLon.toFixed(4) + '</code> (±' + acc + 'm)<br>' +
-          'Ditemukan <b style="color:#0ECB81">' + nearby.length + ' tempat wisata</b> dalam radius <b>≤ 200 km</b> dari posisi Anda:';
-
-        let html = nearby.map((item, idx) => {
-          const rUrl = "https://www.google" + ".com/maps/dir/?api=1&origin=" + uLat + "," + uLon + "&destination=" + item.lat + "," + item.lon;
-          const hUrl = "https://www.traveloka" + ".com";
-          return (
-            '<div style="background:rgba(11,14,17,0.88);border:1px solid rgba(14,203,129,0.4);border-radius:10px;padding:10px">' +
-              '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
-                '<div>' +
-                  '<b style="font-size:12.5px;color:#FFF9D2">#' + (idx + 1) + ' ' + item.name + '</b>' +
-                  '<div style="font-size:10px;color:#94A3B8">' + item.prov + ' • ' + item.tag + '</div>' +
-                '</div>' +
-                '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:8px;white-space:nowrap">' + item.distKm.toFixed(1) + ' km</span>' +
-              '</div>' +
-              '<div style="font-size:10.5px;color:#F0B90B;margin:5px 0 7px">💰 Estimasi Biaya: <b>' + item.est + '</b></div>' +
-              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
-                '<button type="button" data-url="' + rUrl + '" class="gps-tour-ext" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:7px;font-size:10.5px;font-weight:900;cursor:pointer">🗺️ Rute Maps ↗</button>' +
-                '<button type="button" data-url="' + hUrl + '" class="gps-tour-ext" style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.45);border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;cursor:pointer">🏨 Penginapan ↗</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join("");
-
-        html +=
-          '<button type="button" data-url="' + allMapsUrl + '" class="gps-tour-ext" style="width:100%;margin-top:4px;background:rgba(240,185,11,0.15);color:#F0B90B;border:1px solid #F0B90B;border-radius:8px;padding:9px;font-size:11px;font-weight:900;cursor:pointer">' +
-            '🔍 Lihat Semua Wisata 200 km di Google Maps ↗' +
-          '</button>';
-
-        resEl.innerHTML = html;
-        resEl.querySelectorAll(".gps-tour-ext").forEach(el => {
-          el.onclick = function() { openUrlSafe(this.getAttribute("data-url")); };
-        });
+        renderNearbyPlacesList(pos.coords.latitude, pos.coords.longitude, "GPS Akurat");
       },
-      function(err) {
-        if (btn) { btn.disabled = false; btn.textContent = "📡 Coba Lagi"; }
-        let msg = "Izin lokasi ditolak atau GPS HP belum aktif.";
-        if (err && err.code === 2) msg = "Sinyal satelit GPS tidak tersedia. Aktifkan Lokasi (GPS) di pengaturan HP.";
-        if (err && err.code === 3) msg = "Waktu pencarian GPS habis. Coba tekan Coba Lagi di ruang terbuka.";
-        stEl.innerHTML = '<span style="color:#F6465D">⚠️ ' + msg + '</span>';
+      function() {
+        // Tahap 2: Jika GPS WebView ditolak/timeout, otomatis pakai lokasi jaringan IP kota Anda
+        fallbackDetectByIp();
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
     );
   };
 })();
-            </script>
+    </script>
   <script>
 (function init4SlideAffiliateAndDanaPart1() {
   if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
@@ -5811,6 +5832,117 @@ window.refreshAllSlidesUI = function() {
   };
 })();
       </script>
+<script>
+(function forceWorkingProfileAvatarPicker() {
+  function initAvatarButton() {
+    const avaImg = document.getElementById("hdrAvatarImg");
+    if (!avaImg) return;
 
+    // Buat input file bersih di luar header agar tidak terhalang z-index atau CSS
+    let hiddenInput = document.getElementById("cleanAvaFilePicker");
+    if (!hiddenInput) {
+      hiddenInput = document.createElement("input");
+      hiddenInput.type = "file";
+      hiddenInput.id = "cleanAvaFilePicker";
+      hiddenInput.accept = "image/*";
+      hiddenInput.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0";
+      document.body.appendChild(hiddenInput);
+    }
+
+    // Ganti pembungkus <label> menjadi <div> tombol aktif yang pasti merespons sentuhan jari
+    const oldWrap = avaImg.parentElement;
+    if (oldWrap) {
+      const btnWrap = document.createElement("div");
+      btnWrap.id = "hdrAvatarClickBtn";
+      btnWrap.title = "Ganti Foto Profil";
+      btnWrap.style.cssText =
+        "position:relative;display:flex;align-items:center;justify-content:center;" +
+        "width:40px;height:40px;border-radius:50%;border:1.5px solid #F0B90B;" +
+        "background:#0B0E11;cursor:pointer;overflow:hidden;flex-shrink:0;z-index:999;pointer-events:auto";
+
+      // Tambahkan ikon kamera kecil di pojok kanan bawah foto agar user tahu bisa diklik
+      const camBadge = document.createElement("span");
+      camBadge.innerText = "📷";
+      camBadge.style.cssText =
+        "position:absolute;bottom:-1px;right:-1px;background:#F0B90B;color:#0B0E11;" +
+        "font-size:9px;width:15px;height:15px;border-radius:50%;display:flex;" +
+        "align-items:center;justify-content:center;pointer-events:none;box-shadow:0 1px 4px #000";
+
+      avaImg.style.pointerEvents = "none";
+      oldWrap.parentNode.replaceChild(btnWrap, oldWrap);
+      btnWrap.appendChild(avaImg);
+      btnWrap.appendChild(camBadge);
+
+      btnWrap.onclick = function(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (window.Android && typeof window.Android.pickImage === "function") {
+          window.Android.pickImage("onNativeAvatarPicked");
+          return;
+        }
+        hiddenInput.value = "";
+        hiddenInput.click();
+      };
+    }
+
+    // Muat foto tersimpan
+    function applySavedPhoto(dataUrl) {
+      if (!dataUrl) return;
+      avaImg.src = dataUrl;
+      const profImg = document.querySelector("#profMdl .mcard > img");
+      if (profImg) profImg.src = dataUrl;
+    }
+
+    const emKey = (typeof uEmail === "string" && uEmail)
+      ? uEmail.toLowerCase()
+      : (localStorage.getItem("p_em") || "default").toLowerCase();
+    applySavedPhoto(localStorage.getItem("p_avatar_" + emKey));
+
+    // Callback jika APK native mengirim base64 gambar
+    window.onNativeAvatarPicked = function(base64Img) {
+      if (!base64Img) return;
+      const cleanUrl = base64Img.startsWith("data:") ? base64Img : ("data:image/jpeg;base64," + base64Img);
+      localStorage.setItem("p_avatar_" + emKey, cleanUrl);
+      applySavedPhoto(cleanUrl);
+      if (typeof showNotif === "function") showNotif("Foto Profil Diperbarui!", "Foto berhasil dipasang.");
+    };
+
+    // Proses saat file dipilih dari galeri HP
+    hiddenInput.onchange = function() {
+      if (!this.files || !this.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          canvas.width = 180;
+          canvas.height = 180;
+          const ctx = canvas.getContext("2d");
+          const s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 180, 180);
+          const finalUrl = canvas.toDataURL("image/jpeg", 0.85);
+          const curKey = (typeof uEmail === "string" && uEmail)
+            ? uEmail.toLowerCase()
+            : (localStorage.getItem("p_em") || "default").toLowerCase();
+          localStorage.setItem("p_avatar_" + curKey, finalUrl);
+          applySavedPhoto(finalUrl);
+          if (typeof showNotif === "function") {
+            showNotif("Foto Profil Diperbarui!", "Foto dari galeri HP Anda berhasil dipasang.");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(this.files[0]);
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAvatarButton);
+  } else {
+    initAvatarButton();
+  }
+})();
+</script>
+  
 </body>
 </html>
