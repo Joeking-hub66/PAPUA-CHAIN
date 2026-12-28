@@ -566,7 +566,147 @@ header a[href="app.html"] {
   border: 1px solid rgba(6, 182, 212, 0.4);
   margin-bottom: 8px;
 }
-    
+    /* FOOTER KORPORAT ALA OKX & LAPAKGAMING */
+.corp-footer {
+  background: #040811 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  padding: 44px 18px 36px 18px !important;
+  text-align: left !important;
+  color: #cbd5e1 !important;
+}
+.corp-footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.corp-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.corp-brand-row img {
+  width: 44px !important;
+  height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  margin: 0 !important;
+  border-radius: 9999px !important;
+}
+.corp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.corp-col-title {
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  margin-bottom: 12px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.corp-link-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+.corp-link-list li {
+  margin-bottom: 9px !important;
+}
+.corp-link-list a {
+  display: inline !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: #94a3b8 !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+}
+.corp-link-list a:hover {
+  color: #fbbf24 !important;
+}
+
+/* Deretan Badge Mitra & Jaringan Kecil */
+.partner-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+/* Baris Ikon Sosmed Lengkap (Sejajar Rapi Seperti Footer OKX) */
+.okx-social-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.okx-social-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #cbd5e1 !important;
+  transition: all 0.2s ease !important;
+}
+.okx-social-link:hover {
+  color: #fbbf24 !important;
+  border-color: #fbbf24 !important;
+  transform: translateY(-2px);
+}
+.okx-social-link svg {
+  width: 16px !important;
+  height: 16px !important;
+  fill: currentColor !important;
+}
+
+/* Lencana Keamanan & Verifikasi Bawah (Ala Lapakgaming) */
+.trust-seals-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.trust-seal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 11px;
+  font-weight: 700;
+  color: #34d399;
+	}
+		
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
@@ -678,6 +818,118 @@ header a[href="app.html"] {
       </div>
     </div>
   </section>
+				<section id="transparansi" class="border-t border-slate-800/80 bg-slate-950/85 py-16">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="text-center">
+        <span class="sub-heading-bold">Whitepaper &amp; Tokenomics Resmi</span>
+        <h2 class="mt-2 font-serif text-3xl font-bold text-white">Mengenal Aset Digital $PAPUA</h2>
+        <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
+          Ekosistem Web3 Community Mining berbasis <strong>BNB Smart Chain (BEP-20)</strong> yang mendistribusikan kepemilikan aset digital secara adil melalui partisipasi komunitas tanpa perangkat mahal.
+        </p>
+      </div>
+
+      <!-- 3 Pilar Whitepaper: Vision, Ecosystem, Tokenomics -->
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <!-- 1. Vision & Alur Ekosistem -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+          <span class="sub-heading-bold">1. Vision &amp; Ecosystem</span>
+          <ul class="mt-3 space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-300">
+            <li><span class="spec-label-bold">Sesi Mining :</span> Akumulasi poin $PAPUAN setiap 12 jam &amp; misi harian komunitas.</li>
+            <li><span class="spec-label-bold">Konversi Swap :</span> 1.000 $PAPUAN = 1 $PAPUA Token (50% Cair + 50% Vesting hingga TGE).</li>
+            <li><span class="spec-label-bold">Utilitas Token :</span> Staking Vault (+5% per 7 hari) &amp; Burn Booster kecepatan 2x.</li>
+            <li><span class="spec-label-bold">Verifikasi KYC :</span> Bonus +100 $PAPUA &amp; +50% kecepatan permanen menuju distribusi TGE.</li>
+          </ul>
+				</div>
+				<!-- 2. Tokenomics (1 Miliar Suplai) -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+          <span class="sub-heading-bold">2. Alokasi Tokenomics</span>
+          <p class="mt-2 text-xs text-slate-400">Total Suplai Maksimal : <strong class="text-amber-400">1.000.000.000 $PAPUA</strong></p>
+          <ul class="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-300">
+            <li><span class="spec-label-bold">45% Hadiah Miner &amp; KYC :</span> 450.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">35% DEX Liquidity Pool :</span> 350.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">10% Ekosistem &amp; Pemasaran :</span> 100.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">10% Cadangan Burn Strategis :</span> 100.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">Pool Poin Mining :</span> 450.000.000.000 $PAPUAN</li>
+          </ul>
+				</div>
+				   <!-- 3. Smart Contract Resmi & Keamanan -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+          <span class="sub-heading-bold">3. Kontrak Resmi BSC (BEP-20)</span>
+          <p class="mt-2 text-xs leading-relaxed text-slate-300">
+            <strong>Papua The Black Pearl ($PAPUA)</strong> diciptakan resmi pada <strong>14 Desember 2026</strong> di jaringan BNB Smart Chain (BEP-20). Tidak berafiliasi dengan token lain di jaringan Solana maupun jaringan lainnya.
+          </p>
+
+          <div class="mt-4 space-y-3 text-xs">
+            <div>
+              <span class="spec-label-bold">Kontrak Token $PAPUA :</span>
+              <span class="mt-1 block break-all font-mono text-amber-300">0xb8C666B0bb9C9F360B562b05C909D158aa147777</span>
+            </div>
+            <div>
+              <span class="spec-label-bold">Kontrak Koleksi NFT :</span>
+              <span class="mt-1 block break-all font-mono text-cyan-300">0x0dd0717F3Ded4fd8F0Bc6d90d160A1af73C37f53</span>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-amber-400/50 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/10">
+              Verifikasi Token di BscScan
+            </a>
+            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-cyan-400/50 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-400/10">
+              Verifikasi NFT di BscScan
+            </a>
+          </div>
+        </div>
+			</div>
+			 <!-- Peta Jalan Ekosistem (Roadmap Des 2026 - Q3 2027) -->
+      <div id="roadmap" class="mt-16">
+        <div class="text-center">
+          <span class="sub-heading-bold">Peta Jalan Ekosistem (Des 2026 – Q3 2027)</span>
+          <h3 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-white">PAPUA-CHAIN Official Roadmap</h3>
+          <p class="mt-2 text-xs sm:text-sm text-slate-300">Tahapan resmi pengembangan jaringan sejak peluncuran kontrak 14 Desember 2026 menuju KYC massal dan TGE pada Q3 2027</p>
+        </div>
+
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+          <!-- Phase 1 -->
+          <div class="roadmap-card" style="border-color: rgba(16, 185, 129, 0.45);">
+            <span class="phase-badge" style="color: #34d399; border-color: rgba(52, 211, 153, 0.4);">Phase 1 • 14 Des 2026 (Selesai)</span>
+            <h4 class="font-serif text-lg font-bold text-white">Genesis &amp; Contract Launch</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+              <li>• 14 Desember 2026 : Deploy resmi Smart Contract Papua The Black Pearl ($PAPUA BEP-20) dengan suplai 1 Miliar.</li>
+              <li>• Rilis Aplikasi Cloud Mining 12 Jam, Dompet 12 Frasa &amp; Sistem Suku.</li>
+            </ul>
+					</div>
+					   <!-- Phase 2 -->
+          <div class="roadmap-card" style="border-color: rgba(245, 158, 11, 0.45);">
+            <span class="phase-badge" style="color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">Phase 2 • Des 2026 – Q1 2027</span>
+            <h4 class="font-serif text-lg font-bold text-white">Ecosystem &amp; Utility</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+              <li>• Aktivasi Burn 2x Booster, Staking Vault (+5%), Arcade 3D &amp; Offerwall USDT.</li>
+              <li>• Kolaborasi Pra-Rilis Airdrop $BERRY ($1PC) hingga 31 Desember 2026.</li>
+            </ul>
+          </div>
+
+          <!-- Phase 3 -->
+          <div class="roadmap-card" style="border-color: rgba(56, 189, 248, 0.45);">
+            <span class="phase-badge">Phase 3 • Q2 2027</span>
+            <h4 class="font-serif text-lg font-bold text-white">Mass KYC &amp; Pool Audit</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+              <li>• Pembukaan verifikasi KYC massal (+100 $PAPUA &amp; +50% speed permanen).</li>
+              <li>• Audit final alokasi 450 Juta $PAPUA Mining Pool &amp; pembersihan akun bot.</li>
+            </ul>
+					</div>
+					<!-- Phase 4 -->
+          <div class="roadmap-card" style="border-color: rgba(168, 85, 247, 0.45);">
+            <span class="phase-badge" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.4);">Phase 4 • Q3 2027 (TGE)</span>
+            <h4 class="font-serif text-lg font-bold text-white">Official TGE &amp; DEX Listing</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+              <li>• TGE Resmi (Juli – September 2027) : Pembukaan penarikan (WD) saldo Unlocked ke Web3.</li>
+              <li>• Pembukaan bertahap kunci Vesting 50% &amp; penyediaan Likuiditas 35% di PancakeSwap.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+				</section>
       <!-- Koleksi Resmi PAPUA-CHAIN NFT (Urutan Tertinggi ke Dasar) -->
   <section id="nft" class="border-y border-slate-800/80 bg-slate-950/80 py-16">
     <div class="mx-auto max-w-6xl px-4">
@@ -816,157 +1068,136 @@ header a[href="app.html"] {
       </a>
     </div>
   </section>
+  <!-- Footer Profesional Lengkap -->
+  <footer class="corp-footer">
+    <div class="corp-footer-inner">
+      <!-- Identitas Utama -->
+      <div class="corp-brand-row">
+        <img src="image_fa256936.png" alt="PAPUA-CHAIN Logo" />
+        <div>
+          <p class="font-serif text-base font-extrabold tracking-wider text-white">PAPUA-CHAIN</p>
+          <p class="text-xs text-slate-400">The Black Pearl of Raja Ampat • Papua, Indonesia</p>
+        </div>
+      </div>
 
-  <!-- Transparansi & Keamanan -->
-  <!-- Penjelasan Aset $PAPUA, Tokenomics & Transparansi -->
-  <!-- Whitepaper, Tokenomics & Roadmap Lengkap -->
-  <section id="transparansi" class="border-t border-slate-800/80 bg-slate-950/85 py-16">
-    <div class="mx-auto max-w-6xl px-4">
-      <div class="text-center">
-        <span class="sub-heading-bold">Whitepaper &amp; Tokenomics Resmi</span>
-        <h2 class="mt-2 font-serif text-3xl font-bold text-white">Mengenal Aset Digital $PAPUA</h2>
-        <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-          Ekosistem Web3 Community Mining berbasis <strong>BNB Smart Chain (BEP-20)</strong> yang mendistribusikan kepemilikan aset digital secara adil melalui partisipasi komunitas tanpa perangkat mahal.
+      <!-- Grid Menu Navigasi Rapi (Ala Lapakgaming & OKX) -->
+      <div class="corp-grid">
+        <!-- Kolom 1: Ekosistem -->
+        <div>
+          <p class="corp-col-title">Ekosistem</p>
+          <ul class="corp-link-list">
+            <li><a href="#tentang">Tentang PAPUA-CHAIN</a></li>
+            <li><a href="#transparansi">Whitepaper &amp; Tokenomics</a></li>
+            <li><a href="#roadmap">Official Roadmap</a></li>
+            <li><a href="#nft">Koleksi NFT Resmi</a></li>
+            <li><a href="#vip">VIP Miner Pass</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 2: Produk & Aplikasi -->
+        <div>
+          <p class="corp-col-title">Produk Web3</p>
+          <ul class="corp-link-list">
+            <li><a href="app.html">Aplikasi Cloud Mining</a></li>
+            <li><a href="app.html">Staking Vault (+5%)</a></li>
+            <li><a href="app.html">Explore Nusantara</a></li>
+            <li><a href="app.html">Dompet Web3 BEP-20</a></li>
+            <li><a href="#partner">Program Affiliate &amp; Promo</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 3: Verifikasi & Kontak -->
+        <div>
+          <p class="corp-col-title">Kontrak &amp; Dukungan</p>
+          <ul class="corp-link-list">
+            <li><a href="https://bscscan.com" target="_blank" rel="noopener noreferrer">Kontrak $PAPUA (BscScan)</a></li>
+            <li><a href="https://bscscan.com" target="_blank" rel="noopener noreferrer">Kontrak NFT (BscScan)</a></li>
+            <li><a href="https://wa.me" target="_blank" rel="noopener noreferrer">WhatsApp Admin : 0895-8064-22592</a></li>
+            <li><a href="https://whatsapp.com" target="_blank" rel="noopener noreferrer">WhatsApp Channel Resmi</a></li>
+            <li><a href="https://t.me" target="_blank" rel="noopener noreferrer">Komunitas Telegram</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 4: Jaringan & Mitra Ekosistem -->
+        <div>
+          <p class="corp-col-title">Jaringan &amp; Mitra</p>
+          <div class="partner-badges-row">
+            <span class="mini-badge" style="color:#fbbf24;">BNB Smart Chain</span>
+            <span class="mini-badge" style="color:#38bdf8;">BEP-20 Standard</span>
+            <span class="mini-badge">BscScan Verified</span>
+            <span class="mini-badge">Shopee Partner</span>
+            <span class="mini-badge">DANA</span>
+            <span class="mini-badge">Lapakgaming</span>
+            <span class="mini-badge">TikTok Manager</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Baris Logo Kecil Media Sosial Lengkap (Sejajar Seperti Footer OKX) -->
+      <div class="okx-social-bar">
+        <!-- WhatsApp Channel -->
+        <a href="https://whatsapp.com" target="_blank" rel="noopener noreferrer" title="WhatsApp Channel" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>
+        </a>
+
+        <!-- Telegram -->
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer" title="Telegram Resmi" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </a>
+
+        <!-- X / Twitter -->
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" title="X (Twitter)" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+
+        <!-- TikTok -->
+        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" title="TikTok" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+        </a>
+
+        <!-- Instagram -->
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" title="Instagram" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+
+        <!-- Facebook -->
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+        </a>
+
+        <!-- YouTube -->
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" title="YouTube" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+
+        <!-- GitHub / Smart Contract -->
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" title="GitHub Repository" class="okx-social-link">
+          <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        </a>
+      </div>
+
+      <!-- Lencana Keamanan & Verifikasi Bawah (Ala Lapakgaming) -->
+      <div class="trust-seals-row">
+        <span class="trust-seal-pill">SECURED • RLS Database Protection</span>
+        <span class="trust-seal-pill" style="color:#38bdf8; border-color:rgba(56,189,248,0.3); background:rgba(56,189,248,0.08);">VERIFIED • BSC BEP-20 Contract</span>
+        <span class="trust-seal-pill" style="color:#fbbf24; border-color:rgba(251,191,36,0.3); background:rgba(251,191,36,0.08);">NON-CUSTODIAL • Web3 Standard</span>
+      </div>
+
+            <!-- Disclaimer & Copyright -->
+      <div class="mt-6 text-center">
+        <p class="mx-auto max-w-xl text-[11px] leading-relaxed text-slate-500">
+          Disclaimer: Informasi pada situs ini disediakan untuk pengenalan ekosistem digital dan komunitas Web3 PAPUA-CHAIN. Selalu lakukan riset mandiri dan terapkan praktik keamanan dompet digital yang baik.
+        </p>
+        <p class="mt-3 text-[11px] font-semibold text-slate-400">
+          &copy; 2026 PAPUA-CHAIN (papuachain.my.id). All rights reserved.
         </p>
       </div>
-
-      <!-- 3 Pilar Whitepaper: Vision, Ecosystem, Tokenomics -->
-      <div class="mt-10 grid gap-6 md:grid-cols-3">
-        <!-- 1. Vision & Alur Ekosistem -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-          <span class="sub-heading-bold">1. Vision &amp; Ecosystem</span>
-          <ul class="mt-3 space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-300">
-            <li><span class="spec-label-bold">Sesi Mining :</span> Akumulasi poin $PAPUAN setiap 12 jam &amp; misi harian komunitas.</li>
-            <li><span class="spec-label-bold">Konversi Swap :</span> 1.000 $PAPUAN = 1 $PAPUA Token (50% Cair + 50% Vesting hingga TGE).</li>
-            <li><span class="spec-label-bold">Utilitas Token :</span> Staking Vault (+5% per 7 hari) &amp; Burn Booster kecepatan 2x.</li>
-            <li><span class="spec-label-bold">Verifikasi KYC :</span> Bonus +100 $PAPUA &amp; +50% kecepatan permanen menuju distribusi TGE.</li>
-          </ul>
-        </div>
-
-        <!-- 2. Tokenomics (1 Miliar Suplai) -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-          <span class="sub-heading-bold">2. Alokasi Tokenomics</span>
-          <p class="mt-2 text-xs text-slate-400">Total Suplai Maksimal : <strong class="text-amber-400">1.000.000.000 $PAPUA</strong></p>
-          <ul class="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-300">
-            <li><span class="spec-label-bold">45% Hadiah Miner &amp; KYC :</span> 450.000.000 $PAPUA</li>
-            <li><span class="spec-label-bold">35% DEX Liquidity Pool :</span> 350.000.000 $PAPUA</li>
-            <li><span class="spec-label-bold">10% Ekosistem &amp; Pemasaran :</span> 100.000.000 $PAPUA</li>
-            <li><span class="spec-label-bold">10% Cadangan Burn Strategis :</span> 100.000.000 $PAPUA</li>
-            <li><span class="spec-label-bold">Pool Poin Mining :</span> 450.000.000.000 $PAPUAN</li>
-          </ul>
-        </div>
-
-        <!-- 3. Smart Contract Resmi & Keamanan -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
-          <span class="sub-heading-bold">3. Kontrak Resmi BSC (BEP-20)</span>
-          <p class="mt-2 text-xs leading-relaxed text-slate-300">
-            <strong>Papua The Black Pearl ($PAPUA)</strong> diciptakan resmi pada <strong>14 Desember 2026</strong> di jaringan BNB Smart Chain (BEP-20). Tidak berafiliasi dengan token lain di jaringan Solana maupun jaringan lainnya.
-          </p>
-
-          <div class="mt-4 space-y-3 text-xs">
-            <div>
-              <span class="spec-label-bold">Kontrak Token $PAPUA :</span>
-              <span class="mt-1 block break-all font-mono text-amber-300">0xb8C666B0bb9C9F360B562b05C909D158aa147777</span>
-            </div>
-            <div>
-              <span class="spec-label-bold">Kontrak Koleksi NFT :</span>
-              <span class="mt-1 block break-all font-mono text-cyan-300">0x0dd0717F3Ded4fd8F0Bc6d90d160A1af73C37f53</span>
-            </div>
-          </div>
-
-          <div class="mt-5 flex flex-wrap gap-2">
-            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-amber-400/50 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/10">
-              Verifikasi Token di BscScan
-            </a>
-            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-cyan-400/50 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-400/10">
-              Verifikasi NFT di BscScan
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Peta Jalan Ekosistem (Roadmap Des 2026 - Q3 2027) -->
-      <div id="roadmap" class="mt-16">
-        <div class="text-center">
-          <span class="sub-heading-bold">Peta Jalan Ekosistem (Des 2026 – Q3 2027)</span>
-          <h3 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-white">PAPUA-CHAIN Official Roadmap</h3>
-          <p class="mt-2 text-xs sm:text-sm text-slate-300">Tahapan resmi pengembangan jaringan sejak peluncuran kontrak 14 Desember 2026 menuju KYC massal dan TGE pada Q3 2027</p>
-        </div>
-
-        <div class="mt-8 grid gap-5 md:grid-cols-2">
-          <!-- Phase 1 -->
-          <div class="roadmap-card" style="border-color: rgba(16, 185, 129, 0.45);">
-            <span class="phase-badge" style="color: #34d399; border-color: rgba(52, 211, 153, 0.4);">Phase 1 • 14 Des 2026 (Selesai)</span>
-            <h4 class="font-serif text-lg font-bold text-white">Genesis &amp; Contract Launch</h4>
-            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
-              <li>• 14 Desember 2026 : Deploy resmi Smart Contract Papua The Black Pearl ($PAPUA BEP-20) dengan suplai 1 Miliar.</li>
-              <li>• Rilis Aplikasi Cloud Mining 12 Jam, Dompet 12 Frasa &amp; Sistem Suku.</li>
-            </ul>
-          </div>
-
-          <!-- Phase 2 -->
-          <div class="roadmap-card" style="border-color: rgba(245, 158, 11, 0.45);">
-            <span class="phase-badge" style="color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">Phase 2 • Des 2026 – Q1 2027</span>
-            <h4 class="font-serif text-lg font-bold text-white">Ecosystem &amp; Utility</h4>
-            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
-              <li>• Aktivasi Burn 2x Booster, Staking Vault (+5%), Arcade 3D &amp; Offerwall USDT.</li>
-              <li>• Kolaborasi Pra-Rilis Airdrop $BERRY ($1PC) hingga 31 Desember 2026.</li>
-            </ul>
-          </div>
-
-          <!-- Phase 3 -->
-          <div class="roadmap-card" style="border-color: rgba(56, 189, 248, 0.45);">
-            <span class="phase-badge">Phase 3 • Q2 2027</span>
-            <h4 class="font-serif text-lg font-bold text-white">Mass KYC &amp; Pool Audit</h4>
-            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
-              <li>• Pembukaan verifikasi KYC massal (+100 $PAPUA &amp; +50% speed permanen).</li>
-              <li>• Audit final alokasi 450 Juta $PAPUA Mining Pool &amp; pembersihan akun bot.</li>
-            </ul>
-          </div>
-
-          <!-- Phase 4 -->
-          <div class="roadmap-card" style="border-color: rgba(168, 85, 247, 0.45);">
-            <span class="phase-badge" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.4);">Phase 4 • Q3 2027 (TGE)</span>
-            <h4 class="font-serif text-lg font-bold text-white">Official TGE &amp; DEX Listing</h4>
-            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
-              <li>• TGE Resmi (Juli – September 2027) : Pembukaan penarikan (WD) saldo Unlocked ke Web3.</li>
-              <li>• Pembukaan bertahap kunci Vesting 50% &amp; penyediaan Likuiditas 35% di PancakeSwap.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-    
-  <!-- Footer -->
-  <footer class="border-t border-slate-800 bg-[#03060c] py-12 text-center">
-    <div class="mx-auto max-w-6xl px-4">
-      <img src="image_fa256936.png" alt="PAPUA-CHAIN" class="mx-auto h-9 w-9 rounded-full border border-amber-400/50 object-cover" />
-      <p class="mt-3 font-serif text-sm font-bold tracking-widest text-white">PAPUA-CHAIN ECOSYSTEM</p>
-      <p class="mt-1 text-xs text-slate-500">The Black Pearl of Raja Ampat • Papua, Indonesia</p>
-
-      <!-- Tombol Kontak Resmi & Komunitas -->
-      <div class="mt-6 flex flex-wrap justify-center gap-3 text-xs font-semibold">
-        <a href="https://whatsapp.com/channel/0029VbEjCyCJ93wS3YgnzL1A" target="_blank" rel="noopener noreferrer" class="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-emerald-300 transition hover:bg-emerald-500/20">
-          WhatsApp Channel
-        </a>
-        <a href="https://t.me/PAPUA_AIRDROP" target="_blank" rel="noopener noreferrer" class="rounded-full border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-cyan-300 transition hover:bg-cyan-500/20">
-          Telegram Resmi
-        </a>
-        <a href="https://wa.me" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-slate-200 transition hover:border-amber-400 hover:text-amber-300">
-          WhatsApp Admin (0895-8064-22592)
-        </a>
-        <a href="app.html" class="rounded-full bg-amber-500 px-5 py-2 text-slate-950 transition hover:bg-amber-400">
-          Masuk Aplikasi
-        </a>
-      </div>
-
-      <p class="mx-auto mt-8 max-w-xl text-[11px] leading-relaxed text-slate-500">
-        Disclaimer: Informasi disediakan untuk pengenalan ekosistem Web3. Terapkan riset mandiri dan keamanan dompet digital.
-      </p>
-      <p class="mt-3 text-[11px] text-slate-600">&copy; 2026 PAPUA-CHAIN (papuachain.my.id). All rights reserved.</p>
     </div>
   </footer>
+
+  <!-- Elemen Mesin Terjemahan Google (Tersembunyi) -->
+  <div id="google_translate_element" style="display:none;"></div>
+
   <!-- Skrip Terjemahan 9 Bahasa Otomatis -->
   <script type="text/javascript">
     function googleTranslateElementInit() {
@@ -986,7 +1217,6 @@ header a[href="app.html"] {
       localStorage.setItem('papuachain_lang', lang);
     }
 
-    // Pulihkan pilihan bahasa terakhir pengunjung saat halaman dimuat
     window.addEventListener('load', function() {
       var savedLang = localStorage.getItem('papuachain_lang');
       if (savedLang && savedLang !== 'id') {
@@ -998,8 +1228,8 @@ header a[href="app.html"] {
       }
     });
   </script>
-<script type="text/javascript" src="https://google.com + /translate_a/element.js?cb=googleTranslateElementInit"></script>
-    
+  <script type="text/javascript" src="https://google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
 </body>
 </html>
 
