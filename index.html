@@ -526,7 +526,47 @@ header a[href="app.html"] {
 #vip .emblem-box {
   display: none !important;
   }
-  
+  /* SUBJUDUL TEGAS, BESAR, TEBAL & BERGARIS BAWAH */
+.sub-heading-bold {
+  display: inline-block !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #fbbf24 !important;
+  border-bottom: 2px solid #38bdf8 !important;
+  padding-bottom: 5px !important;
+  margin-bottom: 12px !important;
+}
+.spec-label-bold {
+  display: inline-block !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #38bdf8 !important;
+  border-bottom: 1.5px solid rgba(251, 191, 36, 0.7) !important;
+  padding-bottom: 2px !important;
+  margin-bottom: 4px !important;
+}
+.roadmap-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+.phase-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(6, 182, 212, 0.16);
+  color: #38bdf8;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  margin-bottom: 8px;
+}
+    
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
@@ -634,134 +674,102 @@ header a[href="app.html"] {
       </div>
 
     </div>
-    <!-- Koleksi Resmi PAPUA-CHAIN NFT -->
+      <!-- Koleksi Resmi PAPUA-CHAIN NFT (Urutan Tertinggi ke Dasar) -->
   <section id="nft" class="border-y border-slate-800/80 bg-slate-950/80 py-16">
     <div class="mx-auto max-w-6xl px-4">
       <div class="text-center">
-        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">Aset Digital Terverifikasi</span>
+        <span class="sub-heading-bold">Aset Digital Terverifikasi</span>
         <h2 class="mt-2 font-serif text-3xl font-bold text-white">Koleksi Resmi PAPUA-CHAIN NFT</h2>
-        <p class="mt-2 text-sm text-slate-400">Tercatat secara sah di jaringan BSC dengan 5 tingkat kelangkaan</p>
+        <p class="mt-2 text-sm text-slate-300">Diurutkan dari tingkat kelangkaan tertinggi hingga edisi dasar di jaringan BSC</p>
       </div>
 
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <!-- Common Honai #004 -->
-        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 text-center">
-          <img src="nft-common-honai.jpg" alt="Common NFT Honai Cyber #004" />
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Common #004</p>
-          <h3 class="mt-1 font-serif text-lg font-bold text-white">Honai Cyber</h3>
-          <p class="mt-1 text-xs text-slate-400">Arsitektur rumah adat Papua berpadu teknologi masa depan.</p>
+        <!-- 1. Genesis Phoenix #006 (Tertinggi) -->
+        <div class="rounded-2xl border border-emerald-500/60 bg-slate-900/90 p-5 text-center">
+          <img src="nft-genesis-phoenix.jpg" alt="Genesis NFT Phoenix Papua #006" />
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Rank 1 • Genesis #006</p>
+          <h3 class="mt-1 font-serif text-lg font-bold text-white">Genesis Edition</h3>
+          <p class="mt-1 text-xs text-slate-300">Kasta tertinggi edisi perdana terbatas bagi kolektor dan pendukung awal ekosistem.</p>
         </div>
 
-        <!-- Common Tifa #001 -->
-        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 text-center">
-          <img src="nft-common-tifa.jpg" alt="Common NFT Tifa Cyber #001" />
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Common #001</p>
-          <h3 class="mt-1 font-serif text-lg font-bold text-white">Tifa Cyber</h3>
-          <p class="mt-1 text-xs text-slate-400">Simbol ritme dan tradisi musik khas tanah Papua.</p>
+        <!-- 2. Legendary Ksatria #003 -->
+        <div class="rounded-2xl border border-amber-500/60 bg-slate-900/90 p-5 text-center">
+          <img src="nft-legendary-warrior.jpg" alt="Legendary NFT Ksatria Nusantara #003" />
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Rank 2 • Legendary #003</p>
+          <h3 class="mt-1 font-serif text-lg font-bold text-white">Ksatria Tombak</h3>
+          <p class="mt-1 text-xs text-slate-300">Edisi kolektor super langka dengan utilitas dan hak istimewa ekosistem tinggi.</p>
         </div>
 
-        <!-- Rare Cenderawasih #002 -->
+        <!-- 3. Epic Mutiara Hitam #005 -->
+        <div class="rounded-2xl border border-purple-500/50 bg-slate-900/90 p-5 text-center">
+          <img src="nft-epic-pearl.jpg" alt="Epic NFT Penjaga Mutiara Hitam #005" />
+          <p class="text-xs font-bold uppercase tracking-wider text-purple-400">Rank 3 • Epic #005</p>
+          <h3 class="mt-1 font-serif text-lg font-bold text-white">Penjaga Mutiara Hitam</h3>
+          <p class="mt-1 text-xs text-slate-300">Kekuatan laut dalam dan simbol permata Raja Ampat yang eksklusif.</p>
+        </div>
+
+        <!-- 4. Rare Cenderawasih #002 -->
         <div class="rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-5 text-center">
           <img src="nft-rare-bird.jpg" alt="Rare NFT Cenderawasih Cyber #002" />
-          <p class="text-xs font-bold uppercase tracking-wider text-cyan-400">Rare #002</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-cyan-400">Rank 4 • Rare #002</p>
           <h3 class="mt-1 font-serif text-lg font-bold text-white">Cenderawasih Cyber</h3>
-          <p class="mt-1 text-xs text-slate-400">Keanggunan burung surga endemik yang langka.</p>
+          <p class="mt-1 text-xs text-slate-300">Keanggunan burung surga endemik Papua dalam balutan futuristik.</p>
         </div>
 
-        <!-- Epic Mutiara Hitam #005 -->
-        <div class="rounded-2xl border border-purple-500/40 bg-slate-900/90 p-5 text-center">
-          <img src="nft-epic-pearl.jpg" alt="Epic NFT Penjaga Mutiara Hitam #005" />
-          <p class="text-xs font-bold uppercase tracking-wider text-purple-400">Epic #005</p>
-          <h3 class="mt-1 font-serif text-lg font-bold text-white">Penjaga Mutiara Hitam</h3>
-          <p class="mt-1 text-xs text-slate-400">Kekuatan laut dalam dan permata Raja Ampat.</p>
+        <!-- 5. Common Honai #004 -->
+        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 text-center">
+          <img src="nft-common-honai.jpg" alt="Common NFT Honai Cyber #004" />
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Rank 5 • Common #004</p>
+          <h3 class="mt-1 font-serif text-lg font-bold text-white">Honai Cyber</h3>
+          <p class="mt-1 text-xs text-slate-300">Arsitektur rumah adat Papua yang dipadukan dengan teknologi masa depan.</p>
         </div>
 
-        <!-- Legendary Ksatria #003 -->
-        <div class="rounded-2xl border border-amber-500/50 bg-slate-900/90 p-5 text-center">
-          <img src="nft-legendary-warrior.jpg" alt="Legendary NFT Ksatria Nusantara #003" />
-          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Legendary #003</p>
-          <h3 class="mt-1 font-serif text-lg font-bold text-white">Ksatria Tombak</h3>
-          <p class="mt-1 text-xs text-slate-400">Edisi kolektor langka dengan utilitas ekosistem tinggi.</p>
-        </div>
-
-        <!-- Genesis Phoenix #006 -->
-        <div class="rounded-2xl border border-emerald-500/50 bg-slate-900/90 p-5 text-center">
-          <img src="nft-genesis-phoenix.jpg" alt="Genesis NFT Phoenix Papua #006" />
-          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Genesis #006</p>
-          <h3 class="mt-1 font-serif text-lg font-bold text-white">Genesis Edition</h3>
-          <p class="mt-1 text-xs text-slate-400">Edisi perdana terbatas bagi pendukung awal ekosistem.</p>
+        <!-- 6. Common Tifa #001 -->
+        <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 text-center">
+          <img src="nft-common-tifa.jpg" alt="Common NFT Tifa Cyber #001" />
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Rank 6 • Common #001</p>
+          <h3 class="mt-1 font-serif text-lg font-bold text-white">Tifa Cyber</h3>
+          <p class="mt-1 text-xs text-slate-300">Simbol ritme dan tradisi musik khas tanah Papua.</p>
         </div>
       </div>
     </div>
   </section>
-  <!-- VIP Miner Pass & Emblem Eksklusif -->
+
+  <!-- VIP Miner Pass (Urutan Tertinggi: Diamond -> VIP Gold -> Silver) -->
   <section id="vip" class="mx-auto max-w-6xl px-4 py-16">
     <div class="text-center">
-      <span class="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-400">Keanggotaan Eksklusif</span>
-      <h2 class="mt-2 font-serif text-3xl font-bold text-white">VIP Miner Pass &amp; Emblem</h2>
-      <p class="mt-2 text-sm text-slate-400">Tingkatkan kapasitas mining harian dan status komunitas dengan kartu akses resmi</p>
+      <span class="sub-heading-bold">Keanggotaan Eksklusif</span>
+      <h2 class="mt-2 font-serif text-3xl font-bold text-white">VIP Miner Pass</h2>
+      <p class="mt-2 text-sm text-slate-300">Tingkatkan kapasitas mining harian mulai dari kasta tertinggi hingga keanggotaan awal</p>
     </div>
 
-    <!-- 3 Kartu Utama VIP Pass (Silver, VIP Gold, Diamond) -->
     <div class="vip-cards-grid mt-10">
-      <!-- Silver Card -->
+      <!-- 1. Diamond Card (Tertinggi) -->
+      <div class="vip-card-item" style="border-color: rgba(56, 189, 248, 0.65) !important;">
+        <img src="diamond-card.png" alt="Diamond Miner Pass" class="vip-card-img" />
+        <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Tier 1 • Diamond Pass (Tertinggi)</span>
+        <h3 class="mt-1 font-serif text-lg font-bold text-white">Diamond Miner Pass</h3>
+        <p class="mt-1 text-xs text-slate-300">Tingkat tertinggi dengan multiplier maksimal dan akses eksklusif ekosistem.</p>
+      </div>
+
+      <!-- 2. VIP Gold Card -->
+      <div class="vip-card-item" style="border-color: rgba(251, 191, 36, 0.6) !important;">
+        <img src="vip-card.png" alt="VIP Gold Miner Pass" class="vip-card-img" />
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Tier 2 • VIP Gold Pass</span>
+        <h3 class="mt-1 font-serif text-lg font-bold text-white">VIP Miner Pass</h3>
+        <p class="mt-1 text-xs text-slate-300">Peningkatan hasil mining signifikan dan hak istimewa komunitas.</p>
+      </div>
+
+      <!-- 3. Silver Card -->
       <div class="vip-card-item">
         <img src="silver-card.png" alt="Silver Miner Pass" class="vip-card-img" />
-        <div class="vip-emblem-row">
-          <img src="emblem_silver.png" alt="Silver Emblem" class="vip-emblem-icon" />
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Silver Pass</span>
-        </div>
-        <h3 class="mt-2 font-serif text-lg font-bold text-white">Silver Miner Pass</h3>
-        <p class="mt-1 text-xs text-slate-400">Akses prioritas awal dan bonus kecepatan sesi harian.</p>
-      </div>
-
-      <!-- VIP Card (Gold) -->
-      <div class="vip-card-item border-amber-400/50">
-        <img src="vip-card.png" alt="VIP Gold Miner Pass" class="vip-card-img" />
-        <div class="vip-emblem-row">
-          <img src="emblem_gold.png" alt="Gold Emblem" class="vip-emblem-icon" />
-          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">VIP Gold Pass</span>
-        </div>
-        <h3 class="mt-2 font-serif text-lg font-bold text-white">VIP Miner Pass</h3>
-        <p class="mt-1 text-xs text-slate-400">Peningkatan hasil mining signifikan dan hak istimewa komunitas.</p>
-      </div>
-
-      <!-- Diamond Card -->
-      <div class="vip-card-item border-cyan-400/50">
-        <img src="diamond-card.png" alt="Diamond Miner Pass" class="vip-card-img" />
-        <div class="vip-emblem-row">
-          <img src="emblem_diamond.png" alt="Diamond Emblem" class="vip-emblem-icon" />
-          <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Diamond Pass</span>
-        </div>
-        <h3 class="mt-2 font-serif text-lg font-bold text-white">Diamond Miner Pass</h3>
-        <p class="mt-1 text-xs text-slate-400">Tingkat tertinggi dengan multiplier maksimal dan akses eksklusif.</p>
-      </div>
-    </div>
-
-    <!-- Baris 4 Emblem Tingkat Keanggotaan -->
-    <div class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 text-center">
-      <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Tingkatan Lencana Resmi Ekosistem</p>
-      <div class="emblem-strip mt-4">
-        <div class="emblem-box">
-          <img src="emblem_bronze.png" alt="Bronze Emblem" />
-          <span>Bronze</span>
-        </div>
-        <div class="emblem-box">
-          <img src="emblem_silver.png" alt="Silver Emblem" />
-          <span>Silver</span>
-        </div>
-        <div class="emblem-box">
-          <img src="emblem_gold.png" alt="Gold Emblem" />
-          <span>Gold</span>
-        </div>
-        <div class="emblem-box">
-          <img src="emblem_diamond.png" alt="Diamond Emblem" />
-          <span>Diamond</span>
-        </div>
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Tier 3 • Silver Pass</span>
+        <h3 class="mt-1 font-serif text-lg font-bold text-white">Silver Miner Pass</h3>
+        <p class="mt-1 text-xs text-slate-300">Akses prioritas awal dan bonus kecepatan sesi harian.</p>
       </div>
     </div>
   </section>
-    
+  
       <!-- Ekosistem & Promo Partner -->
   <section id="partner" class="mx-auto max-w-6xl px-4 py-16">
     <div class="text-center">
@@ -807,70 +815,125 @@ header a[href="app.html"] {
 
   <!-- Transparansi & Keamanan -->
   <!-- Penjelasan Aset $PAPUA, Tokenomics & Transparansi -->
-  <section id="transparansi" class="border-t border-slate-800/80 bg-slate-950/80 py-16">
+  <!-- Whitepaper, Tokenomics & Roadmap Lengkap -->
+  <section id="transparansi" class="border-t border-slate-800/80 bg-slate-950/85 py-16">
     <div class="mx-auto max-w-6xl px-4">
       <div class="text-center">
-        <span class="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">Aset Utama Ekosistem</span>
+        <span class="sub-heading-bold">Whitepaper &amp; Tokenomics Resmi</span>
         <h2 class="mt-2 font-serif text-3xl font-bold text-white">Mengenal Aset Digital $PAPUA</h2>
         <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-          <strong>$PAPUA</strong> adalah token utilitas resmi ekosistem PAPUA-CHAIN yang beroperasi di jaringan <strong>BNB Smart Chain (BEP-20)</strong> sebagai alat transaksi, imbal hasil staking, akses booster mining, serta instrumen nilai di dalam ekosistem NFT dan komunitas.
+          Ekosistem Web3 Community Mining berbasis <strong>BNB Smart Chain (BEP-20)</strong> yang mendistribusikan kepemilikan aset digital secara adil melalui partisipasi komunitas tanpa perangkat mahal.
         </p>
       </div>
 
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
-        <!-- Kotak 1: Spesifikasi Teknis & Smart Contract -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
-          <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Spesifikasi On-Chain</span>
-          <h3 class="mt-2 font-serif text-xl font-bold text-white">Data Teknis Token &amp; Kontrak</h3>
-
-          <ul class="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-300">
-            <li><span class="text-slate-400">Nama Aset :</span> <strong class="text-white">PAPUA-CHAIN ($PAPUA)</strong></li>
-            <li><span class="text-slate-400">Jaringan Blockchain :</span> <strong class="text-cyan-400">BNB Smart Chain (BEP-20)</strong></li>
-            <li><span class="text-slate-400">Total Suplai :</span> <strong class="text-amber-400">1.000.000.000 $PAPUA</strong></li>
-            <li><span class="text-slate-400">Poin Mining Internal :</span> <strong class="text-white">$PAPUAN (Pool : 450.000.000.000)</strong></li>
-            <li><span class="text-slate-400">Rasio Konversi Swap :</span> <strong class="text-emerald-400">1.000 $PAPUAN : 1 $PAPUA</strong></li>
-            <li><span class="text-slate-400">Skema Distribusi TGE :</span> <strong class="text-white">50% Liquid : 50% Vesting Bertahap</strong></li>
-            <li>
-              <span class="text-slate-400">Kontrak Koleksi NFT :</span>
-              <span class="mt-1 block break-all font-mono text-xs text-amber-300">0x0dd0717F3Ded4fd8F0Bc6d90d160A1af73C37f53</span>
-            </li>
+      <!-- 3 Pilar Whitepaper: Vision, Ecosystem, Tokenomics -->
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        <!-- 1. Vision & Alur Ekosistem -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+          <span class="sub-heading-bold">1. Vision &amp; Ecosystem</span>
+          <ul class="mt-3 space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-300">
+            <li><span class="spec-label-bold">Sesi Mining :</span> Akumulasi poin $PAPUAN setiap 12 jam &amp; misi harian komunitas.</li>
+            <li><span class="spec-label-bold">Konversi Swap :</span> 1.000 $PAPUAN = 1 $PAPUA Token (50% Cair + 50% Vesting hingga TGE).</li>
+            <li><span class="spec-label-bold">Utilitas Token :</span> Staking Vault (+5% per 7 hari) &amp; Burn Booster kecepatan 2x.</li>
+            <li><span class="spec-label-bold">Verifikasi KYC :</span> Bonus +100 $PAPUA &amp; +50% kecepatan permanen menuju distribusi TGE.</li>
           </ul>
+        </div>
 
-          <div class="mt-5 flex flex-wrap gap-3">
-            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-amber-400/40 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/10">
-              Verifikasi Kontrak NFT di BscScan
+        <!-- 2. Tokenomics (1 Miliar Suplai) -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+          <span class="sub-heading-bold">2. Alokasi Tokenomics</span>
+          <p class="mt-2 text-xs text-slate-400">Total Suplai Maksimal : <strong class="text-amber-400">1.000.000.000 $PAPUA</strong></p>
+          <ul class="mt-4 space-y-2.5 text-xs sm:text-sm text-slate-300">
+            <li><span class="spec-label-bold">45% Hadiah Miner &amp; KYC :</span> 450.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">35% DEX Liquidity Pool :</span> 350.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">10% Ekosistem &amp; Pemasaran :</span> 100.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">10% Cadangan Burn Strategis :</span> 100.000.000 $PAPUA</li>
+            <li><span class="spec-label-bold">Pool Poin Mining :</span> 450.000.000.000 $PAPUAN</li>
+          </ul>
+        </div>
+
+        <!-- 3. Smart Contract Resmi & Keamanan -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+          <span class="sub-heading-bold">3. Kontrak Resmi BSC (BEP-20)</span>
+          <p class="mt-2 text-xs leading-relaxed text-slate-300">
+            <strong>Papua The Black Pearl ($PAPUA)</strong> diciptakan resmi pada <strong>14 Desember 2026</strong> di jaringan BNB Smart Chain (BEP-20). Tidak berafiliasi dengan token lain di jaringan Solana maupun jaringan lainnya.
+          </p>
+
+          <div class="mt-4 space-y-3 text-xs">
+            <div>
+              <span class="spec-label-bold">Kontrak Token $PAPUA :</span>
+              <span class="mt-1 block break-all font-mono text-amber-300">0xb8C666B0bb9C9F360B562b05C909D158aa147777</span>
+            </div>
+            <div>
+              <span class="spec-label-bold">Kontrak Koleksi NFT :</span>
+              <span class="mt-1 block break-all font-mono text-cyan-300">0x0dd0717F3Ded4fd8F0Bc6d90d160A1af73C37f53</span>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-amber-400/50 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/10">
+              Verifikasi Token di BscScan
             </a>
-            <a href="https://flap.sh" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-cyan-400/40 px-4 py-2 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-400/10">
-              Lihat Info Token $PAPUA
+            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-cyan-400/50 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-400/10">
+              Verifikasi NFT di BscScan
             </a>
           </div>
         </div>
+      </div>
 
-        <!-- Kotak 2: Kegunaan & Utilitas Aset $PAPUA + Keamanan -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-6">
-          <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Fungsi &amp; Utilitas</span>
-          <h3 class="mt-2 font-serif text-xl font-bold text-white">Kegunaan Aset $PAPUA</h3>
+      <!-- Peta Jalan Ekosistem (Roadmap Des 2026 - Q3 2027) -->
+      <div id="roadmap" class="mt-16">
+        <div class="text-center">
+          <span class="sub-heading-bold">Peta Jalan Ekosistem (Des 2026 – Q3 2027)</span>
+          <h3 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-white">PAPUA-CHAIN Official Roadmap</h3>
+          <p class="mt-2 text-xs sm:text-sm text-slate-300">Tahapan resmi pengembangan jaringan sejak peluncuran kontrak 14 Desember 2026 menuju KYC massal dan TGE pada Q3 2027</p>
+        </div>
 
-          <ul class="mt-4 space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-300">
-            <li><span class="text-slate-400">1. Staking Vault :</span> Mengunci saldo $PAPUA untuk memperoleh imbal hasil komunitas sebesar +5% setiap 7 hari.</li>
-            <li><span class="text-slate-400">2. Mekanisme Burn &amp; Booster :</span> Pembakaran token ke alamat Dead Wallet untuk mengaktifkan peningkatan kecepatan mining.</li>
-            <li><span class="text-slate-400">3. Ekosistem NFT &amp; VIP Pass :</span> Instrumen transaksi dan utilitas bagi pemegang kartu koleksi PAPUA-CHAIN NFT.</li>
-            <li><span class="text-slate-400">4. Pertukaran Komunitas :</span> Konversi hasil partisipasi harian ($PAPUAN) menjadi aset on-chain $PAPUA.</li>
-          </ul>
-
-          <div class="mt-5 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4">
-            <p class="text-xs font-bold uppercase tracking-wider text-emerald-300">Standar Keamanan Pengguna :</p>
+        <div class="mt-8 grid gap-5 md:grid-cols-2">
+          <!-- Phase 1 -->
+          <div class="roadmap-card" style="border-color: rgba(16, 185, 129, 0.45);">
+            <span class="phase-badge" style="color: #34d399; border-color: rgba(52, 211, 153, 0.4);">Phase 1 • 14 Des 2026 (Selesai)</span>
+            <h4 class="font-serif text-lg font-bold text-white">Genesis &amp; Contract Launch</h4>
             <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
-              <li><span class="text-slate-400">Akses Dasar :</span> Gratis tanpa kewajiban deposit awal.</li>
-              <li><span class="text-slate-400">Koneksi Dompet :</span> Disarankan memakai dompet khusus Web3.</li>
-              <li><span class="text-slate-400">Privasi Kunci :</span> Admin tidak pernah meminta frasa pemulihan atau kunci privat.</li>
+              <li>• 14 Desember 2026 : Deploy resmi Smart Contract Papua The Black Pearl ($PAPUA BEP-20) dengan suplai 1 Miliar.</li>
+              <li>• Rilis Aplikasi Cloud Mining 12 Jam, Dompet 12 Frasa &amp; Sistem Suku.</li>
+            </ul>
+          </div>
+
+          <!-- Phase 2 -->
+          <div class="roadmap-card" style="border-color: rgba(245, 158, 11, 0.45);">
+            <span class="phase-badge" style="color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">Phase 2 • Des 2026 – Q1 2027</span>
+            <h4 class="font-serif text-lg font-bold text-white">Ecosystem &amp; Utility</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+              <li>• Aktivasi Burn 2x Booster, Staking Vault (+5%), Arcade 3D &amp; Offerwall USDT.</li>
+              <li>• Kolaborasi Pra-Rilis Airdrop $BERRY ($1PC) hingga 31 Desember 2026.</li>
+            </ul>
+          </div>
+
+          <!-- Phase 3 -->
+          <div class="roadmap-card" style="border-color: rgba(56, 189, 248, 0.45);">
+            <span class="phase-badge">Phase 3 • Q2 2027</span>
+            <h4 class="font-serif text-lg font-bold text-white">Mass KYC &amp; Pool Audit</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+              <li>• Pembukaan verifikasi KYC massal (+100 $PAPUA &amp; +50% speed permanen).</li>
+              <li>• Audit final alokasi 450 Juta $PAPUA Mining Pool &amp; pembersihan akun bot.</li>
+            </ul>
+          </div>
+
+          <!-- Phase 4 -->
+          <div class="roadmap-card" style="border-color: rgba(168, 85, 247, 0.45);">
+            <span class="phase-badge" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.4);">Phase 4 • Q3 2027 (TGE)</span>
+            <h4 class="font-serif text-lg font-bold text-white">Official TGE &amp; DEX Listing</h4>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-300">
+              <li>• TGE Resmi (Juli – September 2027) : Pembukaan penarikan (WD) saldo Unlocked ke Web3.</li>
+              <li>• Pembukaan bertahap kunci Vesting 50% &amp; penyediaan Likuiditas 35% di PancakeSwap.</li>
             </ul>
           </div>
         </div>
       </div>
     </div>
   </section>
-
+    
   <!-- Footer -->
   <footer class="border-t border-slate-800 bg-[#03060c] py-12 text-center">
     <div class="mx-auto max-w-6xl px-4">
