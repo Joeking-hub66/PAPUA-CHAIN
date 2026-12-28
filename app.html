@@ -1472,6 +1472,13 @@ async function doAuth() {
   const t = I18N[curLang] || I18N.en;
   if (!em.includes("@") || pw.length < 6) { msg.innerText = "Enter valid email & min 6 char password!"; return; }
   if (mode === "up" && nm.length < 2) { msg.innerText = "Please enter your full name!"; return; }
+  const ALLOWED_DOMAINS = ["gmail.com", "yahoo.com", "yahoo.co.id", "outlook.com", "hotmail.com", "icloud.com"];
+const emailDomain = em.split("@")[1] || "";
+if (mode === "up" && !ALLOWED_DOMAINS.includes(emailDomain)) {
+  msg.innerText = "Gunakan email resmi (@gmail.com, @yahoo.com, @outlook.com, @icloud.com)!";
+  return;
+}
+  
   btn.disabled = true; btn.innerText = "Connecting..."; msg.innerText = "";
   try {
     if (mode === "up") {
