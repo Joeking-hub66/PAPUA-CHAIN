@@ -2307,28 +2307,39 @@ async function refreshBal() {
   } catch (err) { showNotif("Sync Failed", err.message); }
 }
   let _swBusy = false;
+function parseCleanNum(val) {
+  return parseFloat(String(val || "0").replace(/,/g, ".").trim()) || 0;
+}
 function setMaxSwap() {
   const maxPts = Math.floor(b * 10000) / 10000;
   document.getElementById("swPtIn").value = maxPts > 0 ? maxPts.toFixed(4) : "";
   calcSwapPt();
 }
 function calcSwapPt() {
-  const pts = parseFloat(document.getElementById("swPtIn")?.value) || 0, tot = pts / 1000, liq = tot * 0.5, vst = tot - liq;
+  const pts = parseCleanNum(document.getElementById("swPtIn")?.value), tot = pts / 1000, liq = tot * 0.5, vst = tot - liq;
   const prevEl = document.getElementById("swPreview");
   if (prevEl) prevEl.innerText = "You will receive: " + tot.toFixed(4) + " $PAPUA Token (" + liq.toFixed(4) + " Liquid 50% + " + vst.toFixed(4) + " Vesting 50%)";
 }
 async function doSwapPoint() {
   if (_swBusy) return;
-  const pts = parseFloat(document.getElementById("swPtIn").value);
+  const pts = parseCleanNum(document.getElementById("swPtIn").value);
   if (isNaN(pts) || pts < 1000) return showNotif("Minimum 1,000 $PAPUAN", "Enter at least 1,000 $PAPUAN.");
   _swBusy = true;
+  const btn = document.getElementById("bSwapPt");
+  if (btn) btn.disabled = true;
   try {
     const user = await sbRpc("rpc_swap_point", { p_email: uEmail, p_password: uPassSaved, p_points: pts });
     document.getElementById("swPtIn").value = ""; calcSwapPt();
     await loadUserData(user);
     showNotif("Swap Complete!", "Converted " + pts.toFixed(4) + " $PAPUAN to $PAPUA Token!");
-  } catch (err) { showNotif("Swap Failed", err.message); } finally { _swBusy = false; }
-}
+  } catch (err) {
+    showNotif("Swap Failed", err.message);
+  } finally {
+    _swBusy = false;
+    if (btn) btn.disabled = false;
+  }
+  }
+  
 async function claimVestedTokens() {
   if (_swBusy) return;
   if (vestBal <= 0) return showNotif("No Vested $PAPUA", "No vesting $PAPUA tokens yet.");
