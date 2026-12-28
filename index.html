@@ -350,6 +350,97 @@ body {
   cursor: pointer;
   outline: none;
 }
+    /* 1. RAPIKAN HEADER & KOLOM BAHASA KECIL DI POJOK KANAN ATAS */
+header {
+  padding: 10px 12px !important;
+}
+header > div {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+}
+header > div > div:first-child {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+header > div > div:first-child span {
+  font-size: 13px !important;
+  white-space: nowrap !important;
+  letter-spacing: 0.04em !important;
+}
+header > div > div:last-child {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+.lang-select {
+  width: auto !important;
+  max-width: 72px !important;
+  padding: 5px 8px !important;
+  font-size: 11px !important;
+  border-radius: 999px !important;
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(245, 158, 11, 0.5) !important;
+}
+header a[href="app.html"] {
+  padding: 6px 12px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+/* 2. PERBESAR KARTU VIP PASS & HILANGKAN EMBLEM */
+.vip-card-img {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 14px !important;
+  margin: 0 auto 14px auto !important;
+  display: block !important;
+}
+.vip-emblem-icon,
+.emblem-strip,
+.emblem-box,
+#vip img[src*="emblem_"] {
+  display: none !important;
+}
+/* Sembunyikan kotak daftar emblem di bawah VIP Pass */
+#vip > div > div:last-child {
+  display: none !important;
+}
+
+/* 3. PARTNER PROMO GELAP BERSIH (HILANGKAN KOTAK KUNING/ORANYE) */
+#partner a,
+#partner a[href="app.html"] {
+  display: block !important;
+  background: #0b1220 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden !important;
+  text-align: left !important;
+}
+#partner img {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  display: block !important;
+}
+#partner a > div {
+  padding: 14px 16px !important;
+  background: #0b1220 !important;
+}
     
   </style>
 </head>
@@ -371,16 +462,16 @@ body {
       </nav>
       <!-- Pemilih 9 Bahasa + Tombol Launch App -->
       <div class="flex items-center gap-2.5">
-        <select id="customLangSelect" onchange="changeLanguage(this.value)" aria-label="Pilih Bahasa" class="lang-select">
-          <option value="id">ID - Indonesia</option>
-          <option value="en">EN - English</option>
-          <option value="zh-CN">ZH - 中文 (Mandarin)</option>
-          <option value="ja">JA - 日本語 (Jepang)</option>
-          <option value="ko">KO - 한국어 (Korea)</option>
-          <option value="ar">AR - العربية (Arab)</option>
-          <option value="es">ES - Español (Spanyol)</option>
-          <option value="fr">FR - Français (Prancis)</option>
-          <option value="ru">RU - Русский (Rusia)</option>
+                <select id="customLangSelect" onchange="changeLanguage(this.value)" aria-label="Pilih Bahasa" class="lang-select">
+          <option value="id">ID</option>
+          <option value="en">EN</option>
+          <option value="zh-CN">ZH</option>
+          <option value="ja">JA</option>
+          <option value="ko">KO</option>
+          <option value="ar">AR</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="ru">RU</option>
         </select>
       <a href="app.html" class="rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-110 transition">
         Launch App
@@ -755,7 +846,7 @@ body {
       }
     });
   </script>
-  <script type="text/javascript" src="https://google.com"></script>
+<script type="text/javascript" src="https://google.com + /translate_a/element.js?cb=googleTranslateElementInit"></script>
     
 </body>
 </html>
