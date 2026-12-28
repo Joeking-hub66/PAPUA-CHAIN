@@ -5833,116 +5833,242 @@ window.refreshAllSlidesUI = function() {
 })();
       </script>
 <script>
-(function forceWorkingProfileAvatarPicker() {
-  function initAvatarButton() {
-    const avaImg = document.getElementById("hdrAvatarImg");
-    if (!avaImg) return;
+(function fixGpsForRestrictedApk() {
+  const KOTA_INDONESIA = [
+    { name: "Surabaya / Gresik / Sidoarjo", lat: -7.2575, lon: 112.7521 },
+    { name: "Malang / Kota Batu", lat: -7.9666, lon: 112.6326 },
+    { name: "Yogyakarta / Sleman", lat: -7.7956, lon: 110.3695 },
+    { name: "Semarang / Jepara", lat: -6.9667, lon: 110.4167 },
+    { name: "Bandung / Cimahi", lat: -6.9175, lon: 107.6191 },
+    { name: "Jakarta / Jabodetabek", lat: -6.2088, lon: 106.8456 },
+    { name: "Denpasar / Kuta / Ubud (Bali)", lat: -8.6705, lon: 115.2126 },
+    { name: "Banyuwangi", lat: -8.2192, lon: 114.3691 },
+    { name: "Labuan Bajo (NTT)", lat: -8.4964, lon: 119.8877 },
+    { name: "Medan / Danau Toba", lat: 3.5952, lon: 98.6722 },
+    { name: "Manado / Bunaken", lat: 1.4748, lon: 124.8421 },
+    { name: "Sorong / Raja Ampat (Papua)", lat: -0.8762, lon: 131.2558 },
+    { name: "Jayapura / Sentani (Papua)", lat: -2.5916, lon: 140.6690 }
+  ];
 
-    // Buat input file bersih di luar header agar tidak terhalang z-index atau CSS
-    let hiddenInput = document.getElementById("cleanAvaFilePicker");
-    if (!hiddenInput) {
-      hiddenInput = document.createElement("input");
-      hiddenInput.type = "file";
-      hiddenInput.id = "cleanAvaFilePicker";
-      hiddenInput.accept = "image/*";
-      hiddenInput.style.cssText = "position:fixed;top:-9999px;left:-9999px;opacity:0";
-      document.body.appendChild(hiddenInput);
+  function calcDistKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function renderNearbyPlacesList(uLat, uLon, sourceLabel) {
+    const stEl = document.getElementById("gpsNearbyStatus");
+    const resEl = document.getElementById("gpsNearbyResults");
+    const btn = document.getElementById("btnScanGps200");
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 Deteksi Ulang"; }
+
+    const places = Array.isArray(window.PAPUA_GPS_PLACES) ? window.PAPUA_GPS_PLACES : [];
+    const nearby = places
+      .map(d => Object.assign({}, d, { distKm: calcDistKm(uLat, uLon, d.lat, d.lon) }))
+      .filter(d => d.distKm <= 200)
+      .sort((a, b) => a.distKm - b.distKm);
+
+    const allMapsUrl = "https://www.google" + ".com/maps/search/tempat+wisata/@" + uLat.toFixed(5) + "," + uLon.toFixed(5) + ",10z";
+    const selectHtml =
+      '<div style="margin-top:8px;display:flex;gap:6px">' +
+        '<select id="manualCitySelect" style="flex:1;margin:0;padding:7px 8px;font-size:11px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;border-radius:8px">' +
+          '<option value="">-- Atau Pilih Kota Manual --</option>' +
+          KOTA_INDONESIA.map((k, i) => '<option value="' + i + '">' + k.name + '</option>').join("") +
+        '</select>' +
+        '<button type="button" onclick="applyManualCityGps()" style="background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:0 12px;font-size:11px;font-weight:900;cursor:pointer">Cek</button>' +
+      '</div>';
+
+    if (stEl) {
+      stEl.innerHTML =
+        '✅ <b>Lokasi Terdeteksi (' + sourceLabel + '):</b><br>' +
+        'Ditemukan <b style="color:#0ECB81">' + nearby.length + ' tempat wisata</b> dalam radius <b>≤ 200 km</b>:' +
+        selectHtml;
     }
 
-    // Ganti pembungkus <label> menjadi <div> tombol aktif yang pasti merespons sentuhan jari
-    const oldWrap = avaImg.parentElement;
-    if (oldWrap) {
-      const btnWrap = document.createElement("div");
-      btnWrap.id = "hdrAvatarClickBtn";
-      btnWrap.title = "Ganti Foto Profil";
-      btnWrap.style.cssText =
-        "position:relative;display:flex;align-items:center;justify-content:center;" +
-        "width:40px;height:40px;border-radius:50%;border:1.5px solid #F0B90B;" +
-        "background:#0B0E11;cursor:pointer;overflow:hidden;flex-shrink:0;z-index:999;pointer-events:auto";
+    if (!resEl) return;
+    let html = nearby.map((item, idx) => {
+      const rUrl = "https://www.google" + ".com/maps/dir/?api=1&origin=" + uLat + "," + uLon + "&destination=" + item.lat + "," + item.lon;
+      const hUrl = "https://www.traveloka" + ".com";
+      return (
+        '<div style="background:rgba(11,14,17,0.88);border:1px solid rgba(14,203,129,0.4);border-radius:10px;padding:10px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
+            '<div>' +
+              '<b style="font-size:12.5px;color:#FFF9D2">#' + (idx + 1) + ' ' + item.name + '</b>' +
+              '<div style="font-size:10px;color:#94A3B8">' + item.prov + ' • ' + item.tag + '</div>' +
+            '</div>' +
+            '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:8px;white-space:nowrap">' + item.distKm.toFixed(1) + ' km</span>' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:#F0B90B;margin:5px 0 7px">💰 Estimasi Biaya: <b>' + item.est + '</b></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+            '<button type="button" onclick="window.openSponsorExternal(\'' + rUrl + '\')" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:7px;font-size:10.5px;font-weight:900;cursor:pointer">🗺️ Rute Maps ↗</button>' +
+            '<button type="button" onclick="window.openSponsorExternal(\'' + hUrl + '\')" style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.45);border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;cursor:pointer">🏨 Penginapan ↗</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
 
-      // Tambahkan ikon kamera kecil di pojok kanan bawah foto agar user tahu bisa diklik
-      const camBadge = document.createElement("span");
-      camBadge.innerText = "📷";
-      camBadge.style.cssText =
-        "position:absolute;bottom:-1px;right:-1px;background:#F0B90B;color:#0B0E11;" +
-        "font-size:9px;width:15px;height:15px;border-radius:50%;display:flex;" +
-        "align-items:center;justify-content:center;pointer-events:none;box-shadow:0 1px 4px #000";
+    html +=
+      '<button type="button" onclick="window.openSponsorExternal(\'' + allMapsUrl + '\')" style="width:100%;margin-top:4px;background:rgba(240,185,11,0.15);color:#F0B90B;border:1px solid #F0B90B;border-radius:8px;padding:9px;font-size:11px;font-weight:900;cursor:pointer">' +
+        '🔍 Lihat Semua Wisata 200 km di Google Maps ↗' +
+      '</button>';
 
-      avaImg.style.pointerEvents = "none";
-      oldWrap.parentNode.replaceChild(btnWrap, oldWrap);
-      btnWrap.appendChild(avaImg);
-      btnWrap.appendChild(camBadge);
+    resEl.innerHTML = html;
+  }
 
-      btnWrap.onclick = function(ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        if (window.Android && typeof window.Android.pickImage === "function") {
-          window.Android.pickImage("onNativeAvatarPicked");
+  window.applyManualCityGps = function() {
+    const sel = document.getElementById("manualCitySelect");
+    if (!sel || sel.value === "") return;
+    const k = KOTA_INDONESIA[parseInt(sel.value, 10)];
+    if (k) renderNearbyPlacesList(k.lat, k.lon, k.name);
+  };
+
+  async function detectViaMultiIp() {
+    const apis = [
+      { url: "https://ipwho" + ".is/", get: d => d && d.success !== false && d.latitude ? { lat: d.latitude, lon: d.longitude, city: d.city || d.region } : null },
+      { url: "https://freeipapi" + ".com/api/json", get: d => d && d.latitude ? { lat: d.latitude, lon: d.longitude, city: d.cityName || d.regionName } : null },
+      { url: "https://get.geojs" + ".io/v1/ip/geo.json", get: d => d && d.latitude ? { lat: parseFloat(d.latitude), lon: parseFloat(d.longitude), city: d.city || d.region } : null }
+    ];
+    for (let i = 0; i < apis.length; i++) {
+      try {
+        const res = await fetch(apis[i].url);
+        const json = await res.json();
+        const loc = apis[i].get(json);
+        if (loc && !isNaN(loc.lat) && !isNaN(loc.lon)) {
+          renderNearbyPlacesList(loc.lat, loc.lon, loc.city || "Jaringan Indonesia");
           return;
         }
-        hiddenInput.value = "";
-        hiddenInput.click();
-      };
+      } catch (_) {}
     }
-
-    // Muat foto tersimpan
-    function applySavedPhoto(dataUrl) {
-      if (!dataUrl) return;
-      avaImg.src = dataUrl;
-      const profImg = document.querySelector("#profMdl .mcard > img");
-      if (profImg) profImg.src = dataUrl;
-    }
-
-    const emKey = (typeof uEmail === "string" && uEmail)
-      ? uEmail.toLowerCase()
-      : (localStorage.getItem("p_em") || "default").toLowerCase();
-    applySavedPhoto(localStorage.getItem("p_avatar_" + emKey));
-
-    // Callback jika APK native mengirim base64 gambar
-    window.onNativeAvatarPicked = function(base64Img) {
-      if (!base64Img) return;
-      const cleanUrl = base64Img.startsWith("data:") ? base64Img : ("data:image/jpeg;base64," + base64Img);
-      localStorage.setItem("p_avatar_" + emKey, cleanUrl);
-      applySavedPhoto(cleanUrl);
-      if (typeof showNotif === "function") showNotif("Foto Profil Diperbarui!", "Foto berhasil dipasang.");
-    };
-
-    // Proses saat file dipilih dari galeri HP
-    hiddenInput.onchange = function() {
-      if (!this.files || !this.files[0]) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          canvas.width = 180;
-          canvas.height = 180;
-          const ctx = canvas.getContext("2d");
-          const s = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 180, 180);
-          const finalUrl = canvas.toDataURL("image/jpeg", 0.85);
-          const curKey = (typeof uEmail === "string" && uEmail)
-            ? uEmail.toLowerCase()
-            : (localStorage.getItem("p_em") || "default").toLowerCase();
-          localStorage.setItem("p_avatar_" + curKey, finalUrl);
-          applySavedPhoto(finalUrl);
-          if (typeof showNotif === "function") {
-            showNotif("Foto Profil Diperbarui!", "Foto dari galeri HP Anda berhasil dipasang.");
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(this.files[0]);
-    };
+    renderNearbyPlacesList(-7.2575, 112.7521, "Default Jawa Timur");
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAvatarButton);
-  } else {
-    initAvatarButton();
-  }
+  window.scanNearbyTourism200Km = function() {
+    const stEl = document.getElementById("gpsNearbyStatus");
+    const btn = document.getElementById("btnScanGps200");
+    if (btn) { btn.disabled = true; btn.textContent = "Mencari..."; }
+    if (stEl) stEl.innerHTML = '<span style="color:#F0B90B">⏳ Mendeteksi kota & titik wisata terdekat...</span>';
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => renderNearbyPlacesList(pos.coords.latitude, pos.coords.longitude, "GPS Akurat"),
+        () => detectViaMultiIp(),
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 300000 }
+      );
+    } else {
+      detectViaMultiIp();
+    }
+  };
 })();
-</script>
+    </script>
+  <script>
+(function fixAvatarPickerForRestrictedApk() {
+  const AVATAR_PRESETS = [
+    { label: "Black Pearl", url: "image_fa256936.png" },
+    { label: "Diamond Legend", url: "emblem_diamond.png" },
+    { label: "Cendrawasih Gold", url: "emblem_gold.png" },
+    { label: "Kasuari Silver", url: "emblem_silver.png" },
+    { label: "Raja Ampat Scout", url: "emblem_bronze.png" },
+    { label: "Raja Ampat", url: "rajaampat-banner.png" },
+    { label: "Diamond Pass", url: "diamond-card.png" },
+    { label: "One Piece $1PC", url: "onepiece-banner.png" }
+  ];
+
+  function getAvaKey() {
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "default").toLowerCase();
+    return "p_avatar_" + em;
+  }
+
+  function applyAvatarUrl(url) {
+    if (!url) return;
+    const img1 = document.getElementById("hdrAvatarImg");
+    if (img1) img1.src = url;
+    const img2 = document.querySelector("#profMdl .mcard > img");
+    if (img2) img2.src = url;
+  }
+
+  window.saveSelectedAvatar = function(url) {
+    const clean = String(url || "").trim();
+    if (!clean) return;
+    localStorage.setItem(getAvaKey(), clean);
+    applyAvatarUrl(clean);
+    const mdl = document.getElementById("avatarPickerModal");
+    if (mdl) mdl.remove();
+    if (typeof showNotif === "function") showNotif("Foto Profil Diperbarui!", "Avatar profil Anda berhasil dipasang.");
+  };
+
+  window.openAvatarChooserModal = function() {
+    let mdl = document.getElementById("avatarPickerModal");
+    if (mdl) mdl.remove();
+    mdl = document.createElement("div");
+    mdl.id = "avatarPickerModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647";
+    mdl.onclick = e => { if (e.target === mdl) mdl.remove(); };
+
+    const gridHtml = AVATAR_PRESETS.map(a =>
+      '<div onclick="saveSelectedAvatar(\'' + a.url + '\')" style="background:#0B0E11;border:1.5px solid rgba(240,185,11,.4);border-radius:10px;padding:6px;text-align:center;cursor:pointer">' +
+        '<img src="' + a.url + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid #F0B90B;margin-bottom:4px">' +
+        '<div style="font-size:9.5px;color:#EAECEF;font-weight:700">' + a.label + '</div>' +
+      '</div>'
+    ).join("");
+
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:360px;text-align:center">' +
+        '<h3 style="font-size:15px;color:#F0B90B;margin-bottom:4px">🖼️ Pilih Foto Profil Miner</h3>' +
+        '<p style="font-size:11px;color:#848E9C;margin-bottom:10px">Pilih avatar eksklusif atau tempel link URL foto:</p>' +
+        '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">' + gridHtml + '</div>' +
+        '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+          '<input id="customAvaUrlIn" type="url" placeholder="Tempel URL foto (https://...)" style="margin:0;flex:1;font-size:11px">' +
+          '<button type="button" onclick="saveSelectedAvatar(document.getElementById(\'customAvaUrlIn\').value)" class="btn btn-green" style="width:auto;margin:0;padding:0 12px;font-size:11px">Pasang</button>' +
+        '</div>' +
+        '<button type="button" onclick="document.getElementById(\'avatarPickerModal\').remove()" class="btn btn-sec" style="margin-top:4px">Tutup</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+  };
+
+  function bindHeaderAvatarClick() {
+    const avaImg = document.getElementById("hdrAvatarImg");
+    if (!avaImg) return;
+    const oldWrap = avaImg.parentElement;
+    if (!oldWrap) return;
+
+    const btnWrap = document.createElement("div");
+    btnWrap.id = "hdrAvatarClickBtn";
+    btnWrap.style.cssText =
+      "position:relative;display:flex;align-items:center;justify-content:center;" +
+      "width:40px;height:40px;border-radius:50%;border:1.5px solid #F0B90B;" +
+      "background:#0B0E11;cursor:pointer;overflow:hidden;flex-shrink:0;z-index:999;pointer-events:auto";
+
+    const camBadge = document.createElement("span");
+    camBadge.innerText = "📷";
+    camBadge.style.cssText =
+      "position:absolute;bottom:-1px;right:-1px;background:#F0B90B;color:#0B0E11;" +
+      "font-size:8.5px;width:14px;height:14px;border-radius:50%;display:flex;" +
+      "align-items:center;justify-content:center;pointer-events:none";
+
+    avaImg.style.pointerEvents = "none";
+    oldWrap.parentNode.replaceChild(btnWrap, oldWrap);
+    btnWrap.appendChild(avaImg);
+    btnWrap.appendChild(camBadge);
+
+    btnWrap.onclick = function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.openAvatarChooserModal();
+    };
+
+    applyAvatarUrl(localStorage.getItem(getAvaKey()));
+  }
+
+  bindHeaderAvatarClick();
+  setTimeout(bindHeaderAvatarClick, 1000);
+})();
+  </script>
   
 </body>
 </html>
