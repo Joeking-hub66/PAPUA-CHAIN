@@ -5843,139 +5843,6 @@ window.refreshAllSlidesUI = function() {
   };
 })();
       </script>
-<script>
-(function fixGpsForRestrictedApk() {
-  const KOTA_INDONESIA = [
-    { name: "Surabaya / Gresik / Sidoarjo", lat: -7.2575, lon: 112.7521 },
-    { name: "Malang / Kota Batu", lat: -7.9666, lon: 112.6326 },
-    { name: "Yogyakarta / Sleman", lat: -7.7956, lon: 110.3695 },
-    { name: "Semarang / Jepara", lat: -6.9667, lon: 110.4167 },
-    { name: "Bandung / Cimahi", lat: -6.9175, lon: 107.6191 },
-    { name: "Jakarta / Jabodetabek", lat: -6.2088, lon: 106.8456 },
-    { name: "Denpasar / Kuta / Ubud (Bali)", lat: -8.6705, lon: 115.2126 },
-    { name: "Banyuwangi", lat: -8.2192, lon: 114.3691 },
-    { name: "Labuan Bajo (NTT)", lat: -8.4964, lon: 119.8877 },
-    { name: "Medan / Danau Toba", lat: 3.5952, lon: 98.6722 },
-    { name: "Manado / Bunaken", lat: 1.4748, lon: 124.8421 },
-    { name: "Sorong / Raja Ampat (Papua)", lat: -0.8762, lon: 131.2558 },
-    { name: "Jayapura / Sentani (Papua)", lat: -2.5916, lon: 140.6690 }
-  ];
-
-  function calcDistKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
-  }
-
-  function renderNearbyPlacesList(uLat, uLon, sourceLabel) {
-    const stEl = document.getElementById("gpsNearbyStatus");
-    const resEl = document.getElementById("gpsNearbyResults");
-    const btn = document.getElementById("btnScanGps200");
-    if (btn) { btn.disabled = false; btn.textContent = "🔄 Deteksi Ulang"; }
-
-    const places = Array.isArray(window.PAPUA_GPS_PLACES) ? window.PAPUA_GPS_PLACES : [];
-    const nearby = places
-      .map(d => Object.assign({}, d, { distKm: calcDistKm(uLat, uLon, d.lat, d.lon) }))
-      .filter(d => d.distKm <= 200)
-      .sort((a, b) => a.distKm - b.distKm);
-
-    const allMapsUrl = "https://www.google" + ".com/maps/search/tempat+wisata/@" + uLat.toFixed(5) + "," + uLon.toFixed(5) + ",10z";
-    const selectHtml =
-      '<div style="margin-top:8px;display:flex;gap:6px">' +
-        '<select id="manualCitySelect" style="flex:1;margin:0;padding:7px 8px;font-size:11px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;border-radius:8px">' +
-          '<option value="">-- Atau Pilih Kota Manual --</option>' +
-          KOTA_INDONESIA.map((k, i) => '<option value="' + i + '">' + k.name + '</option>').join("") +
-        '</select>' +
-        '<button type="button" onclick="applyManualCityGps()" style="background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:0 12px;font-size:11px;font-weight:900;cursor:pointer">Cek</button>' +
-      '</div>';
-
-    if (stEl) {
-      stEl.innerHTML =
-        '✅ <b>Lokasi Terdeteksi (' + sourceLabel + '):</b><br>' +
-        'Ditemukan <b style="color:#0ECB81">' + nearby.length + ' tempat wisata</b> dalam radius <b>≤ 200 km</b>:' +
-        selectHtml;
-    }
-
-    if (!resEl) return;
-    let html = nearby.map((item, idx) => {
-      const rUrl = "https://www.google" + ".com/maps/dir/?api=1&origin=" + uLat + "," + uLon + "&destination=" + item.lat + "," + item.lon;
-      const hUrl = "https://www.traveloka" + ".com";
-      return (
-        '<div style="background:rgba(11,14,17,0.88);border:1px solid rgba(14,203,129,0.4);border-radius:10px;padding:10px">' +
-          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
-            '<div>' +
-              '<b style="font-size:12.5px;color:#FFF9D2">#' + (idx + 1) + ' ' + item.name + '</b>' +
-              '<div style="font-size:10px;color:#94A3B8">' + item.prov + ' • ' + item.tag + '</div>' +
-            '</div>' +
-            '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:8px;white-space:nowrap">' + item.distKm.toFixed(1) + ' km</span>' +
-          '</div>' +
-          '<div style="font-size:10.5px;color:#F0B90B;margin:5px 0 7px">💰 Estimasi Biaya: <b>' + item.est + '</b></div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
-            '<button type="button" onclick="window.openSponsorExternal(\'' + rUrl + '\')" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:7px;font-size:10.5px;font-weight:900;cursor:pointer">🗺️ Rute Maps ↗</button>' +
-            '<button type="button" onclick="window.openSponsorExternal(\'' + hUrl + '\')" style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.45);border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;cursor:pointer">🏨 Penginapan ↗</button>' +
-          '</div>' +
-        '</div>'
-      );
-    }).join("");
-
-    html +=
-      '<button type="button" onclick="window.openSponsorExternal(\'' + allMapsUrl + '\')" style="width:100%;margin-top:4px;background:rgba(240,185,11,0.15);color:#F0B90B;border:1px solid #F0B90B;border-radius:8px;padding:9px;font-size:11px;font-weight:900;cursor:pointer">' +
-        '🔍 Lihat Semua Wisata 200 km di Google Maps ↗' +
-      '</button>';
-
-    resEl.innerHTML = html;
-  }
-
-  window.applyManualCityGps = function() {
-    const sel = document.getElementById("manualCitySelect");
-    if (!sel || sel.value === "") return;
-    const k = KOTA_INDONESIA[parseInt(sel.value, 10)];
-    if (k) renderNearbyPlacesList(k.lat, k.lon, k.name);
-  };
-
-  async function detectViaMultiIp() {
-    const apis = [
-      { url: "https://ipwho" + ".is/", get: d => d && d.success !== false && d.latitude ? { lat: d.latitude, lon: d.longitude, city: d.city || d.region } : null },
-      { url: "https://freeipapi" + ".com/api/json", get: d => d && d.latitude ? { lat: d.latitude, lon: d.longitude, city: d.cityName || d.regionName } : null },
-      { url: "https://get.geojs" + ".io/v1/ip/geo.json", get: d => d && d.latitude ? { lat: parseFloat(d.latitude), lon: parseFloat(d.longitude), city: d.city || d.region } : null }
-    ];
-    for (let i = 0; i < apis.length; i++) {
-      try {
-        const res = await fetch(apis[i].url);
-        const json = await res.json();
-        const loc = apis[i].get(json);
-        if (loc && !isNaN(loc.lat) && !isNaN(loc.lon)) {
-          renderNearbyPlacesList(loc.lat, loc.lon, loc.city || "Jaringan Indonesia");
-          return;
-        }
-      } catch (_) {}
-    }
-    renderNearbyPlacesList(-7.2575, 112.7521, "Default Jawa Timur");
-  }
-
-  window.scanNearbyTourism200Km = function() {
-    const stEl = document.getElementById("gpsNearbyStatus");
-    const btn = document.getElementById("btnScanGps200");
-    if (btn) { btn.disabled = true; btn.textContent = "Mencari..."; }
-    if (stEl) stEl.innerHTML = '<span style="color:#F0B90B">⏳ Mendeteksi kota & titik wisata terdekat...</span>';
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => renderNearbyPlacesList(pos.coords.latitude, pos.coords.longitude, "GPS Akurat"),
-        () => detectViaMultiIp(),
-        { enableHighAccuracy: false, timeout: 4000, maximumAge: 300000 }
-      );
-    } else {
-      detectViaMultiIp();
-    }
-  };
-})();
-    </script>
   <script>
 (function fixAvatarPickerForRestrictedApk() {
   const AVATAR_PRESETS = [
@@ -6080,6 +5947,200 @@ window.refreshAllSlidesUI = function() {
   setTimeout(bindHeaderAvatarClick, 1000);
 })();
   </script>
+  <script>
+(function fixGpsWithBuiltInPapuaMap() {
+  const KOTA_INDONESIA = [
+    { name: "Driyorejo / Gresik / Surabaya", lat: -7.3500, lon: 112.6300 },
+    { name: "Malang / Kota Batu", lat: -7.9666, lon: 112.6326 },
+    { name: "Yogyakarta / Sleman", lat: -7.7956, lon: 110.3695 },
+    { name: "Semarang / Jepara", lat: -6.9667, lon: 110.4167 },
+    { name: "Bandung / Cimahi", lat: -6.9175, lon: 107.6191 },
+    { name: "Jakarta / Jabodetabek", lat: -6.2088, lon: 106.8456 },
+    { name: "Denpasar / Kuta / Ubud (Bali)", lat: -8.6705, lon: 115.2126 },
+    { name: "Banyuwangi", lat: -8.2192, lon: 114.3691 },
+    { name: "Labuan Bajo (NTT)", lat: -8.4964, lon: 119.8877 },
+    { name: "Medan / Danau Toba", lat: 3.5952, lon: 98.6722 },
+    { name: "Manado / Bunaken", lat: 1.4748, lon: 124.8421 },
+    { name: "Sorong / Raja Ampat (Papua)", lat: -0.8762, lon: 131.2558 },
+    { name: "Jayapura / Sentani (Papua)", lat: -2.5916, lon: 140.6690 }
+  ];
+
+  function calcDistKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  window.openPapuaInAppMap = function(uLat, uLon, dLat, dLon, placeName, distKm) {
+    let mdl = document.getElementById("papuaBuiltInMapModal");
+    if (mdl) mdl.remove();
+    mdl = document.createElement("div");
+    mdl.id = "papuaBuiltInMapModal";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;display:flex;flex-direction:column";
+
+    const minLon = Math.min(uLon, dLon) - 0.18;
+    const maxLon = Math.max(uLon, dLon) + 0.18;
+    const minLat = Math.min(uLat, dLat) - 0.18;
+    const maxLat = Math.max(uLat, dLat) + 0.18;
+    const osmUrl =
+      "https://www.openstreetmap" + ".org/export/embed.html?bbox=" +
+      minLon.toFixed(5) + "%2C" + minLat.toFixed(5) + "%2C" +
+      maxLon.toFixed(5) + "%2C" + maxLat.toFixed(5) +
+      "&layer=mapnik&marker=" + dLat.toFixed(5) + "%2C" + dLon.toFixed(5);
+
+    const estHours = Math.max(0.3, distKm / 55).toFixed(1);
+
+    mdl.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+        '<button type="button" onclick="document.getElementById(\'papuaBuiltInMapModal\').remove()" style="background:#F6465D;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:900;cursor:pointer">✕ Tutup Map</button>' +
+        '<div style="flex:1;min-width:0;text-align:center">' +
+          '<div style="font-size:12px;font-weight:900;color:#F0B90B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🗺️ ' + placeName + '</div>' +
+          '<div style="font-size:9.5px;color:#0ECB81">Jarak ±' + distKm.toFixed(1) + ' km • Estimasi ' + estHours + ' Jam</div>' +
+        '</div>' +
+        '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;border-radius:6px;padding:4px 7px;font-size:9px;font-weight:800">PAPUA MAP</span>' +
+      '</div>' +
+      '<div style="padding:8px 12px;background:#111827;border-bottom:1px solid #2B3139;display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#EAECEF;flex-shrink:0">' +
+        '<span>📍 Asal: <code>' + uLat.toFixed(3) + ', ' + uLon.toFixed(3) + '</code></span>' +
+        '<span>🏁 Tujuan: <code>' + dLat.toFixed(3) + ', ' + dLon.toFixed(3) + '</code></span>' +
+      '</div>' +
+      '<div style="flex:1;position:relative;background:#0F172A">' +
+        '<iframe src="' + osmUrl + '" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+      '</div>' +
+      '<div style="padding:10px 12px;background:#161A1E;border-top:1px solid #2B3139;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0">' +
+        '<span style="font-size:10px;color:#848E9C">Geser &amp; cubit peta untuk memperbesar lokasi</span>' +
+        '<button type="button" onclick="document.getElementById(\'papuaBuiltInMapModal\').remove()" class="btn btn-green" style="width:auto;margin:0;padding:8px 14px;font-size:11px">Selesai</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+  };
+    window.closeNearbyTourismBox = function() {
+    const resEl = document.getElementById("gpsNearbyResults");
+    const stEl = document.getElementById("gpsNearbyStatus");
+    const btn = document.getElementById("btnScanGps200");
+    if (resEl) resEl.innerHTML = "";
+    if (btn) { btn.disabled = false; btn.textContent = "📡 Deteksi GPS"; }
+    if (stEl) {
+      stEl.innerHTML = 'Ketuk <b>Deteksi GPS</b> untuk melihat daftar tempat wisata terdekat dalam jarak maksimal 200 km dari lokasi Anda sekarang.';
+    }
+    const expPnl = document.getElementById("p-explore");
+    if (expPnl) expPnl.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.scrollExploreToTop = function() {
+    const expPnl = document.getElementById("p-explore");
+    if (expPnl) expPnl.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  function renderNearbyPlacesList(uLat, uLon, sourceLabel) {
+    const stEl = document.getElementById("gpsNearbyStatus");
+    const resEl = document.getElementById("gpsNearbyResults");
+    const btn = document.getElementById("btnScanGps200");
+    if (btn) { btn.disabled = false; btn.textContent = "🔄 Ulang"; }
+
+    const places = Array.isArray(window.PAPUA_GPS_PLACES) ? window.PAPUA_GPS_PLACES : [];
+    const nearby = places
+      .map(d => Object.assign({}, d, { distKm: calcDistKm(uLat, uLon, d.lat, d.lon) }))
+      .filter(d => d.distKm <= 200)
+      .sort((a, b) => a.distKm - b.distKm);
+
+    const selectHtml =
+      '<div style="margin-top:8px;display:flex;gap:6px">' +
+        '<select id="manualCitySelect" style="flex:1;margin:0;padding:7px 8px;font-size:11px;background:#0B0E11;color:#EAECEF;border:1px solid #2B3139;border-radius:8px">' +
+          '<option value="">-- Ganti Kota Manual --</option>' +
+          KOTA_INDONESIA.map((k, i) => '<option value="' + i + '">' + k.name + '</option>').join("") +
+        '</select>' +
+        '<button type="button" onclick="applyManualCityGps()" style="background:#F0B90B;color:#0B0E11;border:none;border-radius:8px;padding:0 12px;font-size:11px;font-weight:900;cursor:pointer">Cek</button>' +
+      '</div>';
+
+    if (stEl) {
+      stEl.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+          '<span>✅ <b>' + sourceLabel + '</b> (<b style="color:#0ECB81">' + nearby.length + ' wisata ≤ 200 km</b>)</span>' +
+          '<button type="button" onclick="closeNearbyTourismBox()" style="background:#F6465D;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:10px;font-weight:900;cursor:pointer">✕ Tutup</button>' +
+        '</div>' +
+        selectHtml;
+    }
+
+    if (!resEl) return;
+    let html = nearby.map((item, idx) => {
+      const safeName = item.name.replace(/'/g, "\\'");
+      const hUrl = "https://www.traveloka" + ".com";
+      return (
+        '<div style="background:rgba(11,14,17,0.88);border:1px solid rgba(14,203,129,0.4);border-radius:10px;padding:10px">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
+            '<div>' +
+              '<b style="font-size:12.5px;color:#FFF9D2">#' + (idx + 1) + ' ' + item.name + '</b>' +
+              '<div style="font-size:10px;color:#94A3B8">' + item.prov + ' • ' + item.tag + '</div>' +
+            '</div>' +
+            '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:8px;white-space:nowrap">' + item.distKm.toFixed(1) + ' km</span>' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:#F0B90B;margin:5px 0 7px">💰 Estimasi Biaya: <b>' + item.est + '</b></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+            '<button type="button" onclick="openPapuaInAppMap(' + uLat + ',' + uLon + ',' + item.lat + ',' + item.lon + ',\'' + safeName + '\',' + item.distKm.toFixed(1) + ')" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:7px;font-size:10.5px;font-weight:900;cursor:pointer">🗺️ Rute Map</button>' +
+            '<button type="button" onclick="window.openSponsorExternal(\'' + hUrl + '\')" style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.45);border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;cursor:pointer">🏨 Penginapan ↗</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    html +=
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px">' +
+        '<button type="button" onclick="scrollExploreToTop()" style="background:#1E293B;color:#F0B90B;border:1px solid #F0B90B;border-radius:8px;padding:8px;font-size:11px;font-weight:900;cursor:pointer">⬆ Gulir ke Atas</button>' +
+        '<button type="button" onclick="closeNearbyTourismBox()" style="background:rgba(246,70,93,0.18);color:#F6465D;border:1px solid #F6465D;border-radius:8px;padding:8px;font-size:11px;font-weight:900;cursor:pointer">✕ Tutup Daftar</button>' +
+      '</div>';
+
+    resEl.innerHTML = html;
+  }
+
+  window.applyManualCityGps = function() {
+    const sel = document.getElementById("manualCitySelect");
+    if (!sel || sel.value === "") return;
+    const k = KOTA_INDONESIA[parseInt(sel.value, 10)];
+    if (k) renderNearbyPlacesList(k.lat, k.lon, k.name);
+  };
+
+  async function detectViaMultiIp() {
+    const apis = [
+      { url: "https://ipwho" + ".is/", get: d => d && d.success !== false && d.latitude ? { lat: d.latitude, lon: d.longitude, city: d.city || d.region } : null },
+      { url: "https://freeipapi" + ".com/api/json", get: d => d && d.latitude ? { lat: d.latitude, lon: d.longitude, city: d.cityName || d.regionName } : null },
+      { url: "https://get.geojs" + ".io/v1/ip/geo.json", get: d => d && d.latitude ? { lat: parseFloat(d.latitude), lon: parseFloat(d.longitude), city: d.city || d.region } : null }
+    ];
+    for (let i = 0; i < apis.length; i++) {
+      try {
+        const res = await fetch(apis[i].url);
+        const json = await res.json();
+        const loc = apis[i].get(json);
+        if (loc && !isNaN(loc.lat) && !isNaN(loc.lon)) {
+          renderNearbyPlacesList(loc.lat, loc.lon, loc.city || "Lokasi Terdeteksi");
+          return;
+        }
+      } catch (_) {}
+    }
+    renderNearbyPlacesList(-7.3500, 112.6300, "Driyorejo / Gresik");
+  }
+
+  window.scanNearbyTourism200Km = function() {
+    const stEl = document.getElementById("gpsNearbyStatus");
+    const btn = document.getElementById("btnScanGps200");
+    if (btn) { btn.disabled = true; btn.textContent = "Mencari..."; }
+    if (stEl) stEl.innerHTML = '<span style="color:#F0B90B">⏳ Mendeteksi wilayah & tempat wisata terdekat...</span>';
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => renderNearbyPlacesList(pos.coords.latitude, pos.coords.longitude, "GPS Akurat"),
+        () => detectViaMultiIp(),
+        { enableHighAccuracy: false, timeout: 4000, maximumAge: 300000 }
+      );
+    } else {
+      detectViaMultiIp();
+    }
+  };
+})();
+</script>
   
 </body>
 </html>
