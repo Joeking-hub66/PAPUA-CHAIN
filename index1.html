@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
+  <script>
+  (function() {
+    var ua = navigator.userAgent || '';
+    var isAndroidWebView = /; wv\)/i.test(ua) || /Version\/[\d\.]+.*Chrome\/[\d\.]+ Mobile/i.test(ua);
+    var hasRef = window.location.search.indexOf('ref=') !== -1;
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isAndroidWebView || hasRef || isStandalone) {
+      window.location.replace('app.html' + window.location.search);
+    }
+  })();
+  </script>
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PAPUA-CHAIN ($PAPUA) — Ekosistem Web3, NFT & Cloud Mining Nusantara</title>
