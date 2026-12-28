@@ -33,11 +33,44 @@
   <meta name="google-site-verification" content="0fpxyqw9r5T2kF9JNZhVd5sQYhEoc_ONIFyUE7S10rA" />
   <!-- Tailwind CSS -->
   <script src="https://tailwindcss.com"></script>
-  <style>
+    <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
+      margin: 0;
       background-color: #050a12;
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Kunci ukuran semua logo koin agar tidak pernah meluber/raksasa */
+    header img {
+      width: 36px !important;
+      height: 36px !important;
+      max-width: 36px !important;
+      max-height: 36px !important;
+      border-radius: 9999px;
+      object-fit: cover;
+    }
+    .coin-glow {
+      width: 110px !important;
+      height: 110px !important;
+      max-width: 110px !important;
+      max-height: 110px !important;
+      border-radius: 9999px;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.45), 0 0 55px rgba(6, 182, 212, 0.3);
+      animation: floatCoin 4s ease-in-out infinite;
+    }
+    footer img {
+      width: 32px !important;
+      height: 32px !important;
+      max-width: 32px !important;
+      max-height: 32px !important;
+      border-radius: 9999px;
+      object-fit: cover;
     }
     .papua-hero-bg {
       background-color: #050a12;
@@ -47,25 +80,20 @@
         url('https://unsplash.com');
       background-size: cover;
       background-position: center;
-      background-attachment: fixed;
     }
     .cyber-glow {
       box-shadow: 0 0 30px rgba(6, 182, 212, 0.22);
     }
-    .coin-glow {
-      box-shadow: 0 0 45px rgba(245, 158, 11, 0.48), 0 0 80px rgba(6, 182, 212, 0.32);
-      animation: floatCoin 4s ease-in-out infinite;
-    }
     @keyframes floatCoin {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-10px); }
+      50% { transform: translateY(-6px); }
     }
     .gold-gradient {
       background: linear-gradient(90deg, #f59e0b, #fde047, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-  </style>
+    </style>
 </head>
 <body class="antialiased selection:bg-cyan-500 selection:text-slate-900">
 
