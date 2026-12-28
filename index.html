@@ -441,7 +441,97 @@ header a[href="app.html"] {
   padding: 14px 16px !important;
   background: #0b1220 !important;
 }
-    
+    /* 1. TAMPILKAN GAMBAR KARTU NFT UTUH 100% (TIDAK TERPOTONG) */
+#nft img {
+  width: 100% !important;
+  max-width: 260px !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  border-radius: 14px !important;
+  margin: 0 auto 12px auto !important;
+  display: block !important;
+}
+
+/* 2. PERBESAR SEMUA KARTU VIP PASS (SILVER, GOLD, DIAMOND) */
+#vip .vip-cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) !important;
+  gap: 18px !important;
+}
+#vip .vip-card-item {
+  display: block !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+  text-align: center !important;
+}
+#vip img.vip-card-img,
+#vip .vip-card-item > img:first-child {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  border-radius: 12px !important;
+  margin: 0 auto 12px auto !important;
+  display: block !important;
+}
+
+/* 3. HAPUS SISA TEKS & KOTAK EMBLEM DI BAWAH VIP PASS */
+#vip .emblem-strip,
+#vip .emblem-box,
+#vip .vip-emblem-icon {
+  display: none !important;
+}
+    /* 1. TAMPILKAN GAMBAR NFT UTUH 100% (TIDAK TERPOTONG KIRI-KANAN) */
+#nft img {
+  width: 100% !important;
+  max-width: 260px !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  border-radius: 14px !important;
+  margin: 0 auto 12px auto !important;
+  display: block !important;
+}
+
+/* 2. PAKSA MUNCULKAN SEMUA 3 KARTU VIP (SILVER, GOLD, DIAMOND) & PERBESAR */
+#vip .vip-cards-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) !important;
+  gap: 18px !important;
+}
+#vip .vip-card-item {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 16px !important;
+  padding: 16px !important;
+  text-align: center !important;
+}
+#vip img.vip-card-img,
+#vip .vip-card-item > img:first-child {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  border-radius: 12px !important;
+  margin: 0 auto 12px auto !important;
+  display: block !important;
+}
+
+/* 3. HILANGKAN HANYA EMBLEM KECIL & BARIS 4 EMBLEM DI BAWAH */
+#vip .vip-emblem-icon,
+#vip .emblem-strip,
+#vip .emblem-box {
+  display: none !important;
+  }
+  
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
