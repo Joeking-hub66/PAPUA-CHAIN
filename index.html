@@ -248,10 +248,10 @@ footer a[href="app.html"] {
 }
 /* 1. Kunci ukuran logo koin di footer agar kecil rapi */
 footer img {
-  width: 40px !important;
-  height: 40px !important;
-  max-width: 40px !important;
-  max-height: 40px !important;
+  width: 80px !important;
+  height: 80px !important;
+  max-width: 80px !important;
+  max-height: 80px !important;
   border-radius: 9999px !important;
   object-fit: cover !important;
   display: block !important;
@@ -273,6 +273,63 @@ footer img {
   border-radius: 12px !important;
   margin: 0 auto 10px auto !important;
 }
+    /* Tata Letak & Kunci Ukuran VIP Pass dan Emblem */
+.vip-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+.vip-card-item {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.vip-card-img {
+  width: 100% !important;
+  max-width: 300px !important;
+  height: auto !important;
+  border-radius: 12px !important;
+  margin: 0 auto 12px auto !important;
+  display: block !important;
+}
+.vip-emblem-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.vip-emblem-icon {
+  width: 28px !important;
+  height: 28px !important;
+  object-fit: contain !important;
+  margin: 0 !important;
+  display: inline-block !important;
+}
+.emblem-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+.emblem-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.emblem-box img {
+  width: 56px !important;
+  height: 56px !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+  display: block !important;
+    }
     
   </style>
 </head>
@@ -421,42 +478,74 @@ footer img {
       </div>
     </div>
   </section>
+  <!-- VIP Miner Pass & Emblem Eksklusif -->
+  <section id="vip" class="mx-auto max-w-6xl px-4 py-16">
+    <div class="text-center">
+      <span class="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-400">Keanggotaan Eksklusif</span>
+      <h2 class="mt-2 font-serif text-3xl font-bold text-white">VIP Miner Pass &amp; Emblem</h2>
+      <p class="mt-2 text-sm text-slate-400">Tingkatkan kapasitas mining harian dan status komunitas dengan kartu akses resmi</p>
+    </div>
 
-  <!-- VIP Miner Pass (Menggunakan file emblem_*.png dari GitHub kamu) -->
-  <section id="vip" class="border-y border-slate-800/80 bg-slate-900/40 py-16">
-    <div class="mx-auto max-w-6xl px-4">
-      <div class="text-center">
-        <p class="text-xs font-bold uppercase tracking-widest text-cyan-400">Membership Tiers</p>
-        <h2 class="font-display mt-2 text-2xl sm:text-4xl font-bold text-white">VIP Miner Pass Emblem</h2>
-        <p class="mx-auto mt-2 max-w-xl text-sm text-slate-400">
-          Tingkatkan kapasitas penambangan harian dan raih hak istimewa ekosistem melalui lencana VIP on-chain.
-        </p>
+    <!-- 3 Kartu Utama VIP Pass (Silver, VIP Gold, Diamond) -->
+    <div class="vip-cards-grid mt-10">
+      <!-- Silver Card -->
+      <div class="vip-card-item">
+        <img src="silver-card.png" alt="Silver Miner Pass" class="vip-card-img" />
+        <div class="vip-emblem-row">
+          <img src="emblem_silver.png" alt="Silver Emblem" class="vip-emblem-icon" />
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Silver Pass</span>
+        </div>
+        <h3 class="mt-2 font-serif text-lg font-bold text-white">Silver Miner Pass</h3>
+        <p class="mt-1 text-xs text-slate-400">Akses prioritas awal dan bonus kecepatan sesi harian.</p>
       </div>
 
-      <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="rounded-2xl border border-amber-700/40 bg-slate-950 p-6 text-center">
-          <img src="emblem_bronze.png" alt="Bronze VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
-          <h3 class="mt-4 font-display text-base font-bold text-amber-500">Bronze Pass</h3>
-          <p class="mt-1 text-xs text-slate-400">Akses pemula untuk akselerasi poin harian.</p>
+      <!-- VIP Card (Gold) -->
+      <div class="vip-card-item border-amber-400/50">
+        <img src="vip-card.png" alt="VIP Gold Miner Pass" class="vip-card-img" />
+        <div class="vip-emblem-row">
+          <img src="emblem_gold.png" alt="Gold Emblem" class="vip-emblem-icon" />
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">VIP Gold Pass</span>
         </div>
-        <div class="rounded-2xl border border-slate-400/40 bg-slate-950 p-6 text-center">
-          <img src="emblem_silver.png" alt="Silver VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
-          <h3 class="mt-4 font-display text-base font-bold text-slate-200">Silver Pass</h3>
-          <p class="mt-1 text-xs text-slate-400">Peningkatan kecepatan dan bonus jaringan.</p>
+        <h3 class="mt-2 font-serif text-lg font-bold text-white">VIP Miner Pass</h3>
+        <p class="mt-1 text-xs text-slate-400">Peningkatan hasil mining signifikan dan hak istimewa komunitas.</p>
+      </div>
+
+      <!-- Diamond Card -->
+      <div class="vip-card-item border-cyan-400/50">
+        <img src="diamond-card.png" alt="Diamond Miner Pass" class="vip-card-img" />
+        <div class="vip-emblem-row">
+          <img src="emblem_diamond.png" alt="Diamond Emblem" class="vip-emblem-icon" />
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Diamond Pass</span>
         </div>
-        <div class="rounded-2xl border border-yellow-400/50 bg-slate-950 p-6 text-center">
-          <img src="emblem_gold.png" alt="Gold VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
-          <h3 class="mt-4 font-display text-base font-bold text-yellow-400">Gold Pass</h3>
-          <p class="mt-1 text-xs text-slate-400">Prioritas klaim reward dan booster tinggi.</p>
+        <h3 class="mt-2 font-serif text-lg font-bold text-white">Diamond Miner Pass</h3>
+        <p class="mt-1 text-xs text-slate-400">Tingkat tertinggi dengan multiplier maksimal dan akses eksklusif.</p>
+      </div>
+    </div>
+
+    <!-- Baris 4 Emblem Tingkat Keanggotaan -->
+    <div class="mt-8 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 text-center">
+      <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Tingkatan Lencana Resmi Ekosistem</p>
+      <div class="emblem-strip mt-4">
+        <div class="emblem-box">
+          <img src="emblem_bronze.png" alt="Bronze Emblem" />
+          <span>Bronze</span>
         </div>
-        <div class="rounded-2xl border border-cyan-400/50 bg-slate-950 p-6 text-center">
-          <img src="emblem_diamond.png" alt="Diamond VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
-          <h3 class="mt-4 font-display text-base font-bold text-cyan-300">Diamond Pass</h3>
-          <p class="mt-1 text-xs text-slate-400">Tingkat tertinggi dengan manfaat penuh ekosistem.</p>
+        <div class="emblem-box">
+          <img src="emblem_silver.png" alt="Silver Emblem" />
+          <span>Silver</span>
+        </div>
+        <div class="emblem-box">
+          <img src="emblem_gold.png" alt="Gold Emblem" />
+          <span>Gold</span>
+        </div>
+        <div class="emblem-box">
+          <img src="emblem_diamond.png" alt="Diamond Emblem" />
+          <span>Diamond</span>
         </div>
       </div>
     </div>
   </section>
+    
       <!-- Ekosistem & Promo Partner -->
   <section id="partner" class="mx-auto max-w-6xl px-4 py-16">
     <div class="text-center">
