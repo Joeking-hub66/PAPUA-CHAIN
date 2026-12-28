@@ -1,374 +1,422 @@
 <!DOCTYPE html>
 <html lang="id" class="scroll-smooth">
 <head>
-  <script>
-  (function() {
-    var ua = navigator.userAgent || '';
-    var isAndroidWebView = /; wv\)/i.test(ua) || /Version\/[\d\.]+.*Chrome\/[\d\.]+ Mobile/i.test(ua);
-    var hasRef = window.location.search.indexOf('ref=') !== -1;
-    var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-    if (isAndroidWebView || hasRef || isStandalone) {
-      window.location.replace('app.html' + window.location.search);
-    }
-  })();
-  </script>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PAPUA-CHAIN ($PAPUA) — Ekosistem Web3, NFT & Cloud Mining Nusantara</title>
-  
-  <!-- Meta SEO Utama -->
-  <meta name="description" content="PAPUA-CHAIN adalah ekosistem Web3 berbasis BNB Smart Chain (BEP-20) yang memadukan budaya Papua, koleksi NFT eksklusif, dan simulasi cloud mining berbasis komunitas." />
-  <meta name="keywords" content="PAPUA-CHAIN, PAPUA Token, NFT Indonesia, Web3 Papua, BSC BEP-20, Cloud Mining, Raja Ampat" />
+  <title>PAPUA-CHAIN ($PAPUA) — Ekosistem Web3, NFT & Digital Rewards</title>
+
+  <!-- Deteksi Otomatis APK Android & Referral -->
+  <script>
+    (function() {
+      var ua = navigator.userAgent || '';
+      var isAndroidWebView = /; wv\)/i.test(ua) || /Version\/[\d\.]+.*Chrome\/[\d\.]+ Mobile/i.test(ua);
+      var hasRef = window.location.search.indexOf('ref=') !== -1;
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (isAndroidWebView || hasRef || isStandalone) {
+        window.location.replace('app.html' + window.location.search);
+      }
+    })();
+  </script>
+
+  <!-- Meta SEO & Verifikasi Google -->
+  <meta name="description" content="PAPUA-CHAIN ($PAPUA) adalah ekosistem Web3 di jaringan BNB Smart Chain dengan koleksi NFT budaya Papua, VIP Miner Pass, dan program reward komunitas." />
+  <meta name="keywords" content="PAPUA-CHAIN, PAPUA Token, NFT Papua, Web3 Indonesia, BSC BEP-20, VIP Miner Pass" />
   <meta name="robots" content="index, follow" />
+  <!-- Ganti atau biarkan kode verifikasi Google kamu di bawah ini -->
+  <meta name="google-site-verification" content="ISI_KODE_VERIFIKASI_GOOGLE_KAMU_JIKA_PERLU" />
   <link rel="canonical" href="https://papuachain.my.id" />
 
-  <!-- Open Graph (Preview WhatsApp, Telegram, X) -->
+  <!-- Open Graph -->
   <meta property="og:title" content="PAPUA-CHAIN — The Black Pearl of Raja Ampat Web3 Ecosystem" />
-  <meta property="og:description" content="Jelajahi ekosistem Web3 PAPUA-CHAIN: koleksi NFT langka, fitur staking, wisata Nusantara, dan aplikasi mining berbasis komunitas di jaringan BSC." />
+  <meta property="og:description" content="Ekosistem Web3 terintegrasi: Koleksi NFT Papua, VIP Miner Pass, dan Reward Ekosistem di jaringan BNB Smart Chain." />
   <meta property="og:image" content="https://papuachain.my.id" />
   <meta property="og:url" content="https://papuachain.my.id" />
   <meta property="og:type" content="website" />
-  <meta name="google-site-verification" content="0fpxyqw9r5T2kF9JNZhVd5sQYhEoc_ONIFyUE7S10rA" />
+
+  <!-- Google Fonts Estetik (Cinzel untuk Judul Mewah + Plus Jakarta Sans untuk Teks Rapi) -->
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+
   <!-- Tailwind CSS -->
   <script src="https://tailwindcss.com"></script>
-    <style>
-    * {
-      box-sizing: border-box;
-    }
+
+  <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      background-color: #050a12;
-      color: #f8fafc;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #040811;
+      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
-    /* Kunci ukuran semua logo koin agar tidak pernah meluber/raksasa */
-    header img {
-      width: 36px !important;
-      height: 36px !important;
-      max-width: 36px !important;
-      max-height: 36px !important;
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+      letter-spacing: 0.04em;
+    }
+    /* Background Foto Raja Ampat (Gambar Nomor 7) */
+    .hero-raja-ampat {
+      position: relative;
+      background-color: #040811;
+      background-image:
+        linear-gradient(to bottom, rgba(4, 8, 17, 0.68) 0%, rgba(4, 8, 17, 0.85) 55%, #040811 100%),
+        radial-gradient(circle at 50% 25%, rgba(6, 182, 212, 0.22), transparent 65%),
+        url('bg-raja-ampat.jpg');
+      background-size: cover;
+      background-position: center top;
+    }
+    /* Kunci ukuran logo koin agar proporsional di semua layar */
+    .nav-coin {
+      width: 38px !important;
+      height: 38px !important;
       border-radius: 9999px;
       object-fit: cover;
     }
-    .coin-glow {
-      width: 110px !important;
-      height: 110px !important;
-      max-width: 110px !important;
-      max-height: 110px !important;
+    .hero-coin {
+      width: 112px !important;
+      height: 112px !important;
       border-radius: 9999px;
       object-fit: cover;
       display: block;
       margin: 0 auto;
-      box-shadow: 0 0 30px rgba(245, 158, 11, 0.45), 0 0 55px rgba(6, 182, 212, 0.3);
-      animation: floatCoin 4s ease-in-out infinite;
+      box-shadow: 0 0 35px rgba(245, 158, 11, 0.5), 0 0 65px rgba(6, 182, 212, 0.3);
+      animation: floatSlow 4.5s ease-in-out infinite;
     }
-    footer img {
-      width: 32px !important;
-      height: 32px !important;
-      max-width: 32px !important;
-      max-height: 32px !important;
-      border-radius: 9999px;
-      object-fit: cover;
+    /* Peta Emas Papua (Gambar Nomor 8) */
+    .papua-gold-map {
+      max-width: 340px;
+      width: 85%;
+      height: auto;
+      margin: 0 auto;
+      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.35));
     }
-    .papua-hero-bg {
-      background-color: #050a12;
-      background-image: 
-        radial-gradient(circle at 50% 20%, rgba(6, 182, 212, 0.25) 0%, rgba(245, 158, 11, 0.14) 35%, rgba(5, 10, 18, 0.96) 75%),
-        linear-gradient(to bottom, rgba(5, 10, 18, 0.72), rgba(5, 10, 18, 0.98)),
-        url('https://unsplash.com');
-      background-size: cover;
-      background-position: center;
-    }
-    .cyber-glow {
-      box-shadow: 0 0 30px rgba(6, 182, 212, 0.22);
-    }
-    @keyframes floatCoin {
+    @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+      50% { transform: translateY(-7px); }
     }
-    .gold-gradient {
-      background: linear-gradient(90deg, #f59e0b, #fde047, #38bdf8);
+    .gold-text {
+      background: linear-gradient(95deg, #f59e0b 0%, #fde047 45%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    </style>
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      backdrop-filter: blur(12px);
+    }
+  </style>
 </head>
-<body class="antialiased selection:bg-cyan-500 selection:text-slate-900">
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-[#050a12]/90 backdrop-blur-md">
+  <!-- Navbar Bersih Tanpa Emotikon -->
+  <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-[#040811]/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
-      <div class="flex items-center gap-3">
-        <img src="image_fa256936.png" alt="Logo PAPUA-CHAIN" class="h-9 w-9 rounded-full border border-amber-400/60 object-cover" />
-        <span class="text-lg font-extrabold tracking-wider text-white">PAPUA-CHAIN</span>
-      </div>
-      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
-        <a href="#tentang" class="hover:text-cyan-400 transition">Tentang</a>
-        <a href="#ekosistem" class="hover:text-cyan-400 transition">Ekosistem</a>
-        <a href="#nft" class="hover:text-cyan-400 transition">Koleksi NFT</a>
-        <a href="#tokenomics" class="hover:text-cyan-400 transition">Tokenomics</a>
-        <a href="#keamanan" class="hover:text-cyan-400 transition">Transparansi</a>
+      <a href="#" class="flex items-center gap-3">
+        <img src="image_fa256936.png" alt="Logo PAPUA-CHAIN" class="nav-coin border border-amber-400/70" />
+        <span class="font-display text-base sm:text-lg font-extrabold text-white">PAPUA-CHAIN</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-slate-300">
+        <a href="#tentang" class="hover:text-amber-400 transition">Visi</a>
+        <a href="#nft" class="hover:text-amber-400 transition">Koleksi NFT</a>
+        <a href="#vip" class="hover:text-amber-400 transition">VIP Pass</a>
+        <a href="#promo" class="hover:text-amber-400 transition">Partner & Promo</a>
+        <a href="#tokenomics" class="hover:text-amber-400 transition">Kontrak</a>
       </nav>
-      <a href="app.html" class="rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2 text-sm font-bold text-white shadow-lg shadow-cyan-500/25 hover:opacity-90 transition">
-        Buka Aplikasi 🚀
+      <a href="app.html" class="rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-110 transition">
+        Launch App
       </a>
     </div>
   </header>
-    <!-- Hero Section -->
-  <section class="papua-hero-bg relative overflow-hidden border-b border-slate-800/80 py-14 md:py-20">
-    <!-- Siluet Peta Kepulauan Papua SVG -->
-    <svg class="pointer-events-none absolute inset-0 mx-auto h-full w-full max-w-5xl opacity-20" viewBox="0 0 800 400" fill="none" xmlns="http://w3.org">
-      <path d="M120 140 L175 120 L230 145 L285 135 L360 155 L450 175 L540 205 L630 245 L665 280 L610 295 L530 270 L440 250 L355 235 L270 215 L195 190 L135 170 Z" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 6"/>
-      <circle cx="145" cy="150" r="8" fill="#fbbf24"/>
-      <circle cx="360" cy="195" r="6" fill="#38bdf8"/>
-      <circle cx="540" cy="235" r="7" fill="#fbbf24"/>
-    </svg>
+    <!-- Hero Section dengan Background Raja Ampat -->
+  <section class="hero-raja-ampat border-b border-slate-800/80 pt-12 pb-16 md:pt-16 md:pb-24">
+    <div class="mx-auto max-w-5xl px-4 text-center">
 
-    <div class="relative z-10 mx-auto max-w-5xl px-4 text-center">
-      <!-- Logo Koin $PAPUA Besar di Awal Halaman -->
-      <div class="mb-6 flex justify-center">
+      <!-- Logo Koin $PAPUA Proporsional -->
+      <div class="mb-5 flex justify-center">
         <div class="relative inline-block">
-          <div class="absolute -inset-2.5 rounded-full bg-gradient-to-r from-amber-500 via-cyan-400 to-amber-500 opacity-65 blur-md"></div>
-          <img 
-            src="image_fa256936.png" 
-            alt="Koin Resmi $PAPUA — The Black Pearl of Raja Ampat" 
-            class="coin-glow relative h-36 w-36 sm:h-44 sm:w-44 rounded-full border-4 border-amber-400/85 bg-slate-950 object-cover"
-          />
-          <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-amber-400/70 bg-slate-950/95 px-4 py-0.5 text-xs font-extrabold tracking-wider text-amber-300 shadow">
-            $PAPUA • BEP-20
+          <img src="image_fa256936.png" alt="Koin Resmi $PAPUA" class="hero-coin border-2 border-amber-400/90 bg-slate-950" />
+          <span class="mt-3 inline-block rounded-full border border-amber-400/50 bg-slate-950/90 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-amber-300">
+            $PAPUA • BNB Smart Chain
           </span>
         </div>
       </div>
 
-      <!-- Badge Tema Papua -->
-      <div class="mb-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-cyan-500/40 bg-slate-950/80 px-4 py-1.5 text-xs font-semibold text-cyan-300 backdrop-blur-sm">
-        <span>🏝️ The Black Pearl of Raja Ampat • Papua</span>
-        <span>•</span>
-        <span>🌐 BNB Smart Chain</span>
-      </div>
-
-      <!-- Judul Utama -->
-      <h1 class="mx-auto max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">
-        Ekosistem Digital <span class="gold-gradient">PAPUA-CHAIN</span> untuk Budaya & Web3
+      <!-- Judul Estetik -->
+      <h1 class="font-display mx-auto max-w-3xl text-3xl font-black leading-tight sm:text-5xl md:text-6xl text-white">
+        The Black Pearl of <span class="gold-text">Raja Ampat</span>
       </h1>
-      <p class="mx-auto mt-5 max-w-2xl text-base text-slate-200 sm:text-lg leading-relaxed">
-        Menghubungkan kekayaan budaya Papua dan pesona wisata Nusantara dengan teknologi blockchain, koleksi NFT eksklusif, serta aplikasi partisipasi komunitas yang transparan.
+      <p class="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-200 leading-relaxed">
+        Ekosistem Web3 berbasis budaya Nusantara yang mengintegrasikan koleksi aset digital NFT, keanggotaan eksklusif VIP Miner Pass, serta program imbal hasil komunitas secara transparan di jaringan BSC.
       </p>
 
-      <!-- Tombol Masuk ke APK -->
-      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-        <a href="app.html" class="w-full sm:w-auto rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 px-8 py-4 text-base font-extrabold text-slate-950 shadow-xl shadow-amber-500/30 hover:brightness-110 transition">
-          ⛏️ Masuk ke Aplikasi Mining
+      <!-- Tombol Utama -->
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <a href="app.html" class="w-full sm:w-auto rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 px-8 py-3.5 text-sm font-extrabold uppercase tracking-wider text-slate-950 shadow-xl shadow-amber-500/25 hover:brightness-110 transition">
+          Masuk ke Aplikasi Mining
         </a>
-        <a href="#tokenomics" class="w-full sm:w-auto rounded-xl border border-cyan-500/40 bg-slate-950/80 px-8 py-4 text-base font-semibold text-slate-100 backdrop-blur-sm hover:border-cyan-400 transition">
-          📄 Whitepaper & Smart Contract
+        <a href="#nft" class="w-full sm:w-auto rounded-xl border border-cyan-400/40 bg-slate-950/80 px-8 py-3.5 text-sm font-bold uppercase tracking-wider text-cyan-300 backdrop-blur-sm hover:border-cyan-300 transition">
+          Jelajahi Koleksi NFT
         </a>
       </div>
 
-      <!-- Statistik Utama -->
-      <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4 rounded-2xl border border-slate-800 bg-slate-950/85 p-6 backdrop-blur-md cyber-glow">
-        <div>
-          <p class="text-xs text-slate-400">Jaringan Utama</p>
-          <p class="mt-1 text-lg font-bold text-cyan-400">BSC (BEP-20)</p>
+      <!-- Peta Emas Papua (Gambar Nomor 8) & Metrik Utama -->
+      <div class="mt-12 grid items-center gap-8 rounded-2xl glass-card p-6 md:grid-cols-12 text-left">
+        <div class="md:col-span-5 text-center">
+          <img src="peta-papua-gold.png" alt="Peta Emas Digital Papua" class="papua-gold-map" />
+          <p class="mt-2 text-[11px] font-semibold uppercase tracking-widest text-cyan-400">
+            Infrastruktur Digital Timur Nusantara
+          </p>
         </div>
-        <div>
-          <p class="text-xs text-slate-400">Max Supply $PAPUA</p>
-          <p class="mt-1 text-lg font-bold text-amber-400">1.000.000.000</p>
+        <div id="tentang" class="md:col-span-7 space-y-4">
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-400">Tentang Ekosistem</p>
+          <h2 class="font-display text-2xl font-bold text-white">Warisan Budaya dalam Teknologi Blockchain</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            <strong>PAPUA-CHAIN</strong> menghadirkan representasi digital kekayaan seni dan alam Papua ke dalam standar aset terverifikasi on-chain. Pengguna dapat berpartisipasi aktif dalam sesi harian untuk mengumpulkan poin <strong>$PAPUAN</strong>, meningkatkan kapasitas melalui <strong>VIP Miner Pass</strong>, serta mengoleksi kartu NFT bernilai tinggi.
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Jaringan</p>
+              <p class="mt-0.5 text-sm font-bold text-cyan-400">BSC (BEP-20)</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Total Suplai</p>
+              <p class="mt-0.5 text-sm font-bold text-amber-400">1 Miliar $PAPUA</p>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950/80 p-3 col-span-2 sm:col-span-1">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Akses</p>
+              <p class="mt-0.5 text-sm font-bold text-emerald-400">Non-Custodial</p>
+            </div>
+          </div>
         </div>
-        <div>
-          <p class="text-xs text-slate-400">Koleksi NFT</p>
-          <p class="mt-1 text-lg font-bold text-purple-400">5 Tingkat Rarity</p>
+      </div>
+
+    </div>
+  </section>
+    <!-- Galeri Koleksi NFT dengan Gambar Asli Kartu -->
+  <section id="nft" class="mx-auto max-w-6xl px-4 py-16">
+    <div class="text-center">
+      <p class="text-xs font-bold uppercase tracking-widest text-amber-400">Digital Collectibles</p>
+      <h2 class="font-display mt-2 text-2xl sm:text-4xl font-bold text-white">Koleksi Resmi PAPUA-CHAIN NFT</h2>
+      <p class="mx-auto mt-2 max-w-2xl text-sm text-slate-400">
+        Setiap kartu dicetak terbatas di jaringan blockchain dengan tingkat kelangkaan berbeda dan dapat diperjualbelikan secara bebas.
+      </p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Kartu 1: Common Tifa -->
+      <div class="group overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 transition hover:border-cyan-400/50">
+        <div class="aspect-square overflow-hidden bg-slate-950">
+          <img src="nft-common-tifa.jpg" alt="Common NFT Tifa Cyber #002" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         </div>
-        <div>
-          <p class="text-xs text-slate-400">Akses Aplikasi</p>
-          <p class="mt-1 text-lg font-bold text-emerald-400">Gratis / Non-Custodial</p>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Common #002</span>
+            <h3 class="font-bold text-white">Tifa Cyber</h3>
+          </div>
+          <span class="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-300">Common</span>
+        </div>
+      </div>
+
+      <!-- Kartu 2: Common Honai (File sudah ada di GitHub kamu) -->
+      <div class="group overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 transition hover:border-cyan-400/50">
+        <div class="aspect-square overflow-hidden bg-slate-950">
+          <img src="nft-common-honai.jpg" alt="Common NFT Honai Cyber #004" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Common #004</span>
+            <h3 class="font-bold text-white">Honai Cyber</h3>
+          </div>
+          <span class="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-[10px] font-bold uppercase text-slate-300">Common</span>
+        </div>
+      </div>
+
+      <!-- Kartu 3: Rare Cenderawasih -->
+      <div class="group overflow-hidden rounded-2xl border border-cyan-500/30 bg-slate-900/70 transition hover:border-cyan-400">
+        <div class="aspect-square overflow-hidden bg-slate-950">
+          <img src="nft-rare-cenderawasih.jpg" alt="Rare NFT Cenderawasih #002" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-cyan-400">Rare #002</span>
+            <h3 class="font-bold text-white">Cenderawasih Cyber</h3>
+          </div>
+          <span class="rounded border border-cyan-500/40 bg-cyan-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-cyan-300">Rare</span>
+        </div>
+      </div>
+
+      <!-- Kartu 4: Epic Mutiara Hitam -->
+      <div class="group overflow-hidden rounded-2xl border border-purple-500/30 bg-slate-900/70 transition hover:border-purple-400">
+        <div class="aspect-square overflow-hidden bg-slate-950">
+          <img src="nft-epic-mutiara.jpg" alt="Epic NFT Penjaga Mutiara Hitam #005" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-purple-400">Epic #005</span>
+            <h3 class="font-bold text-white">Penjaga Mutiara Hitam</h3>
+          </div>
+          <span class="rounded border border-purple-500/40 bg-purple-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-purple-300">Epic</span>
+        </div>
+      </div>
+
+      <!-- Kartu 5: Legendary Ksatria -->
+      <div class="group overflow-hidden rounded-2xl border border-amber-500/30 bg-slate-900/70 transition hover:border-amber-400">
+        <div class="aspect-square overflow-hidden bg-slate-950">
+          <img src="nft-legendary-ksatria.jpg" alt="Legendary NFT Ksatria Tombak #003" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-400">Legendary #003</span>
+            <h3 class="font-bold text-white">Ksatria Nusantara</h3>
+          </div>
+          <span class="rounded border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-amber-300">Legendary</span>
+        </div>
+      </div>
+
+      <!-- Kartu 6: Genesis -->
+      <div class="group overflow-hidden rounded-2xl border border-emerald-500/40 bg-slate-900/70 transition hover:border-emerald-400">
+        <div class="aspect-square overflow-hidden bg-slate-950">
+          <img src="nft-genesis.jpg" alt="Genesis NFT Edisi Perdana #001" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+        </div>
+        <div class="p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400">Genesis #001</span>
+            <h3 class="font-bold text-white">Garuda Cenderawasih Genesis</h3>
+          </div>
+          <span class="rounded border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-300">Genesis</span>
         </div>
       </div>
     </div>
   </section>
-    <!-- Tentang Proyek & Ekosistem -->
-  <section id="tentang" class="mx-auto max-w-6xl px-4 py-16">
-    <div class="grid gap-10 md:grid-cols-2 items-center">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Visi & Misi</span>
-        <h2 class="mt-2 text-3xl font-bold text-white">Apa itu PAPUA-CHAIN?</h2>
-        <p class="mt-4 text-slate-300 leading-relaxed">
-          <strong>PAPUA-CHAIN</strong> adalah proyek Web3 independen yang mengangkat kearifan lokal dan warisan budaya Papua—seperti Tifa, Honai, Cenderawasih, dan Mutiara Hitam Raja Ampat—ke dalam bentuk aset digital terverifikasi di jaringan BNB Smart Chain.
-        </p>
-        <p class="mt-3 text-slate-300 leading-relaxed">
-          Melalui aplikasi terintegrasi, anggota komunitas dapat berpartisipasi dalam sesi harian untuk mengumpulkan poin <strong>$PAPUAN</strong>, mengoleksi kartu NFT langka, serta merencanakan perjalanan wisata ke seluruh Kepulauan Nusantara.
-        </p>
-      </div>
 
-      <div id="ekosistem" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-cyan-500/40 transition">
-          <div class="text-2xl">⛏️</div>
-          <h3 class="mt-2 font-bold text-white">Community Mining</h3>
-          <p class="mt-1 text-sm text-slate-400">Sesi partisipasi harian 12 jam dan fitur Suku/Clan untuk membangun kolaborasi komunitas.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-amber-500/40 transition">
-          <div class="text-2xl">🖼️</div>
-          <h3 class="mt-2 font-bold text-white">PAPUA-CHAIN NFT</h3>
-          <p class="mt-1 text-sm text-slate-400">Kartu koleksi digital mulai dari tingkat Common hingga Genesis yang dapat diperjualbelikan.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-emerald-500/40 transition">
-          <div class="text-2xl">🏝️</div>
-          <h3 class="mt-2 font-bold text-white">Explore Nusantara</h3>
-          <p class="mt-1 text-sm text-slate-400">Kalkulator estimasi biaya wisata dan promosi destinasi unggulan Papua serta Indonesia.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 hover:border-purple-500/40 transition">
-          <div class="text-2xl">🔐</div>
-          <h3 class="mt-2 font-bold text-white">Web3 Non-Custodial</h3>
-          <p class="mt-1 text-sm text-slate-400">Mendukung koneksi dompet BEP-20 eksternal (WalletConnect) maupun dompet internal.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Koleksi NFT -->
-  <section id="nft" class="border-y border-slate-800/70 bg-slate-900/35 py-16">
+  <!-- VIP Miner Pass (Menggunakan file emblem_*.png dari GitHub kamu) -->
+  <section id="vip" class="border-y border-slate-800/80 bg-slate-900/40 py-16">
     <div class="mx-auto max-w-6xl px-4">
       <div class="text-center">
-        <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Aset Digital Terbatas</span>
-        <h2 class="mt-2 text-3xl font-bold text-white">Koleksi Resmi PAPUA-CHAIN NFT</h2>
-        <p class="mt-2 text-slate-400">Tercatat secara sah di jaringan blockchain dengan 5 tingkat kelangkaan (Rarity)</p>
+        <p class="text-xs font-bold uppercase tracking-widest text-cyan-400">Membership Tiers</p>
+        <h2 class="font-display mt-2 text-2xl sm:text-4xl font-bold text-white">VIP Miner Pass Emblem</h2>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-slate-400">
+          Tingkatkan kapasitas penambangan harian dan raih hak istimewa ekosistem melalui lencana VIP on-chain.
+        </p>
       </div>
-      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div class="rounded-xl border border-slate-700 bg-slate-900 p-5 text-center">
-          <span class="rounded bg-slate-700 px-2.5 py-1 text-xs font-bold text-slate-200">COMMON</span>
-          <h3 class="mt-3 font-bold text-white">Tifa & Honai Cyber</h3>
-          <p class="mt-1.5 text-xs text-slate-400">Kartu dasar simbol alat musik tradisional dan rumah adat Papua.</p>
+
+      <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl border border-amber-700/40 bg-slate-950 p-6 text-center">
+          <img src="emblem_bronze.png" alt="Bronze VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
+          <h3 class="mt-4 font-display text-base font-bold text-amber-500">Bronze Pass</h3>
+          <p class="mt-1 text-xs text-slate-400">Akses pemula untuk akselerasi poin harian.</p>
         </div>
-        <div class="rounded-xl border border-cyan-500/40 bg-slate-900 p-5 text-center">
-          <span class="rounded bg-cyan-500/20 px-2.5 py-1 text-xs font-bold text-cyan-300">RARE</span>
-          <h3 class="mt-3 font-bold text-white">Cenderawasih Cyber</h3>
-          <p class="mt-1.5 text-xs text-slate-400">Representasi keindahan burung surga endemik tanah Papua.</p>
+        <div class="rounded-2xl border border-slate-400/40 bg-slate-950 p-6 text-center">
+          <img src="emblem_silver.png" alt="Silver VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
+          <h3 class="mt-4 font-display text-base font-bold text-slate-200">Silver Pass</h3>
+          <p class="mt-1 text-xs text-slate-400">Peningkatan kecepatan dan bonus jaringan.</p>
         </div>
-        <div class="rounded-xl border border-purple-500/40 bg-slate-900 p-5 text-center">
-          <span class="rounded bg-purple-500/20 px-2.5 py-1 text-xs font-bold text-purple-300">EPIC</span>
-          <h3 class="mt-3 font-bold text-white">Penjaga Mutiara Hitam</h3>
-          <p class="mt-1.5 text-xs text-slate-400">Terinspirasi dari kekayaan bahari kepulauan Raja Ampat.</p>
+        <div class="rounded-2xl border border-yellow-400/50 bg-slate-950 p-6 text-center">
+          <img src="emblem_gold.png" alt="Gold VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
+          <h3 class="mt-4 font-display text-base font-bold text-yellow-400">Gold Pass</h3>
+          <p class="mt-1 text-xs text-slate-400">Prioritas klaim reward dan booster tinggi.</p>
         </div>
-        <div class="rounded-xl border border-amber-500/40 bg-slate-900 p-5 text-center">
-          <span class="rounded bg-amber-500/20 px-2.5 py-1 text-xs font-bold text-amber-300">LEGENDARY</span>
-          <h3 class="mt-3 font-bold text-white">Ksatria Tombak</h3>
-          <p class="mt-1.5 text-xs text-slate-400">Edisi khusus dengan kelangkaan tinggi dan utilitas ekosistem.</p>
-        </div>
-        <div class="rounded-xl border border-emerald-500/50 bg-slate-900 p-5 text-center">
-          <span class="rounded bg-emerald-500/20 px-2.5 py-1 text-xs font-bold text-emerald-300">GENESIS</span>
-          <h3 class="mt-3 font-bold text-white">Edisi Perdana</h3>
-          <p class="mt-1.5 text-xs text-slate-400">Suplai sangat terbatas bagi kolektor dan pendukung awal.</p>
+        <div class="rounded-2xl border border-cyan-400/50 bg-slate-950 p-6 text-center">
+          <img src="emblem_diamond.png" alt="Diamond VIP Emblem" class="mx-auto h-20 w-20 object-contain" />
+          <h3 class="mt-4 font-display text-base font-bold text-cyan-300">Diamond Pass</h3>
+          <p class="mt-1 text-xs text-slate-400">Tingkat tertinggi dengan manfaat penuh ekosistem.</p>
         </div>
       </div>
     </div>
   </section>
-    <!-- Tokenomics & Smart Contract -->
-  <section id="tokenomics" class="mx-auto max-w-6xl px-4 py-16">
+    <!-- Ekosistem & Promo Partner -->
+  <section id="partner" class="mx-auto max-w-6xl px-4 py-16">
     <div class="text-center">
-      <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Whitepaper Ringkas</span>
-      <h2 class="mt-2 text-3xl font-bold text-white">Transparansi & Smart Contract</h2>
-      <p class="mt-2 text-slate-400">Verifikasi kontrak pintar PAPUA-CHAIN secara publik melalui BscScan</p>
+      <span class="text-xs font-semibold uppercase tracking-[0.25em] text-amber-400">Ekosistem Komunitas</span>
+      <h2 class="mt-2 font-serif text-3xl font-bold text-white">Promo &amp; Partner Ekosistem</h2>
+      <p class="mt-2 text-sm text-slate-400">Penawaran spesial Shopee, DANA, Lapakgaming, dan TikTok Manager</p>
     </div>
 
-    <div class="mt-10 grid gap-6 md:grid-cols-2">
-      <!-- Box Smart Contract -->
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-        <h3 class="text-lg font-bold text-amber-400">Alamat Smart Contract Resmi (BSC Mainnet)</h3>
-        <div class="mt-4 space-y-4">
-          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
-            <p class="text-xs text-slate-400">Kontrak Koleksi NFT PAPUA-CHAIN</p>
-            <p class="mt-1 break-all font-mono text-xs sm:text-sm text-cyan-300">0x0dd0717F3Ded4fd8F0Bc6d90d160A1af73C37f53</p>
-            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-xs font-semibold text-amber-400 hover:underline">
-              Verifikasi di BscScan ↗
-            </a>
-          </div>
-          <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
-            <p class="text-xs text-slate-400">Token Ekosistem ($PAPUA BEP-20)</p>
-            <p class="mt-1 text-sm text-slate-200">Max Supply: <strong>1.000.000.000 $PAPUA</strong></p>
-            <a href="https://flap.sh" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-xs font-semibold text-cyan-400 hover:underline">
-              Lihat Info Token di Flap.sh ↗
-            </a>
-          </div>
+    <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-amber-400/60">
+        <img src="banner_shopee.png" alt="Promo Shopee" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
+        <div class="p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Shopee Partner</p>
+          <p class="mt-1 text-xs text-slate-400">Klaim voucher dan bonus poin harian ekosistem.</p>
         </div>
-      </div>
+      </a>
 
-      <!-- Box Tokenomics -->
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-6">
-        <h3 class="text-lg font-bold text-cyan-400">Mekanisme Poin & Distribusi</h3>
-        <ul class="mt-4 space-y-3 text-sm text-slate-300">
-          <li class="flex justify-between border-b border-slate-800 pb-2">
-            <span class="text-slate-400">Poin Mining Harian</span>
-            <span class="font-semibold text-white">$PAPUAN (Sesi 12 Jam)</span>
-          </li>
-          <li class="flex justify-between border-b border-slate-800 pb-2">
-            <span class="text-slate-400">Rasio Swap ke Token</span>
-            <span class="font-semibold text-amber-400">1.000 $PAPUAN = 1 $PAPUA</span>
-          </li>
-          <li class="flex justify-between border-b border-slate-800 pb-2">
-            <span class="text-slate-400">Skema Vesting Swap</span>
-            <span class="font-semibold text-white">50% Liquid • 50% Vesting TGE</span>
-          </li>
-          <li class="flex justify-between border-b border-slate-800 pb-2">
-            <span class="text-slate-400">Staking Vault</span>
-            <span class="font-semibold text-emerald-400">+5% Reward / 7 Hari</span>
-          </li>
-          <li class="flex justify-between pt-1">
-            <span class="text-slate-400">Mining Pool Supply</span>
-            <span class="font-semibold text-cyan-300">450.000.000.000 $PAPUAN</span>
-          </li>
-        </ul>
-      </div>
+      <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-cyan-400/60">
+        <img src="banner_dana.png" alt="Promo DANA" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
+        <div class="p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-cyan-400">DANA Rewards</p>
+          <p class="mt-1 text-xs text-slate-400">Program saldo dan transaksi digital praktis.</p>
+        </div>
+      </a>
+
+      <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-purple-400/60">
+        <img src="banner_lapakgaming.png" alt="Promo Lapakgaming" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
+        <div class="p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-purple-400">Lapakgaming</p>
+          <p class="mt-1 text-xs text-slate-400">Top up voucher game resmi untuk komunitas.</p>
+        </div>
+      </a>
+
+      <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-emerald-400/60">
+        <img src="banner_tiktok.png" alt="TikTok Manager" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
+        <div class="p-4">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">TikTok Manager</p>
+          <p class="mt-1 text-xs text-slate-400">Program kreator dan kampanye media sosial.</p>
+        </div>
+      </a>
     </div>
   </section>
 
-  <!-- Keamanan & Edukasi Pengguna -->
-  <section id="keamanan" class="mx-auto max-w-6xl px-4 pb-16">
-    <div class="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-6 sm:p-8">
-      <h3 class="text-xl font-bold text-emerald-300">🛡️ Komitmen Keamanan & Edukasi Pengguna</h3>
-      <div class="mt-4 grid gap-4 sm:grid-cols-3 text-sm text-slate-300">
-        <div class="rounded-xl bg-slate-950/60 p-4 border border-slate-800">
-          <p class="font-bold text-white">1. Gratis Tanpa Deposit Wajib</p>
-          <p class="mt-1 text-xs text-slate-400">Pendaftaran akun dan sesi mining harian 12 jam di PAPUA-CHAIN sepenuhnya gratis.</p>
+  <!-- Transparansi & Keamanan -->
+  <section id="transparansi" class="border-t border-slate-800/80 bg-slate-950/70 py-16">
+    <div class="mx-auto max-w-6xl px-4">
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+          <span class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Verifikasi On-Chain</span>
+          <h3 class="mt-2 font-serif text-xl font-bold text-white">Smart Contract Resmi</h3>
+          <p class="mt-3 text-xs text-slate-400">Alamat Kontrak NFT (BSC Mainnet)</p>
+          <p class="mt-1 break-all font-mono text-xs text-amber-300">0x0dd0717F3Ded4fd8F0Bc6d90d160A1af73C37f53</p>
+          <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block rounded-lg border border-amber-400/40 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/10">
+            Periksa di BscScan
+          </a>
         </div>
-        <div class="rounded-xl bg-slate-950/60 p-4 border border-slate-800">
-          <p class="font-bold text-white">2. Gunakan Dompet Terpisah</p>
-          <p class="mt-1 text-xs text-slate-400">Kami menganjurkan pengguna memakai dompet khusus airdrop/Web3 saat menghubungkan WalletConnect.</p>
-        </div>
-        <div class="rounded-xl bg-slate-950/60 p-4 border border-slate-800">
-          <p class="font-bold text-white">3. Privasi Seed Phrase</p>
-          <p class="mt-1 text-xs text-slate-400">Admin tidak pernah meminta 12 kata pemulihan (recovery words) atau private key Anda.</p>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+          <span class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Perlindungan Pengguna</span>
+          <h3 class="mt-2 font-serif text-xl font-bold text-white">Standar Keamanan</h3>
+          <ul class="mt-3 space-y-2 text-xs leading-relaxed text-slate-300">
+            <li>1. Partisipasi aplikasi dasar tersedia gratis tanpa kewajiban deposit.</li>
+            <li>2. Gunakan dompet khusus Web3 saat menghubungkan WalletConnect.</li>
+            <li>3. Tim resmi tidak pernah meminta frasa pemulihan atau kunci privat.</li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="border-t border-slate-800 bg-[#03070d] py-10">
-    <div class="mx-auto max-w-6xl px-4 text-center">
-      <div class="flex items-center justify-center gap-2.5">
-        <img src="image_fa256936.png" alt="PAPUA-CHAIN" class="h-8 w-8 rounded-full border border-amber-400/50" />
-        <span class="font-extrabold tracking-wider text-white">PAPUA-CHAIN ECOSYSTEM</span>
-      </div>
-      <p class="mt-2 text-xs text-slate-400">The Black Pearl of Raja Ampat • Papua, Indonesia</p>
+  <footer class="border-t border-slate-800 bg-[#03060c] py-10 text-center">
+    <div class="mx-auto max-w-6xl px-4">
+      <img src="image_fa256936.png" alt="PAPUA-CHAIN" class="mx-auto h-9 w-9 rounded-full border border-amber-400/50 object-cover" />
+      <p class="mt-3 font-serif text-sm font-bold tracking-widest text-white">PAPUA-CHAIN ECOSYSTEM</p>
+      <p class="mt-1 text-xs text-slate-500">The Black Pearl of Raja Ampat • Papua, Indonesia</p>
 
-      <div class="mt-6 flex flex-wrap justify-center gap-4 text-sm font-semibold">
-        <a href="https://whatsapp.com/channel/0029VbEjCyCJ93wS3YgnzL1A" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-emerald-300 hover:bg-emerald-500/20 transition">
-          💬 WhatsApp Channel Resmi
+      <div class="mt-5 flex flex-wrap justify-center gap-3 text-xs font-semibold">
+        <a href="https://whatsapp.com/channel/0029VbEjCyCJ93wS3YgnzL1A" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-700 px-4 py-2 text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300">
+          WhatsApp Channel
         </a>
-        <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-4 py-2 text-sky-300 hover:bg-sky-500/20 transition">
-          ✈️ Grup Telegram (@PAPUA_AIRDROP)
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-700 px-4 py-2 text-slate-300 transition hover:border-cyan-400 hover:text-cyan-300">
+          Telegram Resmi
         </a>
-        <a href="app.html" class="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-2 text-amber-300 hover:bg-amber-500/20 transition">
-          🚀 Buka Aplikasi Mining
+        <a href="app.html" class="rounded-full bg-amber-500 px-5 py-2 text-slate-950 transition hover:bg-amber-400">
+          Masuk Aplikasi
         </a>
       </div>
 
-      <p class="mx-auto mt-8 max-w-2xl text-xs text-slate-500 leading-relaxed">
-        Disclaimer: Informasi pada situs ini disediakan untuk tujuan pengenalan ekosistem digital dan komunitas Web3. Selalu lakukan riset mandiri (DYOR) dan terapkan praktik keamanan dompet digital yang baik.
+      <p class="mx-auto mt-6 max-w-xl text-[11px] leading-relaxed text-slate-500">
+        Disclaimer: Informasi disediakan untuk pengenalan ekosistem Web3. Terapkan riset mandiri dan keamanan dompet digital.
       </p>
-      <p class="mt-3 text-xs text-slate-600">© 2026 PAPUA-CHAIN (papuachain.my.id). All rights reserved.</p>
+      <p class="mt-3 text-[11px] text-slate-600">&copy; 2026 PAPUA-CHAIN. All rights reserved.</p>
     </div>
   </footer>
 
