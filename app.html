@@ -7149,6 +7149,153 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
+<!-- === FITUR SUARA PAPUA NEURAL AI (VOICE INPUT MIC + AI VOICE OUTPUT) === -->
+<script>
+(function initPapuaAiVoiceFeatures() {
+  window._papuaAiVoiceEnabled = true;
 
+  // 1. Fungsi AI Membacakan Teks Jawaban (Bahasa Indonesia)
+  window.speakPapuaAiText = function(rawText) {
+    if (!window._papuaAiVoiceEnabled || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const cleanTxt = String(rawText || "")
+        .replace(/[*#_`~]/g, "")
+        .replace(/\$PAPUAN/gi, "Papuan")
+        .replace(/\$PAPUA/gi, "Papua")
+        .trim();
+      if (!cleanTxt) return;
+
+      const utter = new SpeechSynthesisUtterance(cleanTxt);
+      utter.lang = "id-ID";
+      utter.rate = 1.05;
+      utter.pitch = 1.02;
+
+      const voices = window.speechSynthesis.getVoices();
+      const idVoice = voices.find(v => (v.lang || "").toLowerCase().includes("id"));
+      if (idVoice) utter.voice = idVoice;
+
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  };
+
+  window.togglePapuaAiVoiceMode = function() {
+    window._papuaAiVoiceEnabled = !window._papuaAiVoiceEnabled;
+    if (!window._papuaAiVoiceEnabled && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    const b = document.getElementById("btnToggleAiVoice");
+    if (b) {
+      b.textContent = window._papuaAiVoiceEnabled ? "Suara AI: ON" : "Suara AI: OFF";
+      b.style.color = window._papuaAiVoiceEnabled ? "#0ECB81" : "#848E9C";
+      b.style.borderColor = window._papuaAiVoiceEnabled ? "rgba(14,203,129,0.5)" : "#2B3139";
+    }
+  };
+
+  // 2. Fungsi Input Suara via Mikrofon HP (Speech-to-Text)
+  window.startPapuaAiVoiceMic = function() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      return showNotif("Mikrofon Tidak Didukung", "Perangkat/WebView ini belum mendukung input suara langsung. Silakan gunakan mikrofon pada keyboard HP Anda.");
+    }
+    const micBtn = document.getElementById("btnPapuaAiMic");
+    const inp = document.getElementById("papuaAiChatIn");
+    try {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      const rec = new SpeechRec();
+      rec.lang = "id-ID";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      if (micBtn) {
+        micBtn.textContent = "Dengar...";
+        micBtn.style.background = "#F6465D";
+        micBtn.style.color = "#fff";
+      }
+
+      rec.onresult = function(ev) {
+        const transcript = ev.results?.[0]?.[0]?.transcript || "";
+        if (inp && transcript) {
+          inp.value = transcript;
+          if (typeof sendPapuaAiChat === "function") sendPapuaAiChat();
+        }
+      };
+
+      rec.onerror = function() {
+        showNotif("Suara Tidak Terdeteksi", "Pastikan izin mikrofon aktif dan ucapkan pertanyaan dengan jelas.");
+      };
+
+      rec.onend = function() {
+        if (micBtn) {
+          micBtn.textContent = "Mic";
+          micBtn.style.background = "#1E2329";
+          micBtn.style.color = "#38BDF8";
+        }
+      };
+
+      rec.start();
+    } catch (_) {
+      showNotif("Izin Mikrofon", "Aktifkan izin mikrofon untuk aplikasi ini di pengaturan HP.");
+    }
+  };
+
+  // 3. Suntikkan Tombol Mic & Sakelar Suara AI saat halaman PAPUA AI Hub dibuka
+  const origOpenHub = window.openPapuaAiHubPage;
+  if (typeof origOpenHub === "function") {
+    window.openPapuaAiHubPage = function(defaultTab) {
+      origOpenHub(defaultTab);
+      const chatBox = document.getElementById("boxAiTab_chat");
+      const inp = document.getElementById("papuaAiChatIn");
+      if (chatBox && inp && !document.getElementById("btnPapuaAiMic")) {
+        const micBtn = document.createElement("button");
+        micBtn.id = "btnPapuaAiMic";
+        micBtn.type = "button";
+        micBtn.textContent = "Mic";
+        micBtn.onclick = window.startPapuaAiVoiceMic;
+        micBtn.style.cssText =
+          "background:#1E2329;color:#38BDF8;border:1px solid rgba(56,189,248,0.5);border-radius:8px;" +
+          "padding:0 11px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap";
+        inp.insertAdjacentElement("afterend", micBtn);
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.id = "btnToggleAiVoice";
+        toggleBtn.type = "button";
+        toggleBtn.textContent = window._papuaAiVoiceEnabled ? "Suara AI: ON" : "Suara AI: OFF";
+        toggleBtn.onclick = window.togglePapuaAiVoiceMode;
+        toggleBtn.style.cssText =
+          "width:100%;margin-top:6px;padding:7px;border-radius:8px;background:#111827;" +
+          "color:#0ECB81;border:1px solid rgba(14,203,129,0.5);font-size:10.5px;font-weight:800;cursor:pointer";
+        const adUnlockBtn = chatBox.querySelector("button[onclick*='unlockMoreAiChatViaAd']");
+        if (adUnlockBtn) adUnlockBtn.insertAdjacentElement("beforebegin", toggleBtn);
+      }
+    };
+  }
+
+  // 4. Otomatis bacakan jawaban AI setiap kali balasan muncul di log chat
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === "childList" || m.type === "characterData") {
+        const targetEl = m.target.nodeType === 3 ? m.target.parentElement : m.target;
+        if (targetEl && targetEl.id && targetEl.id.startsWith("aiLoad_")) {
+          const txt = targetEl.textContent || "";
+          if (txt.includes("Papua Neural AI:") && !txt.includes("Lagi mikir") && !txt.includes("Memproses")) {
+            const cleanReply = txt.replace(/^.*?Papua Neural AI:\s*/i, "");
+            window.speakPapuaAiText(cleanReply);
+          }
+        }
+      }
+    }
+  });
+
+  setInterval(() => {
+    const logEl = document.getElementById("papuaAiChatLog");
+    if (logEl && !logEl.dataset.voiceObserved) {
+      logEl.dataset.voiceObserved = "1";
+      observer.observe(logEl, { childList: true, subtree: true, characterData: true });
+    }
+  }, 800);
+})();
+</script>
+  
 </body>
 </html>
