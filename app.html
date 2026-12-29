@@ -3658,8 +3658,8 @@ window.connectWithWalletConnect = async function() {
   document.getElementById("wBtnOkx").onclick = function() {
     window.location.href = "okx:" + "//" + "wallet/dapp/url?dappUrl=" + encodeURIComponent(window.location.href);
   };
-  document.getElementById("wBtnBnb").onclick = function() {
-    window.location.href = "bnc:" + "//" + "https://binance.com" + encodeURIComponent(window.location.href);
+    document.getElementById("wBtnBnb").onclick = function() {
+    window.location.href = "bnc://https://binance.com" + encodeURIComponent(window.location.href);
   };
   document.getElementById("wBtnBind0x").onclick = async function() {
     var val = (document.getElementById("quickExt0xIn").value || "").trim();
