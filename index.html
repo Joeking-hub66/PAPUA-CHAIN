@@ -723,66 +723,78 @@ header a[href="app.html"] {
   color: #34d399;
 	}
 <style>
-  /*<style>
-  /* 1. Sembunyikan menu nav desktop di layar HP agar tidak menumpuk di tengah */
-  @media (max-width: 768px) {
-    header ul, nav ul, .nav-links, .nav-menu, .desktop-nav {
-      display: none !important;
-    }
-
-    header, nav, .navbar {
-      display: flex !important;
-      flex-direction: row !important;
-      flex-wrap: nowrap !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      padding: 10px 12px !important;
-      gap: 6px !important;
-      width: 100% !important;
-      box-sizing: border-box !important;
-    }
-
-    /* Cegah tombol bahasa & tombol Launch App melayang menimpa logo */
-    header > div, nav > div, .navbar > div {
-      position: relative !important;
-      inset: auto !important;
-      transform: none !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 6px !important;
-    }
-
-    /* Perkecil teks PAPUA CHAIN agar muat 1 baris di HP */
-    header a, nav a, .navbar a {
-      font-size: 13px !important;
-      white-space: nowrap !important;
-    }
-  }
-
-  /* 2. Sembunyikan branding Google Translate yang berlebih */
-  .goog-te-gadget {
-    font-size: 0 !important;
-    color: transparent !important;
-  }
-  .goog-te-gadget span {
-    display: none !important;
-  }
-  .goog-te-combo {
-    font-size: 11px !important;
-    padding: 4px 6px !important;
-    max-width: 85px !important;
-    margin: 0 !important;
-  }
-
-  /* 3. Jernihkan gambar background raja-ampat-bg */
-  .raja-ampat-bg, #raja-ampat-bg, [class*="raja-ampat"], [id*="raja-ampat"] {
+  /* 1. Jernihkan gambar background raja-ampat-bg dan hapus lapisan gelapnya */
+  [class*="raja-ampat"], [id*="raja-ampat"], [style*="raja-ampat"] {
     filter: none !important;
     -webkit-filter: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     opacity: 1 !important;
   }
+
+  /* Tipiskan overlay gelap di bagian atas (Hero Section) agar pemandangan Raja Ampat jelas */
+  section:first-of-type::before,
+  section:first-of-type::after,
+  .hero::before,
+  .hero::after,
+  .hero-overlay {
+    background: rgba(8, 18, 34, 0.35) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* 2. Sembunyikan teks branding Google Translate yang bikin melebar keluar layar */
+  .goog-te-gadget {
+    font-size: 0 !important;
+    color: transparent !important;
+    line-height: 0 !important;
+  }
+  .goog-te-gadget span,
+  .goog-te-gadget a {
+    display: none !important;
+  }
+  .goog-te-combo {
+    font-size: 11px !important;
+    padding: 4px 6px !important;
+    max-width: 82px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+  }
+
+  /* 3. Rapikan barisan header khusus di layar HP */
+  @media (max-width: 768px) {
+    header, nav {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 8px 10px !important;
+      gap: 4px !important;
+      overflow: hidden !important;
+    }
+
+    /* Perkecil logo & tulisan PAPUA CHAIN supaya tidak ditabrak tombol ID */
+    header img, nav img {
+      width: 30px !important;
+      height: 30px !important;
+      flex-shrink: 0 !important;
+    }
+
+    header a, nav a, .brand, .logo {
+      font-size: 12px !important;
+      line-height: 1.15 !important;
+      max-width: 95px !important;
+    }
+
+    /* Perkecil tombol LAUNCH APP di layar HP */
+    header a[href*="app"], nav a[href*="app"], .btn-launch {
+      padding: 6px 8px !important;
+      font-size: 10px !important;
+      white-space: nowrap !important;
+      max-width: none !important;
+    }
+  }
 </style>
+	
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
 
