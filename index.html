@@ -1463,18 +1463,13 @@ header a[href="app.html"] {
     document.body.appendChild(gt);
   })();
 </script>
-		  <!-- === BAGIAN 1: STYLE TEMA ALAM 4D & ANIMASI === -->
+		  <!-- === BAGIAN 1: STYLE REALISTIS 4D & HEADER LOGO KIRI ATAS === -->
 <style>
-  :root {
-    --forest-dark: #040d07;
-    --sun-gold: #fef08a;
-  }
-
   body {
-    background-color: var(--forest-dark) !important;
+    background-color: #030b06 !important;
     background-image:
-      radial-gradient(circle at 50% 10%, rgba(254, 240, 138, 0.16) 0%, transparent 55%),
-      linear-gradient(180deg, rgba(4, 15, 8, 0.52) 0%, rgba(5, 19, 10, 0.84) 38%, rgba(3, 12, 6, 0.96) 100%),
+      radial-gradient(circle at 50% 8%, rgba(254, 240, 138, 0.14) 0%, transparent 52%),
+      linear-gradient(180deg, rgba(4, 15, 8, 0.62) 0%, rgba(5, 19, 10, 0.88) 40%, rgba(3, 12, 6, 0.97) 100%),
       url('papua-nature-hero.png') !important;
     background-position: center top !important;
     background-size: cover !important;
@@ -1483,203 +1478,200 @@ header a[href="app.html"] {
     overflow-x: hidden;
   }
 
+  /* Header lebih lega agar logo kiri atas besar & sejajar dengan EN + LAUNCH APP */
   header {
-    background: linear-gradient(180deg, rgba(8, 24, 14, 0.92), rgba(5, 16, 9, 0.86)) !important;
-    border-bottom: 2px solid rgba(132, 204, 22, 0.48) !important;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.82) !important;
-    backdrop-filter: blur(12px);
+    background: linear-gradient(180deg, rgba(6, 20, 11, 0.95), rgba(4, 14, 8, 0.88)) !important;
+    border-bottom: none !important;
+    padding-top: 10px !important;
+    padding-bottom: 14px !important;
+    position: relative !important;
     z-index: 60 !important;
   }
 
-  #papua4dSunbeams {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2;
-    background:
-      conic-gradient(from 155deg at 22% -10%, transparent 0deg, rgba(254, 240, 138, 0.1) 14deg, transparent 28deg),
-      conic-gradient(from 165deg at 68% -10%, transparent 0deg, rgba(163, 230, 53, 0.08) 18deg, transparent 36deg);
-    animation: sunbeamShift 12s ease-in-out infinite alternate;
-  }
-  @keyframes sunbeamShift {
-    0% { opacity: 0.65; transform: scale(1) translateX(-1%); }
-    100% { opacity: 1; transform: scale(1.04) translateX(1.5%); }
-  }
-
+  /* Akar Pohon Meliuk-liuk Realistis di Pinggir Kiri & Kanan Sepanjang Halaman */
   #papua4dRootsLeft, #papua4dRootsRight {
     position: fixed;
-    top: -10%;
-    bottom: -10%;
-    width: 38px;
+    top: -5%;
+    bottom: -5%;
+    width: 46px;
     pointer-events: none;
-    z-index: 48;
-    filter: drop-shadow(6px 10px 10px rgba(0, 0, 0, 0.92));
-    will-change: transform;
+    z-index: 55;
+    filter: drop-shadow(5px 8px 8px rgba(0, 0, 0, 0.95));
+    background-repeat: repeat-y;
+    background-size: 46px 320px;
   }
-  #papua4dRootsLeft { left: -4px; }
-  #papua4dRootsRight { right: -4px; transform: scaleX(-1); }
+  #papua4dRootsLeft { left: -6px; }
+  #papua4dRootsRight { right: -6px; transform: scaleX(-1); }
 
+  /* Akar Melintang di Bawah Header & Tiap Section (Sesuai Sketsa) */
+  .real-branch-divider {
+    position: relative;
+    width: 100%;
+    height: 38px;
+    margin: -10px 0 4px 0;
+    pointer-events: none;
+    z-index: 52;
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.95));
+    background-repeat: repeat-x;
+    background-size: 360px 38px;
+  }
+
+  /* Kotak Section Bernuansa Hutan Gelap & Bingkai Akar */
   section, .corp-footer {
     position: relative;
-    background: linear-gradient(160deg, rgba(10, 28, 17, 0.88) 0%, rgba(6, 17, 10, 0.94) 100%) !important;
-    border: 1.5px solid rgba(132, 204, 22, 0.4) !important;
-    border-radius: 20px !important;
+    background: linear-gradient(160deg, rgba(9, 25, 15, 0.88) 0%, rgba(5, 15, 9, 0.95) 100%) !important;
+    border: 1.5px solid rgba(113, 63, 18, 0.75) !important;
     box-shadow:
-      0 22px 45px rgba(0, 0, 0, 0.86),
-      inset 0 1px 0 rgba(254, 240, 138, 0.22),
-      inset 0 -10px 25px rgba(0, 0, 0, 0.6) !important;
-    margin-top: 26px !important;
-    margin-bottom: 26px !important;
+      0 20px 42px rgba(0, 0, 0, 0.88),
+      inset 0 0 0 1px rgba(132, 204, 22, 0.3),
+      inset 0 -10px 24px rgba(0, 0, 0, 0.65) !important;
+    border-radius: 18px !important;
+    margin-top: 22px !important;
+    margin-bottom: 22px !important;
   }
 
   h1, h2, h3 {
     color: #fef9c3 !important;
-    text-shadow:
-      0 2px 0 #3f1d0b,
-      0 4px 10px rgba(0, 0, 0, 0.95),
-      0 0 18px rgba(163, 230, 53, 0.5) !important;
+    text-shadow: 0 2px 0 #3f1d0b, 0 4px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(132, 204, 22, 0.45) !important;
   }
-
-  .real-4d-canopy {
-    position: absolute;
-    top: -14px;
-    left: 10px;
-    right: 10px;
-    height: 36px;
-    pointer-events: none;
-    z-index: 12;
-    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.88));
-    transform-origin: top center;
-    animation: wind4dSway 5.5s ease-in-out infinite;
-  }
-  @keyframes wind4dSway {
-    0%, 100% { transform: perspective(500px) rotateX(0deg) skewX(-1.5deg); }
-    50% { transform: perspective(500px) rotateX(6deg) skewX(2deg); }
-  }
-
-  #papua4dFireflies {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 46;
-  }
-	  </style>
-		  <!-- === BAGIAN 2: LOGO HEADER, HERO BANNER, AKAR & FOOTER LOGO === -->
+</style>
+	<!-- === BAGIAN 2: LOGIKA LOGO HEADER, AKAR REALISTIS & LOGO ATAS SOSMED === -->
 <script>
-(function buildPapua4DLayout() {
-  const ROOT_SVG =
-    '<svg xmlns="http://w3.org" width="38" height="260" viewBox="0 0 38 260">' +
-      '<path d="M6 0 C 18 55, 2 115, 13 175 C 19 208, 5 235, 6 260" fill="none" stroke="#6b3718" stroke-width="7.5" stroke-linecap="round"/>' +
-      '<path d="M12 20 C 2 70, 21 125, 8 185 C 2 215, 16 240, 11 260" fill="none" stroke="#2d1508" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<path d="M11 32 C 26 22, 36 30, 35 42 C 24 46, 15 41, 11 32 Z" fill="#22c55e"/>' +
-      '<path d="M9 88 C 25 78, 37 86, 34 99 C 22 103, 14 97, 9 88 Z" fill="#16a34a"/>' +
-      '<path d="M13 145 C 28 134, 38 144, 36 156 C 24 160, 16 153, 13 145 Z" fill="#4ade80"/>' +
-      '<path d="M9 205 C 25 196, 35 204, 33 216 C 21 219, 13 213, 9 205 Z" fill="#15803d"/>' +
+(function applySketchLayout4D() {
+  // Hapus banner tengah halaman jika masih tersisa
+  const oldMidHero = document.getElementById("papuaNatureHeroBanner");
+  if (oldMidHero) oldMidHero.remove();
+
+  // SVG Akar Kayu Berurat & Daun Tropis Realistis (Tulang Daun + Gradasi Cahaya)
+  const REAL_SIDE_ROOT =
+    '<svg xmlns="http://w3.org" width="46" height="320" viewBox="0 0 46 320">' +
+      '<defs>' +
+        '<linearGradient id="woodS" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#1f0d04"/><stop offset="40%" stop-color="#6b3718"/>' +
+          '<stop offset="75%" stop-color="#9a5b2e"/><stop offset="100%" stop-color="#291206"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="leafS" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#86efac"/><stop offset="50%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<path d="M8 0 C 26 55, 2 110, 18 165 C 30 210, 4 265, 10 320" fill="none" stroke="url(#woodS)" stroke-width="8.5" stroke-linecap="round"/>' +
+      '<path d="M16 15 C 3 75, 28 135, 10 205 C 2 255, 22 290, 14 320" fill="none" stroke="#3b1b0a" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M14 48 Q 34 62, 26 92" fill="none" stroke="url(#woodS)" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M12 185 Q 36 198, 28 232" fill="none" stroke="url(#woodS)" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M15 38 C 30 24, 44 30, 43 44 C 31 50, 20 45, 15 38 Z" fill="url(#leafS)"/>' +
+      '<path d="M16 38 L 39 41" stroke="#bbf7d0" stroke-width="0.9" opacity="0.8"/>' +
+      '<path d="M13 115 C 29 102, 43 108, 41 122 C 29 127, 18 122, 13 115 Z" fill="url(#leafS)"/>' +
+      '<path d="M14 115 L 37 119" stroke="#bbf7d0" stroke-width="0.9" opacity="0.8"/>' +
+      '<path d="M16 195 C 32 182, 45 188, 43 202 C 31 207, 20 202, 16 195 Z" fill="url(#leafS)"/>' +
+      '<path d="M17 195 L 39 199" stroke="#bbf7d0" stroke-width="0.9" opacity="0.8"/>' +
+      '<path d="M12 272 C 28 258, 42 264, 40 278 C 28 283, 17 278, 12 272 Z" fill="url(#leafS)"/>' +
     '</svg>';
 
-  const CANOPY_SVG =
-    '<svg xmlns="http://w3.org" width="100%" height="36" preserveAspectRatio="none" viewBox="0 0 400 36">' +
-      '<path d="M0 6 Q 95 16, 200 7 T 400 8" fill="none" stroke="#5c2d16" stroke-width="4.5" stroke-linecap="round"/>' +
-      '<path d="M0 9 Q 120 3, 240 12 T 400 5" fill="none" stroke="#2d1508" stroke-width="2.2"/>' +
-      '<path d="M48 9 C 40 22, 46 33, 54 35 C 60 27, 56 16, 48 9 Z" fill="#22c55e"/>' +
-      '<path d="M128 11 C 120 24, 127 34, 135 35 C 141 26, 136 17, 128 11 Z" fill="#4ade80"/>' +
-      '<path d="M215 8 C 207 21, 214 32, 222 34 C 228 25, 223 15, 215 8 Z" fill="#16a34a"/>' +
-      '<path d="M305 10 C 297 23, 304 34, 312 35 C 318 26, 313 16, 305 10 Z" fill="#84cc16"/>' +
-      '<path d="M368 8 C 361 20, 367 30, 374 32 C 380 24, 375 14, 368 8 Z" fill="#22c55e"/>' +
+  const REAL_CROSS_BRANCH =
+    '<svg xmlns="http://w3.org" width="360" height="38" viewBox="0 0 360 38">' +
+      '<defs>' +
+        '<linearGradient id="woodH" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#854d27"/><stop offset="55%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c0a02"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="leafH" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#a3e635"/><stop offset="55%" stop-color="#15803d"/><stop offset="100%" stop-color="#052e16"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<path d="M0 10 Q 90 22, 180 9 T 360 12" fill="none" stroke="url(#woodH)" stroke-width="6.5" stroke-linecap="round"/>' +
+      '<path d="M0 15 Q 110 4, 220 17 T 360 8" fill="none" stroke="#291206" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M42 13 C 32 25, 38 35, 48 36 C 55 28, 50 19, 42 13 Z" fill="url(#leafH)"/>' +
+      '<path d="M43 14 L 47 33" stroke="#dcfce7" stroke-width="0.8"/>' +
+      '<path d="M135 12 C 125 24, 131 35, 141 36 C 148 28, 143 18, 135 12 Z" fill="url(#leafH)"/>' +
+      '<path d="M136 13 L 140 33" stroke="#dcfce7" stroke-width="0.8"/>' +
+      '<path d="M235 14 C 225 26, 231 36, 241 37 C 248 29, 243 20, 235 14 Z" fill="url(#leafH)"/>' +
+      '<path d="M236 15 L 240 34" stroke="#dcfce7" stroke-width="0.8"/>' +
+      '<path d="M318 11 C 308 23, 314 33, 324 34 C 331 26, 326 17, 318 11 Z" fill="url(#leafH)"/>' +
     '</svg>';
 
-  // 1. Ganti Judul Teks "PAPUA CHAIN" di Header Atas
+  // 1. Ganti Logo Kiri Atas Header Jadi Besar & Jelas (Sejajar dengan EN & LAUNCH APP)
   const headerEl = document.querySelector("header");
   if (headerEl) {
     const brandLink = headerEl.querySelector("a");
-    if (brandLink && !brandLink.dataset.replacedHeroLogo) {
-      brandLink.dataset.replacedHeroLogo = "1";
+    if (brandLink) {
+      brandLink.style.cssText = "display:flex;align-items:center;flex-shrink:0";
       brandLink.innerHTML =
         '<img src="papua-nature-hero.png" alt="PAPUA CHAIN NETWORK" ' +
-        'style="height:46px;width:auto;max-width:175px;object-fit:cover;border-radius:10px;' +
-        'border:1.5px solid #84cc16;box-shadow:0 4px 14px rgba(0,0,0,0.85),0 0 12px rgba(132,204,22,0.45)">';
+        'style="height:68px;width:136px;object-fit:cover;border-radius:12px;' +
+        'border:2px solid #84cc16;box-shadow:0 6px 18px rgba(0,0,0,0.9),0 0 14px rgba(132,204,22,0.45)">';
+    }
+    // Pasang akar melintang tepat di bawah header
+    if (!document.getElementById("headerBranchDivider")) {
+      const hDiv = document.createElement("div");
+      hDiv.id = "headerBranchDivider";
+      hDiv.className = "real-branch-divider";
+      hDiv.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(REAL_CROSS_BRANCH) + '")';
+      headerEl.insertAdjacentElement("afterend", hDiv);
     }
   }
 
-  // 2. Hero Banner Utama 4D di Bawah Header
-  if (headerEl && !document.getElementById("papuaNatureHeroBanner")) {
-    const hero = document.createElement("div");
-    hero.id = "papuaNatureHeroBanner";
-    hero.style.cssText = "max-width:960px;margin:14px auto 6px;padding:0 16px;position:relative;z-index:15";
-    hero.innerHTML =
-      '<div style="position:relative;border-radius:20px;overflow:hidden;border:2px solid #84cc16;box-shadow:0 24px 50px rgba(0,0,0,0.9),0 0 25px rgba(132,204,22,0.3)">' +
-        '<img src="papua-nature-hero.png" alt="Papua Chain Network" style="width:100%;height:auto;display:block">' +
-        '<div class="real-4d-canopy">' + CANOPY_SVG + '</div>' +
-      '</div>';
-    headerEl.insertAdjacentElement("afterend", hero);
-  }
+  // 2. Pasang Akar Kiri & Kanan Meliuk-liuk Realistis
+  const oldRL = document.getElementById("papua4dRootsLeft");
+  const oldRR = document.getElementById("papua4dRootsRight");
+  if (oldRL) oldRL.remove();
+  if (oldRR) oldRR.remove();
 
-  // 3. Sinar Matahari & Akar Paralaks Kiri-Kanan
-  if (!document.getElementById("papua4dSunbeams")) {
-    const sun = document.createElement("div");
-    sun.id = "papua4dSunbeams";
-    document.body.appendChild(sun);
-  }
+  const rL = document.createElement("div");
+  rL.id = "papua4dRootsLeft";
+  rL.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(REAL_SIDE_ROOT) + '")';
 
-  if (!document.getElementById("papua4dRootsLeft")) {
-    const rL = document.createElement("div");
-    rL.id = "papua4dRootsLeft";
-    rL.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(ROOT_SVG) + '")';
-    rL.style.backgroundRepeat = "repeat-y";
+  const rR = document.createElement("div");
+  rR.id = "papua4dRootsRight";
+  rR.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(REAL_SIDE_ROOT) + '")';
 
-    const rR = document.createElement("div");
-    rR.id = "papua4dRootsRight";
-    rR.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(ROOT_SVG) + '")';
-    rR.style.backgroundRepeat = "repeat-y";
+  document.body.appendChild(rL);
+  document.body.appendChild(rR);
 
-    document.body.appendChild(rL);
-    document.body.appendChild(rR);
+  window.addEventListener("scroll", function() {
+    const y = window.scrollY || 0;
+    rL.style.backgroundPositionY = -(y * 0.35) + "px";
+    rR.style.backgroundPositionY = -(y * 0.45) + "px";
+  }, { passive: true });
 
-    window.addEventListener("scroll", function() {
-      const y = window.scrollY || 0;
-      rL.style.backgroundPositionY = -(y * 0.35) + "px";
-      rR.style.backgroundPositionY = -(y * 0.45) + "px";
-    }, { passive: true });
-  }
-
-  // 4. Dedaunan Terjuntai di Semua Section & Judul
-  document.querySelectorAll("section, footer.corp-footer").forEach(function(sec) {
-    if (!sec.querySelector(".real-4d-canopy")) {
-      const canopy = document.createElement("div");
-      canopy.className = "real-4d-canopy";
-      canopy.innerHTML = CANOPY_SVG;
-      sec.appendChild(canopy);
+  // 3. Pasang Akar Berdaun Realistis di Atas Setiap Section
+  document.querySelectorAll(".real-4d-canopy").forEach(el => el.remove());
+  document.querySelectorAll("section").forEach(sec => {
+    if (!sec.previousElementSibling || !sec.previousElementSibling.classList.contains("real-branch-divider")) {
+      const div = document.createElement("div");
+      div.className = "real-branch-divider";
+      div.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(REAL_CROSS_BRANCH) + '")';
+      sec.insertAdjacentElement("beforebegin", div);
     }
   });
 
-  document.querySelectorAll("section h2").forEach(function(h2) {
-    if (!h2.dataset.rooted4d) {
-      h2.dataset.rooted4d = "1";
-      const under = document.createElement("div");
-      under.style.cssText = "width:180px;height:20px;margin:4px auto 0;filter:drop-shadow(0 3px 4px rgba(0,0,0,0.9))";
-      under.innerHTML = CANOPY_SVG;
-      h2.insertAdjacentElement("afterend", under);
-    }
-  });
+  // 4. Pindahkan Logo Footer Tepat ke Atas Deretan Ikon Sosmed Kecil-Kecil (Kotak Putih)
+  const oldFootBnr = document.getElementById("papuaFooterBranchBanner");
+  if (oldFootBnr) oldFootBnr.remove();
 
-  // 5. Logo Ranting PAPUA CHAIN NETWORK di Atas Deretan Ikon Sosmed Footer
   const footerEl = document.querySelector("footer.corp-footer") || document.querySelector("footer");
-  if (footerEl && !document.getElementById("papuaFooterBranchBanner")) {
-    const box = document.createElement("div");
-    box.id = "papuaFooterBranchBanner";
-    box.style.cssText =
-      "max-width:460px;margin:0 auto 18px auto;padding:8px 12px;text-align:center;" +
-      "border-radius:16px;background:radial-gradient(circle,rgba(16,38,24,0.85) 0%,rgba(4,12,7,0.95) 100%);" +
-      "border:1.5px solid rgba(132,204,22,0.45);box-shadow:0 12px 30px rgba(0,0,0,0.85)";
-    box.innerHTML =
+  if (footerEl) {
+    // Cari elemen deretan ikon sosmed (yang berisi link wa.me / t.me / x.com)
+    const sosmedLink = footerEl.querySelector('a[href*="t.me"], a[href*="wa.me"], a[href*="x.com"]');
+    const sosmedRow = sosmedLink ? sosmedLink.parentElement : null;
+
+    const footLogoBox = document.createElement("div");
+    footLogoBox.id = "papuaFooterBranchBanner";
+    footLogoBox.style.cssText =
+      "width:100%;max-width:340px;margin:14px auto 14px auto;padding:8px 10px;" +
+      "border-radius:14px;background:#060b16;border:1.5px solid rgba(132,204,22,0.5);" +
+      "box-shadow:0 10px 24px rgba(0,0,0,0.9)";
+    footLogoBox.innerHTML =
       '<img src="papua-footer-logo.png" alt="PAPUA CHAIN NETWORK" ' +
-      'style="width:100%;max-width:400px;height:auto;margin:0 auto;display:block;border-radius:10px">';
-    const firstInner = footerEl.firstElementChild;
-    if (firstInner) firstInner.insertAdjacentElement("beforebegin", box);
-    else footerEl.prepend(box);
+      'style="width:100%;height:auto;max-height:110px;object-fit:contain;display:block;margin:0 auto">';
+
+    if (sosmedRow) {
+      sosmedRow.insertAdjacentElement("beforebegin", footLogoBox);
+    } else {
+      footerEl.appendChild(footLogoBox);
+    }
   }
 })();
 </script>
+		  
 		<!-- === BAGIAN 3: PARTIKEL KUNANG-KUNANG & SERBUK CAHAYA 4D === -->
 <script>
 (function startPapua4DFireflies() {
