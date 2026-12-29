@@ -7702,6 +7702,173 @@ window.refreshAllSlidesUI = function() {
   }, 1500);
 })();
 </script>
-  
+  <!-- === GLOBAL EXTERNAL CHROME BROWSER + TIMER & ANTI-EARLY-BACK UNTUK SEMUA TUGAS === -->
+<script>
+(function globalExternalChromeAdEngine() {
+  const ALL_SPONSOR_POOL = [
+    "https://" + "uplcm" + ".com/4/12561691",
+    "https://" + "uplcm" + ".com/4/12540508",
+    "https://" + "uplcm" + ".com/4/12545114",
+    "https://" + "uplcm" + ".com/4/12526575",
+    "https://" + "uplcm" + ".com/4/12545112",
+    "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
+    "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
+    "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
+  ];
+
+  // 1. Pembuka Browser Eksternal (Chrome Android Intent + Fallback Tab Baru) agar APK tetap standby di belakang
+  window.openSponsorExternal = function(url) {
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl.startsWith("http")) return;
+    const isAndroid = /Android/i.test(navigator.userAgent || "");
+    if (isAndroid && cleanUrl.startsWith("https://")) {
+      try {
+        const noScheme = cleanUrl.replace(/^https:\/\//i, "");
+        window.location.href = "intent://" + noScheme + "#Intent;scheme=https;package=com.android.chrome;end";
+        return;
+      } catch (_) {}
+    }
+    const a = document.createElement("a");
+    a.href = cleanUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  let _extTaskState = null;
+
+  function removeExtOverlay() {
+    const el = document.getElementById("papuaExtAdTrackerModal");
+    if (el) el.remove();
+  }
+
+  function showExtTrackerModal() {
+    if (!_extTaskState) return;
+    removeExtOverlay();
+    const now = Date.now();
+    const remSec = Math.max(0, Math.ceil((_extTaskState.endTime - now) / 1000));
+    const isDone = remSec <= 0;
+
+    const mdl = document.createElement("div");
+    mdl.id = "papuaExtAdTrackerModal";
+    mdl.style.cssText =
+      "position:fixed;inset:0;z-index:2147483647;background:rgba(11,14,17,0.96);" +
+      "display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(6px)";
+
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:360px;background:#161A1E;border:1.5px solid ' + (isDone ? "#0ECB81" : "#F0B90B") + ';border-radius:16px;padding:18px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.9)">' +
+        '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:1.5px solid #F0B90B;margin:0 auto 10px">' +
+        '<div style="font-size:15px;font-weight:900;color:' + (isDone ? "#0ECB81" : "#F0B90B") + ';margin-bottom:6px">' +
+          (isDone ? "✓ Kunjungan Sponsor Selesai!" : "⏳ Sponsor Belum Selesai (" + remSec + "d)") +
+        '</div>' +
+        '<p style="font-size:11.5px;color:#EAECEF;line-height:1.5;margin-bottom:14px">' +
+          (isDone
+            ? "Waktu verifikasi sponsor sudah terpenuhi. Tekan tombol hijau di bawah untuk mencairkan hadiah Anda!"
+            : "Anda kembali ke aplikasi sebelum waktu selesai. Sisa waktu wajib: <b style='color:#F0B90B'>" + remSec + " detik</b> lagi.<br><br>Tekan tombol di bawah untuk kembali ke browser eksternal:") +
+        '</p>' +
+        (isDone
+          ? '<button type="button" id="btnExtAdClaimNow" style="width:100%;padding:12px;border:none;border-radius:10px;background:#0ECB81;color:#0B0E11;font-size:12.5px;font-weight:900;cursor:pointer">🎁 Klaim Hadiah Sekarang</button>'
+          : '<button type="button" id="btnExtAdResume" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;font-size:12px;font-weight:900;cursor:pointer">🌐 Lanjutkan di Browser (' + remSec + 'd)</button>' +
+            '<button type="button" id="btnExtAdCancel" style="width:100%;margin-top:8px;padding:9px;border:1px solid #2B3139;border-radius:9px;background:transparent;color:#848E9C;font-size:11px;font-weight:700;cursor:pointer">Batalkan Misi</button>') +
+      '</div>';
+
+    document.body.appendChild(mdl);
+
+    if (isDone) {
+      const claimBtn = document.getElementById("btnExtAdClaimNow");
+      if (claimBtn) {
+        claimBtn.onclick = async function() {
+          claimBtn.disabled = true;
+          claimBtn.textContent = "Memproses...";
+          const cb = _extTaskState ? _extTaskState.onDone : null;
+          _extTaskState = null;
+          window._adBusy = false;
+          window._isAdLocked = false;
+          removeExtOverlay();
+          if (typeof cb === "function") await cb();
+        };
+      }
+    } else {
+      const resBtn = document.getElementById("btnExtAdResume");
+      if (resBtn) {
+        resBtn.onclick = function() {
+          if (_extTaskState) window.openSponsorExternal(_extTaskState.url);
+        };
+      }
+      const canBtn = document.getElementById("btnExtAdCancel");
+      if (canBtn) {
+        canBtn.onclick = function() {
+          _extTaskState = null;
+          window._adBusy = false;
+          window._isAdLocked = false;
+          removeExtOverlay();
+        };
+      }
+    }
+  }
+
+  // Update hitung mundur real-time setiap detik di layar tracking
+  setInterval(() => {
+    if (!_extTaskState) return;
+    const remSec = Math.max(0, Math.ceil((_extTaskState.endTime - Date.now()) / 1000));
+    const resBtn = document.getElementById("btnExtAdResume");
+    if (resBtn && remSec > 0) {
+      resBtn.textContent = "🌐 Lanjutkan di Browser (" + remSec + "d)";
+    } else if (remSec <= 0 && document.getElementById("papuaExtAdTrackerModal")) {
+      showExtTrackerModal();
+    }
+  }, 1000);
+
+  // Deteksi otomatis saat user kembali dari browser eksternal ke app.html
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden && _extTaskState) {
+      showExtTrackerModal();
+    }
+  });
+
+  // 2. Ganti fungsi iklan utama (playAd10Sec) agar semua tugas memakai Browser Eksternal + Timer
+  const prevPlayAd = window.playAd10Sec;
+  window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onFinishCallback === "function") await onFinishCallback();
+      return;
+    }
+    // Jika Unity Ads APK tersedia, tetap utamakan Unity Ads lalu fallback ke Browser Eksternal
+    if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === "function") {
+      return prevPlayAd(onFinishCallback, secTotal, customUrl);
+    }
+    if (window._adBusy) return;
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+      return;
+    }
+
+    window._adBusy = true;
+    window._isAdLocked = true;
+    const dur = Math.max(15, parseInt(secTotal, 10) || 15);
+    window._extSlIdx = ((window._extSlIdx || 0) + 1) % ALL_SPONSOR_POOL.length;
+    const pickedUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : ALL_SPONSOR_POOL[window._extSlIdx];
+
+    _extTaskState = {
+      url: pickedUrl,
+      endTime: Date.now() + (dur * 1000),
+      onDone: onFinishCallback
+    };
+
+    showExtTrackerModal();
+    window.openSponsorExternal(pickedUrl);
+  };
+
+  // 3. Ganti juga iklan ganda berurutan (Explore Nusantara & Streak Shield) ke Browser Eksternal
+  window.playTwoAdsSequential15s = async function(onAllDone) {
+    window.playAd10Sec(() => {
+      window.playAd10Sec(onAllDone, 15, ALL_SPONSOR_POOL[1]);
+    }, 15, ALL_SPONSOR_POOL[0]);
+  };
+})();
+</script>
+
 </body>
 </html>
