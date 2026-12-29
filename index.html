@@ -723,17 +723,38 @@ header a[href="app.html"] {
   color: #34d399;
 	}
 		<style>
-  /* Merapikan Header Mobile agar tidak bertumpuk */
+  /* 1. Reset posisi tombol bahasa 'ID v' agar tidak menimpa teks PAPUA CHAIN */
+  header *, nav *, .navbar * {
+    position: static !important;
+    transform: none !important;
+  }
+
   header, nav, .navbar {
     display: flex !important;
     flex-wrap: wrap !important;
     justify-content: space-between !important;
     align-items: center !important;
     gap: 8px !important;
-    padding: 10px 14px !important;
+    padding: 10px 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  /* Mencegah teks Google Translate melebar keluar layar */
+  /* Perkecil teks PAPUA CHAIN di layar HP agar muat sejajar */
+  header a, nav a, .navbar a {
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    margin-right: auto !important;
+  }
+
+  /* Rapikan ukuran dropdown ID & Google Translate */
+  select, .goog-te-combo {
+    font-size: 12px !important;
+    padding: 4px 6px !important;
+    max-width: 95px !important;
+    margin: 0 !important;
+  }
+
   .goog-te-gadget {
     font-size: 0 !important;
     color: transparent !important;
@@ -741,25 +762,29 @@ header a[href="app.html"] {
   .goog-te-gadget span {
     display: none !important;
   }
-  .goog-te-combo {
-    font-size: 12px !important;
-    padding: 5px 8px !important;
-    border-radius: 6px !important;
-    background: #132742 !important;
-    color: #fff !important;
-    border: 1px solid #2c4a70 !important;
-    max-width: 110px !important;
+
+  /* 2. Jernihkan Background raja-ampat-bg */
+  .raja-ampat-bg, #raja-ampat-bg, [class*="raja-ampat"] {
+    filter: none !important;
+    -webkit-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+    background-size: cover !important;
+    background-position: center center !important;
   }
 
-  /* Menghapus efek sensor/blur pada daftar Produk Web3 */
-  .corp-link-list li::before,
-  .corp-link-list li::after,
-  .corp-link-list a::before,
-  .corp-link-list a::after {
-    display: none !important;
-    content: none !important;
+  /* Hapus lapisan gelap/blur (overlay) yang menutupi raja-ampat-bg */
+  .raja-ampat-bg::before,
+  .raja-ampat-bg::after,
+  #raja-ampat-bg::before,
+  #raja-ampat-bg::after {
+    background: rgba(11, 25, 44, 0.25) !important; /* Tipiskan gelapnya agar foto Raja Ampat jernih */
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
   }
-  </style>
+</style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
 
