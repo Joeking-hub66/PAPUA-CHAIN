@@ -6833,6 +6833,51 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
+<!-- === TAMBAHAN IKLAN SPONSOR UNTUK PAPUA MAP === -->
+<script>
+(function attachAdsToPapuaMap() {
+  const origOpenMap = window.openPapuaInAppMap;
+  if (typeof origOpenMap !== "function") return;
 
+  window.openPapuaInAppMap = function(uLat, uLon, dLat, dLon, placeName, distKm) {
+    const launchMapWithBanner = () => {
+      origOpenMap(uLat, uLon, dLat, dLon, placeName, distKm);
+
+      // Suntikkan slot banner sponsor 320x50 di bagian bawah layar peta
+      const mdl = document.getElementById("papuaBuiltInMapModal");
+      const mapCanvas = document.getElementById("papuaLeafletCanvas");
+      if (mdl && mapCanvas && !document.getElementById("mapBottomAdStrip") && !(typeof isAdminAccount === "function" && isAdminAccount())) {
+        const adStrip = document.createElement("div");
+        adStrip.id = "mapBottomAdStrip";
+        adStrip.style.cssText = "background:#0B0E11;border-top:1px solid #2B3139;padding:4px 8px;display:flex;justify-content:center;align-items:center;flex-shrink:0";
+        const slUrl = (Array.isArray(window.ADSTERRA_SMARTLINKS) && window.ADSTERRA_SMARTLINKS[0])
+          ? window.ADSTERRA_SMARTLINKS[0]
+          : ("https://araplhn" + ".org/4/ad3dc7a33b887eca94a92e0f98ba7c64");
+
+        adStrip.innerHTML =
+          '<div onclick="window.openSponsorExternal(\'' + slUrl + '\')" style="width:320px;max-width:100%;height:46px;border-radius:8px;background:linear-gradient(90deg,#161A1E,#0F172A);border:1px solid rgba(240,185,11,.55);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;box-sizing:border-box">' +
+            '<div style="text-align:left;min-width:0">' +
+              '<b style="font-size:10.5px;color:#F0B90B;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Travel &amp; Crypto Partner Promo</b>' +
+              '<span style="font-size:9px;color:#848E9C;display:block">Ketuk untuk lihat penawaran sponsor</span>' +
+            '</div>' +
+            '<span style="background:#0ECB81;color:#0B0E11;font-size:9.5px;font-weight:900;padding:4px 8px;border-radius:6px;white-space:nowrap">Buka ↗</span>' +
+          '</div>';
+
+        mapCanvas.insertAdjacentElement("afterend", adStrip);
+      }
+    };
+
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      return launchMapWithBanner();
+    }
+    if (typeof playAd10Sec === "function") {
+      playAd10Sec(launchMapWithBanner, 15);
+    } else {
+      launchMapWithBanner();
+    }
+  };
+})();
+</script>
+  
 </body>
 </html>
