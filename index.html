@@ -722,7 +722,43 @@ header a[href="app.html"] {
   font-weight: 700;
   color: #34d399;
 	}
-		
+		<style>
+  /* Merapikan Header Mobile agar tidak bertumpuk */
+  header, nav, .navbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 14px !important;
+  }
+
+  /* Mencegah teks Google Translate melebar keluar layar */
+  .goog-te-gadget {
+    font-size: 0 !important;
+    color: transparent !important;
+  }
+  .goog-te-gadget span {
+    display: none !important;
+  }
+  .goog-te-combo {
+    font-size: 12px !important;
+    padding: 5px 8px !important;
+    border-radius: 6px !important;
+    background: #132742 !important;
+    color: #fff !important;
+    border: 1px solid #2c4a70 !important;
+    max-width: 110px !important;
+  }
+
+  /* Menghapus efek sensor/blur pada daftar Produk Web3 */
+  .corp-link-list li::before,
+  .corp-link-list li::after,
+  .corp-link-list a::before,
+  .corp-link-list a::after {
+    display: none !important;
+    content: none !important;
+  }
   </style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
@@ -1111,16 +1147,32 @@ header a[href="app.html"] {
         </div>
 
         <!-- Kolom 2: Produk & Aplikasi -->
-        <div>
-          <p class="corp-col-title">Produk Web3</p>
-          <ul class="corp-link-list">
-            <li><a href="app.html">Aplikasi Cloud Mining</a></li>
-            <li><a href="app.html">Staking Vault (+5%)</a></li>
-            <li><a href="app.html">Explore Nusantara</a></li>
-            <li><a href="app.html">Dompet Web3 BEP-20</a></li>
-            <li><a href="#partner">Program Affiliate &amp; Promo</a></li>
-          </ul>
-        </div>
+<div>
+  <p class="corp-col-title">Produk Web3</p>
+  <ul class="corp-link-list">
+    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
+      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Aplikasi Cloud Mining</a>
+    </li>
+    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
+      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Staking Vault (+5%)</a>
+    </li>
+    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
+      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Koleksi &amp; Marketplace NFT</a>
+    </li>
+    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
+      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">$PAPUA Wallet (BEP-20)</a>
+    </li>
+    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
+      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Estimasi Perjalanan Wisata</a>
+    </li>
+    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
+      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">GPS Lokasi Wisata Terdekat</a>
+    </li>
+    <li>
+      <a href="#partner">Program Affiliate &amp; Promo</a>
+    </li>
+  </ul>
+</div>
 
         <!-- Kolom 3: Verifikasi & Kontak -->
         <div>
