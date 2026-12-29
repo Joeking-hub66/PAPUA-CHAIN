@@ -788,7 +788,7 @@ header a[href="app.html"] {
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
       <a href="#" class="flex items-center gap-3">
         <img src="image_fa256936.png" alt="Logo PAPUA-CHAIN" class="nav-coin border border-amber-400/70" />
-       <span class="font-display text-xs sm:text-lg font-extrabold text-white whitespace-nowrap">PAPUA-CHAIN</span>
+      <span class="font-display text-base sm:text-lg font-extrabold text-white whitespace-nowrap">PAPUA-CHAIN</span>
       </a>
       <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-slate-300">
         <a href="#tentang" class="hover:text-amber-400 transition">Visi</a>
@@ -798,22 +798,23 @@ header a[href="app.html"] {
         <a href="#tokenomics" class="hover:text-amber-400 transition">Kontrak</a>
       </nav>
       <!-- Pemilih 9 Bahasa + Tombol Launch App -->
-      <div class="flex items-center gap-1.5 shrink-0">
-                <select id="customLangSelect" onchange="changeLanguage(this.value)" aria-label="Pilih Bahasa" class="lang-select">
-          <option value="id">ID</option>
-          <option value="en">EN</option>
-          <option value="zh-CN">ZH</option>
-          <option value="ja">JA</option>
-          <option value="ko">KO</option>
-          <option value="ar">AR</option>
-          <option value="es">ES</option>
-          <option value="fr">FR</option>
-          <option value="ru">RU</option>
-        </select>
-      <a href="app.html" class="rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-slate-950 shadow-lg shadow-amber-500/20 hover:brightness-110 transition">
-        Launch App
-      </a>
-    </div>
+   <!-- Pemilih 9 Bahasa (Atas) + Tombol Launch App (Bawah) di Mobile -->
+<div class="flex flex-col md:flex-row items-end md:items-center gap-1.5 md:gap-2.5 shrink-0">
+  <select id="customLangSelect" class="w-full md:w-auto rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 md:py-1.5 text-[11px] md:text-xs font-semibold text-white text-center">
+    <option value="id">ID</option>
+    <option value="en">EN</option>
+    <option value="zh-CN">ZH</option>
+    <option value="ja">JA</option>
+    <option value="ko">KO</option>
+    <option value="ar">AR</option>
+    <option value="es">ES</option>
+    <option value="fr">FR</option>
+    <option value="ru">RU</option>
+  </select>
+  <a href="app.html" class="rounded-md md:rounded-lg bg-amber-500 px-3 py-1 md:px-4 md:py-2 text-[10px] md:text-xs font-extrabold uppercase tracking-wider text-slate-950 whitespace-nowrap hover:bg-amber-400 transition">
+    Launch App
+  </a>
+</div>
   </header>
 
 <!-- Elemen Mesin Terjemahan Google (Tersembunyi Total) -->
