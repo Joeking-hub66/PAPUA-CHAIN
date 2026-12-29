@@ -1355,6 +1355,90 @@ header a[href="app.html"] {
       }
     });
   </script>
+	<!-- === INTEGRASI SEMUA IKLAN MONETAG & ADSTERRA (WEBSITE) === -->
+<script>
+(function initAllPapuaWebAds() {
+  const ADSTERRA_KEY = "419859bc86f5ce5694ac9b3e5c57cd63";
+  const ADSTERRA_BANNER_SRC = "https://" + "bauval" + ".org/" + ADSTERRA_KEY + "/invoke.js";
+  const ALL_DIRECT_LINKS = [
+    "https://" + "uplcm" + ".com/4/12561691",
+    "https://" + "uplcm" + ".com/4/12540508",
+    "https://" + "uplcm" + ".com/4/12545114",
+    "https://" + "uplcm" + ".com/4/12526575",
+    "https://" + "uplcm" + ".com/4/12545112",
+    "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
+    "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
+    "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
+  ];
+
+  // 1. Pasang Monetag Vignette (12561689) & Tag (12564232) - Nonaktif saat dibuka dalam misi app.html
+  if (window.location.search.indexOf("mode=web") === -1) {
+    (function(s) {
+      s.dataset.zone = "12561689";
+      s.src = "https://" + "n6wxm" + ".com/vignette.min.js";
+    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
+
+    (function(s) {
+      s.dataset.zone = "12564232";
+      s.src = "https://" + "nap5k" + ".com/tag.min.js";
+    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
+  }
+
+  // 2. Slot Adsterra Banner 300x250 + Fallback Direct Link Acak
+  const tentangSec = document.getElementById("tentang");
+  if (tentangSec && !document.getElementById("webAdSlot300x250")) {
+    const slot300 = document.createElement("div");
+    slot300.id = "webAdSlot300x250";
+    slot300.style.cssText = "max-width:340px;margin:20px auto;padding:10px;background:rgba(15,23,42,0.88);border:1px solid rgba(245,158,11,0.4);border-radius:14px;text-align:center";
+    slot300.innerHTML =
+      '<div style="font-size:9px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">SPONSORED ADVERTISEMENT</div>' +
+      '<div id="webAdInner300" style="width:300px;height:250px;margin:0 auto;overflow:hidden;border-radius:8px;background:#040811;display:flex;align-items:center;justify-content:center"></div>';
+    tentangSec.insertAdjacentElement("afterend", slot300);
+
+    const inner300 = document.getElementById("webAdInner300");
+    window.atOptions = { key: ADSTERRA_KEY, format: "iframe", height: 250, width: 300, params: {} };
+    const sc300 = document.createElement("script");
+    sc300.type = "text/javascript";
+    sc300.src = ADSTERRA_BANNER_SRC;
+    inner300.appendChild(sc300);
+
+    setTimeout(() => {
+      const hasIfr = inner300.querySelector("iframe") && inner300.querySelector("iframe").offsetHeight >= 200;
+      if (!hasIfr) {
+        const pick = ALL_DIRECT_LINKS[Math.floor(Math.random() * ALL_DIRECT_LINKS.length)];
+        inner300.innerHTML =
+          '<a href="' + pick + '" target="_blank" rel="noopener noreferrer" style="width:300px;height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-decoration:none;background:linear-gradient(145deg,#0f172a,#040811);border:1px solid rgba(245,158,11,0.5);border-radius:8px">' +
+            '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:1.5px solid #f59e0b;margin-bottom:10px">' +
+            '<span style="background:rgba(16,185,129,0.2);color:#34d399;border:1px solid #34d399;font-size:9px;font-weight:800;padding:2px 8px;border-radius:99px;margin-bottom:6px">SPONSOR PARTNER OFFER</span>' +
+            '<b style="font-size:14px;color:#fbbf24;margin-bottom:6px">Claim Exclusive Crypto &amp; App Rewards!</b>' +
+            '<span style="font-size:11px;color:#94a3b8;margin-bottom:12px">Tap here to explore verified sponsor offers.</span>' +
+            '<span style="background:#10b981;color:#040811;font-size:11px;font-weight:900;padding:8px 16px;border-radius:8px">Open Offer Now ↗</span>' +
+          '</a>';
+      }
+    }, 4500);
+  }
+
+  // 3. Slot Banner Mini 320x50 di atas Footer
+  const footerEl = document.querySelector("footer.corp-footer");
+  if (footerEl && !document.getElementById("webAdSlot320x50")) {
+    const pick2 = ALL_DIRECT_LINKS[Math.floor(Math.random() * ALL_DIRECT_LINKS.length)];
+    const slot320 = document.createElement("div");
+    slot320.id = "webAdSlot320x50";
+    slot320.style.cssText = "max-width:340px;margin:0 auto 24px auto;padding:8px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.4);border-radius:12px;text-align:center";
+    slot320.innerHTML =
+      '<div style="font-size:8.5px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px">SPONSORED PARTNER</div>' +
+      '<a href="' + pick2 + '" target="_blank" rel="noopener noreferrer" style="width:320px;max-width:100%;height:50px;margin:0 auto;border-radius:8px;background:linear-gradient(90deg,#0f172a,#1e293b);border:1px solid rgba(245,158,11,0.5);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none">' +
+        '<div style="display:flex;align-items:center;gap:8px;min-width:0">' +
+          '<img src="image_fa256936.png" style="width:32px;height:32px;border-radius:50%;border:1px solid #f59e0b;flex-shrink:0">' +
+          '<div style="text-align:left;min-width:0"><b style="font-size:11px;color:#fbbf24;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Web3 &amp; Crypto Partner Bonus</b><span style="font-size:9.5px;color:#94a3b8;display:block">Explore exclusive community offers</span></div>' +
+        '</div>' +
+        '<span style="background:#10b981;color:#040811;font-size:10px;font-weight:900;padding:5px 9px;border-radius:6px;white-space:nowrap">Open ↗</span>' +
+      '</a>';
+    footerEl.insertAdjacentElement("beforebegin", slot320);
+  }
+})();
+</script>
+		  
  <script type="text/javascript">
   function googleTranslateElementInit() {
     new google.translate.TranslateElement({
