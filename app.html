@@ -7052,6 +7052,103 @@ window.refreshAllSlidesUI = function() {
   setInterval(updateWebMissionUI, 1000);
 })();
           </script>
-  
+  <!-- === PERBAIKAN PAPUA NEURAL AI (GAYA GAUL, ASIK & FUNKY + ANTI 404) === -->
+<script>
+(function fixPapuaNeuralChatFunky() {
+  window.sendPapuaAiChat = async function() {
+    const inp = document.getElementById("papuaAiChatIn");
+    const log = document.getElementById("papuaAiChatLog");
+    const btn = document.getElementById("btnSendAiChat");
+    const msg = (inp?.value || "").trim();
+    if (!msg || !log) return;
+
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    const day = (typeof getTodayWibStr === "function") ? getTodayWibStr() : new Date().toISOString().slice(0, 10);
+    const qKey = "papua_ai_chat_quota_" + em + "_" + day;
+    const rawQ = localStorage.getItem(qKey);
+    const quota = rawQ === null ? 3 : Math.max(0, parseInt(rawQ, 10) || 0);
+    const isAdm = (typeof isAdminAccount === "function" && isAdminAccount());
+
+    if (quota <= 0 && !isAdm) {
+      return showNotif("Kuota Chat Habis", "Gas klik tombol 'Nonton Sponsor (+5 Kuota Chat AI Gratis)' di bawah kolom chat ya bro!");
+    }
+
+    inp.value = "";
+    log.innerHTML +=
+      '<div style="align-self:flex-end;background:rgba(240,185,11,0.16);border:1px solid rgba(240,185,11,0.45);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#FFF9D2;max-width:85%;line-height:1.4">' +
+        escHtml(msg) +
+      '</div>';
+
+    const loadId = "aiLoad_" + Date.now();
+    log.innerHTML +=
+      '<div id="' + loadId + '" style="background:#161A1E;border:1px solid #2B3139;border-radius:10px;padding:8px 10px;font-size:11px;color:#848E9C">' +
+        '<b style="color:#C084FC">✦ Papua Neural AI:</b> <i>Lagi mikir bentar bro...</i>' +
+      '</div>';
+    log.scrollTop = log.scrollHeight;
+    if (btn) btn.disabled = true;
+
+    const systemKnowledge =
+      "Kamu adalah Papua Neural AI, asisten resmi ekosistem Web3 PAPUA-CHAIN ($PAPUA) di jaringan BNB Smart Chain (BEP-20). " +
+      "Gaya bicaramu WAJIB gaul, asik, santai, energik, dan funky (pakai sapaan 'bro', 'sob', atau 'guys', bahasa tongkrongan Web3/kripto yang seru), " +
+      "tapi tetap positif, sopan, dan dilarang keras mengumpat atau berkata kasar/menghina user. Jawab singkat, padat, dan langsung ke inti! " +
+      "Fakta wajib PAPUA-CHAIN: " +
+      "1) Poin mining $PAPUAN diklaim tiap 12 jam, bisa di-Swap dengan rasio 1.000 $PAPUAN = 1 $PAPUA (50% langsung cair/Unlocked, 50% Vesting sampai TGE). " +
+      "2) Bisa jadi cuan/uang saat TGE Resmi & Listing di PancakeSwap pada Q3 2027 (Juli-September 2027) setelah lolos KYC Massal di Q2 2027. " +
+      "3) Cara panen poin makin ngebut: klik Mining 12 jam, kerjain AI Data Quest (+50 $PAPUAN/misi), kunjungi portal papuachain.my.id (+50 $PAPUAN), Staking Vault (+5%), & Burn Booster 2x. " +
+      "4) Ingatkan user buat jaga 12 frasa sandi dompet biar anti-hack.";
+
+    try {
+      const postUrl = "https://text.pollinations" + ".ai/";
+      const res = await fetch(postUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: systemKnowledge },
+            { role: "user", content: msg }
+          ],
+          model: "openai",
+          private: true
+        })
+      });
+
+      let reply = await res.text();
+      if (!res.ok || !reply || reply.includes("Not Found") || reply.includes("<!DOCTYPE")) {
+        throw new Error("Fallback needed");
+      }
+
+      const el = document.getElementById(loadId);
+      if (el) {
+        el.innerHTML = '<b style="color:#C084FC">✦ Papua Neural AI:</b> ' + escHtml(reply.trim()).replace(/\n/g, "<br>");
+      }
+      if (!isAdm) {
+        const nextQ = Math.max(0, quota - 1);
+        localStorage.setItem(qKey, String(nextQ));
+        const qEl = document.getElementById("aiChatQuotaBadge");
+        if (qEl) qEl.textContent = "Kuota: " + nextQ + " Pesan";
+      }
+    } catch (_) {
+      // Fallback gaul & funky kalau server AI lagi padat
+      const qLow = msg.toLowerCase();
+      let smartReply = "Yo sob! Server AI lagi rame banget nih, tapi santai aja—pastikan kamu tetap gas klaim Mining 12 jam, sikat AI Data Quest (+50 $PAPUAN), dan pantau terus update di papuachain.my.id!";
+      if (qLow.includes("uang") || qLow.includes("cuan") || qLow.includes("wd") || qLow.includes("tarik") || qLow.includes("jual")) {
+        smartReply = "Bisa banget dong bro! Poin $PAPUAN yang kamu kumpulin tinggal di-Swap ke token $PAPUA (1.000 $PAPUAN = 1 $PAPUA), terus siap dicairin jadi cuan pas TGE Resmi & Listing PancakeSwap di Q3 2027 (setelah KYC Massal Q2 2027). Gas kumpulin dari sekarang!";
+      } else if (qLow.includes("mining") || qLow.includes("cara") || qLow.includes("dapat")) {
+        smartReply = "Gampang parah sob! Tinggal klik tombol Mining tiap 12 jam, sikat misi AI Data Quest (+50 $PAPUAN), mampir ke web papuachain.my.id (+50 $PAPUAN), plus sebar kode referral kamu biar poin ngalir terus!";
+      } else if (qLow.includes("tge") || qLow.includes("listing") || qLow.includes("kapan")) {
+        smartReply = "Catat tanggal mainnya bro: KYC Massal bakal dibuka di Q2 2027, lanjut TGE Resmi & Listing di PancakeSwap pada Q3 2027 (Juli–September 2027). Siapin tabungan $PAPUA kamu dari sekarang!";
+      }
+      const el = document.getElementById(loadId);
+      if (el) {
+        el.innerHTML = '<b style="color:#C084FC">✦ Papua Neural AI:</b> ' + escHtml(smartReply);
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
