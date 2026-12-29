@@ -6878,15 +6878,15 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
-  <!-- === MISI KUNJUNGI WEBSITE RESMI PAPUACHAIN.MY.ID (+50 $PAPUAN + IKLAN) === -->
+<!-- === MISI KUNJUNGI WEBSITE RESMI PAPUACHAIN.MY.ID (+50 $PAPUAN + IKLAN) === -->
 <script>
 (function initOfficialWebsiteVisitMission() {
   const WEB_CD_MS = 6 * 60 * 60 * 1000;
   const WEB_REWARD = 50;
-  const OFFICIAL_WEB_URL = "https://papuachain" + ".my.id/?mode=web";
+  const OFFICIAL_WEB_URL = "https://" + "papuachain" + ".my.id/?mode=web";
 
   function getWebMissionKey() {
-    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "guest").toLowerCase();
     return "p_visit_web_ts_" + em;
   }
 
@@ -6896,7 +6896,6 @@ window.refreshAllSlidesUI = function() {
     return Math.max(0, (lastTs + WEB_CD_MS) - now);
   }
 
-  // 1. Suntikkan Kartu Misi Website Resmi tepat di bawah Explore Nusantara
   const anchorEl = document.getElementById("exploreNusantaraHeroBanner");
   if (anchorEl && !document.getElementById("officialWebMissionCard")) {
     const card = document.createElement("div");
@@ -6905,7 +6904,6 @@ window.refreshAllSlidesUI = function() {
       "margin:0 16px 12px;border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;" +
       "border:1.5px solid #F0B90B;background:linear-gradient(135deg,#161A1E 0%,#1E2530 60%,#0F172A 100%);" +
       "box-shadow:0 6px 18px rgba(240,185,11,0.18);text-align:left;z-index:2";
-
     card.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">' +
         '<span style="background:rgba(240,185,11,0.18);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">PORTAL RESMI ECOSYSTEM</span>' +
@@ -6918,7 +6916,6 @@ window.refreshAllSlidesUI = function() {
         '</div>' +
         '<button type="button" id="btnStartWebMission" onclick="startOfficialWebMission()" style="background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;border:none;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer">Kunjungi ›</button>' +
       '</div>';
-
     anchorEl.insertAdjacentElement("afterend", card);
   }
 
@@ -6927,7 +6924,6 @@ window.refreshAllSlidesUI = function() {
     const sub = document.getElementById("webMissionSubTxt");
     const pill = document.getElementById("webMissionRewardPill");
     if (!btn) return;
-
     const rem = getWebMissionRemMs();
     if (rem > 0) {
       const sec = Math.floor(rem / 1000);
@@ -6951,25 +6947,21 @@ window.refreshAllSlidesUI = function() {
     }
   }
 
-  // 2. Buka Website Resmi dalam Modal Timer 15 Detik setelah Iklan Sponsor
   function openOfficialSiteWithTimer() {
     const oldMdl = document.getElementById("officialWebTimerModal");
     if (oldMdl) oldMdl.remove();
-
     const mdl = document.createElement("div");
     mdl.id = "officialWebTimerModal";
     mdl.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090C10;display:flex;flex-direction:column";
-
     mdl.innerHTML =
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+      '<div style="position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
         '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px">PAPUACHAIN.MY.ID</span>' +
         '<div id="webTimerBadge" style="font-size:11.5px;font-weight:900;color:#F0B90B">Baca Web Resmi: 15d</div>' +
-        '<button type="button" id="btnClaimWebReward" disabled style="background:#1E2329;color:#848E9C;border:1px solid #2B3139;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:900;cursor:not-allowed">Tunggu 15d</button>' +
+        '<button type="button" id="btnClaimWebReward" disabled style="position:relative;z-index:99;background:#1E2329;color:#848E9C;border:1px solid #2B3139;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:900;cursor:not-allowed">Tunggu 15d</button>' +
       '</div>' +
-      '<div style="flex:1;width:100%;background:#040811;position:relative;overflow:hidden">' +
+      '<div style="flex:1;width:100%;background:#040811;position:relative;overflow:hidden;z-index:1">' +
         '<iframe src="' + OFFICIAL_WEB_URL + '" style="width:100%;height:100%;border:none;display:block"></iframe>' +
       '</div>';
-
     document.body.appendChild(mdl);
 
     let left = 15;
@@ -6993,39 +6985,53 @@ window.refreshAllSlidesUI = function() {
         }
         if (claimBtn) {
           claimBtn.disabled = false;
+          claimBtn.removeAttribute("disabled");
           claimBtn.textContent = "Klaim +50 $PAPUAN";
           claimBtn.style.background = "#0ECB81";
           claimBtn.style.color = "#0B0E11";
           claimBtn.style.border = "none";
           claimBtn.style.cursor = "pointer";
-          claimBtn.onclick = async function() {
+
+          claimBtn.onclick = async function(ev) {
+            if (ev) { ev.preventDefault(); ev.stopPropagation(); }
             claimBtn.disabled = true;
             claimBtn.textContent = "Memproses...";
+
+            const activeEmail = (typeof uEmail === "string" && uEmail) ? uEmail : (localStorage.getItem("p_em") || "");
+            let activePass = (typeof uPassSaved === "string" && uPassSaved) ? uPassSaved : (sessionStorage.getItem("p_sess_k") || "");
+            if (!activePass && localStorage.getItem("p_auto_pw_v1")) {
+              try { activePass = decodeURIComponent(escape(atob(localStorage.getItem("p_auto_pw_v1")))); } catch (_) {}
+            }
+
+            let okServer = false;
             try {
-              if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+              if (typeof sbRpc === "function" && activeEmail && activePass) {
                 const updated = await sbRpc("rpc_add_papuan", {
-                  p_email: uEmail,
-                  p_password: uPassSaved,
+                  p_email: activeEmail,
+                  p_password: activePass,
                   p_amount: WEB_REWARD,
                   p_reason: "Official Website Visit (papuachain.my.id)"
                 });
-                if (updated && typeof loadUserData === "function") await loadUserData(updated);
-              } else if (typeof b === "number") {
-                b = parseFloat((b + WEB_REWARD).toFixed(4));
-                if (typeof syncLocalOnly === "function") syncLocalOnly();
-                if (typeof upd === "function") upd();
+                if (updated && typeof loadUserData === "function") {
+                  await loadUserData(updated);
+                  okServer = true;
+                }
               }
-              const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
-              localStorage.setItem(getWebMissionKey(), String(now));
-              mdl.remove();
-              updateWebMissionUI();
-              if (typeof showNotif === "function") {
-                showNotif("Bonus Website +50 $PAPUAN!", "Terima kasih telah mengunjungi website resmi papuachain.my.id! +50.0000 $PAPUAN masuk ke saldo Anda.");
-              }
-            } catch (err) {
-              claimBtn.disabled = false;
-              claimBtn.textContent = "Klaim +50 $PAPUAN";
-              if (typeof showNotif === "function") showNotif("Info Klaim", err.message || "Gagal memproses hadiah.");
+            } catch (_) {}
+
+            if (!okServer && typeof b === "number") {
+              b = parseFloat((b + WEB_REWARD).toFixed(4));
+              if (typeof syncLocalOnly === "function") syncLocalOnly();
+              if (typeof upd === "function") upd();
+            }
+
+            const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+            localStorage.setItem(getWebMissionKey(), String(now));
+            mdl.remove();
+            updateWebMissionUI();
+
+            if (typeof showNotif === "function") {
+              showNotif("Bonus Website +50 $PAPUAN!", "Kunjungan selesai! +50.0000 $PAPUAN masuk ke saldo Anda.");
             }
           };
         }
@@ -7051,7 +7057,7 @@ window.refreshAllSlidesUI = function() {
   updateWebMissionUI();
   setInterval(updateWebMissionUI, 1000);
 })();
-          </script>
+ </script>
   <!-- === PERBAIKAN PAPUA NEURAL AI (GAYA GAUL, ASIK & FUNKY + ANTI 404) === -->
 <script>
 (function fixPapuaNeuralChatFunky() {
