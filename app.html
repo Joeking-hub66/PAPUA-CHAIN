@@ -7544,6 +7544,164 @@ window.refreshAllSlidesUI = function() {
   }
 })();
 </script>
+  <!-- === RENDER IKLAN ASLI ADSTERRA & MONETAG LANGSUNG (TANPA KARTU KOIN BUATAN) === -->
+<script>
+(function forceDirectRealAdsInApp() {
+  const KEY_300 = "419859bc86f5ce5694ac9b3e5c57cd63";
+  const SRC_300 = "https://" + "bauval" + ".org/" + KEY_300 + "/invoke.js";
+  let mainDom300Used = false;
+
+  // 1. Aktifkan Monetag Tag (12564232) & perbarui seluruh daftar 8 Direct Link (Monetag + Adsterra)
+  if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.com") {
+    (function(s) {
+      s.dataset.zone = "12564232";
+      s.src = "https://" + "nap5k" + ".com/tag.min.js";
+    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
+  }
+
+  if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
+    window.ADSTERRA_SMARTLINKS.length = 0;
+    window.ADSTERRA_SMARTLINKS.push(
+      "https://" + "uplcm" + ".com/4/12561691",
+      "https://" + "uplcm" + ".com/4/12540508",
+      "https://" + "uplcm" + ".com/4/12545114",
+      "https://" + "uplcm" + ".com/4/12526575",
+      "https://" + "uplcm" + ".com/4/12545112",
+      "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
+      "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
+      "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
+    );
+  }
+
+  // 2. Render langsung banner asli Adsterra tanpa pernah menimpanya dengan kartu koin buatan
+  function mountRealAdsterraBanner(targetEl, w, h) {
+    if (!targetEl || targetEl.dataset.realAdMounted === "1") return;
+    targetEl.dataset.realAdMounted = "1";
+    targetEl.innerHTML = "";
+    targetEl.style.cssText =
+      "width:" + w + "px;max-width:100%;min-height:" + h + "px;margin:4px auto;" +
+      "overflow:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center";
+
+    if (!mainDom300Used && targetEl.id === "nativeAdInner") {
+      mainDom300Used = true;
+      window.atOptions = { key: KEY_300, format: "iframe", height: 250, width: 300, params: {} };
+      const sc = document.createElement("script");
+      sc.type = "text/javascript";
+      sc.src = SRC_300;
+      targetEl.appendChild(sc);
+      return;
+    }
+
+    const ifr = document.createElement("iframe");
+    ifr.width = String(w);
+    ifr.height = String(h);
+    ifr.frameBorder = "0";
+    ifr.scrolling = "no";
+    ifr.style.cssText = "width:" + w + "px;height:" + h + "px;border:none;display:block;background:transparent";
+    ifr.srcdoc =
+      '<!DOCTYPE html><html><head><base href="https://papuachain.my.id"></head>' +
+      '<body style="margin:0;padding:0;background:transparent;display:flex;justify-content:center;align-items:center">' +
+      '<script>atOptions={"key":"' + KEY_300 + '","format":"iframe","height":' + h + ',"width":' + w + ',"params":{}};<\/script>' +
+      '<script type="text/javascript" src="' + SRC_300 + '"><\/script>' +
+      '</body></html>';
+    targetEl.appendChild(ifr);
+  }
+
+  window.renderIsolatedAdsterra = function(targetEl) {
+    mountRealAdsterraBanner(targetEl, 300, 250);
+  };
+
+  window.injectAllAdsterraBanners = function() {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return;
+    const natHome = document.getElementById("nativeAdsterraHomeSlot");
+    if (natHome) natHome.style.display = "flex";
+    mountRealAdsterraBanner(document.getElementById("nativeAdInner"), 300, 250);
+
+    const miniHome = document.getElementById("homeBottomMiniAdInner");
+    if (miniHome) mountRealAdsterraBanner(miniHome, 300, 250);
+
+    document.querySelectorAll(".pnl.subpage.show .ad-inner").forEach(el => mountRealAdsterraBanner(el, 300, 250));
+    document.querySelectorAll(".pnl.subpage.show .ad-mini-inner").forEach(el => mountRealAdsterraBanner(el, 300, 250));
+  };
+
+  // Bersihkan kartu koin buatan yang sudah terlanjur muncul & muat ulang banner asli
+  document.querySelectorAll("#nativeAdInner, #homeBottomMiniAdInner, .ad-inner, .ad-mini-inner").forEach(el => {
+    el.dataset.adMounted = "0";
+    el.dataset.ad300x250Ok = "0";
+    el.dataset.fallbackShown = "0";
+    el.dataset.realAdMounted = "0";
+  });
+  window.injectAllAdsterraBanners();
+})();
+</script>
+  <!-- === TOMBOL KLAIM +15 $PAPUAN (15 DETIK) DI BAWAH BANNER === -->
+<script>
+(function attach15SecClaimBarUnderAds() {
+  const CD_6H = 6 * 3600 * 1000;
+  const SL_PICK = "https://" + "uplcm" + ".com/4/12561691";
+
+  function getRem(tag) {
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    const ts = Number(localStorage.getItem("p_bnr6h_ts_" + em + "_" + tag) || 0);
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    return Math.max(0, (ts + CD_6H) - now);
+  }
+
+  window.claimBanner15Sec = function(tag, btnEl) {
+    if (getRem(tag) > 0) {
+      if (typeof showNotif === "function") showNotif("Cooldown Aktif", "Bonus banner bisa diklaim kembali setelah 6 jam.");
+      return;
+    }
+    const onDone = async () => {
+      const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+      const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+      localStorage.setItem("p_bnr6h_ts_" + em + "_" + tag, String(now));
+      if (btnEl) {
+        btnEl.textContent = "⏳ Cooldown 6 Jam";
+        btnEl.style.background = "#1E2329";
+        btnEl.style.color = "#848E9C";
+      }
+      try {
+        if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+          const u = await sbRpc("rpc_add_papuan", {
+            p_email: uEmail,
+            p_password: uPassSaved,
+            p_amount: 15,
+            p_reason: "Banner Sponsor 15s (" + tag + ")"
+          });
+          if (u && typeof loadUserData === "function") await loadUserData(u);
+        }
+      } catch (_) {
+        if (typeof b === "number") {
+          b = parseFloat((b + 15).toFixed(4));
+          if (typeof syncLocalOnly === "function") syncLocalOnly();
+          if (typeof upd === "function") upd();
+        }
+      }
+      if (typeof showNotif === "function") {
+        showNotif("Bonus +15 $PAPUAN!", "Kunjungan sponsor 15 detik selesai! +15.0000 $PAPUAN masuk ke saldo Anda.");
+      }
+    };
+    if (typeof playAd10Sec === "function") playAd10Sec(onDone, 15, SL_PICK);
+    else onDone();
+  };
+
+  setTimeout(() => {
+    const homeSlot = document.getElementById("nativeAdsterraHomeSlot");
+    if (homeSlot && !document.getElementById("btnBarHomeBanner15s")) {
+      const isCd = getRem("home_big") > 0;
+      const bar = document.createElement("div");
+      bar.style.cssText = "margin-top:6px;text-align:center";
+      bar.innerHTML =
+        '<button type="button" id="btnBarHomeBanner15s" onclick="claimBanner15Sec(\'home_big\', this)" style="background:' +
+        (isCd ? "#1E2329" : "#0ECB81") + ";color:" + (isCd ? "#848E9C" : "#0B0E11") +
+        ';border:none;border-radius:7px;padding:6px 12px;font-size:10.5px;font-weight:900;cursor:pointer">' +
+        (isCd ? "⏳ Cooldown 6 Jam" : "🎁 Klaim +15 $PAPUAN (Tonton Sponsor 15d)") + "</button>";
+      homeSlot.appendChild(bar);
+    }
+  }, 1500);
+})();
+</script>
   
 </body>
 </html>
