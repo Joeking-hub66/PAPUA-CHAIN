@@ -6878,6 +6878,180 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
+  <!-- === MISI KUNJUNGI WEBSITE RESMI PAPUACHAIN.MY.ID (+50 $PAPUAN + IKLAN) === -->
+<script>
+(function initOfficialWebsiteVisitMission() {
+  const WEB_CD_MS = 6 * 60 * 60 * 1000;
+  const WEB_REWARD = 50;
+  const OFFICIAL_WEB_URL = "https://papuachain" + ".my.id/?mode=web";
+
+  function getWebMissionKey() {
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    return "p_visit_web_ts_" + em;
+  }
+
+  function getWebMissionRemMs() {
+    const lastTs = Number(localStorage.getItem(getWebMissionKey()) || 0);
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    return Math.max(0, (lastTs + WEB_CD_MS) - now);
+  }
+
+  // 1. Suntikkan Kartu Misi Website Resmi tepat di bawah Explore Nusantara
+  const anchorEl = document.getElementById("exploreNusantaraHeroBanner");
+  if (anchorEl && !document.getElementById("officialWebMissionCard")) {
+    const card = document.createElement("div");
+    card.id = "officialWebMissionCard";
+    card.style.cssText =
+      "margin:0 16px 12px;border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;" +
+      "border:1.5px solid #F0B90B;background:linear-gradient(135deg,#161A1E 0%,#1E2530 60%,#0F172A 100%);" +
+      "box-shadow:0 6px 18px rgba(240,185,11,0.18);text-align:left;z-index:2";
+
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px">' +
+        '<span style="background:rgba(240,185,11,0.18);color:#F0B90B;border:1px solid rgba(240,185,11,0.5);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">PORTAL RESMI ECOSYSTEM</span>' +
+        '<span id="webMissionRewardPill" style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px">+50 $PAPUAN</span>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:13.5px;font-weight:900;color:#FFF9D2;line-height:1.25">Kunjungi Website papuachain.my.id</div>' +
+          '<div id="webMissionSubTxt" style="font-size:10px;color:#CBD5E1;margin-top:3px;line-height:1.35">Cek info kontrak BSC, NFT &amp; Roadmap (15d) untuk klaim +50 $PAPUAN!</div>' +
+        '</div>' +
+        '<button type="button" id="btnStartWebMission" onclick="startOfficialWebMission()" style="background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;border:none;border-radius:9px;padding:9px 12px;font-size:11px;font-weight:900;white-space:nowrap;cursor:pointer">Kunjungi ›</button>' +
+      '</div>';
+
+    anchorEl.insertAdjacentElement("afterend", card);
+  }
+
+  function updateWebMissionUI() {
+    const btn = document.getElementById("btnStartWebMission");
+    const sub = document.getElementById("webMissionSubTxt");
+    const pill = document.getElementById("webMissionRewardPill");
+    if (!btn) return;
+
+    const rem = getWebMissionRemMs();
+    if (rem > 0) {
+      const sec = Math.floor(rem / 1000);
+      const tStr =
+        String(Math.floor(sec / 3600)).padStart(2, "0") + ":" +
+        String(Math.floor((sec % 3600) / 60)).padStart(2, "0") + ":" +
+        String(sec % 60).padStart(2, "0");
+      btn.textContent = tStr;
+      btn.style.background = "#1E2329";
+      btn.style.color = "#848E9C";
+      btn.style.border = "1px solid #2B3139";
+      if (pill) pill.textContent = "Selesai ✓";
+      if (sub) sub.textContent = "Misi selesai! Bisa diklaim kembali setelah hitung mundur habis.";
+    } else {
+      btn.textContent = "Kunjungi ›";
+      btn.style.background = "linear-gradient(90deg,#F0B90B,#F8D33A)";
+      btn.style.color = "#0B0E11";
+      btn.style.border = "none";
+      if (pill) pill.textContent = "+50 $PAPUAN";
+      if (sub) sub.textContent = "Cek info kontrak BSC, NFT & Roadmap (15d) untuk klaim +50 $PAPUAN!";
+    }
+  }
+
+  // 2. Buka Website Resmi dalam Modal Timer 15 Detik setelah Iklan Sponsor
+  function openOfficialSiteWithTimer() {
+    const oldMdl = document.getElementById("officialWebTimerModal");
+    if (oldMdl) oldMdl.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "officialWebTimerModal";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#090C10;display:flex;flex-direction:column";
+
+    mdl.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+        '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px">PAPUACHAIN.MY.ID</span>' +
+        '<div id="webTimerBadge" style="font-size:11.5px;font-weight:900;color:#F0B90B">Baca Web Resmi: 15d</div>' +
+        '<button type="button" id="btnClaimWebReward" disabled style="background:#1E2329;color:#848E9C;border:1px solid #2B3139;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:900;cursor:not-allowed">Tunggu 15d</button>' +
+      '</div>' +
+      '<div style="flex:1;width:100%;background:#040811;position:relative;overflow:hidden">' +
+        '<iframe src="' + OFFICIAL_WEB_URL + '" style="width:100%;height:100%;border:none;display:block"></iframe>' +
+      '</div>';
+
+    document.body.appendChild(mdl);
+
+    let left = 15;
+    const badgeEl = document.getElementById("webTimerBadge");
+    const claimBtn = document.getElementById("btnClaimWebReward");
+
+    const iv = setInterval(() => {
+      if (!document.getElementById("officialWebTimerModal")) {
+        clearInterval(iv);
+        return;
+      }
+      left--;
+      if (left > 0) {
+        if (badgeEl) badgeEl.textContent = "Baca Web Resmi: " + left + "d";
+        if (claimBtn) claimBtn.textContent = "Tunggu " + left + "d";
+      } else {
+        clearInterval(iv);
+        if (badgeEl) {
+          badgeEl.textContent = "Kunjungan Selesai!";
+          badgeEl.style.color = "#0ECB81";
+        }
+        if (claimBtn) {
+          claimBtn.disabled = false;
+          claimBtn.textContent = "Klaim +50 $PAPUAN";
+          claimBtn.style.background = "#0ECB81";
+          claimBtn.style.color = "#0B0E11";
+          claimBtn.style.border = "none";
+          claimBtn.style.cursor = "pointer";
+          claimBtn.onclick = async function() {
+            claimBtn.disabled = true;
+            claimBtn.textContent = "Memproses...";
+            try {
+              if (typeof sbRpc === "function" && typeof uEmail === "string" && uEmail) {
+                const updated = await sbRpc("rpc_add_papuan", {
+                  p_email: uEmail,
+                  p_password: uPassSaved,
+                  p_amount: WEB_REWARD,
+                  p_reason: "Official Website Visit (papuachain.my.id)"
+                });
+                if (updated && typeof loadUserData === "function") await loadUserData(updated);
+              } else if (typeof b === "number") {
+                b = parseFloat((b + WEB_REWARD).toFixed(4));
+                if (typeof syncLocalOnly === "function") syncLocalOnly();
+                if (typeof upd === "function") upd();
+              }
+              const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+              localStorage.setItem(getWebMissionKey(), String(now));
+              mdl.remove();
+              updateWebMissionUI();
+              if (typeof showNotif === "function") {
+                showNotif("Bonus Website +50 $PAPUAN!", "Terima kasih telah mengunjungi website resmi papuachain.my.id! +50.0000 $PAPUAN masuk ke saldo Anda.");
+              }
+            } catch (err) {
+              claimBtn.disabled = false;
+              claimBtn.textContent = "Klaim +50 $PAPUAN";
+              if (typeof showNotif === "function") showNotif("Info Klaim", err.message || "Gagal memproses hadiah.");
+            }
+          };
+        }
+      }
+    }, 1000);
+  }
+
+  window.startOfficialWebMission = function() {
+    if (getWebMissionRemMs() > 0) {
+      openOfficialSiteWithTimer();
+      return;
+    }
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      return openOfficialSiteWithTimer();
+    }
+    if (typeof playAd10Sec === "function") {
+      playAd10Sec(openOfficialSiteWithTimer, 15);
+    } else {
+      openOfficialSiteWithTimer();
+    }
+  };
+
+  updateWebMissionUI();
+  setInterval(updateWebMissionUI, 1000);
+})();
+          </script>
   
 </body>
 </html>
