@@ -6572,6 +6572,267 @@ window.refreshAllSlidesUI = function() {
   }
 })();
             </script>
-  
+  <!-- === UPGRADE PAPUA MAP: RUTE REAL-TIME USER -> TEMPAT WISATA === -->
+<script>
+(function upgradePapuaRealRouteMap() {
+  function ensureLeafletAssets(cb) {
+    if (window.L && typeof window.L.map === "function") return cb();
+    if (!document.getElementById("leafletCssCd")) {
+      const link = document.createElement("link");
+      link.id = "leafletCssCd";
+      link.rel = "stylesheet";
+      link.href = "https://unpkg" + ".com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(link);
+    }
+    if (!document.getElementById("leafletJsCd")) {
+      const sc = document.createElement("script");
+      sc.id = "leafletJsCd";
+      sc.src = "https://unpkg" + ".com/leaflet@1.9.4/dist/leaflet.js";
+      sc.onload = cb;
+      document.head.appendChild(sc);
+    } else {
+      const waitIv = setInterval(() => {
+        if (window.L && typeof window.L.map === "function") {
+          clearInterval(waitIv);
+          cb();
+        }
+      }, 150);
+    }
+  }
+
+  window.openPapuaInAppMap = function(uLat, uLon, dLat, dLon, placeName, distKm) {
+    let mdl = document.getElementById("papuaBuiltInMapModal");
+    if (mdl) mdl.remove();
+
+    mdl = document.createElement("div");
+    mdl.id = "papuaBuiltInMapModal";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#0B0E11;display:flex;flex-direction:column";
+
+    const gmapsNavUrl =
+      "https://www.google" + ".com/maps/dir/?api=1&origin=" +
+      uLat + "," + uLon + "&destination=" + dLat + "," + dLon + "&travelmode=driving";
+
+    mdl.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
+        '<button type="button" onclick="document.getElementById(\'papuaBuiltInMapModal\').remove()" style="background:#F6465D;color:#fff;border:none;border-radius:8px;padding:6px 11px;font-size:11px;font-weight:900;cursor:pointer">✕ Tutup</button>' +
+        '<div style="flex:1;min-width:0;text-align:center">' +
+          '<div style="font-size:12px;font-weight:900;color:#F0B90B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + placeName + '</div>' +
+          '<div id="papuaRealRouteMeta" style="font-size:10px;color:#0ECB81;font-weight:700">Menghitung rute jalan raya...</div>' +
+        '</div>' +
+        '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;border-radius:6px;padding:4px 7px;font-size:9px;font-weight:800">LIVE ROUTE</span>' +
+      '</div>' +
+      '<div style="padding:7px 12px;background:#111827;border-bottom:1px solid #2B3139;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#EAECEF;flex-shrink:0">' +
+        '<span>🟢 Posisi Anda: <code>' + uLat.toFixed(4) + ', ' + uLon.toFixed(4) + '</code></span>' +
+        '<span>🟡 Tujuan: <code>' + dLat.toFixed(4) + ', ' + dLon.toFixed(4) + '</code></span>' +
+      '</div>' +
+      '<div id="papuaLeafletCanvas" style="flex:1;width:100%;background:#0F172A;z-index:1"></div>' +
+      '<div style="padding:10px 12px;background:#161A1E;border-top:1px solid #2B3139;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;flex-shrink:0">' +
+        '<button type="button" onclick="window.openSponsorExternal(\'' + gmapsNavUrl + '\')" class="btn btn-green" style="margin:0;padding:9px 12px;font-size:11.5px">Navigasi Suara Google Maps ↗</button>' +
+        '<button type="button" onclick="document.getElementById(\'papuaBuiltInMapModal\').remove()" class="btn btn-sec" style="width:auto;margin:0;padding:9px 14px;font-size:11px">Selesai</button>' +
+      '</div>';
+
+    document.body.appendChild(mdl);
+
+    ensureLeafletAssets(async () => {
+      const mapEl = document.getElementById("papuaLeafletCanvas");
+      if (!mapEl) return;
+
+      const map = L.map(mapEl, { zoomControl: true });
+      const tileSrv = "https://{s}.tile.openstreetmap" + ".org/{z}/{x}/{y}.png";
+      L.tileLayer(tileSrv, {
+        maxZoom: 18,
+        attribution: "© OpenStreetMap • PAPUA-CHAIN"
+      }).addTo(map);
+
+      const userIcon = L.divIcon({
+        className: "",
+        html: '<div style="width:18px;height:18px;border-radius:50%;background:#0ECB81;border:3px solid #fff;box-shadow:0 0 12px #0ECB81"></div>',
+        iconSize: new Array(18, 18),
+        iconAnchor: [9, 9]
+      });
+      const destIcon = L.divIcon({
+        className: "",
+        html: '<div style="width:22px;height:22px;border-radius:50%;background:#F0B90B;border:3px solid #0B0E11;box-shadow:0 0 14px #F0B90B"></div>',
+        iconSize: new Array(22, 22),
+        iconAnchor: [11, 11]
+      });
+
+      L.marker([uLat, uLon], { icon: userIcon }).addTo(map).bindPopup("<b>Lokasi Anda Sekarang</b>");
+      L.marker([dLat, dLon], { icon: destIcon }).addTo(map).bindPopup("<b>" + placeName + "</b>").openPopup();
+
+      const bounds = L.latLngBounds([[uLat, uLon], [dLat, dLon]]);
+      map.fitBounds(bounds, { padding: [45, 45] });
+
+      const metaEl = document.getElementById("papuaRealRouteMeta");
+
+      try {
+        const osrmUrl =
+          "https://router.project-osrm" + ".org/route/v1/driving/" +
+          uLon + "," + uLat + ";" + dLon + "," + dLat +
+          "?overview=full&geometries=geojson";
+        const res = await fetch(osrmUrl);
+        const data = await res.json();
+
+        if (data && data.routes && data.routes.length > 0) {
+          const route = data.routes[0];
+          const coords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+          const poly = L.polyline(coords, {
+            color: "#0ECB81",
+            weight: 5,
+            opacity: 0.9
+          }).addTo(map);
+          map.fitBounds(poly.getBounds(), { padding: [40, 40] });
+
+          const realKm = (route.distance / 1000).toFixed(1);
+          const totalMin = Math.round(route.duration / 60);
+          const hrs = Math.floor(totalMin / 60);
+          const mins = totalMin % 60;
+          const timeStr = hrs > 0 ? (hrs + " jam " + mins + " mnt") : (mins + " menit");
+
+          if (metaEl) metaEl.textContent = "Jarak Jalan: " + realKm + " km • Estimasi: " + timeStr;
+          return;
+        }
+      } catch (_) {}
+
+      L.polyline([[uLat, uLon], [dLat, dLon]], {
+        color: "#F0B90B",
+        weight: 4,
+        dashArray: "8, 8"
+      }).addTo(map);
+      if (metaEl) metaEl.textContent = "Jarak Garis Lurus: ±" + Number(distKm).toFixed(1) + " km (Rute Laut/Udara)";
+    });
+  };
+})();
+      </script>
+  <!-- === PENCARIAN TEMPAT WISATA BEBAS + RUTE REAL-TIME (NOMINATIM + PAPUA MAP) === -->
+<script>
+(function initFreeTourismSearchWithRoute() {
+  const gpsCard = document.getElementById("gpsNearby200Card");
+  if (!gpsCard || document.getElementById("freeTourismSearchBox")) return;
+
+  // 1. Suntikkan Kolom Pencarian Bebas di atas kotak Deteksi GPS
+  const searchWrap = document.createElement("div");
+  searchWrap.id = "freeTourismSearchBox";
+  searchWrap.style.cssText =
+    "background:rgba(15,23,42,0.92);backdrop-filter:blur(6px);border:1.5px solid #F0B90B;" +
+    "border-radius:14px;padding:13px;margin-bottom:12px;text-align:left";
+
+  searchWrap.innerHTML =
+    '<div style="font-size:13px;font-weight:900;color:#F0B90B;margin-bottom:4px">Cari Destinasi Wisata Bebas (Seluruh Indonesia)</div>' +
+    '<div style="font-size:10.5px;color:#cbd5e1;margin-bottom:8px">Ketik nama pantai, gunung, air terjun, atau kota tujuan untuk cek jarak &amp; rute langsung dari lokasi Anda:</div>' +
+    '<div style="display:flex;gap:6px">' +
+      '<input id="freeDestSearchInput" type="text" placeholder="Contoh: Pantai Kuta, Tumpak Sewu, Raja Ampat..." style="margin:0;flex:1;font-size:12px;background:#0B0E11" onkeydown="if(event.key===\'Enter\')searchCustomTourismPlace()">' +
+      '<button type="button" id="btnFreeDestSearch" onclick="searchCustomTourismPlace()" style="background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;border:none;border-radius:8px;padding:0 14px;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap">Cari</button>' +
+    '</div>' +
+    '<div id="freeDestSearchStatus" style="font-size:10.5px;color:#94A3B8;margin-top:6px"></div>' +
+    '<div id="freeDestSearchResults" style="margin-top:8px;display:flex;flex-direction:column;gap:8px"></div>';
+
+  gpsCard.insertAdjacentElement("beforebegin", searchWrap);
+
+  function calcHaversineKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  // Ambil koordinat user saat ini (GPS HP atau fallback jaringan)
+  function getUserCurrentCoords() {
+    return new Promise((resolve) => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, label: "Lokasi GPS Anda" }),
+          async () => {
+            try {
+              const r = await fetch("https://ipwho" + ".is/");
+              const d = await r.json();
+              if (d && d.latitude && d.longitude) {
+                return resolve({ lat: Number(d.latitude), lon: Number(d.longitude), label: d.city || "Lokasi Anda" });
+              }
+            } catch (_) {}
+            resolve({ lat: -7.3500, lon: 112.6300, label: "Lokasi Default" });
+          },
+          { enableHighAccuracy: false, timeout: 4500, maximumAge: 300000 }
+        );
+      } else {
+        resolve({ lat: -7.3500, lon: 112.6300, label: "Lokasi Default" });
+      }
+    });
+  }
+
+  // 2. Fungsi Pencarian ke OpenStreetMap Nominatim + Tombol Rute PAPUA MAP
+  window.searchCustomTourismPlace = async function() {
+    const inp = document.getElementById("freeDestSearchInput");
+    const stEl = document.getElementById("freeDestSearchStatus");
+    const resEl = document.getElementById("freeDestSearchResults");
+    const btn = document.getElementById("btnFreeDestSearch");
+    const query = (inp?.value || "").trim();
+
+    if (query.length < 3) {
+      if (stEl) stEl.innerHTML = '<span style="color:#F6465D">Masukkan minimal 3 huruf nama tempat wisata.</span>';
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = "Mencari..."; }
+    if (stEl) stEl.innerHTML = '<span style="color:#F0B90B">Mencari lokasi "' + escHtml(query) + '" &amp; mendeteksi posisi Anda...</span>';
+    if (resEl) resEl.innerHTML = "";
+
+    try {
+      const [userLoc, geoRes] = await Promise.all([
+        getUserCurrentCoords(),
+        fetch(
+          "https://nominatim.openstreetmap" + ".org/search?format=json&countrycodes=id&limit=5&q=" +
+          encodeURIComponent(query)
+        ).then(r => r.json())
+      ]);
+
+      if (!Array.isArray(geoRes) || geoRes.length === 0) {
+        stEl.innerHTML = '<span style="color:#F6465D">Lokasi tidak ditemukan. Coba tambahkan nama kota/provinsi (misal: "Pantai Papuma Jember").</span>';
+        return;
+      }
+
+      stEl.innerHTML =
+        'Ditemukan <b style="color:#0ECB81">' + geoRes.length + ' lokasi</b> untuk "<b>' + escHtml(query) + '</b>" (Asal: ' + escHtml(userLoc.label) + '):';
+
+      resEl.innerHTML = geoRes.map((place) => {
+        const dLat = parseFloat(place.lat);
+        const dLon = parseFloat(place.lon);
+        const distKm = calcHaversineKm(userLoc.lat, userLoc.lon, dLat, dLon);
+        const shortTitle = (place.display_name || query).split(",")[0];
+        const fullAddr = place.display_name || "";
+        const safeTitle = shortTitle.replace(/'/g, "\\'");
+        const hotelUrl = "https://www.traveloka" + ".com";
+
+        return (
+          '<div style="background:rgba(11,14,17,0.9);border:1px solid rgba(240,185,11,0.45);border-radius:10px;padding:10px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">' +
+              '<div style="flex:1;min-width:0">' +
+                '<b style="font-size:12.5px;color:#FFF9D2;display:block">' + escHtml(shortTitle) + '</b>' +
+                '<div style="font-size:10px;color:#94A3B8;line-height:1.35;margin-top:2px">' + escHtml(fullAddr) + '</div>' +
+              '</div>' +
+              '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:8px;white-space:nowrap">' +
+                distKm.toFixed(1) + ' km' +
+              '</span>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">' +
+              '<button type="button" onclick="openPapuaInAppMap(' + userLoc.lat + ',' + userLoc.lon + ',' + dLat + ',' + dLon + ',\'' + safeTitle + '\',' + distKm.toFixed(1) + ')" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:7px;padding:7px;font-size:10.5px;font-weight:900;cursor:pointer">Lihat Rute Map</button>' +
+              '<button type="button" onclick="window.openSponsorExternal(\'' + hotelUrl + '\')" style="background:#1E293B;color:#38BDF8;border:1px solid rgba(56,189,248,0.45);border-radius:7px;padding:7px;font-size:10.5px;font-weight:800;cursor:pointer">Cek Penginapan ↗</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (_) {
+      stEl.innerHTML = '<span style="color:#F6465D">Koneksi pencarian sibuk. Silakan coba beberapa detik lagi.</span>';
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Cari"; }
+    }
+  };
+})();
+</script>
+
 </body>
 </html>
