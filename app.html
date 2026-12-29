@@ -6148,6 +6148,430 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
+  <!-- === MODUL PAPUA AI HUB MODERN (BAGIAN 1/3) === -->
+<script>
+(function initPapuaAiHubModern() {
+  const SVG_AI_CORE =
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex-shrink:0">' +
+      '<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>' +
+      '<circle cx="12" cy="12" r="3" fill="currentColor"/>' +
+    '</svg>';
+
+  const SVG_AI_SPARK =
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF9D2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>' +
+    '</svg>';
+
+  // 1. Kartu Pintasan AI Modern di Beranda (tepat di atas Explore Nusantara)
+  const expBanner = document.getElementById("exploreNusantaraHeroBanner");
+  if (expBanner && !document.getElementById("papuaAiHubHeroCard")) {
+    const aiCard = document.createElement("div");
+    aiCard.id = "papuaAiHubHeroCard";
+    aiCard.onclick = () => window.openPapuaAiHubPage("quest");
+    aiCard.style.cssText =
+      "margin:0 16px 12px;border-radius:14px;padding:13px 14px;position:relative;overflow:hidden;cursor:pointer;" +
+      "border:1.5px solid rgba(192,132,252,0.75);" +
+      "background:radial-gradient(circle at 90% 20%, rgba(56,189,248,0.28) 0%, transparent 45%), linear-gradient(135deg,#0D0B1A 0%,#1E1338 55%,#0B1324 100%);" +
+      "box-shadow:0 6px 22px rgba(139,92,246,0.25), inset 0 0 14px rgba(192,132,252,0.12);text-align:left;z-index:2";
+    aiCard.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">' +
+        '<span style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(90deg,#7C3AED,#0284C7);color:#fff;font-size:9px;font-weight:900;padding:3px 9px;border-radius:20px;letter-spacing:.4px">' +
+          SVG_AI_CORE + ' PAPUA NEURAL AI • DEPIN' +
+        '</span>' +
+        '<span style="background:rgba(11,14,17,0.88);color:#0ECB81;border:1px solid #0ECB81;font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px">+50 $PAPUAN / MISI</span>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div style="font-size:14.5px;font-weight:900;color:#FFF9D2;line-height:1.25">Papua AI Hub: Data Quest &amp; Studio</div>' +
+          '<div style="font-size:10.5px;color:#CBD5E1;margin-top:3px">Latih AI bahasa Nusantara, Neural Chat &amp; AI Art Studio ›</div>' +
+        '</div>' +
+        '<div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,rgba(168,85,247,0.3),rgba(56,189,248,0.25));border:1px solid rgba(240,185,11,0.55);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 14px rgba(168,85,247,0.4)">' +
+          SVG_AI_SPARK +
+        '</div>' +
+      '</div>';
+    expBanner.insertAdjacentElement("beforebegin", aiCard);
+  }
+
+  // 2. Bank Soal Data Quest & Manajemen Kuota Chat
+  const AI_QUEST_PROMPTS = [
+    { type: "Terjemahan Bahasa Daerah", text: "Selamat pagi, apa kabar hari ini?" },
+    { type: "Terjemahan Bahasa Daerah", text: "Terima kasih banyak saudara, semoga sehat selalu." },
+    { type: "Terjemahan Bahasa Daerah", text: "Mari kita jaga keindahan alam dan laut Papua." },
+    { type: "Terjemahan Bahasa Daerah", text: "Saya sedang menuju ke pasar untuk membeli ikan segar." },
+    { type: "Deskripsi Budaya Nusantara", text: "Jelaskan secara singkat apa itu Noken atau Tifa dalam budaya Papua:" },
+    { type: "Deskripsi Budaya Nusantara", text: "Ceritakan 1 makanan khas atau tradisi adat dari daerah asal Anda:" }
+  ];
+  let _curQuestIdx = Math.floor(Math.random() * AI_QUEST_PROMPTS.length);
+
+  function getAiChatQuotaKey() {
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
+    const day = (typeof getTodayWibStr === "function") ? getTodayWibStr() : new Date().toISOString().slice(0, 10);
+    return "papua_ai_chat_quota_" + em + "_" + day;
+  }
+  function getAiChatQuota() {
+    const val = localStorage.getItem(getAiChatQuotaKey());
+    return val === null ? 3 : Math.max(0, parseInt(val, 10) || 0);
+  }
+  function setAiChatQuota(n) {
+    localStorage.setItem(getAiChatQuotaKey(), String(Math.max(0, n)));
+    const qEl = document.getElementById("aiChatQuotaBadge");
+    if (qEl) qEl.textContent = "Kuota: " + Math.max(0, n) + " Pesan";
+  }
+    // 3. Buka Halaman Utama PAPUA AI Hub (Antarmuka 3 Tab)
+  window.openPapuaAiHubPage = function(defaultTab) {
+    let page = document.getElementById("p-papua-ai");
+    if (!page) {
+      page = document.createElement("div");
+      page.id = "p-papua-ai";
+      page.className = "pnl subpage";
+      document.body.appendChild(page);
+    }
+    const qNow = getAiChatQuota();
+    page.innerHTML =
+      '<div class="sub-hdr" style="justify-content:space-between">' +
+        '<button type="button" class="back-btn" onclick="goHome()">← Back</button>' +
+        '<b style="font-size:14px;color:#C084FC;display:inline-flex;align-items:center;gap:6px">' + SVG_AI_CORE + ' PAPUA AI Hub</b>' +
+        '<span id="aiChatQuotaBadge" class="mbadge on">Kuota: ' + qNow + ' Pesan</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">' +
+        '<button type="button" id="tabAiQuest" onclick="switchPapuaAiTab(\'quest\')" class="btn" style="margin:0;padding:9px 4px;font-size:11px">Data Quest</button>' +
+        '<button type="button" id="tabAiChat" onclick="switchPapuaAiTab(\'chat\')" class="btn btn-sec" style="margin:0;padding:9px 4px;font-size:11px">Neural Chat</button>' +
+        '<button type="button" id="tabAiArt" onclick="switchPapuaAiTab(\'art\')" class="btn btn-sec" style="margin:0;padding:9px 4px;font-size:11px">AI Studio</button>' +
+      '</div>' +
+
+      // TAB 1: AI DATA QUEST
+      '<div id="boxAiTab_quest" style="text-align:left">' +
+        '<div class="abox" style="border-color:#A855F7;margin-top:0">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+            '<span style="background:rgba(168,85,247,0.2);color:#D8B4FE;border:1px solid #A855F7;font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:6px" id="aiQuestTypeLbl">Misi Bahasa Daerah</span>' +
+            '<b style="color:#0ECB81;font-size:11.5px">+50.0000 $PAPUAN</b>' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:#848E9C;margin-bottom:4px">Kalimat / Pertanyaan Tugas (Maks 5x/hari):</div>' +
+          '<div id="aiQuestPromptBox" style="background:#0B0E11;border:1px solid #2B3139;border-radius:8px;padding:10px;font-size:12.5px;font-weight:700;color:#FFF9D2;margin-bottom:8px"></div>' +
+          '<label style="font-size:11px;color:#cbd5e1">Pilih Bahasa Daerah / Asal Anda:</label>' +
+          '<select id="aiQuestLangSel" style="margin:4px 0 8px">' +
+            '<option value="papua_biak">Papua • Bahasa Biak</option>' +
+            '<option value="papua_sentani">Papua • Bahasa Sentani</option>' +
+            '<option value="papua_dani">Papua • Bahasa Dani / Lani</option>' +
+            '<option value="papua_mee">Papua • Bahasa Mee</option>' +
+            '<option value="papua_melayu">Papua • Melayu Papua</option>' +
+            '<option value="nusantara_jawa">Jawa • Bahasa Jawa</option>' +
+            '<option value="nusantara_sunda">Jawa • Bahasa Sunda</option>' +
+            '<option value="nusantara_bugis">Sulawesi • Bahasa Bugis / Makassar</option>' +
+            '<option value="nusantara_lainnya">Bahasa Daerah Nusantara Lainnya</option>' +
+          '</select>' +
+          '<label style="font-size:11px;color:#cbd5e1">Tulis Terjemahan / Jawaban Asli Anda:</label>' +
+          '<textarea id="aiQuestAnsIn" rows="3" placeholder="Ketik jawaban terjemahan atau penjelasan budaya di sini..."></textarea>' +
+          '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px;margin-top:4px">' +
+            '<button type="button" onclick="nextPapuaAiQuest()" class="btn btn-sec" style="margin:0;padding:10px 12px;font-size:11px">↻ Ganti Soal</button>' +
+            '<button type="button" id="btnSubmitAiQuest" onclick="submitPapuaAiQuest()" class="btn btn-green" style="margin:0;font-size:11.5px">Kirim &amp; Klaim +50 $PAPUAN</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      // TAB 2: PAPUA NEURAL CHAT
+      '<div id="boxAiTab_chat" style="display:none;text-align:left">' +
+        '<div class="abox" style="margin-top:0">' +
+          '<div id="papuaAiChatLog" style="height:260px;overflow-y:auto;background:#0B0E11;border:1px solid #2B3139;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px">' +
+            '<div style="background:#161A1E;border:1px solid rgba(192,132,252,0.4);border-radius:10px;padding:9px 11px;font-size:11.5px;color:#EAECEF;line-height:1.45">' +
+              '<b style="color:#C084FC">✦ Papua Neural AI:</b> Halo! Saya asisten kecerdasan buatan resmi <b>PAPUA-CHAIN</b>. Silakan tanya apa saja seputar Web3, mining $PAPUAN, budaya Nusantara, atau ide konten.' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px">' +
+            '<input id="papuaAiChatIn" type="text" placeholder="Ketik pertanyaan untuk AI..." style="margin:0;flex:1" onkeydown="if(event.key===\'Enter\')sendPapuaAiChat()">' +
+            '<button type="button" id="btnSendAiChat" onclick="sendPapuaAiChat()" class="btn" style="width:auto;margin:0;padding:0 14px">Kirim</button>' +
+          '</div>' +
+          '<button type="button" onclick="unlockMoreAiChatViaAd()" class="btn btn-sec" style="margin-top:8px;font-size:11px;color:#0ECB81;border-color:rgba(14,203,129,0.45)">Nonton Sponsor (+5 Kuota Chat AI Gratis)</button>' +
+        '</div>' +
+      '</div>' +
+
+      // TAB 3: AI IMAGE / NFT STUDIO
+      '<div id="boxAiTab_art" style="display:none;text-align:left">' +
+        '<div class="abox" style="margin-top:0">' +
+          '<b style="font-size:12.5px;color:#F0B90B">✦ Papua AI Art &amp; NFT Studio</b>' +
+          '<p style="font-size:10.5px;color:#848E9C;margin:3px 0 8px">Tulis deskripsi gambar (contoh: <i>Cenderawasih emas futuristik di langit Raja Ampat</i>), buka akses lewat 1x tayangan sponsor:</p>' +
+          '<textarea id="aiArtPromptIn" rows="2" placeholder="Tulis deskripsi gambar yang ingin dibuat..."></textarea>' +
+          '<button type="button" id="btnGenAiArt" onclick="generatePapuaAiArt()" class="btn" style="margin-top:4px">Generate Gambar AI (Buka Sponsor)</button>' +
+          '<div id="aiArtResultBox" style="margin-top:10px;text-align:center"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ad-slot" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>';
+
+    document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+    page.classList.add("show");
+    window.nextPapuaAiQuest();
+    window.switchPapuaAiTab(defaultTab || "quest");
+    if (typeof injectAllAdsterraBanners === "function") injectAllAdsterraBanners();
+    history.pushState({ papuaLock: 2, tab: "papua-ai" }, "", window.location.href);
+  };
+        window.switchPapuaAiTab = function(t) {
+    ["quest", "chat", "art"].forEach(k => {
+      const box = document.getElementById("boxAiTab_" + k);
+      const btn = document.getElementById("tabAi" + k.charAt(0).toUpperCase() + k.slice(1));
+      if (box) box.style.display = (k === t) ? "block" : "none";
+      if (btn) btn.className = (k === t) ? "btn" : "btn btn-sec";
+    });
+  };
+
+  window.nextPapuaAiQuest = function() {
+    _curQuestIdx = (_curQuestIdx + 1) % AI_QUEST_PROMPTS.length;
+    const item = AI_QUEST_PROMPTS[_curQuestIdx];
+    const tEl = document.getElementById("aiQuestTypeLbl");
+    const pEl = document.getElementById("aiQuestPromptBox");
+    if (tEl) tEl.textContent = item.type;
+    if (pEl) pEl.textContent = item.text;
+  };
+
+  window.submitPapuaAiQuest = function() {
+    const ans = (document.getElementById("aiQuestAnsIn")?.value || "").trim();
+    const lang = document.getElementById("aiQuestLangSel")?.value || "papua_melayu";
+    const item = AI_QUEST_PROMPTS[_curQuestIdx];
+    if (ans.length < 3) {
+      return showNotif("Jawaban Terlalu Singkat", "Tuliskan terjemahan atau deskripsi budaya minimal 3 karakter.");
+    }
+    const saveProcess = async () => {
+      const btn = document.getElementById("btnSubmitAiQuest");
+      if (btn) { btn.disabled = true; btn.textContent = "Menyimpan..."; }
+      try {
+        const updated = await sbRpc("rpc_submit_ai_quest", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_quest_type: item.type,
+          p_target_lang: lang,
+          p_source_text: item.text,
+          p_target_text: ans
+        });
+        document.getElementById("aiQuestAnsIn").value = "";
+        window.nextPapuaAiQuest();
+        if (updated && typeof loadUserData === "function") await loadUserData(updated);
+        showNotif("Data AI Tersimpan!", "Terima kasih telah melatih Papua AI! +50.0000 $PAPUAN ditambahkan ke saldo Anda.");
+      } catch (err) {
+        showNotif("Info Data Quest", err.message || "Gagal menyimpan data.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Kirim & Klaim +50 $PAPUAN"; }
+      }
+    };
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return saveProcess();
+    playAd10Sec(saveProcess, 15);
+  };
+
+  window.unlockMoreAiChatViaAd = function() {
+    playAd10Sec(() => {
+      const nextQ = getAiChatQuota() + 5;
+      setAiChatQuota(nextQ);
+      showNotif("Kuota AI Bertambah!", "+5 kuota pesan Papua Neural AI berhasil dibuka!");
+    }, 15);
+  };
+
+  window.sendPapuaAiChat = async function() {
+    const inp = document.getElementById("papuaAiChatIn");
+    const log = document.getElementById("papuaAiChatLog");
+    const btn = document.getElementById("btnSendAiChat");
+    const msg = (inp?.value || "").trim();
+    if (!msg || !log) return;
+
+    const quota = getAiChatQuota();
+    if (quota <= 0 && !(typeof isAdminAccount === "function" && isAdminAccount())) {
+      return showNotif("Kuota Chat Habis", "Ketuk tombol 'Nonton Sponsor (+5 Kuota Chat AI Gratis)' di bawah kolom chat.");
+    }
+
+    inp.value = "";
+    log.innerHTML +=
+      '<div style="align-self:flex-end;background:rgba(240,185,11,0.16);border:1px solid rgba(240,185,11,0.45);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#FFF9D2;max-width:85%;line-height:1.4">' +
+        escHtml(msg) +
+      '</div>';
+    const loadId = "aiLoad_" + Date.now();
+    log.innerHTML +=
+      '<div id="' + loadId + '" style="background:#161A1E;border:1px solid #2B3139;border-radius:10px;padding:8px 10px;font-size:11px;color:#848E9C">' +
+        '<b style="color:#C084FC">✦ Papua Neural AI:</b> <i>Memproses jawaban...</i>' +
+      '</div>';
+    log.scrollTop = log.scrollHeight;
+    if (btn) btn.disabled = true;
+
+    try {
+      const sysPrompt = "Kamu adalah Papua Neural AI, asisten resmi ekosistem Web3 PAPUA-CHAIN ($PAPUA) di jaringan BSC BEP-20. Jawab singkat, cerdas, ramah, dan membantu dalam bahasa pengguna.";
+      const apiUrl = "https://text.pollinations" + ".ai/" + encodeURIComponent(sysPrompt + "\n\nUser: " + msg);
+      const res = await fetch(apiUrl);
+      const reply = await res.text();
+      const el = document.getElementById(loadId);
+      if (el) {
+        el.innerHTML = '<b style="color:#C084FC">✦ Papua Neural AI:</b> ' + escHtml(reply || "Maaf, silakan coba lagi.").replace(/\n/g, "<br>");
+      }
+      if (!(typeof isAdminAccount === "function" && isAdminAccount())) setAiChatQuota(quota - 1);
+    } catch (_) {
+      const el = document.getElementById(loadId);
+      if (el) el.innerHTML = '<b style="color:#F6465D">✦ Koneksi Sibuk:</b> Silakan kirim ulang beberapa detik lagi.';
+    } finally {
+      if (btn) btn.disabled = false;
+      log.scrollTop = log.scrollHeight;
+    }
+  };
+
+  window.generatePapuaAiArt = function() {
+    const promptTxt = (document.getElementById("aiArtPromptIn")?.value || "").trim();
+    if (promptTxt.length < 4) {
+      return showNotif("Deskripsi Kosong", "Tuliskan deskripsi gambar yang ingin dibuat terlebih dahulu.");
+    }
+    const runArt = () => {
+      const resBox = document.getElementById("aiArtResultBox");
+      if (!resBox) return;
+      const seed = Math.floor(Math.random() * 999999);
+      const imgUrl = "https://image.pollinations" + ".ai/prompt/" + encodeURIComponent(promptTxt + ", digital art, high detail, masterpiece") + "?width=512&height=512&nologo=true&seed=" + seed;
+      resBox.innerHTML =
+        '<div style="font-size:11px;color:#0ECB81;margin-bottom:6px;font-weight:700">✦ Gambar AI Siap! Ketuk tahan gambar untuk menyimpan:</div>' +
+        '<img src="' + imgUrl + '" alt="Papua AI Art" style="width:100%;max-width:300px;border-radius:12px;border:1.5px solid #F0B90B;display:block;margin:0 auto">';
+    };
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return runArt();
+    playAd10Sec(runArt, 15);
+  };
+})();
+</script>
+  <!-- === PANEL ADMIN: MONITOR & EKSPOR DATASET AI (.JSONL & .CSV) === -->
+<script>
+(function initAdminAiDatasetMonitor() {
+  window._cachedAiQuests = [];
+
+  // 1. Suntikkan Kartu Monitor AI Data Quest ke halaman Admin (p-admin)
+  const adminPnl = document.getElementById("p-admin");
+  const berryBox = document.getElementById("admOnePieceBerryMonitorBox");
+  if (adminPnl && !document.getElementById("admAiDatasetMonitorBox")) {
+    const box = document.createElement("div");
+    box.id = "admAiDatasetMonitorBox";
+    box.innerHTML =
+      '<div class="abox" style="border-color:#A855F7;text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+          '<b style="font-size:12.5px;color:#C084FC">✦ Dataset Papua Neural AI (DePIN)</b>' +
+          '<button type="button" onclick="loadAdminAiDataset()" class="back-btn" style="font-size:10px;color:#0ECB81">Refresh</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px">' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Total Baris Dataset</span>' +
+            '<b id="admAiTotalRows" style="color:#C084FC;font-size:14px">0 Baris</b>' +
+          '</div>' +
+          '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+            '<span style="color:var(--text-muted);display:block">Bahasa Terkumpul</span>' +
+            '<b id="admAiLangCount" style="color:#0ECB81;font-size:14px">0 Bahasa</b>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">' +
+          '<button type="button" onclick="exportAiDatasetFile(\'jsonl\')" class="btn" style="margin:0;padding:8px;font-size:11px;background:linear-gradient(90deg,#7C3AED,#A855F7);color:#fff">Unduh .JSONL (AI Ready)</button>' +
+          '<button type="button" onclick="exportAiDatasetFile(\'csv\')" class="btn btn-green" style="margin:0;padding:8px;font-size:11px">Unduh .CSV (Excel)</button>' +
+        '</div>' +
+        '<div id="admAiRecentPreview" style="max-height:200px;overflow-y:auto;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:10.5px">' +
+          '<span style="color:var(--text-muted)">Memuat pratinjau dataset AI...</span>' +
+        '</div>' +
+      '</div>';
+    if (berryBox) {
+      berryBox.insertAdjacentElement("afterend", box);
+    } else {
+      adminPnl.appendChild(box);
+    }
+  }
+
+  // 2. Fungsi Ambil Data dari Supabase
+  window.loadAdminAiDataset = async function() {
+    if (typeof isAdminAccount === "function" && !isAdminAccount()) return;
+    try {
+      const rows = await sbRpc("rpc_admin_get_ai_quests", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved
+      });
+      window._cachedAiQuests = Array.isArray(rows) ? rows : [];
+      const list = window._cachedAiQuests;
+
+      const totalEl = document.getElementById("admAiTotalRows");
+      const langEl = document.getElementById("admAiLangCount");
+      const prevEl = document.getElementById("admAiRecentPreview");
+
+      const uniqueLangs = new Set(list.map(r => r.target_lang || "unknown"));
+      if (totalEl) totalEl.textContent = list.length + " Baris";
+      if (langEl) langEl.textContent = uniqueLangs.size + " Bahasa";
+
+      if (prevEl) {
+        if (list.length === 0) {
+          prevEl.innerHTML = '<span style="color:var(--text-muted)">Belum ada data dari user.</span>';
+        } else {
+          prevEl.innerHTML = list.slice(0, 15).map(r =>
+            '<div style="padding:6px 0;border-bottom:1px solid #2B3139">' +
+              '<div style="display:flex;justify-content:space-between;color:#F0B90B;font-weight:700">' +
+                '<span>' + escHtml(r.target_lang) + '</span>' +
+                '<span style="color:#848E9C;font-weight:400">' + escHtml(r.user_email) + '</span>' +
+              '</div>' +
+              '<div style="color:#94A3B8;margin-top:2px">Q: ' + escHtml(r.source_text) + '</div>' +
+              '<div style="color:#0ECB81;font-weight:600;margin-top:1px">A: ' + escHtml(r.target_text) + '</div>' +
+            '</div>'
+          ).join("");
+        }
+      }
+    } catch (err) {
+      const prevEl = document.getElementById("admAiRecentPreview");
+      if (prevEl) prevEl.innerHTML = '<span style="color:#F6465D">' + escHtml(err.message) + '</span>';
+    }
+  };
+
+  // 3. Fungsi Unduh File .JSONL (Format Training LLM / Hugging Face) atau .CSV
+  window.exportAiDatasetFile = function(fmt) {
+    const rows = window._cachedAiQuests || [];
+    if (rows.length === 0) {
+      return showNotif("Dataset Kosong", "Belum ada baris data AI untuk diunduh.");
+    }
+    const dateStr = new Date().toISOString().slice(0, 10);
+    let content = "";
+    let mime = "text/plain;charset=utf-8;";
+    let filename = "PAPUA_AI_DATASET_" + dateStr;
+
+    if (fmt === "jsonl") {
+      content = rows.map(r => JSON.stringify({
+        id: "papua_ai_" + r.id,
+        quest_type: r.quest_type,
+        source_lang: r.source_lang || "id",
+        target_lang: r.target_lang,
+        source_text: r.source_text,
+        target_text: r.target_text,
+        created_at: r.created_at
+      })).join("\n");
+      mime = "application/jsonl;charset=utf-8;";
+      filename += ".jsonl";
+    } else {
+      const header = "ID,Quest_Type,Source_Lang,Target_Lang,Source_Text,Target_Text,Contributor_Email,Created_At\n";
+      const body = rows.map(r =>
+        [
+          r.id,
+          '"' + String(r.quest_type || "").replace(/"/g, '""') + '"',
+          r.source_lang || "id",
+          r.target_lang || "",
+          '"' + String(r.source_text || "").replace(/"/g, '""') + '"',
+          '"' + String(r.target_text || "").replace(/"/g, '""') + '"',
+          '"' + String(r.user_email || "") + '"',
+          r.created_at || ""
+        ].join(",")
+      ).join("\n");
+      content = header + body;
+      mime = "text/csv;charset=utf-8;";
+      filename += ".csv";
+    }
+
+    const blobUrl = URL.createObjectURL(new Blob([content], { type: mime }));
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+    showNotif("Dataset Diunduh!", "Berhasil mengekspor " + rows.length + " baris data ke file " + filename);
+  };
+
+  // Kaitkan otomatis saat Admin membuka panel Admin
+  const origLoadAdmin = window.loadAdmin;
+  if (typeof origLoadAdmin === "function") {
+    window.loadAdmin = async function() {
+      await origLoadAdmin();
+      await window.loadAdminAiDataset();
+    };
+  }
+})();
+            </script>
   
 </body>
 </html>
