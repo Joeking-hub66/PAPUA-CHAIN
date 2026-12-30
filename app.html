@@ -7802,6 +7802,53 @@ window.refreshAllSlidesUI = function() {
 <script>
   document.querySelectorAll('.papua-migration-banner, #authMigrationBannerSlot, #homeMigrationBannerSlot').forEach(el => el.remove());
 </script>
+<div style="background:linear-gradient(145deg,#12151E,#0B0D12);border:1px solid rgba(245,184,0,0.35);border-radius:18px;padding:16px;margin:14px 0;color:#FFFFFF;font-family:sans-serif;">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+    <div style="width:36px;height:36px;border-radius:50%;background:#1C202B;border:1px solid rgba(245,184,0,0.4);display:flex;align-items:center;justify-content:center;font-weight:800;color:#F5B800;">BP</div>
+    <div>
+      <div style="font-size:14px;font-weight:800;color:#F5B800;">Hubungkan ke BlackPearl Wallet &amp; DEX</div>
+      <div style="font-size:11.5px;color:#8E96A4;">Sinkronisasi 1 alamat (0x...) untuk klaim TGE, Swap &amp; Cairkan IDR</div>
+    </div>
+  </div>
 
+  <p style="font-size:12px;color:#B0B7C3;line-height:1.5;margin:0 0 12px;">
+    Gunakan <b>12 Kata Pemulihan</b> dari wallet PAPUA-CHAIN ini pada menu <b>"Impor 12 / 24 Kata Pemulihan"</b> di aplikasi <b>BlackPearl Wallet</b> agar alamat dan saldo Anda langsung tersambung otomatis.
+  </p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <button type="button" onclick="copyPapuaSeedForBlackPearl()" style="background:#1C202B;border:1px solid rgba(255,255,255,0.15);color:#FFFFFF;border-radius:12px;padding:11px 8px;font-size:12px;font-weight:700;cursor:pointer;">
+      1. Salin 12 Kata
+    </button>
+    <button type="button" onclick="openBlackPearlEcosystem()" style="background:#F5B800;border:none;color:#000000;border-radius:12px;padding:11px 8px;font-size:12px;font-weight:800;cursor:pointer;">
+      2. Buka BlackPearl ↗
+    </button>
+  </div>
+</div>
+
+<script>
+  function copyPapuaSeedForBlackPearl() {
+    // Sesuaikan nama variabel/elemen 12 kata pemulihan di aplikasi PAPUA-CHAIN Anda jika berbeda
+    const seedEl = document.getElementById("seedPhraseText") || document.getElementById("mnemonicDisplay");
+    const phrase = seedEl ? seedEl.innerText.trim() : "";
+    if (!phrase || phrase.split(" ").length < 12) {
+      return alert("Buka menu 'Tampilkan 12 Kata Pemulihan' di wallet PAPUA-CHAIN Anda terlebih dahulu, lalu salin dan tempelkan di BlackPearl Wallet.");
+    }
+    const ta = document.createElement("textarea");
+    ta.value = phrase;
+    ta.style.cssText = "position:fixed;top:-9999px;opacity:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    alert("✅ 12 Kata Pemulihan berhasil disalin!\nSekarang buka BlackPearl Wallet -> pilih 'Impor 12 / 24 Kata Pemulihan' -> Tempel.");
+  }
+
+  function openBlackPearlEcosystem() {
+    const bpWebUrl = "https:" + "//joeking-hub66.github" + ".io/Black-Pearl/www/";
+    const w = window.open(bpWebUrl, "_blank", "noopener,noreferrer");
+    if (!w) window.location.href = bpWebUrl;
+  }
+</script>
+  
 </body>
 </html>
