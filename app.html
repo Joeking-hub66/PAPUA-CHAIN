@@ -7517,10 +7517,25 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
-  <!-- === UPDATE SEMUA ZONA MONETAG & ADSTERRA TERBARU DI APP === -->
+<!-- === KONFIGURASI FULL ADSTERRA (TUGAS & BANNER) + MONETAG IN-PAGE ONLY === -->
 <script>
-(function updateAllAdZonesInApp() {
-  // 1. Suntikkan Monetag Zone 12564232 (untuk user biasa, bukan admin)
+(function setupCleanAdsterraAndInPageMonetag() {
+  // 1. Daftar 100% Smartlink Adsterra (Tanpa uplcm.com / Monetag Direct Link)
+  const CLEAN_ADSTERRA_LINKS = [
+    "https://" + "araplhn" + ".org/4/ad3dc7a33b887eca94a92e0f98ba7c64",
+    "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
+    "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
+    "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
+  ];
+
+  // Timpa variabel global lama agar tidak ada lagi sisa uplcm.com
+  window.MONETAG_DIRECT_URL = CLEAN_ADSTERRA_LINKS[0];
+  if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
+    window.ADSTERRA_SMARTLINKS.length = 0;
+    CLEAN_ADSTERRA_LINKS.forEach(u => window.ADSTERRA_SMARTLINKS.push(u));
+  }
+
+  // 2. Monetag KHUSUS In-Page (Zona 12564232) - Tidak membuka browser luar
   if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.com") {
     (function(s) {
       s.dataset.zone = "12564232";
@@ -7528,52 +7543,11 @@ window.refreshAllSlidesUI = function() {
     })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
   }
 
-  // 2. Ganti daftar rotasi iklan menjadi 5 Monetag Direct Link + 3 Adsterra Smartlink terbaru
-  if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
-    window.ADSTERRA_SMARTLINKS.length = 0;
-    window.ADSTERRA_SMARTLINKS.push(
-      "https://" + "uplcm" + ".com/4/12561691",
-      "https://" + "uplcm" + ".com/4/12540508",
-      "https://" + "uplcm" + ".com/4/12545114",
-      "https://" + "uplcm" + ".com/4/12526575",
-      "https://" + "uplcm" + ".com/4/12545112",
-      "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
-      "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
-      "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
-    );
-  }
-})();
-</script>
-  <!-- === RENDER IKLAN ASLI ADSTERRA & MONETAG LANGSUNG (TANPA KARTU KOIN BUATAN) === -->
-<script>
-(function forceDirectRealAdsInApp() {
+  // 3. Render Banner Asli Adsterra 300x250
   const KEY_300 = "419859bc86f5ce5694ac9b3e5c57cd63";
   const SRC_300 = "https://" + "bauval" + ".org/" + KEY_300 + "/invoke.js";
   let mainDom300Used = false;
 
-  // 1. Aktifkan Monetag Tag (12564232) & perbarui seluruh daftar 8 Direct Link (Monetag + Adsterra)
-  if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.com") {
-    (function(s) {
-      s.dataset.zone = "12564232";
-      s.src = "https://" + "nap5k" + ".com/tag.min.js";
-    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
-  }
-
-  if (Array.isArray(window.ADSTERRA_SMARTLINKS)) {
-    window.ADSTERRA_SMARTLINKS.length = 0;
-    window.ADSTERRA_SMARTLINKS.push(
-      "https://" + "uplcm" + ".com/4/12561691",
-      "https://" + "uplcm" + ".com/4/12540508",
-      "https://" + "uplcm" + ".com/4/12545114",
-      "https://" + "uplcm" + ".com/4/12526575",
-      "https://" + "uplcm" + ".com/4/12545112",
-      "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
-      "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
-      "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
-    );
-  }
-
-  // 2. Render langsung banner asli Adsterra tanpa pernah menimpanya dengan kartu koin buatan
   function mountRealAdsterraBanner(targetEl, w, h) {
     if (!targetEl || targetEl.dataset.realAdMounted === "1") return;
     targetEl.dataset.realAdMounted = "1";
@@ -7581,7 +7555,6 @@ window.refreshAllSlidesUI = function() {
     targetEl.style.cssText =
       "width:" + w + "px;max-width:100%;min-height:" + h + "px;margin:4px auto;" +
       "overflow:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center";
-
     if (!mainDom300Used && targetEl.id === "nativeAdInner") {
       mainDom300Used = true;
       window.atOptions = { key: KEY_300, format: "iframe", height: 250, width: 300, params: {} };
@@ -7591,7 +7564,6 @@ window.refreshAllSlidesUI = function() {
       targetEl.appendChild(sc);
       return;
     }
-
     const ifr = document.createElement("iframe");
     ifr.width = String(w);
     ifr.height = String(h);
@@ -7616,15 +7588,12 @@ window.refreshAllSlidesUI = function() {
     const natHome = document.getElementById("nativeAdsterraHomeSlot");
     if (natHome) natHome.style.display = "flex";
     mountRealAdsterraBanner(document.getElementById("nativeAdInner"), 300, 250);
-
     const miniHome = document.getElementById("homeBottomMiniAdInner");
     if (miniHome) mountRealAdsterraBanner(miniHome, 300, 250);
-
     document.querySelectorAll(".pnl.subpage.show .ad-inner").forEach(el => mountRealAdsterraBanner(el, 300, 250));
     document.querySelectorAll(".pnl.subpage.show .ad-mini-inner").forEach(el => mountRealAdsterraBanner(el, 300, 250));
   };
 
-  // Bersihkan kartu koin buatan yang sudah terlanjur muncul & muat ulang banner asli
   document.querySelectorAll("#nativeAdInner, #homeBottomMiniAdInner, .ad-inner, .ad-mini-inner").forEach(el => {
     el.dataset.adMounted = "0";
     el.dataset.ad300x250Ok = "0";
@@ -7632,21 +7601,14 @@ window.refreshAllSlidesUI = function() {
     el.dataset.realAdMounted = "0";
   });
   window.injectAllAdsterraBanners();
-})();
-</script>
-  <!-- === TOMBOL KLAIM +15 $PAPUAN (15 DETIK) DI BAWAH BANNER === -->
-<script>
-(function attach15SecClaimBarUnderAds() {
+    // 4. Tombol Klaim +15 $PAPUAN (15 Detik) di Bawah Banner Beranda (Pakai Adsterra)
   const CD_6H = 6 * 3600 * 1000;
-  const SL_PICK = "https://" + "uplcm" + ".com/4/12561691";
-
   function getRem(tag) {
     const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "guest";
     const ts = Number(localStorage.getItem("p_bnr6h_ts_" + em + "_" + tag) || 0);
     const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
     return Math.max(0, (ts + CD_6H) - now);
   }
-
   window.claimBanner15Sec = function(tag, btnEl) {
     if (getRem(tag) > 0) {
       if (typeof showNotif === "function") showNotif("Cooldown Aktif", "Bonus banner bisa diklaim kembali setelah 6 jam.");
@@ -7682,10 +7644,8 @@ window.refreshAllSlidesUI = function() {
         showNotif("Bonus +15 $PAPUAN!", "Kunjungan sponsor 15 detik selesai! +15.0000 $PAPUAN masuk ke saldo Anda.");
       }
     };
-    if (typeof playAd10Sec === "function") playAd10Sec(onDone, 15, SL_PICK);
-    else onDone();
+    window.playAd10Sec(onDone, 15, CLEAN_ADSTERRA_LINKS[0]);
   };
-
   setTimeout(() => {
     const homeSlot = document.getElementById("nativeAdsterraHomeSlot");
     if (homeSlot && !document.getElementById("btnBarHomeBanner15s")) {
@@ -7700,34 +7660,15 @@ window.refreshAllSlidesUI = function() {
       homeSlot.appendChild(bar);
     }
   }, 1500);
-})();
-</script>
-  <!-- === GLOBAL EXTERNAL CHROME BROWSER + TIMER & ANTI-EARLY-BACK UNTUK SEMUA TUGAS === -->
-<script>
-(function globalExternalChromeAdEngine() {
-  const ALL_SPONSOR_POOL = [
-    "https://" + "uplcm" + ".com/4/12561691",
-    "https://" + "uplcm" + ".com/4/12540508",
-    "https://" + "uplcm" + ".com/4/12545114",
-    "https://" + "uplcm" + ".com/4/12526575",
-    "https://" + "uplcm" + ".com/4/12545112",
-    "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
-    "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
-    "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
-  ];
 
-  // 1. Pembuka Browser Eksternal (Chrome Android Intent + Fallback Tab Baru) agar APK tetap standby di belakang
+  // 5. Pembuka Tautan Aman Tanpa Skema intent:// (Mencegah ERR_UNKNOWN_URL_SCHEME)
   window.openSponsorExternal = function(url) {
-    const cleanUrl = String(url || "").trim();
-    if (!cleanUrl.startsWith("http")) return;
-    const isAndroid = /Android/i.test(navigator.userAgent || "");
-    if (isAndroid && cleanUrl.startsWith("https://")) {
-      try {
-        const noScheme = cleanUrl.replace(/^https:\/\//i, "");
-        window.location.href = "intent://" + noScheme + "#Intent;scheme=https;package=com.android.chrome;end";
-        return;
-      } catch (_) {}
+    let cleanUrl = String(url || "").trim();
+    if (cleanUrl.startsWith("intent://")) {
+      const match = cleanUrl.match(/intent:\/\/(.*?)#Intent/);
+      if (match && match[1]) cleanUrl = "https://" + match[1];
     }
+    if (!cleanUrl.startsWith("http")) return;
     const a = document.createElement("a");
     a.href = cleanUrl;
     a.target = "_blank";
@@ -7736,27 +7677,23 @@ window.refreshAllSlidesUI = function() {
     a.click();
     document.body.removeChild(a);
   };
-
+    // 6. Mesin Timer Iklan untuk Semua Tugas (100% Adsterra)
   let _extTaskState = null;
-
   function removeExtOverlay() {
     const el = document.getElementById("papuaExtAdTrackerModal");
     if (el) el.remove();
   }
-
   function showExtTrackerModal() {
     if (!_extTaskState) return;
     removeExtOverlay();
     const now = Date.now();
     const remSec = Math.max(0, Math.ceil((_extTaskState.endTime - now) / 1000));
     const isDone = remSec <= 0;
-
     const mdl = document.createElement("div");
     mdl.id = "papuaExtAdTrackerModal";
     mdl.style.cssText =
       "position:fixed;inset:0;z-index:2147483647;background:rgba(11,14,17,0.96);" +
       "display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(6px)";
-
     mdl.innerHTML =
       '<div style="width:100%;max-width:360px;background:#161A1E;border:1.5px solid ' + (isDone ? "#0ECB81" : "#F0B90B") + ';border-radius:16px;padding:18px;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.9)">' +
         '<img src="image_fa256936.png" style="width:52px;height:52px;border-radius:50%;border:1.5px solid #F0B90B;margin:0 auto 10px">' +
@@ -7766,16 +7703,14 @@ window.refreshAllSlidesUI = function() {
         '<p style="font-size:11.5px;color:#EAECEF;line-height:1.5;margin-bottom:14px">' +
           (isDone
             ? "Waktu verifikasi sponsor sudah terpenuhi. Tekan tombol hijau di bawah untuk mencairkan hadiah Anda!"
-            : "Anda kembali ke aplikasi sebelum waktu selesai. Sisa waktu wajib: <b style='color:#F0B90B'>" + remSec + " detik</b> lagi.<br><br>Tekan tombol di bawah untuk kembali ke browser eksternal:") +
+            : "Anda kembali ke aplikasi sebelum waktu selesai. Sisa waktu wajib: <b style='color:#F0B90B'>" + remSec + " detik</b> lagi.<br><br>Tekan tombol di bawah untuk kembali ke halaman sponsor:") +
         '</p>' +
         (isDone
           ? '<button type="button" id="btnExtAdClaimNow" style="width:100%;padding:12px;border:none;border-radius:10px;background:#0ECB81;color:#0B0E11;font-size:12.5px;font-weight:900;cursor:pointer">🎁 Klaim Hadiah Sekarang</button>'
-          : '<button type="button" id="btnExtAdResume" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;font-size:12px;font-weight:900;cursor:pointer">🌐 Lanjutkan di Browser (' + remSec + 'd)</button>' +
+          : '<button type="button" id="btnExtAdResume" style="width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(90deg,#F0B90B,#F8D33A);color:#0B0E11;font-size:12px;font-weight:900;cursor:pointer">🌐 Lanjutkan Kunjungan (' + remSec + 'd)</button>' +
             '<button type="button" id="btnExtAdCancel" style="width:100%;margin-top:8px;padding:9px;border:1px solid #2B3139;border-radius:9px;background:transparent;color:#848E9C;font-size:11px;font-weight:700;cursor:pointer">Batalkan Misi</button>') +
       '</div>';
-
     document.body.appendChild(mdl);
-
     if (isDone) {
       const claimBtn = document.getElementById("btnExtAdClaimNow");
       if (claimBtn) {
@@ -7809,33 +7744,29 @@ window.refreshAllSlidesUI = function() {
     }
   }
 
-  // Update hitung mundur real-time setiap detik di layar tracking
   setInterval(() => {
     if (!_extTaskState) return;
     const remSec = Math.max(0, Math.ceil((_extTaskState.endTime - Date.now()) / 1000));
     const resBtn = document.getElementById("btnExtAdResume");
     if (resBtn && remSec > 0) {
-      resBtn.textContent = "🌐 Lanjutkan di Browser (" + remSec + "d)";
+      resBtn.textContent = "🌐 Lanjutkan Kunjungan (" + remSec + "d)";
     } else if (remSec <= 0 && document.getElementById("papuaExtAdTrackerModal")) {
       showExtTrackerModal();
     }
   }, 1000);
 
-  // Deteksi otomatis saat user kembali dari browser eksternal ke app.html
   document.addEventListener("visibilitychange", function() {
     if (!document.hidden && _extTaskState) {
       showExtTrackerModal();
     }
   });
 
-  // 2. Ganti fungsi iklan utama (playAd10Sec) agar semua tugas memakai Browser Eksternal + Timer
   const prevPlayAd = window.playAd10Sec;
   window.playAd10Sec = async function(onFinishCallback, secTotal = 15, customUrl = null) {
     if (typeof isAdminAccount === "function" && isAdminAccount()) {
       if (typeof onFinishCallback === "function") await onFinishCallback();
       return;
     }
-    // Jika Unity Ads APK tersedia, tetap utamakan Unity Ads lalu fallback ke Browser Eksternal
     if (window.AndroidAds && typeof window.AndroidAds.showRewardedAd === "function") {
       return prevPlayAd(onFinishCallback, secTotal, customUrl);
     }
@@ -7844,31 +7775,29 @@ window.refreshAllSlidesUI = function() {
       if (typeof showAdBlockWarning === "function") showAdBlockWarning();
       return;
     }
-
     window._adBusy = true;
     window._isAdLocked = true;
     const dur = Math.max(15, parseInt(secTotal, 10) || 15);
-    window._extSlIdx = ((window._extSlIdx || 0) + 1) % ALL_SPONSOR_POOL.length;
-    const pickedUrl = (customUrl && String(customUrl).startsWith("http")) ? customUrl : ALL_SPONSOR_POOL[window._extSlIdx];
-
+    window._extSlIdx = ((window._extSlIdx || 0) + 1) % CLEAN_ADSTERRA_LINKS.length;
+    const isValidCustom = customUrl && String(customUrl).startsWith("http") && !String(customUrl).includes("uplcm.com");
+    const pickedUrl = isValidCustom ? customUrl : CLEAN_ADSTERRA_LINKS[window._extSlIdx];
     _extTaskState = {
       url: pickedUrl,
       endTime: Date.now() + (dur * 1000),
       onDone: onFinishCallback
     };
-
     showExtTrackerModal();
     window.openSponsorExternal(pickedUrl);
   };
 
-  // 3. Ganti juga iklan ganda berurutan (Explore Nusantara & Streak Shield) ke Browser Eksternal
   window.playTwoAdsSequential15s = async function(onAllDone) {
     window.playAd10Sec(() => {
-      window.playAd10Sec(onAllDone, 15, ALL_SPONSOR_POOL[1]);
-    }, 15, ALL_SPONSOR_POOL[0]);
+      window.playAd10Sec(onAllDone, 15, CLEAN_ADSTERRA_LINKS[1]);
+    }, 15, CLEAN_ADSTERRA_LINKS[0]);
   };
 })();
 </script>
+  
 <!-- === SEMBUNYIKAN BANNER UPDATE APK === -->
 <script>
   document.querySelectorAll('.papua-migration-banner, #authMigrationBannerSlot, #homeMigrationBannerSlot').forEach(el => el.remove());
