@@ -8826,7 +8826,7 @@ window.refreshAllSlidesUI = function() {
       };
     }
 
-    // 2. Update Banner PAPUA LOKER (112px + logo-papua-loker.png)
+        // 2. Update Banner PAPUA LOKER (Auto-deteksi nama file di repo)
     const lokerCard = document.getElementById("papuaLokerCard");
     if (lokerCard) {
       lokerCard.style.cssText =
@@ -8841,9 +8841,26 @@ window.refreshAllSlidesUI = function() {
           '<div style="font-size:11px;font-weight:800;color:#0ECB81;margin-top:3px;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.95)">Portal Loker &amp; Klaim +25 $PAPUA ›</div>' +
         '</div>' +
         '<div style="width:78px;height:78px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(240,185,11,.65);box-shadow:0 4px 14px rgba(0,0,0,.75);flex-shrink:0;background:#0F172A">' +
-          '<img src="logo-papua-loker.png" alt="PAPUA LOKER" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.src=\'image_fa256936.png\'">' +
+          '<img id="imgLogoLoker" src="logo-papua-loker.png?v=2" alt="PAPUA LOKER" style="width:100%;height:100%;object-fit:cover;display:block">' +
         '</div>';
+
+      const imgLoker = document.getElementById("imgLogoLoker");
+      const candidates = [
+        "logo-papua-loker.png",
+        "logo-papua-loker.jpg",
+        "logo_papua_loker.png",
+        "loker/logo-papua-loker.png",
+        "assets/logo-papua-loker.png"
+      ];
+      let tryIdx = 0;
+      imgLoker.onerror = function() {
+        tryIdx++;
+        if (tryIdx < candidates.length) {
+          this.src = candidates[tryIdx] + "?v=2";
+        }
+      };
     }
+
 
     // 3. Update Banner PAPUA ORACLE (112px + logo-papua-oracle.png)
     const oracleCard = document.getElementById("papuaOracleCard");
