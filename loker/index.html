@@ -208,23 +208,22 @@
         <option value="Digital &amp; WFH">Digital · IT · Kreator &amp; Kerja Remote (WFH)</option>
         <option value="Manajer &amp; Eksekutif">Supervisor · Manajer · Eksekutif &amp; Profesional</option>
       </select>
-      <div class="loc-row">
-        <select id="citySelect" class="loc-select" onchange="onCityDropdownChange()">
-          <option value="ALL">Seluruh Indonesia (Semua Kota)</option>
+            <div class="loc-row">
+        <select id="provSelect" class="loc-select" onchange="onProvinsiChange()">
+          <option value="ALL">Seluruh Indonesia (38 Provinsi)</option>
           <option value="NEAREST">📍 Terdekat dari Lokasi Saya (GPS)</option>
           <option value="WFH">🌐 Remote / Kerja dari Rumah (WFH)</option>
-          <option value="Jayapura">Papua • Jayapura</option>
-          <option value="Sorong">Papua Barat Daya • Sorong</option>
-          <option value="Timika">Papua Tengah • Timika</option>
-          <option value="Jakarta">DKI Jakarta • Jabodetabek</option>
-          <option value="Surabaya">Jawa Timur • Surabaya &amp; Gresik</option>
-          <option value="Bandung">Jawa Barat • Bandung</option>
-          <option value="Semarang">Jawa Tengah • Semarang &amp; Jogja</option>
-          <option value="Denpasar">Bali • Denpasar &amp; Badung</option>
-          <option value="Makassar">Sulawesi Selatan • Makassar</option>
-          <option value="Balikpapan">Kalimantan Timur • Balikpapan &amp; IKN</option>
-          <option value="Medan">Sumatera Utara • Medan</option>
         </select>
+        <button type="button" id="btnGpsDetect" class="gps-pill" onclick="detectUserLocation()">📡 Terdekat</button>
+      </div>
+      <div id="wilayahSubRow" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <select id="kabSelect" class="loc-select" onchange="onKabupatenChange()">
+          <option value="ALL">Semua Kabupaten / Kota</option>
+        </select>
+        <select id="kecSelect" class="loc-select" onchange="onKecamatanChange()">
+          <option value="ALL">Semua Kecamatan</option>
+        </select>
+      </div>
         <button type="button" id="btnGpsDetect" class="gps-pill" onclick="detectUserLocation()">📡 Terdekat</button>
       </div>
       <div id="gpsStatusLine" style="font-size:11px;color:var(--muted);padding:0 6px;"></div>
@@ -266,20 +265,17 @@
       <div class="job-title" style="margin-bottom:12px;">+ Pasang Lowongan Baru</div>
       <input type="text" id="admJobTitle" class="search-pill plain-inp" style="border-radius:12px;" placeholder="Posisi (misal: Operator Alat Berat)" />
       <input type="text" id="admJobComp" class="search-pill plain-inp" style="border-radius:12px;" placeholder="Nama Perusahaan" />
-      <select id="admJobCity" class="loc-select" style="width:100%;border-radius:12px;margin-bottom:8px;">
-        <option value="Jayapura">Papua • Jayapura (-2.59, 140.66)</option>
-        <option value="Sorong">Papua Barat Daya • Sorong (-0.87, 131.25)</option>
-        <option value="Timika">Papua Tengah • Timika (-4.54, 136.88)</option>
-        <option value="Jakarta">DKI Jakarta (-6.20, 106.84)</option>
-        <option value="Surabaya">Jawa Timur • Surabaya &amp; Gresik (-7.35, 112.63)</option>
-        <option value="Bandung">Jawa Barat • Bandung (-6.91, 107.61)</option>
-        <option value="Semarang">Jawa Tengah • Semarang (-6.96, 110.41)</option>
-        <option value="Denpasar">Bali • Denpasar (-8.67, 115.21)</option>
-        <option value="Makassar">Sulawesi Selatan • Makassar (-5.14, 119.43)</option>
-        <option value="Balikpapan">Kalimantan Timur • Balikpapan (-1.23, 116.85)</option>
-        <option value="Medan">Sumatera Utara • Medan (3.59, 98.67)</option>
-        <option value="WFH">Remote / WFH (Seluruh Indonesia)</option>
+            <select id="admProvSelect" class="loc-select" style="width:100%;border-radius:12px;margin-bottom:8px;" onchange="onAdmProvChange()">
+        <option value="WFH">🌐 Remote / WFH (Seluruh Indonesia)</option>
       </select>
+      <div id="admSubWilayah" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <select id="admKabSelect" class="loc-select" style="border-radius:12px;" onchange="onAdmKabChange()">
+          <option value="">Pilih Kab / Kota</option>
+        </select>
+        <select id="admKecSelect" class="loc-select" style="border-radius:12px;">
+          <option value="">Semua Kecamatan</option>
+        </select>
+      </div>
       <select id="admJobCat" class="loc-select" style="width:100%;border-radius:12px;margin-bottom:8px;">
         <option value="Harian &amp; Buruh">Kategori: Pekerja Harian Lepas / Buruh / Tukang</option>
         <option value="Driver &amp; Kurir">Kategori: Driver / Kurir / Logistik &amp; Gudang</option>
@@ -393,6 +389,157 @@
       st.innerText = "Diurutkan dari lokasi terdekat: " + label;
       renderJobs();
     };
+      // API WILAYAH ADMINISTRASI SELURUH INDONESIA (PROVINSI -> KABUPATEN/KOTA -> KECAMATAN)
+  const WILAYAH_API = "https:" + "//www.emsifa" + ".com/api-wilayah-indonesia/api";
+  let selectedWilayahText = "";
+
+  async function initWilayahIndonesia() {
+    const provEl = document.getElementById("provSelect");
+    if (!provEl) return;
+    try {
+      const res = await fetch(WILAYAH_API + "/provinces.json");
+      const list = await res.json();
+      if (Array.isArray(list)) {
+        list.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.dataset.nama = p.name;
+          opt.innerText = p.name;
+          provEl.appendChild(opt);
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function onProvinsiChange() {
+    const provEl = document.getElementById("provSelect");
+    const subRow = document.getElementById("wilayahSubRow");
+    const kabEl = document.getElementById("kabSelect");
+    const kecEl = document.getElementById("kecSelect");
+    const val = provEl.value;
+
+    kabEl.innerHTML = '<option value="ALL">Semua Kabupaten / Kota</option>';
+    kecEl.innerHTML = '<option value="ALL">Semua Kecamatan</option>';
+
+    if (val === "NEAREST") {
+      subRow.classList.add("hidden");
+      selectedWilayahText = "";
+      if (!userCoords) return detectUserLocation();
+      return renderJobs();
+    }
+    if (val === "ALL" || val === "WFH") {
+      subRow.classList.add("hidden");
+      selectedWilayahText = val === "WFH" ? "WFH" : "";
+      return renderJobs();
+    }
+
+    subRow.classList.remove("hidden");
+    const namaProv = provEl.options[provEl.selectedIndex].dataset.nama || "";
+    selectedWilayahText = namaProv;
+    renderJobs();
+    fetchLokerByWilayah(namaProv);
+
+    try {
+      const res = await fetch(WILAYAH_API + "/regencies/" + val + ".json");
+      const kabs = await res.json();
+      if (Array.isArray(kabs)) {
+        kabs.forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k.id;
+          opt.dataset.nama = k.name;
+          opt.innerText = k.name;
+          kabEl.appendChild(opt);
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function onKabupatenChange() {
+    const provEl = document.getElementById("provSelect");
+    const kabEl = document.getElementById("kabSelect");
+    const kecEl = document.getElementById("kecSelect");
+    const kabId = kabEl.value;
+
+    kecEl.innerHTML = '<option value="ALL">Semua Kecamatan</option>';
+    const namaProv = provEl.options[provEl.selectedIndex].dataset.nama || "";
+
+    if (kabId === "ALL") {
+      selectedWilayahText = namaProv;
+      renderJobs();
+      return;
+    }
+
+    const namaKab = kabEl.options[kabEl.selectedIndex].dataset.nama || "";
+    selectedWilayahText = namaKab;
+    renderJobs();
+    fetchLokerByWilayah(namaKab);
+
+    try {
+      const res = await fetch(WILAYAH_API + "/districts/" + kabId + ".json");
+      const kecs = await res.json();
+      if (Array.isArray(kecs)) {
+        kecs.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.dataset.nama = c.name;
+          opt.innerText = "Kec. " + c.name;
+          kecEl.appendChild(opt);
+        });
+      }
+    } catch (_) {}
+  }
+
+  function onKecamatanChange() {
+    const kabEl = document.getElementById("kabSelect");
+    const kecEl = document.getElementById("kecSelect");
+    const namaKab = kabEl.options[kabEl.selectedIndex].dataset.nama || "";
+    if (kecEl.value === "ALL") {
+      selectedWilayahText = namaKab;
+      renderJobs();
+      return;
+    }
+    const namaKec = kecEl.options[kecEl.selectedIndex].dataset.nama || "";
+    selectedWilayahText = namaKec + " " + namaKab;
+    renderJobs();
+    fetchLokerByWilayah(namaKec + " " + namaKab);
+  }
+
+  // SEDOT OTOMATIS INFO LOKER TERBARU UNTUK KECAMATAN / KABUPATEN YANG DIPILIH
+  async function fetchLokerByWilayah(wilayahNama) {
+    const st = document.getElementById("gpsStatusLine");
+    const cleanWilayah = wilayahNama.replace(/KABUPATEN |KOTA /gi, "").trim();
+    if (st) st.innerText = "Mencari lowongan wilayah " + cleanWilayah + "...";
+    try {
+      const rssUrl = "https:" + "//news.google" + ".com/rss/search?q=lowongan+kerja+" + encodeURIComponent(cleanWilayah) + "&hl=id&gl=ID&ceid=ID:id";
+      const apiUrl = "https:" + "//api.rss2json" + ".com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
+      const res = await fetch(apiUrl);
+      const data = await res.json();
+      if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
+        data.items.slice(0, 12).forEach(item => {
+          const parts = String(item.title || "").split(" - ");
+          const judul = parts[0] || item.title;
+          const sumber = parts[1] || ("Info Loker " + cleanWilayah);
+          const sudahAda = EXTERNAL_JOBS.some(x => x.title === judul);
+          if (!sudahAda) {
+            EXTERNAL_JOBS.unshift({
+              title: judul,
+              company: sumber,
+              city: cleanWilayah,
+              area: cleanWilayah + ", Indonesia",
+              lat: 0,
+              lon: 0,
+              type: "Info Loker Wilayah",
+              salary: "Cek Detail di Sumber",
+              applyUrl: item.link
+            });
+          }
+        });
+        renderJobs();
+        if (st) st.innerText = "Menampilkan lowongan wilayah " + cleanWilayah;
+      }
+    } catch (_) {}
+  }
+    
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => applyPosition(pos.coords.latitude, pos.coords.longitude, "GPS Perangkat"),
@@ -430,7 +577,7 @@
   }
   function getFilteredJobsList() {
     const q = (document.getElementById("jobSearch").value || "").toLowerCase();
-    const cityFilter = document.getElementById("citySelect").value;
+    const provFilter = (document.getElementById("provSelect") || {}).value || "ALL";
     const catVal = (document.getElementById("catSelect") || {}).value || "ALL";
     let list = EXTERNAL_JOBS.map(j => {
       const dist = userCoords ? calcKm(userCoords.lat, userCoords.lon, j.lat, j.lon) : null;
@@ -449,18 +596,19 @@
         return true;
       });
     }
-    if (cityFilter === "NEAREST" && userCoords) {
+        if (provFilter === "NEAREST" && userCoords) {
       list.sort((a, b) => a.dist - b.dist);
-    } else if (cityFilter !== "ALL" && cityFilter !== "NEAREST") {
-      list = list.filter(j => j.city === cityFilter || j.city === "WFH");
+    } else if (provFilter === "WFH") {
+      list = list.filter(j => j.city === "WFH" || /remote|wfh/i.test(j.area));
+    } else if (provFilter !== "ALL" && selectedWilayahText) {
+      const keyWil = selectedWilayahText.replace(/KABUPATEN |KOTA |PROVINSI /gi, "").toLowerCase().trim();
+      const kataKunci = keyWil.split(/\s+/);
+      list = list.filter(j => {
+        const gab = (j.city + " " + j.area + " " + j.title).toLowerCase();
+        return kataKunci.some(k => k.length > 2 && gab.includes(k)) || j.city === "WFH";
+      });
     }
-    if (q) {
-      list = list.filter(j =>
-        j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.area.toLowerCase().includes(q)
-      );
-    }
-    return list;
-  }
+
   function renderJobs() {
     const box = document.getElementById("jobListContainer");
     box.innerHTML = "";
@@ -652,26 +800,118 @@
   }
 
   async function adminPublishJob() {
+    // INISIALISASI WILAYAH ADMIN (38 PROVINSI -> 514 KAB/KOTA -> KECAMATAN)
+  async function initAdmWilayahIndonesia() {
+    const provEl = document.getElementById("admProvSelect");
+    if (!provEl) return;
+    try {
+      const res = await fetch(WILAYAH_API + "/provinces.json");
+      const list = await res.json();
+      if (Array.isArray(list)) {
+        list.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.id;
+          opt.dataset.nama = p.name;
+          opt.innerText = p.name;
+          provEl.appendChild(opt);
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function onAdmProvChange() {
+    const provEl = document.getElementById("admProvSelect");
+    const subRow = document.getElementById("admSubWilayah");
+    const kabEl = document.getElementById("admKabSelect");
+    const kecEl = document.getElementById("admKecSelect");
+    const val = provEl.value;
+
+    kabEl.innerHTML = '<option value="">Pilih Kab / Kota</option>';
+    kecEl.innerHTML = '<option value="">Semua Kecamatan</option>';
+
+    if (val === "WFH") {
+      subRow.classList.add("hidden");
+      return;
+    }
+    subRow.classList.remove("hidden");
+    try {
+      const res = await fetch(WILAYAH_API + "/regencies/" + val + ".json");
+      const kabs = await res.json();
+      if (Array.isArray(kabs)) {
+        kabs.forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k.id;
+          opt.dataset.nama = k.name;
+          opt.innerText = k.name;
+          kabEl.appendChild(opt);
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function onAdmKabChange() {
+    const kabEl = document.getElementById("admKabSelect");
+    const kecEl = document.getElementById("admKecSelect");
+    const kabId = kabEl.value;
+    kecEl.innerHTML = '<option value="">Semua Kecamatan</option>';
+    if (!kabId) return;
+    try {
+      const res = await fetch(WILAYAH_API + "/districts/" + kabId + ".json");
+      const kecs = await res.json();
+      if (Array.isArray(kecs)) {
+        kecs.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.dataset.nama = c.name;
+          opt.innerText = "Kec. " + c.name;
+          kecEl.appendChild(opt);
+        });
+      }
+    } catch (_) {}
+  }
+
+  // TERBITKAN LOWONGAN BARU KE TINGKAT KECAMATAN / KABUPATEN
+  window.adminPublishJob = async function() {
     const title = document.getElementById("admJobTitle").value.trim();
     const company = document.getElementById("admJobComp").value.trim();
-    const city = document.getElementById("admJobCity").value;
+    const provEl = document.getElementById("admProvSelect");
+    const kabEl = document.getElementById("admKabSelect");
+    const kecEl = document.getElementById("admKecSelect");
     const cat = (document.getElementById("admJobCat") || {}).value || "Umum";
     const salary = document.getElementById("admJobSal").value.trim();
     const apply_url = document.getElementById("admJobUrl").value.trim();
+
     if (!title || !company || !salary || !apply_url.startsWith("http")) {
       return alert("Lengkapi semua kolom dan pastikan link diawali https://");
     }
+
+    let cityLabel = "WFH";
+    let areaLabel = "Seluruh Indonesia (Remote)";
+    if (provEl && provEl.value !== "WFH") {
+      const namaProv = provEl.options[provEl.selectedIndex].dataset.nama || "";
+      const namaKab = (kabEl && kabEl.value) ? (kabEl.options[kabEl.selectedIndex].dataset.nama || "") : "";
+      const namaKec = (kecEl && kecEl.value) ? (kecEl.options[kecEl.selectedIndex].dataset.nama || "") : "";
+      if (!namaKab) return alert("Pilih Kabupaten / Kota penempatan kerja!");
+      cityLabel = namaKab.replace(/KABUPATEN |KOTA /gi, "").trim();
+      areaLabel = namaKec ? ("Kec. " + namaKec + ", " + namaKab) : (namaKab + ", " + namaProv);
+    }
+
     const btn = document.getElementById("btnAdmPublish");
     btn.disabled = true;
     btn.innerText = "Menerbitkan...";
-    const geo = CITY_COORDS[city] || new Array(0, 0, city);
     try {
       await sbLokerFetch("loker_jobs", {
         method: "POST",
         body: JSON.stringify({
-          title: title, company: company, city: city,
-          area: geo[2], lat: geo[0], lon: geo[1],
-          job_type: cat, salary: salary, apply_url: apply_url
+          title: title,
+          company: company,
+          city: cityLabel,
+          area: areaLabel,
+          lat: 0,
+          lon: 0,
+          job_type: cat,
+          salary: salary,
+          apply_url: apply_url
         })
       });
       document.getElementById("admJobTitle").value = "";
@@ -679,7 +919,7 @@
       document.getElementById("admJobSal").value = "";
       document.getElementById("admJobUrl").value = "";
       await loadJobsFromSupabase();
-      alert("Lowongan berhasil diterbitkan ke kategori " + cat + "!");
+      alert("Lowongan berhasil diterbitkan di " + areaLabel + "!");
       switchTab("jobs");
     } catch (e) {
       alert("Gagal menyimpan: " + e.message);
@@ -687,7 +927,7 @@
       btn.disabled = false;
       btn.innerText = "Terbitkan Lowongan Sekarang";
     }
-  }
+  };
 
   async function loadAdminWithdrawQueue() {
     const box = document.getElementById("admWdQueueBox");
@@ -933,6 +1173,8 @@
   loadJobsFromSupabase();
   autoFetchExternalJobs();
   fetchIndonesianRssJobs();
+      initWilayahIndonesia();
+    initWilayahIndonesia();
 </script>
 </body>
 </html>
