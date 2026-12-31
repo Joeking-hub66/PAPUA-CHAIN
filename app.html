@@ -8093,6 +8093,80 @@ window.refreshAllSlidesUI = function() {
   }
 })();
 </script>
+  <!-- === TOMBOL ADMIN: KIRIM AIRDROP TERKUNCI LANGSUNG KE BLACKPEARL WALLET === -->
+<script>
+(function enhanceAdminNewRegistrantsWithLockSend() {
+  window.adminGiveBpLockedToUser = async function(targetEmail, userName) {
+    const raw = prompt(
+      "Kirim Saldo Airdrop Terkunci (BlackPearl Wallet) ke:\n" + userName + " (" + targetEmail + ")\n\nMasukkan jumlah $PAPUA (misal: 500 atau kelipatan referral):",
+      "500"
+    );
+    const amt = parseFloat(String(raw || "0").replace(",", "."));
+    if (isNaN(amt) || amt <= 0) return;
+
+    try {
+      const newTotal = await sbRpc("rpc_admin_send_bp_locked", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_target_email: targetEmail,
+        p_amount: amt
+      });
+      showNotif(
+        "Airdrop Terkunci Terkirim! 🔒",
+        "+" + amt + " $PAPUA berhasil ditambahkan ke saldo terkunci BlackPearl Wallet milik " + userName + ".\n\nTotal saldo terkunci user ini sekarang: " + Number(newTotal).toFixed(2) + " $PAPUA"
+      );
+      if (typeof window.loadAdminBpLockedStats === "function") window.loadAdminBpLockedStats();
+      if (typeof window.loadAdminNewRegistrants === "function") window.loadAdminNewRegistrants();
+    } catch (err) {
+      showNotif("Gagal Mengirim", err.message || "Terjadi kesalahan.");
+    }
+  };
+
+  // Perbarui tampilan daftar pendaftar baru agar menampilkan jumlah referral & tombol Kirim Locked
+  window.loadAdminNewRegistrants = async function() {
+    if (typeof isAdminAccount === "function" && !isAdminAccount()) return;
+    const listEl = document.getElementById("admNewRegistrantsList");
+    if (!listEl) return;
+    listEl.innerHTML = '<span style="color:#F0B90B">Mengambil data 100 pendaftar terbaru...</span>';
+    try {
+      const rows = await sbFetch("miners?select=id,name,email,wallet,ref_count,bp_locked_papua,created_at&order=id.desc&limit=100");
+      const list = Array.isArray(rows) ? rows : [];
+      if (list.length === 0) {
+        listEl.innerHTML = '<span style="color:#848E9C">Belum ada pendaftar.</span>';
+        return;
+      }
+      listEl.innerHTML = list.map((u, idx) => {
+        const hasWl = u.wallet && String(u.wallet).startsWith("0x");
+        const refs = parseInt(u.ref_count || 0, 10);
+        const locked = parseFloat(u.bp_locked_papua || 0);
+        const tgl = u.created_at
+          ? new Date(u.created_at).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+          : "Baru";
+        const safeName = String(u.name || "Miner").replace(/'/g, "\\'");
+        return (
+          '<div style="padding:8px 4px;border-bottom:1px solid #2B3139">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span><b style="color:#F0B90B">#' + (idx + 1) + '</b> <b style="color:#EAECEF">' + escHtml(u.name || "Miner") + '</b></span>' +
+              '<span style="font-size:9.5px;color:#0ECB81;background:rgba(14,203,129,0.14);padding:2px 6px;border-radius:5px">' + tgl + '</span>' +
+            '</div>' +
+            '<div style="font-size:10px;color:#848E9C;margin:2px 0">' + escHtml(u.email || "-") + ' • <b style="color:#38BDF8">Ref: ' + refs + '</b> • <b style="color:#F5B800">Locked: ' + locked.toFixed(0) + '</b></div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px">' +
+              '<span style="font-size:10px;font-family:monospace;color:' + (hasWl ? '#0ECB81' : '#F6465D') + ';word-break:break-all">' +
+                (hasWl ? escHtml(u.wallet) : "Belum ikat alamat 0x...") +
+              '</span>' +
+              (hasWl
+                ? '<button type="button" onclick="adminGiveBpLockedToUser(\'' + escHtml(u.email) + '\',\'' + safeName + '\')" style="background:#F5B800;color:#0B0E11;border:none;border-radius:6px;padding:4px 8px;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap">🔒 Kirim Locked</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (err) {
+      listEl.innerHTML = '<span style="color:#F6465D">Gagal memuat: ' + escHtml(err.message) + '</span>';
+    }
+  };
+})();
+</script>
   
 </body>
 </html>
