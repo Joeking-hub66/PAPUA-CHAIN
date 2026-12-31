@@ -352,9 +352,10 @@
   }
       // Perhitungan Weton Jawa Akurat (Referensi 1 Jan 1970 = Kamis Wage)
   const HARI_JAWA = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-  const NEPTU_HARI =;
+  const NEPTU_HARI = new Array(4 + 1, 3 + 1, 2 + 1, 6 + 1, 7 + 1, 5 + 1, 8 + 1);
   const PASARAN_JAWA = ["Wage", "Kliwon", "Legi", "Pahing", "Pon"];
-  const NEPTU_PASARAN =;
+  const NEPTU_PASARAN = new Array(3 + 1, 7 + 1, 4 + 1, 8 + 1, 6 + 1);
+
 
   function calcWetonData(dateStr) {
     const parts = dateStr.split("-");
