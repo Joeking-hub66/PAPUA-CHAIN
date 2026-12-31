@@ -7971,6 +7971,128 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
+  <!-- === PANEL ADMIN: MONITORING SALDO $PAPUA TERKUNCI DI BLACKPEARL WALLET === -->
+<script>
+(function initAdminBpLockedMonitor() {
+  window._cachedBpLockedHolders = [];
+
+  const adminPnl = document.getElementById("p-admin");
+  const swapMonBox = document.getElementById("admPapuaSwapMonitorBox");
+
+  if (adminPnl && !document.getElementById("admBpLockedMonitorCard")) {
+    const card = document.createElement("div");
+    card.id = "admBpLockedMonitorCard";
+    card.className = "abox";
+    card.style.cssText = "border-color:#F5B800;text-align:left;margin-top:10px";
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<b style="font-size:12.5px;color:#F5B800">🔒 Monitoring $PAPUA di BlackPearl (Pra-TGE)</b>' +
+        '<button type="button" onclick="loadAdminBpLockedStats()" class="back-btn" style="font-size:10px;color:#0ECB81">Refresh</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px">' +
+        '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+          '<span style="color:var(--text-muted);display:block">Total Terkunci (BP)</span>' +
+          '<b id="admBpLockedTotal" style="color:#F5B800;font-size:13.5px">0.0000 $PAPUA</b>' +
+        '</div>' +
+        '<div style="background:var(--bg-main);padding:8px;border-radius:8px;border:1px solid var(--border)">' +
+          '<span style="color:var(--text-muted);display:block">Total Holder</span>' +
+          '<b id="admBpLockedHoldersCnt" style="color:#0ECB81;font-size:13.5px">0 Users</b>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">' +
+        '<button type="button" onclick="toggleBpLockedHoldersList()" class="btn btn-sec" style="margin:0;padding:8px;font-size:10.5px;color:#F5B800">Lihat Daftar Holder ▾</button>' +
+        '<button type="button" onclick="exportBpLockedCsv()" class="btn btn-green" style="margin:0;padding:8px;font-size:10.5px">📥 Ekspor CSV TGE</button>' +
+      '</div>' +
+      '<div id="admBpLockedDetailList" style="display:none;max-height:240px;overflow-y:auto;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;padding:8px;margin-top:6px;font-size:10.5px"></div>';
+
+    if (swapMonBox) {
+      swapMonBox.insertAdjacentElement("afterend", card);
+    } else {
+      adminPnl.appendChild(card);
+    }
+  }
+
+  window.loadAdminBpLockedStats = async function() {
+    if (typeof isAdminAccount === "function" && !isAdminAccount()) return;
+    try {
+      const rows = await sbFetch("miners?select=name,email,wallet,bp_locked_papua&bp_locked_papua=gt.0&order=bp_locked_papua.desc&limit=5000");
+      const list = Array.isArray(rows) ? rows : [];
+      window._cachedBpLockedHolders = list;
+
+      const totalLocked = list.reduce((sum, u) => sum + (parseFloat(u.bp_locked_papua) || 0), 0);
+      const totEl = document.getElementById("admBpLockedTotal");
+      const cntEl = document.getElementById("admBpLockedHoldersCnt");
+      if (totEl) totEl.textContent = totalLocked.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 }) + " $PAPUA";
+      if (cntEl) cntEl.textContent = list.length + " Users";
+
+      const detailBox = document.getElementById("admBpLockedDetailList");
+      if (detailBox) {
+        if (list.length === 0) {
+          detailBox.innerHTML = '<span style="color:var(--text-muted)">Belum ada user yang mentransfer $PAPUA ke BlackPearl Wallet.</span>';
+        } else {
+          detailBox.innerHTML = list.map((u, i) => {
+            const amt = parseFloat(u.bp_locked_papua) || 0;
+            const wl = u.wallet || "-";
+            return (
+              '<div style="padding:7px 4px;border-bottom:1px solid #2B3139">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center">' +
+                  '<b style="color:#EAECEF">#' + (i + 1) + ' ' + escHtml(u.name || "Miner") + '</b>' +
+                  '<b style="color:#F5B800">' + amt.toFixed(4) + ' $PAPUA</b>' +
+                '</div>' +
+                '<div style="font-size:9.5px;color:#848E9C">' + escHtml(u.email || "-") + '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:3px">' +
+                  '<span style="font-size:9.5px;font-family:monospace;color:#0ECB81;word-break:break-all">' + escHtml(wl) + '</span>' +
+                  (wl.startsWith("0x")
+                    ? '<button type="button" onclick="copySafeText(\'' + escHtml(wl) + '\');showNotif(\'Disalin\',\'Alamat 0x disalin!\')" style="background:#1E2329;color:#F0B90B;border:1px solid #2B3139;border-radius:5px;padding:2px 6px;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap">Salin 0x</button>'
+                    : '') +
+                '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+      }
+    } catch (err) {
+      const totEl = document.getElementById("admBpLockedTotal");
+      if (totEl) totEl.textContent = "Error: " + err.message;
+    }
+  };
+
+  window.toggleBpLockedHoldersList = function() {
+    const el = document.getElementById("admBpLockedDetailList");
+    if (!el) return;
+    el.style.display = (el.style.display === "none") ? "block" : "none";
+  };
+
+  window.exportBpLockedCsv = function() {
+    const rows = window._cachedBpLockedHolders || [];
+    if (rows.length === 0) {
+      return showNotif("Data Kosong", "Belum ada saldo terkunci BlackPearl untuk diekspor.");
+    }
+    const header = "Rank,Name,Email,BSC_Wallet,Locked_PAPUA_In_BlackPearl\n";
+    const body = rows.map((u, i) =>
+      `${i + 1},"${String(u.name || "Miner").replace(/"/g, '""')}","${u.email || ""}","${u.wallet || ""}",${(parseFloat(u.bp_locked_papua) || 0).toFixed(4)}`
+    ).join("\n");
+    const blobUrl = URL.createObjectURL(new Blob([header + body], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = "BLACKPEARL_LOCKED_PAPUA_TGE_" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+    showNotif("Ekspor CSV Berhasil!", "Daftar " + rows.length + " pemegang saldo terkunci BlackPearl berhasil diunduh.");
+  };
+
+  // Jalankan otomatis setiap kali Admin Control dibuka
+  const origLoadAdminFn = window.loadAdmin;
+  if (typeof origLoadAdminFn === "function") {
+    window.loadAdmin = async function() {
+      await origLoadAdminFn();
+      await window.loadAdminBpLockedStats();
+    };
+  }
+})();
+</script>
   
 </body>
 </html>
