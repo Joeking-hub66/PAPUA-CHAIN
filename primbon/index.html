@@ -764,14 +764,67 @@
     pillsRow.insertBefore(backBtn, pillsRow.firstChild);
   })();
       </script>
-<!-- === MONETAG 20 DETIK ANTI-CURANG (TIMER PAUSE SAAT KEMBALI KE APK) === -->
+<!-- =========================================================================
+     ALL-IN-ONE MONETAG 5 ZONES ROTATOR, STRICT PAUSE TIMER & DNS DETECTOR
+     (PRIMBON/INDEX.HTML)
+     ========================================================================= -->
 <script>
-(function hookMonetag20sStrictOracle() {
-  const MONETAG_URL = "https:" + "//uplcm" + ".com";
+(function oracleMonetag5ZonesStrictSystem() {
+  const MONETAG_ZONES = new Array(
+    "https:" + "//uplcm" + ".com/4/12540508",
+    "https:" + "//uplcm" + ".com/4/12545114",
+    "https:" + "//uplcm" + ".com/4/12526575",
+    "https:" + "//uplcm" + ".com/4/12545112",
+    "https:" + "//uplcm" + ".com/4/12561691"
+  );
+
+  let _zoneCursor = 0;
   let _oracleAdTask = null;
 
+  function getNextMonetagZoneUrl() {
+    const chosen = MONETAG_ZONES[_zoneCursor % MONETAG_ZONES.length];
+    _zoneCursor++;
+    return chosen;
+  }
+
+  async function checkPrivateDnsBlocked() {
+    try {
+      const ctrl = new AbortController();
+      const tId = setTimeout(() => ctrl.abort(), 3200);
+      await fetch("https:" + "//uplcm" + ".com/4/12540508?ping=" + Date.now(), {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: ctrl.signal
+      });
+      clearTimeout(tId);
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function showDnsBlockerAlert() {
+    const old = document.getElementById("oracleDnsBlockMdl");
+    if (old) old.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "oracleDnsBlockMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(6,7,10,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#0D0E13;border:1.5px solid #F6465D;border-radius:18px;padding:20px;text-align:center;">' +
+        '<div style="font-family:Georgia,serif;font-size:15px;font-weight:700;color:#F6465D;margin-bottom:6px;">🚫 DNS Pribadi / AdBlock Terdeteksi</div>' +
+        '<p style="font-size:12px;color:#EAECEF;line-height:1.55;margin-bottom:14px;">' +
+          'Sistem mendeteksi <b>Private DNS</b> atau pemblokir iklan aktif di perangkat Anda. Matikan DNS Pribadi di pengaturan HP untuk membuka ritual sponsor &amp; klaim <b style="color:#F3D98B">$PAPUAN</b>.' +
+        '</p>' +
+        '<button type="button" id="btnCloseOracleDns" style="width:100%;padding:11px;border-radius:99px;border:none;background:#F6465D;color:#FFFFFF;font-weight:700;font-size:12px;cursor:pointer;">Saya Mengerti</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+    document.getElementById("btnCloseOracleDns").onclick = () => mdl.remove();
+  }
+
   function openMonetagExternal(url) {
-    const clean = url + (url.includes("?") ? "&" : "?") + "cb=" + Date.now();
+    const sep = url.includes("?") ? "&" : "?";
+    const clean = url + sep + "cb=" + Date.now();
     try {
       const a = document.createElement("a");
       a.href = clean;
@@ -813,12 +866,12 @@
         '<p style="font-size:12px;color:#9C9688;line-height:1.5;margin-bottom:14px;">' +
           (isDone
             ? "Anda telah menyelesaikan ritual sponsor 20 detik penuh. Klik tombol di bawah untuk membuka hasil &amp; klaim poin!"
-            : "Timer berhenti karena Anda menekan kembali sebelum selesai. Tunggu sisa <b style='color:#F3D98B'>" + remSec + " detik</b> di halaman sponsor.") +
+            : "Timer berhenti karena Anda kembali sebelum selesai. Tunggu sisa <b style='color:#F3D98B'>" + remSec + " detik</b> di halaman sponsor atau reward dibatalkan.") +
         '</p>' +
         (isDone
-          ? '<button id="btnOracleClaimNow20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#0ECB81;color:#06070A;font-weight:800;font-size:12.5px;cursor:pointer;">Buka Hasil &amp; Klaim ✦</button>'
-          : '<button id="btnOracleResume20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#D4AF37;color:#06070A;font-weight:800;font-size:12.5px;cursor:pointer;margin-bottom:8px;">🌐 Lanjutkan Sponsor (' + remSec + 'd)</button>' +
-            '<button id="btnOracleCancel20" style="width:100%;padding:9px;border-radius:99px;border:1px solid #2B3139;background:transparent;color:#848E9C;font-size:11px;cursor:pointer;">Batalkan Tugas</button>') +
+          ? '<button type="button" id="btnOracleClaimNow20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#0ECB81;color:#06070A;font-weight:800;font-size:12.5px;cursor:pointer;">Buka Hasil &amp; Klaim ✦</button>'
+          : '<button type="button" id="btnOracleResume20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#D4AF37;color:#06070A;font-weight:800;font-size:12.5px;cursor:pointer;margin-bottom:8px;">🌐 Lanjutkan Sponsor (' + remSec + 'd)</button>' +
+            '<button type="button" id="btnOracleCancel20" style="width:100%;padding:9px;border-radius:99px;border:1px solid #F6465D;background:transparent;color:#F6465D;font-size:11px;font-weight:700;cursor:pointer;">Batalkan Tugas (Reward Hangus)</button>') +
       '</div>';
     document.body.appendChild(mdl);
 
@@ -827,7 +880,9 @@
         const cb = _oracleAdTask ? _oracleAdTask.onComplete : null;
         _oracleAdTask = null;
         mdl.remove();
-        if (typeof cb === "function") await cb();
+        if (typeof cb === "function") {
+          await cb();
+        }
       };
     } else {
       document.getElementById("btnOracleResume20").onclick = () => {
@@ -838,11 +893,11 @@
       document.getElementById("btnOracleCancel20").onclick = () => {
         _oracleAdTask = null;
         mdl.remove();
+        alert("Tugas dibatalkan. Reward tidak ditambahkan.");
       };
     }
   }
-
-  document.addEventListener("visibilitychange", () => {
+    document.addEventListener("visibilitychange", () => {
     if (!_oracleAdTask) return;
     if (document.hidden) {
       _oracleAdTask.awayStartMs = Date.now();
@@ -855,19 +910,24 @@
     }
   });
 
-  function runMonetag20SecOracle(onComplete) {
+  async function runMonetag20SecOracle(onComplete) {
+    const isBlocked = await checkPrivateDnsBlocked();
+    if (isBlocked) {
+      showDnsBlockerAlert();
+      return;
+    }
+    const zoneUrl = getNextMonetagZoneUrl();
     _oracleAdTask = {
-      url: MONETAG_URL,
+      url: zoneUrl,
       requiredMs: 20000,
       accumulatedMs: 0,
       awayStartMs: Date.now(),
       onComplete: onComplete
     };
     renderOracleStrictModal();
-    openMonetagExternal(MONETAG_URL);
+    openMonetagExternal(zoneUrl);
   }
 
-  // Bungkus semua tombol berhadiah di PAPUA ORACLE
   const origZodiak = window.bukaKartuZodiak;
   window.bukaKartuZodiak = function() {
     runMonetag20SecOracle(() => { if (typeof origZodiak === "function") origZodiak(); });
@@ -933,7 +993,6 @@
   };
   window.renderOracleSmartlinks();
 
-  // Ubah semua label $PAPUA -> $PAPUAN
   document.body.innerHTML = document.body.innerHTML.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
   const origSyncOracleUI = window.syncOracleUI;
   window.syncOracleUI = function() {
@@ -943,7 +1002,7 @@
   };
   window.syncOracleUI();
 })();
-                                                                                         </script>
 </script>
+  
 </body>
 </html>
