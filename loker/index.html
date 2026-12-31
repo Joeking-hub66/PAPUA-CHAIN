@@ -216,15 +216,13 @@
         </select>
         <button type="button" id="btnGpsDetect" class="gps-pill" onclick="detectUserLocation()">📡 Terdekat</button>
       </div>
-      <div id="wilayahSubRow" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div id="wilayahSubRow" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <select id="kabSelect" class="loc-select" onchange="onKabupatenChange()">
           <option value="ALL">Semua Kabupaten / Kota</option>
         </select>
         <select id="kecSelect" class="loc-select" onchange="onKecamatanChange()">
           <option value="ALL">Semua Kecamatan</option>
         </select>
-      </div>
-        <button type="button" id="btnGpsDetect" class="gps-pill" onclick="detectUserLocation()">📡 Terdekat</button>
       </div>
       <div id="gpsStatusLine" style="font-size:11px;color:var(--muted);padding:0 6px;"></div>
     </div>
@@ -384,7 +382,7 @@
     st.innerText = "Mendeteksi titik lokasi terdekat Anda...";
     const applyPosition = (lat, lon, label) => {
       userCoords = { lat: lat, lon: lon };
-      document.getElementById("citySelect").value = "NEAREST";
+      document.getElementById("provSelect").value = "NEAREST";
       btn.innerText = "📍 Terdekat";
       st.innerText = "Diurutkan dari lokasi terdekat: " + label;
       renderJobs();
@@ -575,14 +573,20 @@
       "</body></html>";
     el.appendChild(ifr);
   }
-  function getFilteredJobsList() {
-    const q = (document.getElementById("jobSearch").value || "").toLowerCase();
+    function getFilteredJobsList() {
+    const q = (document.getElementById("jobSearch").value || "").toLowerCase().trim();
     const provFilter = (document.getElementById("provSelect") || {}).value || "ALL";
     const catVal = (document.getElementById("catSelect") || {}).value || "ALL";
     let list = EXTERNAL_JOBS.map(j => {
       const dist = userCoords ? calcKm(userCoords.lat, userCoords.lon, j.lat, j.lon) : null;
       return Object.assign({}, j, { dist: dist });
     });
+    if (q) {
+      list = list.filter(j => {
+        const allText = (j.title + " " + j.company + " " + j.area + " " + j.city + " " + j.type).toLowerCase();
+        return allText.includes(q);
+      });
+    }
     if (catVal !== "ALL") {
       list = list.filter(j => {
         const text = (j.title + " " + j.type + " " + (j.cat || "")).toLowerCase();
@@ -596,7 +600,7 @@
         return true;
       });
     }
-        if (provFilter === "NEAREST" && userCoords) {
+    if (provFilter === "NEAREST" && userCoords) {
       list.sort((a, b) => a.dist - b.dist);
     } else if (provFilter === "WFH") {
       list = list.filter(j => j.city === "WFH" || /remote|wfh/i.test(j.area));
@@ -608,7 +612,9 @@
         return kataKunci.some(k => k.length > 2 && gab.includes(k)) || j.city === "WFH";
       });
     }
-
+    return list;
+    }
+      
   function renderJobs() {
     const box = document.getElementById("jobListContainer");
     box.innerHTML = "";
@@ -799,7 +805,6 @@
     if (tabAdm) tabAdm.classList.toggle("hidden", !isAdm);
   }
 
-  async function adminPublishJob() {
     // INISIALISASI WILAYAH ADMIN (38 PROVINSI -> 514 KAB/KOTA -> KECAMATAN)
   async function initAdmWilayahIndonesia() {
     const provEl = document.getElementById("admProvSelect");
@@ -1166,6 +1171,16 @@
     document.getElementById("btnInstallLoker").classList.add("hidden");
   }
 
+    try {
+    if (!activeWallet && window.parent && window.parent !== window) {
+      const pWl = window.parent.myWl || (window.parent.localStorage && window.parent.localStorage.getItem("papua_wallet"));
+      if (typeof pWl === "string" && pWl.startsWith("0x")) {
+        activeWallet = pWl;
+        localStorage.setItem("loker_wallet", activeWallet);
+      }
+    }
+  } catch (_) {}
+
   syncUI();
   checkAdminAccessLoker();
   renderJobs();
@@ -1173,8 +1188,8 @@
   loadJobsFromSupabase();
   autoFetchExternalJobs();
   fetchIndonesianRssJobs();
-      initWilayahIndonesia();
-    initWilayahIndonesia();
+  initWilayahIndonesia();
+  initAdmWilayahIndonesia();
 </script>
 </body>
 </html>
