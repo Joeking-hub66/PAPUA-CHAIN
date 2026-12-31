@@ -8908,7 +8908,7 @@ window.refreshAllSlidesUI = function() {
   };
 
   // 2. Perbarui Angka Lucky Wheel (50 - 2.500 $PAPUAN)
-  const wheelNums =;
+  const wheelNums = new Array(50, 150, 250, 500, 1000, 2500);
   document.querySelectorAll("#wheelEl .w-num").forEach((el, idx) => {
     if (wheelNums[idx] !== undefined) el.textContent = wheelNums[idx];
   });
@@ -8942,10 +8942,6 @@ window.refreshAllSlidesUI = function() {
     setT("tDaily", "Daily Check-in (+100.0000 $PAPUAN)");
     setT("tAdTask", "Watch Ad Task (+100 $PAPUAN)");
     setT("tSpinSub", "Prizes: 50, 150, 250, 500, 1000, or 2500 $PAPUAN! (1 Free + 3 Ads / 2h)");
-    setT("tgGrpDesc", "Join the community & claim +150.0000 $PAPUAN bonus!");
-    setT("btnTgGrpTask", "Join & Claim +150");
-    setT("tgBotDesc", "Open PAPUA-CHAIN Bot on Telegram & share link (+150.0000 $PAPUAN)!");
-    setT("btnTgBotTask", "Open Bot & Share +150");
     setT("webMissionRewardPill", "+250 $PAPUAN");
     setT("webMissionSubTxt", "Cek info kontrak BSC, NFT & Roadmap (15d) untuk klaim +250 $PAPUAN!");
     setT("btnClaimWebReward", "Klaim +250 $PAPUAN");
@@ -8968,18 +8964,14 @@ window.refreshAllSlidesUI = function() {
     }
   }
 
-  // 5. Lipatgandakan SEMUA Reward ke Server Supabase
+  // 5. Teruskan Parameter Nominal Besar Langsung ke Server Supabase
   const origSbRpc = window.sbRpc;
   if (typeof origSbRpc === "function") {
     window.sbRpc = async function(fnName, params = {}) {
       const p = Object.assign({}, params);
-
-      // Tugas Iklan & Telegram -> 100 & 150 $PAPUAN
       if (fnName === "rpc_ad_task") {
         p.p_reward = (Number(p.p_reward) >= 25) ? 150 : 100;
       }
-
-      // Banner 15s (100), Explore/Loker/Oracle (150), Website (250), Shopee/LG/TikTok (500)
       if (fnName === "rpc_add_papuan") {
         const amt = Number(p.p_amount || 0);
         if (amt === 15) p.p_amount = 100;
@@ -8987,55 +8979,10 @@ window.refreshAllSlidesUI = function() {
         else if (amt === 50) p.p_amount = 250;
         else if (amt === 100) p.p_amount = 500;
       }
-
-      // Game 3D Arcade (Hadiah dikali 5x, maks 500 $PAPUAN)
       if (fnName === "rpc_claim_minigame_reward") {
-        const gRew = Number(p.p_reward || 10);
-        p.p_reward = Math.min(500, gRew * 5);
+        p.p_reward = Math.min(500, Number(p.p_reward || 10) * 5);
       }
-
-      const res = await origSbRpc(fnName, p);
-
-      // Tambahan otomatis untuk tugas yang dikunci server SQL
-      const extraMap = {
-        "rpc_claim_checkin": (typeof isDiamondVipActive === "function" && isDiamondVipActive()) ? 170 : 85, // Jadi 200 / 100
-        "rpc_submit_ai_quest": 200, // Jadi 250 $PAPUAN
-        "rpc_verify_ai_quest": 40,  // Jadi 50 $PAPUAN
-        "rpc_claim_new_user_pack": 750 // Jadi 1.000 $PAPUAN
-      };
-
-      if (extraMap[fnName] && typeof uEmail === "string" && uEmail) {
-        try {
-          const boosted = await origSbRpc("rpc_add_papuan", {
-            p_email: uEmail,
-            p_password: uPassSaved,
-            p_amount: extraMap[fnName],
-            p_reason: "Big Reward (" + fnName + ")"
-          });
-          if (boosted) return boosted;
-        } catch (_) {}
-      }
-
-      // Lucky Spin & Mystery Box (5x Lipat)
-      if ((fnName === "rpc_spin_wheel" || fnName === "rpc_open_mystery_box") && res && res.user) {
-        const baseWon = Number(res.won || res.reward_amt || 0);
-        if (baseWon > 0) {
-          const bigWon = baseWon * 5;
-          if (res.won !== undefined) res.won = bigWon;
-          if (res.reward_amt !== undefined) res.reward_amt = bigWon;
-          try {
-            const boosted = await origSbRpc("rpc_add_papuan", {
-              p_email: uEmail,
-              p_password: uPassSaved,
-              p_amount: bigWon - baseWon,
-              p_reason: "5x Big Reward (" + fnName + ")"
-            });
-            if (boosted) res.user = boosted;
-          } catch (_) {}
-        }
-      }
-
-      return res;
+      return await origSbRpc(fnName, p);
     };
   }
 
@@ -9044,7 +8991,8 @@ window.refreshAllSlidesUI = function() {
   if (typeof window.upd === "function") window.upd();
   setInterval(refreshAllBigLabels, 2000);
 })();
-</script>
+        </script>
+  
   <!-- === TUGAS GABUNG CHANNEL WHATSAPP RESMI (+150 $PAPUAN) === -->
 <script>
 (function setupJoinWhatsAppChannelTask() {
@@ -9262,6 +9210,37 @@ window.refreshAllSlidesUI = function() {
   }, 1500);
 })();
 </script>
-
+<!-- === UPDATE TEKS REWARD SPONSOR USDT JADI $0.0025 === -->
+<script>
+(function updateUsdtOfferwallLabel() {
+  const origRenderOw = window.renderOfferwallPage;
+  if (typeof origRenderOw === "function") {
+    window.renderOfferwallPage = function() {
+      origRenderOw();
+      const pnl = document.getElementById("p-offerwall");
+      if (pnl) pnl.innerHTML = pnl.innerHTML.replace(/\$0\.0015/g, "$0.0025");
+    };
+  }
+  const origRunUsdt = window.runAutoSponsorUsdtTask;
+  if (typeof origRunUsdt === "function") {
+    window.runAutoSponsorUsdtTask = function() {
+      if (typeof getSpUsdtDone === "function" && getSpUsdtDone() >= 5) {
+        return showNotif("Completed", "5/5 sponsor tasks completed for this 6-hour cycle.");
+      }
+      playAd10Sec(async () => {
+        try {
+          const u = await sbRpc("rpc_claim_sponsor_usdt", { p_email: uEmail, p_password: uPassSaved });
+          await loadUserData(u);
+          if (typeof renderOfferwallPage === "function") renderOfferwallPage();
+          showNotif("USDT Credited!", "+$0.0025 USDT berhasil ditambahkan ke saldo Offerwall Anda!");
+        } catch (err) {
+          showNotif("Info", err.message);
+        }
+      }, 15);
+    };
+  }
+})();
+</script>
+  
 </body>
 </html>
