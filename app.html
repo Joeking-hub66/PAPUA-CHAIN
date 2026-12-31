@@ -9502,6 +9502,132 @@ window.refreshAllSlidesUI = function() {
   setInterval(renderAllCustomUI, 1000);
 })();
 </script>
+  <!-- === KUNCI TIMER ANTI-CURANG DI APP.HTML (PAUSE SAAT KEMBALI KE APK) === -->
+<script>
+(function hookStrictSponsorPauseInMainApp() {
+  let _mainAppAdTask = null;
+
+  function openExternalUrlSafely(url) {
+    const clean = url + (url.includes("?") ? "&" : "?") + "cb=" + Date.now();
+    try {
+      const a = document.createElement("a");
+      a.href = clean;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      window.location.href = clean;
+    }
+  }
+
+  function getRemainingSec() {
+    if (!_mainAppAdTask) return 0;
+    let totalMs = _mainAppAdTask.accumulatedMs;
+    if (document.hidden && _mainAppAdTask.awayStartMs > 0) {
+      totalMs += (Date.now() - _mainAppAdTask.awayStartMs);
+    }
+    return Math.max(0, Math.ceil((_mainAppAdTask.requiredMs - totalMs) / 1000));
+  }
+
+  function renderMainStrictModal() {
+    if (!_mainAppAdTask) return;
+    const old = document.getElementById("mainStrictAdPauseMdl");
+    if (old) old.remove();
+
+    const remSec = getRemainingSec();
+    const isDone = remSec <= 0;
+
+    const mdl = document.createElement("div");
+    mdl.id = "mainStrictAdPauseMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(11,14,17,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#161A1E;border:1.5px solid ' + (isDone ? "#0ECB81" : "#F6465D") + ';border-radius:16px;padding:18px;text-align:center;">' +
+        '<div style="font-size:15px;font-weight:900;color:' + (isDone ? "#0ECB81" : "#F0B90B") + ';margin-bottom:6px;">' +
+          (isDone ? "✅ Verifikasi Sponsor Selesai!" : "⏸️ Timer Terkunci (" + remSec + "d Tersisa)") +
+        '</div>' +
+        '<p style="font-size:12px;color:#848E9C;line-height:1.5;margin-bottom:14px;">' +
+          (isDone
+            ? "Durasi kunjungan sponsor telah terpenuhi. Tekan tombol di bawah untuk mencairkan reward <b style='color:#0ECB81'>$PAPUAN</b> Anda!"
+            : "Timer otomatis berhenti karena Anda menekan kembali ke aplikasi sebelum selesai. Kunjungi halaman sponsor selama <b style='color:#F0B90B'>" + remSec + " detik</b> lagi.") +
+        '</p>' +
+        (isDone
+          ? '<button id="btnMainClaimStrict" class="btn btn-green" style="margin-top:0;padding:11px;font-size:12.5px;">Klaim Reward Sekarang ✓</button>'
+          : '<button id="btnMainResumeStrict" class="btn" style="margin-top:0;padding:11px;font-size:12.5px;margin-bottom:8px;">🌐 Lanjutkan Halaman Sponsor (' + remSec + 'd)</button>' +
+            '<button id="btnMainCancelStrict" style="width:100%;padding:8px;border-radius:8px;border:1px solid #2B3139;background:transparent;color:#848E9C;font-size:11px;cursor:pointer;">Batalkan Tugas</button>') +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    if (isDone) {
+      document.getElementById("btnMainClaimStrict").onclick = async () => {
+        const cb = _mainAppAdTask ? _mainAppAdTask.onComplete : null;
+        _mainAppAdTask = null;
+        mdl.remove();
+        if (typeof cb === "function") await cb();
+      };
+    } else {
+      document.getElementById("btnMainResumeStrict").onclick = () => {
+        if (!_mainAppAdTask) return;
+        _mainAppAdTask.awayStartMs = Date.now();
+        openExternalUrlSafely(_mainAppAdTask.url);
+      };
+      document.getElementById("btnMainCancelStrict").onclick = () => {
+        _mainAppAdTask = null;
+        mdl.remove();
+      };
+    }
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!_mainAppAdTask) return;
+    if (document.hidden) {
+      _mainAppAdTask.awayStartMs = Date.now();
+    } else {
+      if (_mainAppAdTask.awayStartMs > 0) {
+        _mainAppAdTask.accumulatedMs += (Date.now() - _mainAppAdTask.awayStartMs);
+        _mainAppAdTask.awayStartMs = 0;
+      }
+      renderMainStrictModal();
+    }
+  });
+
+  // 1. Bungkus tugas kunjungan tautan eksternal (Explore, Web, Shopee, TikTok, Lapakgaming, Banner)
+  const origStartTracked = window.startTrackedSponsorVisit;
+  window.startTrackedSponsorVisit = function(url, sec, onDone) {
+    const dur = Math.max(15, Number(sec) || 15);
+    _mainAppAdTask = {
+      url: url,
+      requiredMs: dur * 1000,
+      accumulatedMs: 0,
+      awayStartMs: Date.now(),
+      onComplete: onDone
+    };
+    renderMainStrictModal();
+    openExternalUrlSafely(url);
+  };
+
+  // 2. Bungkus tugas sponsor umum (Watch Ad Task, Channel WA, Offerwall)
+  const origPlayAd = window.playAd10Sec;
+  window.playAd10Sec = function(onDone, sec) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onDone === "function") onDone();
+      return;
+    }
+    const dur = Math.max(15, Number(sec) || 15);
+    const adUrl = "https:" + "//uplcm" + ".com";
+    _mainAppAdTask = {
+      url: adUrl,
+      requiredMs: dur * 1000,
+      accumulatedMs: 0,
+      awayStartMs: Date.now(),
+      onComplete: onDone
+    };
+    renderMainStrictModal();
+    openExternalUrlSafely(adUrl);
+  };
+})();
+</script>
   
 </body>
 </html>
