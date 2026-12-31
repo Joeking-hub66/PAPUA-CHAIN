@@ -1341,5 +1341,165 @@
   })();
       
 </script>
+  <!-- === MONETAG 20 DETIK DI SEMUA TOMBOL REWARD PAPUA LOKER === -->
+<script>
+(function hookMonetag20sAllLokerButtons() {
+  const MONETAG_URL = "https:" + "//uplcm" + ".com";
+  let _lokerAdTask = null;
+
+  function openMonetagExternal(url) {
+    const clean = url + (url.includes("?") ? "&" : "?") + "cb=" + Date.now();
+    try {
+      const a = document.createElement("a");
+      a.href = clean;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      window.location.href = clean;
+    }
+  }
+
+  function renderLokerTrackerModal() {
+    if (!_lokerAdTask) return;
+    const old = document.getElementById("lokerMonetag20sMdl");
+    if (old) old.remove();
+
+    const remSec = Math.max(0, Math.ceil((_lokerAdTask.endTime - Date.now()) / 1000));
+    const isDone = remSec <= 0;
+
+    const mdl = document.createElement("div");
+    mdl.id = "lokerMonetag20sMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(5,5,7,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#10131C;border:1.5px solid ' + (isDone ? "#0ECB81" : "#D4AF37") + ';border-radius:18px;padding:20px;text-align:center;">' +
+        '<div style="font-size:15px;font-weight:800;color:' + (isDone ? "#0ECB81" : "#F3D98B") + ';margin-bottom:6px;">' +
+          (isDone ? "✓ Verifikasi Iklan Selesai!" : "⏳ Sponsor Berjalan (" + remSec + "d)") +
+        '</div>' +
+        '<p style="font-size:12px;color:#9CA3AF;line-height:1.5;margin-bottom:14px;">' +
+          (isDone
+            ? "Waktu kunjungan sponsor 20 detik telah terpenuhi. Klik tombol di bawah untuk mengambil hadiah <b style='color:#F3D98B'>$PAPUAN</b>!"
+            : "Anda kembali lebih awal. Sisa waktu wajib di halaman sponsor: <b style='color:#F3D98B'>" + remSec + " detik</b> lagi.") +
+        '</p>' +
+        (isDone
+          ? '<button id="btnLokerClaimNow20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#0ECB81;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;">Klaim Reward Sekarang ✓</button>'
+          : '<button id="btnLokerResume20" style="width:100%;padding:12px;border-radius:99px;border:1px solid #D4AF37;background:#D4AF37;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;">🌐 Lanjutkan Iklan (' + remSec + 'd)</button>') +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    if (isDone) {
+      document.getElementById("btnLokerClaimNow20").onclick = async () => {
+        const cb = _lokerAdTask ? _lokerAdTask.onComplete : null;
+        _lokerAdTask = null;
+        mdl.remove();
+        if (typeof cb === "function") await cb();
+      };
+    } else {
+      document.getElementById("btnLokerResume20").onclick = () => {
+        if (_lokerAdTask) openMonetagExternal(_lokerAdTask.url);
+      };
+    }
+  }
+
+  setInterval(() => {
+    if (!_lokerAdTask) return;
+    const remSec = Math.max(0, Math.ceil((_lokerAdTask.endTime - Date.now()) / 1000));
+    const btn = document.getElementById("btnLokerResume20");
+    if (btn && remSec > 0) btn.innerText = "🌐 Lanjutkan Iklan (" + remSec + "d)";
+    else if (remSec <= 0 && document.getElementById("lokerMonetag20sMdl")) renderLokerTrackerModal();
+  }, 1000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && _lokerAdTask) renderLokerTrackerModal();
+  });
+
+  function runMonetag20SecLoker(onComplete) {
+    _lokerAdTask = {
+      url: MONETAG_URL,
+      endTime: Date.now() + 20000,
+      onComplete: onComplete
+    };
+    renderLokerTrackerModal();
+    openMonetagExternal(MONETAG_URL);
+  }
+
+  // 1. Ganti semua label $PAPUA -> $PAPUAN
+  document.body.innerHTML = document.body.innerHTML.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
+  const origSyncUI = window.syncUI;
+  window.syncUI = function() {
+    if (typeof origSyncUI === "function") origSyncUI();
+    const p1 = document.getElementById("papuaPointPill");
+    const p2 = document.getElementById("wdBalDisplay");
+    if (p1) p1.innerText = p1.innerText.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
+    if (p2) p2.innerText = p2.innerText.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
+  };
+  window.syncUI();
+
+  // 2. Pasang Monetag 20 detik di tombol Lamar Lowongan
+  const origRenderJobs = window.renderJobs;
+  window.renderJobs = function() {
+    if (typeof origRenderJobs === "function") origRenderJobs();
+    const box = document.getElementById("jobListContainer");
+    if (box) box.innerHTML = box.innerHTML.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
+    const list = (typeof getFilteredJobsList === "function") ? getFilteredJobsList() : EXTERNAL_JOBS;
+    document.querySelectorAll("#jobListContainer .exec-card").forEach((card, idx) => {
+      const btn = card.querySelector(".btn-exec");
+      const job = list[idx];
+      if (btn && job) {
+        btn.onclick = () => {
+          runMonetag20SecLoker(() => {
+            addCoins(100);
+            if (typeof trackJobApplicant === "function") trackJobApplicant(job);
+            openMonetagExternal(job.applyUrl);
+          });
+        };
+      }
+    });
+  };
+  window.renderJobs();
+
+  // 3. Pasang Monetag 20 detik di tab Misi Sponsor
+  window.renderSmartlinks = function() {
+    const box = document.getElementById("smartlinkTasksBox");
+    if (!box) return;
+    box.innerHTML = "";
+    SMARTLINKS.forEach(s => {
+      const card = document.createElement("div");
+      card.className = "exec-card";
+      card.innerHTML =
+        '<div style="font-size:14px;font-weight:700;color:#F8F7F4;">' + s.title + '</div>' +
+        '<div style="font-size:12px;color:#F3D98B;font-weight:600;margin:4px 0 12px;">+150.00 $PAPUAN</div>';
+      const btn = document.createElement("button");
+      btn.className = "btn-exec btn-exec-gold";
+      btn.innerText = "Buka Sponsor (20d) · +150 $PAPUAN";
+      btn.onclick = () => {
+        runMonetag20SecLoker(() => {
+          addCoins(150);
+          alert("Selamat! +150.00 $PAPUAN berhasil ditambahkan.");
+        });
+      };
+      card.appendChild(btn);
+      box.appendChild(card);
+    });
+    if (typeof injectAdsterraBanner === "function") injectAdsterraBanner(document.getElementById("misiBannerSlot"));
+  };
+  window.renderSmartlinks();
+
+  // 4. Pasang Monetag 20 detik di tombol Klaim ke Akun & Withdraw
+  const origTransfer = window.transferLokerToMainApp;
+  window.transferLokerToMainApp = function() {
+    if (typeof getCoins === "function" && getCoins() < 100) return alert("Minimal klaim adalah 100.00 $PAPUAN.");
+    runMonetag20SecLoker(() => { if (typeof origTransfer === "function") origTransfer(); });
+  };
+  const origWd = window.requestWithdrawPapua;
+  window.requestWithdrawPapua = function() {
+    if (typeof getCoins === "function" && getCoins() < 500) return alert("Minimal penarikan adalah 500.00 $PAPUAN.");
+    runMonetag20SecLoker(() => { if (typeof origWd === "function") origWd(); });
+  };
+})();
+</script>
+  
 </body>
 </html>
