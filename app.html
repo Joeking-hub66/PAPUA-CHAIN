@@ -6956,15 +6956,15 @@ window.refreshAllSlidesUI = function() {
     mdl.innerHTML =
       '<div style="position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#161A1E;border-bottom:1.5px solid #F0B90B;flex-shrink:0">' +
         '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:10px;font-weight:800;padding:4px 8px;border-radius:6px">PAPUACHAIN.MY.ID</span>' +
-        '<div id="webTimerBadge" style="font-size:11.5px;font-weight:900;color:#F0B90B">Baca Web Resmi: 15d</div>' +
-        '<button type="button" id="btnClaimWebReward" disabled style="position:relative;z-index:99;background:#1E2329;color:#848E9C;border:1px solid #2B3139;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:900;cursor:not-allowed">Tunggu 15d</button>' +
+        '<div id="webTimerBadge" style="font-size:11.5px;font-weight:900;color:#F0B90B">Baca Web Resmi: 20d</div>' +
+        '<button type="button" id="btnClaimWebReward" disabled style="position:relative;z-index:99;background:#1E2329;color:#848E9C;border:1px solid #2B3139;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:900;cursor:not-allowed">Tunggu 20d</button>' +
       '</div>' +
       '<div style="flex:1;width:100%;background:#040811;position:relative;overflow:hidden;z-index:1">' +
         '<iframe src="' + OFFICIAL_WEB_URL + '" style="width:100%;height:100%;border:none;display:block"></iframe>' +
       '</div>';
     document.body.appendChild(mdl);
 
-    let left = 15;
+    let left = 20;
     const badgeEl = document.getElementById("webTimerBadge");
     const claimBtn = document.getElementById("btnClaimWebReward");
 
@@ -6986,7 +6986,7 @@ window.refreshAllSlidesUI = function() {
         if (claimBtn) {
           claimBtn.disabled = false;
           claimBtn.removeAttribute("disabled");
-          claimBtn.textContent = "Klaim +50 $PAPUAN";
+          claimBtn.textContent = "Klaim +250 $PAPUAN";
           claimBtn.style.background = "#0ECB81";
           claimBtn.style.color = "#0B0E11";
           claimBtn.style.border = "none";
@@ -7031,7 +7031,7 @@ window.refreshAllSlidesUI = function() {
             updateWebMissionUI();
 
             if (typeof showNotif === "function") {
-              showNotif("Bonus Website +50 $PAPUAN!", "Kunjungan selesai! +50.0000 $PAPUAN masuk ke saldo Anda.");
+              showNotif("Bonus Website +250 $PAPUAN!", "Kunjungan selesai! +250.0000 $PAPUAN masuk ke saldo Anda.");
             }
           };
         }
@@ -7048,7 +7048,7 @@ window.refreshAllSlidesUI = function() {
       return openOfficialSiteWithTimer();
     }
     if (typeof playAd10Sec === "function") {
-      playAd10Sec(openOfficialSiteWithTimer, 15);
+      playAd10Sec(openOfficialSiteWithTimer, 20);
     } else {
       openOfficialSiteWithTimer();
     }
