@@ -1130,28 +1130,41 @@
       }
     }
   }
-
-  // RSS FEED LOKER INDONESIA OTOMATIS
+    // RSS FEED LOKER INDONESIA OTOMATIS (UMUM & PEKERJA LAPANGAN)
   async function fetchIndonesianRssJobs() {
-    try {
-      const rssFeedUrl = "https:" + "//news.google" + ".com/rss/search?q=lowongan+kerja+terbaru+indonesia+OR+papua+OR+surabaya+OR+jakarta&hl=id&gl=ID&ceid=ID:id";
-      const apiBridge = "https:" + "//api.rss2json" + ".com/v1/api.json?rss_url=" + encodeURIComponent(rssFeedUrl);
-      const res = await fetch(apiBridge);
-      const data = await res.json();
-      if (data && data.status === "ok" && Array.isArray(data.items)) {
-        data.items.slice(0, 15).forEach(item => {
-          const parts = String(item.title || "").split(" - ");
-          const jobTitle = parts[0] || item.title;
-          const pubSource = parts[1] || "Portal Karir Indonesia";
-          EXTERNAL_JOBS.push({
-            title: jobTitle, company: pubSource, city: "Jakarta",
-            area: "Indonesia · Info Terkini", lat: -6.2088, lon: 106.8456,
-            type: "Info Web", salary: "Cek Detail di Sumber", applyUrl: item.link
+    const queries = [
+      "lowongan+kerja+terbaru+indonesia+OR+papua+OR+surabaya+OR+jakarta",
+      "lowongan+kerja+sopir+OR+kurir+OR+operator+alat+berat+OR+kasir+OR+harian+lepas"
+    ];
+    for (let i = 0; i < queries.length; i++) {
+      try {
+        const rssFeedUrl = "https:" + "//news.google" + ".com/rss/search?q=" + queries[i] + "&hl=id&gl=ID&ceid=ID:id";
+        const apiBridge = "https:" + "//api.rss2json" + ".com/v1/api.json?rss_url=" + encodeURIComponent(rssFeedUrl);
+        const res = await fetch(apiBridge);
+        const data = await res.json();
+        if (data && data.status === "ok" && Array.isArray(data.items)) {
+          data.items.slice(0, 15).forEach(item => {
+            const parts = String(item.title || "").split(" - ");
+            const jobTitle = parts[0] || item.title;
+            const pubSource = parts[1] || "Portal Karir Indonesia";
+            if (!EXTERNAL_JOBS.some(x => x.title === jobTitle)) {
+              EXTERNAL_JOBS.push({
+                title: jobTitle,
+                company: pubSource,
+                city: "Indonesia",
+                area: "Indonesia · Info Terkini",
+                lat: -6.2088,
+                lon: 106.8456,
+                type: i === 1 ? "Lapangan / Operasional" : "Info Web",
+                salary: "Cek Detail di Sumber",
+                applyUrl: item.link
+              });
+            }
           });
-        });
-        renderJobs();
-      }
-    } catch (_) {}
+          renderJobs();
+        }
+      } catch (_) {}
+    }
   }
 
   if ("serviceWorker" in navigator) {
