@@ -7,112 +7,126 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#050507" />
   <style>
+  <style>
     :root {
       --bg: #050507;
-      --surface: #0D0F14;
-      --surface-2: #14171F;
+      --surface: #0B0D12;
+      --surface-2: #12151E;
       --gold: #D4AF37;
-      --gold-soft: rgba(212, 175, 55, 0.28);
-      --text: #F8FAFC;
-      --muted: #848E9C;
-      --line: rgba(255, 255, 255, 0.08);
+      --gold-light: #F3D98B;
+      --gold-soft: rgba(212, 175, 55, 0.32);
+      --gold-faint: rgba(212, 175, 55, 0.12);
+      --text: #F8F7F4;
+      --muted: #8E95A2;
+      --line: rgba(212, 175, 55, 0.16);
     }
     * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      background: radial-gradient(circle at top, #12151E 0%, #050507 65%);
+      background: radial-gradient(circle at 50% 0%, #141722 0%, #050507 70%);
       color: var(--text);
-      max-width: 450px;
+      max-width: 440px;
       margin: 0 auto;
       min-height: 100vh;
-      padding-bottom: 92px;
-      border-left: 1px solid rgba(255, 255, 255, 0.04);
-      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      padding-bottom: 94px;
+      border-left: 1px solid rgba(212, 175, 55, 0.08);
+      border-right: 1px solid rgba(212, 175, 55, 0.08);
     }
     .top-hdr {
       position: sticky; top: 0; z-index: 60;
-      background: rgba(5, 5, 7, 0.92); backdrop-filter: blur(18px);
+      background: rgba(5, 5, 7, 0.94); backdrop-filter: blur(20px);
       padding: 14px 16px; border-bottom: 1px solid var(--line);
       display: flex; justify-content: space-between; align-items: center;
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold-soft);
-      display: flex; align-items: center; justify-content: center; color: var(--gold);
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.04));
+      border: 1px solid var(--gold-soft);
+      display: flex; align-items: center; justify-content: center; color: var(--gold-light);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.15);
     }
-    .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.9px; color: var(--text); }
-    .wallet-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-family: monospace; }
+    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--text); }
+    .wallet-sub { font-size: 10px; color: var(--muted); margin-top: 2px; font-family: monospace; }
     .pill-gold {
-      background: rgba(212, 175, 55, 0.14); border: 1px solid var(--gold);
-      color: var(--gold); padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(140, 108, 20, 0.12));
+      border: 1px solid var(--gold); color: var(--gold-light);
+      padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.18);
     }
     .pill-outline {
-      background: transparent; border: 1px solid var(--line);
+      background: rgba(18, 21, 30, 0.9); border: 1px solid var(--gold-soft);
       color: var(--text); padding: 6px 11px; border-radius: 99px; font-size: 10.5px; font-weight: 600; cursor: pointer;
     }
-        .seg-nav {
+    .seg-nav {
       display: flex; justify-content: space-around; padding: 0 12px;
-      border-bottom: 1px solid var(--line); background: rgba(5, 5, 7, 0.9);
+      border-bottom: 1px solid var(--line); background: rgba(5, 5, 7, 0.92);
     }
     .seg-item {
       padding: 12px 6px; font-size: 12.5px; font-weight: 600; color: var(--muted);
       cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s;
     }
-    .seg-item.active { color: var(--text); border-bottom-color: var(--gold); }
+    .seg-item.active { color: var(--gold-light); border-bottom-color: var(--gold); }
     .filter-wrap { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 8px; }
     .search-pill {
       width: 100%; background: var(--surface); border: 1px solid var(--line);
       color: var(--text); padding: 11px 16px; border-radius: 99px; font-size: 12.5px; outline: none; transition: 0.2s;
     }
-    .search-pill:focus { border-color: var(--gold-soft); }
+    .search-pill:focus { border-color: var(--gold); box-shadow: 0 0 12px rgba(212, 175, 55, 0.12); }
     .loc-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
     .loc-select {
       background: var(--surface); border: 1px solid var(--line);
       color: var(--text); padding: 10px 14px; border-radius: 99px; font-size: 12px; outline: none; cursor: pointer;
     }
     .gps-pill {
-      background: var(--surface-2); border: 1px solid var(--gold-soft); color: var(--gold);
+      background: var(--surface-2); border: 1px solid var(--gold-soft); color: var(--gold-light);
       padding: 0 14px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
     }
     .exec-card {
-      background: linear-gradient(180deg, #10131A 0%, #0B0D12 100%);
-      border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin: 10px 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); transition: 0.2s;
+      background: linear-gradient(165deg, #10131C 0%, #090B10 100%);
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 10px 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 26px rgba(0, 0, 0, 0.6);
+      position: relative; transition: 0.2s;
     }
     .exec-card:hover { border-color: var(--gold-soft); }
-    .meta-line { font-size: 11px; color: var(--gold); font-weight: 600; letter-spacing: 0.2px; margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .job-title { font-size: 15.5px; font-weight: 700; color: var(--text); margin-bottom: 3px; line-height: 1.3; }
+    .meta-line { font-size: 11px; color: var(--gold-light); font-weight: 600; letter-spacing: 0.3px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .job-title { font-size: 15.5px; font-weight: 700; color: var(--text); margin-bottom: 3px; line-height: 1.35; }
     .job-comp { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .job-sal { font-size: 12.5px; font-weight: 600; color: #E2E8F0; margin-bottom: 4px; }
+    .job-sal { font-size: 13px; font-weight: 700; color: #F1F5F9; margin-bottom: 4px; }
     .job-rew-note { font-size: 11px; color: var(--gold); font-style: italic; margin-bottom: 14px; }
     .btn-exec {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--gold-soft);
-      color: var(--text); padding: 11px 16px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      width: 100%; background: linear-gradient(180deg, #161A24 0%, #0E1118 100%);
+      border: 1px solid var(--gold-soft); color: var(--text);
+      padding: 11px 16px; border-radius: 99px; font-size: 12px; font-weight: 600;
       cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; transition: 0.15s;
     }
-    .btn-exec:active { background: #1C202B; transform: scale(0.985); }
-    .btn-exec-gold { background: rgba(212, 175, 55, 0.16); border: 1px solid var(--gold); color: var(--gold); font-weight: 700; }
+    .btn-exec:active { transform: scale(0.985); }
+    .btn-exec-gold {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22), rgba(140, 108, 20, 0.14));
+      border: 1px solid var(--gold); color: var(--gold-light); font-weight: 700;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.16);
+    }
     .sponsor-card {
       margin: 12px 16px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 18px; padding: 10px; text-align: center; min-height: 274px;
+      border-radius: 16px; padding: 10px; text-align: center; min-height: 274px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .sponsor-lbl { font-size: 9.5px; letter-spacing: 1.2px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .sponsor-lbl { font-size: 9.5px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
     .btm-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 450px; z-index: 70;
-      background: rgba(9, 11, 16, 0.96); backdrop-filter: blur(16px);
+      width: 100%; max-width: 440px; z-index: 70;
+      background: rgba(8, 10, 15, 0.96); backdrop-filter: blur(18px);
       border-top: 1px solid var(--line);
-      display: flex; justify-content: space-around; padding: 8px 0 10px;
+      display: flex; justify-content: space-around; padding: 9px 0 11px;
     }
     .btm-item {
       display: flex; flex-direction: column; align-items: center; gap: 4px;
       font-size: 10.5px; font-weight: 600; color: var(--muted); cursor: pointer;
     }
-    .btm-item.active { color: var(--gold); }
+    .btm-item.active { color: var(--gold-light); }
     .hidden { display: none !important; }
   </style>
+  
     <!-- Monetag In-Page Tag -->
   <script>
     (function(s){
@@ -242,18 +256,19 @@
     </div>
   </div>
 
-  <div id="pane-wd" class="hidden">
+    <div id="pane-wd" class="hidden">
     <div class="exec-card">
-      <div class="meta-line"><span>BSC BEP-20 PAYOUT</span><span>MIN. 500 $PAPUA</span></div>
-      <div class="job-title" style="margin-bottom:4px;">Akun Penerima $PAPUA (BSC BEP-20)</div>
-      <div class="job-comp">Terhubung otomatis dengan BlackPearl &amp; PAPUA-CHAIN.</div>
-      <input type="text" id="walletInput" class="search-pill plain-inp" style="border-radius:14px;" placeholder="Alamat BSC (0x...)" onchange="saveManualWallet(this.value)" />
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--surface-2);border-radius:14px;margin-bottom:14px;">
-        <span style="font-size:12px;color:var(--muted);">Saldo Tersedia (Min. 500 $PAPUA)</span>
-        <b id="wdBalDisplay" style="font-size:15px;color:var(--gold);">0.00 $PAPUA</b>
+      <div class="meta-line"><span>EXECUTIVE REWARD VAULT</span><span>MIN. 100 $PAPUA</span></div>
+      <div class="job-title" style="margin-bottom:4px;">Dompet &amp; Klaim $PAPUA</div>
+      <div class="job-comp">Kirim saldo hasil melamar loker &amp; misi langsung ke saldo utama aplikasi PAPUA-CHAIN atau ajukan payout BSC BEP-20.</div>
+      <input type="text" id="walletInput" class="search-pill" style="border-radius:14px;margin-bottom:10px;" placeholder="Alamat BSC (0x...)" onchange="saveManualWallet(this.value)" />
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;">
+        <span style="font-size:12px;color:var(--muted);">Saldo Loker Tersedia</span>
+        <b id="wdBalDisplay" style="font-size:16px;color:var(--gold-light);">0.00 $PAPUA</b>
       </div>
-      <button class="btn-exec btn-exec-gold" onclick="requestWithdrawPapua()">Withdraw $PAPUA ↗</button>
-      <div id="wdStatusBox" style="font-size:11.5px;color:var(--gold);margin-top:10px;"></div>
+      <button class="btn-exec btn-exec-gold" style="margin-bottom:8px;" onclick="transferLokerToMainApp()">Klaim ke Akun PAPUA-CHAIN (Min. 100) ↗</button>
+      <button class="btn-exec" onclick="requestWithdrawPapua()">Withdraw On-Chain BSC (Min. 500) ↗</button>
+      <div id="wdStatusBox" style="font-size:11.5px;color:var(--gold-light);margin-top:10px;text-align:center;"></div>
     </div>
   </div>
 
@@ -1203,6 +1218,43 @@
   fetchIndonesianRssJobs();
   initWilayahIndonesia();
   initAdmWilayahIndonesia();
+        // Sinkronisasi Transfer Saldo Loker langsung ke Akun Utama PAPUA-CHAIN
+  window.transferLokerToMainApp = async function() {
+    const coins = getCoins();
+    if (coins < 100) {
+      return alert("Minimal klaim ke akun utama adalah 100.00 $PAPUA. Lamar beberapa lowongan atau selesaikan misi sponsor terlebih dahulu!");
+    }
+    const em = localStorage.getItem("p_em") || prompt("Masukkan Email Akun PAPUA-CHAIN Anda:");
+    if (!em || !em.includes("@")) return alert("Email akun PAPUA-CHAIN tidak valid.");
+    localStorage.setItem("p_em", em.trim().toLowerCase());
+
+    if (!confirm("Kirim " + coins.toFixed(2) + " $PAPUA ke akun utama PAPUA-CHAIN (" + em + ") sekarang?")) return;
+    const st = document.getElementById("wdStatusBox");
+    if (st) st.innerText = "Menghubungkan ke server PAPUA-CHAIN...";
+    try {
+      const encPw = localStorage.getItem("p_auto_pw_v1") || "";
+      const pw = encPw ? decodeURIComponent(escape(atob(encPw))) : (prompt("Masukkan Password Akun PAPUA-CHAIN Anda:") || "");
+      const res = await fetch(LOKER_SB_URL + "/rest/v1/rpc/rpc_add_papuan", {
+        method: "POST",
+        headers: { "apikey": LOKER_SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_email: em.trim().toLowerCase(),
+          p_password: pw,
+          p_amount: coins,
+          p_reason: "PAPUA LOKER Reward Claim"
+        })
+      });
+      if (!res.ok) throw new Error("Gagal mengirim ke server. Pastikan email & password akun PAPUA-CHAIN benar.");
+      localStorage.setItem("loker_papua_coins_" + (activeWallet || "guest"), "0");
+      syncUI();
+      if (st) st.innerText = "Berhasil! +" + coins.toFixed(2) + " $PAPUA telah masuk ke saldo utama PAPUA-CHAIN!";
+      alert("Selamat! +" + coins.toFixed(2) + " $PAPUA berhasil ditransfer ke saldo utama PAPUA-CHAIN Anda!");
+    } catch (err) {
+      if (st) st.innerText = "";
+      alert(err.message);
+    }
+  };
+        
 </script>
 </body>
 </html>
