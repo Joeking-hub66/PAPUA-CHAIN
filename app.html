@@ -8216,6 +8216,474 @@ window.refreshAllSlidesUI = function() {
   anchor.insertAdjacentElement("afterend", card);
 })();
   </script>
+  <!-- === UPGRADE PAPUA AI DATA QUEST PRO (BAGIAN 1/3) === -->
+<script>
+(function upgradePapuaAiDataQuestPro() {
+  const SUKU_NUSANTARA = [
+    { group: "Papua & Papua Barat", items: [
+      "Papua • Bahasa Biak", "Papua • Bahasa Sentani", "Papua • Bahasa Dani / Lani",
+      "Papua • Bahasa Mee (Ekari)", "Papua • Bahasa Asmat", "Papua • Bahasa Kamoro",
+      "Papua • Bahasa Marind (Merauke)", "Papua • Bahasa Amungme", "Papua • Bahasa Moni",
+      "Papua • Bahasa Yali", "Papua • Bahasa Nduga", "Papua • Bahasa Moi (Sorong)",
+      "Papua • Bahasa Maybrat / Ayamaru", "Papua • Bahasa Hatam / Arfak",
+      "Papua • Bahasa Wandamen", "Papua • Bahasa Waropen", "Papua • Bahasa Serui / Yapen",
+      "Papua • Melayu Papua (Dialek Lokal)"
+    ]},
+    { group: "Maluku & Nusa Tenggara", items: [
+      "Maluku • Bahasa Ambon / Lease", "Maluku • Bahasa Kei (Evav)", "Maluku • Bahasa Ternate / Tidore",
+      "NTT • Bahasa Manggarai (Flores)", "NTT • Bahasa Lamaholot", "NTT • Bahasa Tetun (Timor)",
+      "NTT • Bahasa Sumba (Kambera)", "NTB • Bahasa Sasak (Lombok)", "NTB • Bahasa Bima (Mbojo)"
+    ]},
+    { group: "Kalimantan, Sulawesi & Sumatra", items: [
+      "Kalimantan • Bahasa Dayak Ngaju", "Kalimantan • Bahasa Dayak Iban", "Kalimantan • Bahasa Banjar",
+      "Sulawesi • Bahasa Bugis", "Sulawesi • Bahasa Makassar", "Sulawesi • Bahasa Toraja",
+      "Sulawesi • Bahasa Minahasa / Manado", "Sulawesi • Bahasa Gorontalo",
+      "Sumatra • Bahasa Batak Toba / Karo", "Sumatra • Bahasa Minangkabau", "Sumatra • Bahasa Aceh",
+      "Sumatra • Bahasa Nias", "Sumatra • Bahasa Palembang / Melayu"
+    ]},
+    { group: "Jawa & Bali", items: [
+      "Bali • Bahasa Bali", "Jawa • Bahasa Jawa (Ngoko/Krama)", "Jawa • Bahasa Sunda", "Jawa • Bahasa Madura"
+    ]}
+  ];
+
+  let _mediaRec = null;
+  let _audioChunks = [];
+  let _recordedAudioBase64 = "";
+  let _recTimerIv = null;
+  let _recSeconds = 0;
+
+  const origOpenHub = window.openPapuaAiHubPage;
+  if (typeof origOpenHub !== "function") return;
+
+  window.openPapuaAiHubPage = function(defaultTab) {
+    origOpenHub(defaultTab);
+    const questBox = document.getElementById("boxAiTab_quest");
+    if (!questBox || questBox.dataset.proUpgraded === "1") return;
+    questBox.dataset.proUpgraded = "1";
+
+    const optHtml = SUKU_NUSANTARA.map(g =>
+      '<optgroup label="' + g.group + '">' +
+        g.items.map(s => '<option value="' + s + '">' + s + '</option>').join("") +
+      '</optgroup>'
+    ).join("") + '<option value="CUSTOM">➕ Suku / Bahasa Lainnya (Tulis Manual)</option>';
+
+    questBox.innerHTML =
+      '<div class="abox" style="border-color:#A855F7;margin-top:0">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<span style="background:rgba(168,85,247,0.2);color:#D8B4FE;border:1px solid #A855F7;font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:6px" id="aiQuestTypeLbl">Dataset Bahasa Suku</span>' +
+          '<b style="color:#0ECB81;font-size:11.5px">+50 $PAPUAN (+25 Audio)</b>' +
+        '</div>' +
+        '<div style="font-size:10.5px;color:#848E9C;margin-bottom:4px">Kalimat Sumber (Bahasa Indonesia):</div>' +
+        '<div id="aiQuestPromptBox" style="background:#0B0E11;border:1px solid #2B3139;border-radius:8px;padding:10px;font-size:12.5px;font-weight:700;color:#FFF9D2;margin-bottom:8px"></div>' +
+        '<label style="font-size:11px;color:#cbd5e1">1. Pilih Bahasa Suku / Daerah:</label>' +
+        '<select id="aiQuestLangSel" onchange="document.getElementById(\'customTribeWrap\').style.display=(this.value===\'CUSTOM\'?\'block\':\'none\')" style="margin:4px 0 6px">' + optHtml + '</select>' +
+        '<div id="customTribeWrap" style="display:none;margin-bottom:6px">' +
+          '<input id="aiCustomTribeIn" type="text" placeholder="Tulis Nama Suku & Kabupaten/Provinsi (misal: Suku Korowai - Papua Selatan)">' +
+        '</div>' +
+              '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">' +
+          '<div><label style="font-size:10px;color:#848E9C">Gender Penutur:</label>' +
+          '<select id="aiSpeakerGender" style="margin:2px 0;padding:7px;font-size:11px"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>' +
+          '<div><label style="font-size:10px;color:#848E9C">Usia Penutur:</label>' +
+          '<select id="aiSpeakerAge" style="margin:2px 0;padding:7px;font-size:11px"><option value="18-25">18–25 Tahun</option><option value="26-40">26–40 Tahun</option><option value="41-60">41–60 Tahun</option><option value="60+">60+ Tahun (Tetua Adat)</option></select></div>' +
+        '</div>' +
+        '<label style="font-size:11px;color:#cbd5e1">2. Terjemahan Teks Bahasa Suku (Asli):</label>' +
+        '<textarea id="aiQuestAnsIn" rows="2" placeholder="Ketik terjemahan kalimat di atas dalam bahasa suku Anda..."></textarea>' +
+        '<div style="background:#0B0E11;border:1px dashed #38BDF8;border-radius:9px;padding:9px;margin:6px 0">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+            '<span style="font-size:11px;font-weight:800;color:#38BDF8">3. Rekam Suara Pelafalan (Opsional +25)</span>' +
+            '<span id="aiRecTimerTxt" style="font-size:10.5px;color:#F0B90B;font-weight:800">00:00</span>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+            '<button type="button" id="btnStartRecAi" onclick="togglePapuaVoiceRecord()" class="btn btn-sec" style="margin:0;padding:8px;font-size:11px;color:#0ECB81;border-color:#0ECB81">🎙️ Mulai Rekam</button>' +
+            '<button type="button" id="btnResetRecAi" onclick="resetPapuaVoiceRecord()" class="btn btn-sec" style="margin:0;padding:8px;font-size:11px;color:#F6465D" disabled>🗑️ Hapus Audio</button>' +
+          '</div>' +
+          '<audio id="aiAudioPreview" controls style="display:none;width:100%;height:32px;margin-top:8px"></audio>' +
+        '</div>' +
+        '<label style="display:flex;align-items:flex-start;gap:7px;font-size:10px;color:#cbd5e1;margin:8px 0;cursor:pointer;line-height:1.4">' +
+          '<input type="checkbox" id="aiConsentChk" style="width:16px;height:16px;margin:1px 0 0;flex-shrink:0">' +
+          '<span><b>Persetujuan Lisensi Data (Consent):</b> Saya menyatakan ini adalah bahasa suku asli saya dan menyetujui teks/rekaman suara ini digunakan untuk riset &amp; pelatihan AI komersial.</span>' +
+        '</label>' +
+        '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px;margin-top:6px">' +
+          '<button type="button" onclick="nextPapuaAiQuest()" class="btn btn-sec" style="margin:0;padding:10px 12px;font-size:11px">↻ Ganti Soal</button>' +
+          '<button type="button" id="btnSubmitAiQuestPro" onclick="submitPapuaAiQuestPro()" class="btn btn-green" style="margin:0;font-size:11.5px">Kirim Dataset &amp; Klaim</button>' +
+        '</div>' +
+      '</div>';
+
+    if (typeof window.nextPapuaAiQuest === "function") window.nextPapuaAiQuest();
+  };
+    window.resetPapuaVoiceRecord = function() {
+    _recordedAudioBase64 = "";
+    _audioChunks = [];
+    _recSeconds = 0;
+    const tEl = document.getElementById("aiRecTimerTxt");
+    const aud = document.getElementById("aiAudioPreview");
+    const rst = document.getElementById("btnResetRecAi");
+    const btn = document.getElementById("btnStartRecAi");
+    if (tEl) tEl.textContent = "00:00";
+    if (aud) { aud.style.display = "none"; aud.src = ""; }
+    if (rst) rst.disabled = true;
+    if (btn) { btn.textContent = "🎙️ Mulai Rekam"; btn.style.color = "#0ECB81"; }
+  };
+
+  window.togglePapuaVoiceRecord = async function() {
+    const btn = document.getElementById("btnStartRecAi");
+    const tEl = document.getElementById("aiRecTimerTxt");
+    if (_mediaRec && _mediaRec.state === "recording") {
+      _mediaRec.stop();
+      clearInterval(_recTimerIv);
+      if (btn) { btn.textContent = "🎙️ Rekam Ulang"; btn.style.color = "#0ECB81"; }
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return showNotif("Mikrofon Tidak Didukung", "Izinkan akses mikrofon di pengaturan HP Anda untuk merekam suara bahasa daerah.");
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      _audioChunks = [];
+      _recSeconds = 0;
+      _mediaRec = new MediaRecorder(stream);
+      _mediaRec.ondataavailable = e => { if (e.data.size > 0) _audioChunks.push(e.data); };
+      _mediaRec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(_audioChunks, { type: "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        const aud = document.getElementById("aiAudioPreview");
+        if (aud) { aud.src = url; aud.style.display = "block"; }
+        document.getElementById("btnResetRecAi").disabled = false;
+        const reader = new FileReader();
+        reader.onloadend = () => { _recordedAudioBase64 = reader.result || ""; };
+        reader.readAsDataURL(blob);
+      };
+      _mediaRec.start();
+      if (btn) { btn.textContent = "⏹️ Berhenti Rekam"; btn.style.color = "#F6465D"; }
+      _recTimerIv = setInterval(() => {
+        _recSeconds++;
+        if (tEl) tEl.textContent = "00:" + String(_recSeconds).padStart(2, "0");
+        if (_recSeconds >= 15 && _mediaRec.state === "recording") window.togglePapuaVoiceRecord();
+      }, 1000);
+    } catch (_) {
+      showNotif("Izin Mikrofon Ditolak", "Aktifkan izin mikrofon untuk PAPUA-CHAIN agar bisa merekam suara.");
+    }
+  };
+
+  window.submitPapuaAiQuestPro = function() {
+    const ans = (document.getElementById("aiQuestAnsIn")?.value || "").trim();
+    const langSel = document.getElementById("aiQuestLangSel")?.value || "";
+    const customTribe = (document.getElementById("aiCustomTribeIn")?.value || "").trim();
+    const gender = document.getElementById("aiSpeakerGender")?.value || "";
+    const age = document.getElementById("aiSpeakerAge")?.value || "";
+    const consent = document.getElementById("aiConsentChk")?.checked;
+    const srcTxt = document.getElementById("aiQuestPromptBox")?.textContent || "";
+
+    const finalLang = langSel === "CUSTOM" ? ("Custom • " + customTribe) : langSel;
+    if (langSel === "CUSTOM" && customTribe.length < 3) {
+      return showNotif("Nama Suku Kosong", "Tuliskan nama suku dan daerah asal bahasa Anda.");
+    }
+    if (ans.length < 3) {
+      return showNotif("Terjemahan Kosong", "Tuliskan terjemahan bahasa suku Anda minimal 3 karakter.");
+    }
+    if (!consent) {
+      return showNotif("Persetujuan Wajib", "Centang kotak persetujuan lisensi data (Consent) sebelum mengirim.");
+    }
+
+    const enrichedTarget = ans + " | [META: " + gender + ", " + age + ", Consent=YES" + (_recordedAudioBase64 ? ", Audio=ATTACHED" : "") + "]";
+
+    const saveProcess = async () => {
+      const btn = document.getElementById("btnSubmitAiQuestPro");
+      if (btn) { btn.disabled = true; btn.textContent = "Menyimpan Dataset..."; }
+      try {
+        const updated = await sbRpc("rpc_submit_ai_quest", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_quest_type: _recordedAudioBase64 ? "Audio + Terjemahan Suku" : "Terjemahan Suku",
+          p_target_lang: finalLang,
+          p_source_text: srcTxt,
+          p_target_text: enrichedTarget
+        });
+        document.getElementById("aiQuestAnsIn").value = "";
+        window.resetPapuaVoiceRecord();
+        if (typeof window.nextPapuaAiQuest === "function") window.nextPapuaAiQuest();
+        if (updated && typeof loadUserData === "function") await loadUserData(updated);
+        showNotif("Dataset Tersimpan!", "Terima kasih! Data bahasa " + finalLang + " lengkap dengan metadata & consent berhasil masuk ke brankas AI!");
+      } catch (err) {
+        showNotif("Info Data Quest", err.message || "Gagal menyimpan data.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Kirim Dataset & Klaim"; }
+      }
+    };
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return saveProcess();
+    playAd10Sec(saveProcess, 15);
+  };
+})();
+</script>
+  <!-- === UPGRADE STORAGE AUDIO & PEER REVIEW (BAGIAN 1/3) === -->
+<script>
+(function initStorageAudioAndPeerReview() {
+  const AUDIO_BUCKET = "ai-voice-datasets";
+
+  async function uploadAudioBlobToSupabase(base64DataUrl, langSlug) {
+    if (!base64DataUrl || !base64DataUrl.startsWith("data:audio")) return "";
+    try {
+      const res = await fetch(base64DataUrl);
+      const blob = await res.blob();
+      const cleanSlug = String(langSlug || "suku").replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+      const fileName = cleanSlug + "/" + Date.now() + "_" + Math.random().toString(36).substring(2, 7) + ".webm";
+      const uploadUrl = SB_URL + "/storage/v1/object/" + AUDIO_BUCKET + "/" + fileName;
+
+      const upRes = await fetch(uploadUrl, {
+        method: "POST",
+        headers: {
+          "apikey": SB_KEY,
+          "Authorization": "Bearer " + SB_KEY,
+          "Content-Type": "audio/webm",
+          "x-upsert": "true"
+        },
+        body: blob
+      });
+      if (!upRes.ok) return "";
+      return SB_URL + "/storage/v1/object/public/" + AUDIO_BUCKET + "/" + fileName;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  // Perbarui pengiriman Data Quest Pro agar otomatis mengunggah file audio & menyimpan tautannya
+  const origSubmitPro = window.submitPapuaAiQuestPro;
+  window.submitPapuaAiQuestPro = function() {
+    const ans = (document.getElementById("aiQuestAnsIn")?.value || "").trim();
+    const langSel = document.getElementById("aiQuestLangSel")?.value || "";
+    const customTribe = (document.getElementById("aiCustomTribeIn")?.value || "").trim();
+    const gender = document.getElementById("aiSpeakerGender")?.value || "";
+    const age = document.getElementById("aiSpeakerAge")?.value || "";
+    const consent = document.getElementById("aiConsentChk")?.checked;
+    const srcTxt = document.getElementById("aiQuestPromptBox")?.textContent || "";
+
+    const finalLang = langSel === "CUSTOM" ? ("Custom • " + customTribe) : langSel;
+    if (langSel === "CUSTOM" && customTribe.length < 3) return showNotif("Nama Suku Kosong", "Tuliskan nama suku Anda.");
+    if (ans.length < 3) return showNotif("Terjemahan Kosong", "Tuliskan terjemahan minimal 3 karakter.");
+    if (!consent) return showNotif("Persetujuan Wajib", "Centang kotak persetujuan lisensi data (Consent).");
+
+    const saveWithStorage = async () => {
+      const btn = document.getElementById("btnSubmitAiQuestPro");
+      if (btn) { btn.disabled = true; btn.textContent = "Mengunggah Audio & Data..."; }
+      try {
+        const audEl = document.getElementById("aiAudioPreview");
+        let audioPublicUrl = "";
+        if (audEl && audEl.src && audEl.src.startsWith("blob:")) {
+          const blobResp = await fetch(audEl.src);
+          const blobData = await blobResp.blob();
+          const b64 = await new Promise(r => {
+            const rd = new FileReader();
+            rd.onloadend = () => r(rd.result);
+            rd.readAsDataURL(blobData);
+          });
+          audioPublicUrl = await uploadAudioBlobToSupabase(b64, finalLang);
+        }
+
+        const enrichedTarget = ans + " | [META: " + gender + ", " + age + ", Consent=YES" + (audioPublicUrl ? ", AudioURL=" + audioPublicUrl : "") + "]";
+        const updated = await sbRpc("rpc_submit_ai_quest", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_quest_type: audioPublicUrl ? "Audio + Terjemahan Suku" : "Terjemahan Suku",
+          p_target_lang: finalLang,
+          p_source_text: srcTxt,
+          p_target_text: enrichedTarget
+        });
+
+        // Simpan URL audio ke kolom audio_url jika tersedia
+        if (audioPublicUrl && typeof sbFetch === "function") {
+          const latest = await sbFetch("ai_quests?user_email=eq." + encodeURIComponent(uEmail) + "&order=id.desc&limit=1");
+          if (Array.isArray(latest) && latest[0]?.id) {
+            await sbFetch("ai_quests?id=eq." + latest[0].id, {
+              method: "PATCH",
+              body: JSON.stringify({ audio_url: audioPublicUrl })
+            }).catch(() => {});
+          }
+        }
+
+        document.getElementById("aiQuestAnsIn").value = "";
+        if (typeof window.resetPapuaVoiceRecord === "function") window.resetPapuaVoiceRecord();
+        if (typeof window.nextPapuaAiQuest === "function") window.nextPapuaAiQuest();
+        if (updated && typeof loadUserData === "function") await loadUserData(updated);
+        showNotif("Dataset & Audio Tersimpan!", "Data bahasa " + finalLang + (audioPublicUrl ? " beserta file rekaman suara" : "") + " berhasil disimpan!");
+      } catch (err) {
+        showNotif("Info Data Quest", err.message || "Gagal menyimpan.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Kirim Dataset & Klaim"; }
+      }
+    };
+
+    if (typeof isAdminAccount === "function" && isAdminAccount()) return saveWithStorage();
+    playAd10Sec(saveWithStorage, 15);
+  };
+              // Tambahkan Tab "Validasi" di Papua AI Hub agar komunitas saling memverifikasi data
+  const prevOpenAiHub = window.openPapuaAiHubPage;
+  window.openPapuaAiHubPage = function(defaultTab) {
+    prevOpenAiHub(defaultTab);
+    const page = document.getElementById("p-papua-ai");
+    if (!page || document.getElementById("tabAiVerify")) return;
+
+    const tabGrid = page.querySelector("div[style*='grid-template-columns:repeat(3']");
+    if (tabGrid) {
+      tabGrid.style.gridTemplateColumns = "repeat(4,1fr)";
+      const vBtn = document.createElement("button");
+      vBtn.id = "tabAiVerify";
+      vBtn.type = "button";
+      vBtn.className = "btn btn-sec";
+      vBtn.style.cssText = "margin:0;padding:9px 2px;font-size:10.5px;color:#0ECB81";
+      vBtn.textContent = "Validasi";
+      vBtn.onclick = () => window.switchPapuaAiTab("verify");
+      tabGrid.appendChild(vBtn);
+    }
+
+    const artBox = document.getElementById("boxAiTab_art");
+    if (artBox && !document.getElementById("boxAiTab_verify")) {
+      const vBox = document.createElement("div");
+      vBox.id = "boxAiTab_verify";
+      vBox.style.cssText = "display:none;text-align:left";
+      vBox.innerHTML =
+        '<div class="abox" style="border-color:#0ECB81;margin-top:0">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+            '<b style="font-size:12.5px;color:#0ECB81">🛡️ Peer-Review Bahasa Suku</b>' +
+            '<button type="button" onclick="loadPeerReviewQueue()" class="back-btn" style="font-size:10px;color:#F0B90B">↻ Muat Data</button>' +
+          '</div>' +
+          '<p style="font-size:10.5px;color:#848E9C;margin-bottom:8px">Periksa terjemahan &amp; dengarkan rekaman penutur lain. Dapatkan <b style="color:#F0B90B">+10 $PAPUAN</b> per validasi akurat!</p>' +
+          '<div id="peerReviewListBox" style="display:flex;flex-direction:column;gap:8px">' +
+            '<span style="font-size:11px;color:#848E9C">Memuat antrean validasi...</span>' +
+          '</div>' +
+        '</div>';
+      artBox.insertAdjacentElement("afterend", vBox);
+    }
+  };
+
+  const prevSwitchTab = window.switchPapuaAiTab;
+  window.switchPapuaAiTab = function(t) {
+    if (typeof prevSwitchTab === "function") prevSwitchTab(t);
+    const vBox = document.getElementById("boxAiTab_verify");
+    const vBtn = document.getElementById("tabAiVerify");
+    if (vBox) vBox.style.display = (t === "verify") ? "block" : "none";
+    if (vBtn) vBtn.className = (t === "verify") ? "btn btn-green" : "btn btn-sec";
+    if (t === "verify") window.loadPeerReviewQueue();
+  };
+    window.loadPeerReviewQueue = async function() {
+    const listBox = document.getElementById("peerReviewListBox");
+    if (!listBox) return;
+    listBox.innerHTML = '<span style="font-size:11px;color:#F0B90B">Mengambil kiriman komunitas...</span>';
+    try {
+      const rows = await sbFetch("ai_quests?select=id,target_lang,source_text,target_text,audio_url,verify_count,user_email,verified_by&order=id.desc&limit=25");
+      const myEm = (uEmail || "").toLowerCase();
+      const filtered = (Array.isArray(rows) ? rows : []).filter(r =>
+        (r.user_email || "").toLowerCase() !== myEm &&
+        !(r.verified_by || "").toLowerCase().includes(myEm)
+      ).slice(0, 8);
+
+      if (filtered.length === 0) {
+        listBox.innerHTML = '<div style="font-size:11px;color:#848E9C;padding:8px">Semua kiriman terbaru sudah Anda validasi. Cek lagi nanti!</div>';
+        return;
+      }
+
+      listBox.innerHTML = filtered.map(r => {
+        const cleanAns = String(r.target_text || "").split(" | [META:")[0];
+        const audMatch = String(r.target_text || "").match(/AudioURL=(https?:\/\/[^\s\]]+)/);
+        const finalAudio = r.audio_url || (audMatch ? audMatch[1] : "");
+        return (
+          '<div id="prCard_' + r.id + '" style="background:#0B0E11;border:1px solid #2B3139;border-radius:10px;padding:10px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+              '<b style="font-size:11px;color:#F0B90B">' + escHtml(r.target_lang) + '</b>' +
+              '<span style="font-size:9.5px;color:#0ECB81">Skor Validasi: ' + (r.verify_count || 0) + '</span>' +
+            '</div>' +
+            '<div style="font-size:10.5px;color:#94A3B8">Indonesia: "' + escHtml(r.source_text) + '"</div>' +
+            '<div style="font-size:12px;font-weight:700;color:#FFF9D2;margin:4px 0">Terjemahan: "' + escHtml(cleanAns) + '"</div>' +
+            (finalAudio ? '<audio controls src="' + escHtml(finalAudio) + '" style="width:100%;height:30px;margin:4px 0"></audio>' : '') +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">' +
+              '<button type="button" onclick="submitPeerReviewVote(' + r.id + ',true)" class="btn btn-green" style="margin:0;padding:7px;font-size:10.5px">✓ Akurat (+10)</button>' +
+              '<button type="button" onclick="submitPeerReviewVote(' + r.id + ',false)" class="btn btn-sec" style="margin:0;padding:7px;font-size:10.5px;color:#F6465D">✕ Tidak Akurat</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (err) {
+      listBox.innerHTML = '<span style="font-size:11px;color:#F6465D">Gagal memuat: ' + escHtml(err.message) + '</span>';
+    }
+  };
+
+  window.submitPeerReviewVote = async function(questId, isValid) {
+    const card = document.getElementById("prCard_" + questId);
+    if (card) card.style.opacity = "0.5";
+    try {
+      const updated = await sbRpc("rpc_verify_ai_quest", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_quest_id: questId,
+        p_is_valid: isValid
+      });
+      if (card) card.remove();
+      if (updated && typeof loadUserData === "function") await loadUserData(updated);
+      showNotif("Validasi Tercatat!", "Terima kasih telah menjaga kualitas dataset! +10.0000 $PAPUAN ditambahkan.");
+    } catch (err) {
+      if (card) card.style.opacity = "1";
+      showNotif("Info Validasi", err.message || "Gagal memproses validasi.");
+    }
+  };
+
+  // Perbarui fungsi Ekspor .JSONL Admin agar menyertakan audio_url & skor validasi komunitas
+  window.exportAiDatasetFile = function(fmt) {
+    const rows = window._cachedAiQuests || [];
+    if (rows.length === 0) return showNotif("Dataset Kosong", "Belum ada data AI untuk diunduh.");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    let content = "", mime = "text/plain;charset=utf-8;", filename = "PAPUA_AI_B2B_DATASET_" + dateStr;
+
+    if (fmt === "jsonl") {
+      content = rows.map(r => {
+        const cleanText = String(r.target_text || "").split(" | [META:")[0];
+        const audMatch = String(r.target_text || "").match(/AudioURL=(https?:\/\/[^\s\]]+)/);
+        return JSON.stringify({
+          id: "papua_ai_" + r.id,
+          quest_type: r.quest_type,
+          source_lang: "id",
+          target_lang: r.target_lang,
+          source_text: r.source_text,
+          target_text: cleanText,
+          raw_metadata: r.target_text,
+          audio_url: r.audio_url || (audMatch ? audMatch[1] : ""),
+          peer_verify_score: r.verify_count || 0,
+          consent_verified: true,
+          created_at: r.created_at
+        });
+      }).join("\n");
+      mime = "application/jsonl;charset=utf-8;";
+      filename += ".jsonl";
+    } else {
+      const header = "ID,Quest_Type,Target_Lang,Source_Text,Target_Text,Audio_URL,Verify_Score,Created_At\n";
+      const body = rows.map(r => {
+        const cleanText = String(r.target_text || "").split(" | [META:")[0];
+        const audMatch = String(r.target_text || "").match(/AudioURL=(https?:\/\/[^\s\]]+)/);
+        const aUrl = r.audio_url || (audMatch ? audMatch[1] : "");
+        return [
+          r.id,
+          '"' + String(r.quest_type || "").replace(/"/g, '""') + '"',
+          '"' + String(r.target_lang || "").replace(/"/g, '""') + '"',
+          '"' + String(r.source_text || "").replace(/"/g, '""') + '"',
+          '"' + cleanText.replace(/"/g, '""') + '"',
+          '"' + aUrl + '"',
+          r.verify_count || 0,
+          r.created_at || ""
+        ].join(",");
+      }).join("\n");
+      content = header + body;
+      mime = "text/csv;charset=utf-8;";
+      filename += ".csv";
+    }
+
+    const blobUrl = URL.createObjectURL(new Blob([content], { type: mime }));
+    const a = document.createElement("a");
+    a.href = blobUrl; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(blobUrl);
+    showNotif("Dataset B2B Diunduh!", "Berhasil mengekspor " + rows.length + " baris dataset (Teks + Link Audio + Validasi) ke " + filename);
+  };
+})();
+</script>
   
 </body>
 </html>
