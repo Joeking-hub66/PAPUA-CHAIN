@@ -1341,14 +1341,67 @@
   })();
       
 </script>
-  <!-- === MONETAG 20 DETIK ANTI-CURANG (TIMER PAUSE SAAT KEMBALI KE APK) === -->
+<!-- =========================================================================
+     ALL-IN-ONE MONETAG 5 ZONES ROTATOR, STRICT PAUSE TIMER & DNS DETECTOR
+     (LOKER/INDEX.HTML)
+     ========================================================================= -->
 <script>
-(function hookMonetag20sStrictLoker() {
-  const MONETAG_URL = "https:" + "//uplcm" + ".com";
+(function lokerMonetag5ZonesStrictSystem() {
+  const MONETAG_ZONES = new Array(
+    "https:" + "//uplcm" + ".com/4/12540508",
+    "https:" + "//uplcm" + ".com/4/12545114",
+    "https:" + "//uplcm" + ".com/4/12526575",
+    "https:" + "//uplcm" + ".com/4/12545112",
+    "https:" + "//uplcm" + ".com/4/12561691"
+  );
+
+  let _zoneCursor = 0;
   let _lokerAdTask = null;
 
+  function getNextMonetagZoneUrl() {
+    const chosen = MONETAG_ZONES[_zoneCursor % MONETAG_ZONES.length];
+    _zoneCursor++;
+    return chosen;
+  }
+
+  async function checkPrivateDnsBlocked() {
+    try {
+      const ctrl = new AbortController();
+      const tId = setTimeout(() => ctrl.abort(), 3200);
+      await fetch("https:" + "//uplcm" + ".com/4/12540508?ping=" + Date.now(), {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: ctrl.signal
+      });
+      clearTimeout(tId);
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function showDnsBlockerAlert() {
+    const old = document.getElementById("lokerDnsBlockMdl");
+    if (old) old.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "lokerDnsBlockMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(5,5,7,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#10131C;border:1.5px solid #F6465D;border-radius:18px;padding:20px;text-align:center;">' +
+        '<div style="font-size:15px;font-weight:800;color:#F6465D;margin-bottom:6px;">🚫 DNS Pribadi / AdBlock Terdeteksi</div>' +
+        '<p style="font-size:12px;color:#EAECEF;line-height:1.55;margin-bottom:14px;">' +
+          'Sistem mendeteksi <b>Private DNS</b> atau pemblokir iklan aktif di HP Anda. Nonaktifkan DNS Pribadi di pengaturan perangkat untuk melanjutkan tugas &amp; klaim <b style="color:#F3D98B">$PAPUAN</b>.' +
+        '</p>' +
+        '<button type="button" id="btnCloseLokerDns" style="width:100%;padding:11px;border-radius:99px;border:none;background:#F6465D;color:#FFFFFF;font-weight:700;font-size:12px;cursor:pointer;">Saya Mengerti</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+    document.getElementById("btnCloseLokerDns").onclick = () => mdl.remove();
+  }
+
   function openMonetagExternal(url) {
-    const clean = url + (url.includes("?") ? "&" : "?") + "cb=" + Date.now();
+    const sep = url.includes("?") ? "&" : "?";
+    const clean = url + sep + "cb=" + Date.now();
     try {
       const a = document.createElement("a");
       a.href = clean;
@@ -1365,7 +1418,6 @@
   function getRemainingSec() {
     if (!_lokerAdTask) return 0;
     let totalWatchedMs = _lokerAdTask.accumulatedMs;
-    // Hanya tambah waktu jika halaman ini sedang tersembunyi (user benar-benar di browser iklan)
     if (document.hidden && _lokerAdTask.awayStartMs > 0) {
       totalWatchedMs += (Date.now() - _lokerAdTask.awayStartMs);
     }
@@ -1390,13 +1442,13 @@
         '</div>' +
         '<p style="font-size:12px;color:#9CA3AF;line-height:1.5;margin-bottom:14px;">' +
           (isDone
-            ? "Anda telah menonton sponsor selama 20 detik penuh. Klik tombol di bawah untuk mengambil hadiah <b style='color:#F3D98B'>$PAPUAN</b>!"
-            : "Timer otomatis berhenti karena Anda kembali sebelum selesai. Buka kembali halaman sponsor selama <b style='color:#F3D98B'>" + remSec + " detik</b> lagi.") +
+            ? "Anda telah menyelesaikan kunjungan iklan 20 detik penuh. Klik tombol di bawah untuk mengambil reward <b style='color:#F3D98B'>$PAPUAN</b>!"
+            : "Timer otomatis berhenti karena Anda kembali sebelum selesai. Buka halaman iklan selama <b style='color:#F3D98B'>" + remSec + " detik</b> lagi atau reward dibatalkan.") +
         '</p>' +
         (isDone
-          ? '<button id="btnLokerClaimNow20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#0ECB81;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;">Klaim Reward Sekarang ✓</button>'
-          : '<button id="btnLokerResume20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#D4AF37;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;margin-bottom:8px;">🌐 Lanjutkan Iklan (' + remSec + 'd)</button>' +
-            '<button id="btnLokerCancel20" style="width:100%;padding:9px;border-radius:99px;border:1px solid #2B3139;background:transparent;color:#848E9C;font-size:11px;cursor:pointer;">Batalkan Tugas</button>') +
+          ? '<button type="button" id="btnLokerClaimNow20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#0ECB81;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;">Klaim Reward Sekarang ✓</button>'
+          : '<button type="button" id="btnLokerResume20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#D4AF37;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;margin-bottom:8px;">🌐 Lanjutkan Iklan (' + remSec + 'd)</button>' +
+            '<button type="button" id="btnLokerCancel20" style="width:100%;padding:9px;border-radius:99px;border:1px solid #F6465D;background:transparent;color:#F6465D;font-size:11px;font-weight:700;cursor:pointer;">Batalkan Tugas (Reward Hangus)</button>') +
       '</div>';
     document.body.appendChild(mdl);
 
@@ -1405,7 +1457,9 @@
         const cb = _lokerAdTask ? _lokerAdTask.onComplete : null;
         _lokerAdTask = null;
         mdl.remove();
-        if (typeof cb === "function") await cb();
+        if (typeof cb === "function") {
+          await cb();
+        }
       };
     } else {
       document.getElementById("btnLokerResume20").onclick = () => {
@@ -1416,18 +1470,15 @@
       document.getElementById("btnLokerCancel20").onclick = () => {
         _lokerAdTask = null;
         mdl.remove();
+        alert("Tugas dibatalkan. Reward tidak ditambahkan.");
       };
     }
   }
-
-  // Deteksi saat user keluar ke browser iklan vs kembali menekan tombol Back ke APK
-  document.addEventListener("visibilitychange", () => {
+    document.addEventListener("visibilitychange", () => {
     if (!_lokerAdTask) return;
     if (document.hidden) {
-      // Mulai hitung waktu hanya saat layar aplikasi ditinggalkan ke browser iklan
       _lokerAdTask.awayStartMs = Date.now();
     } else {
-      // User kembali ke APK: bekukan (pause) durasi yang sudah tercapai
       if (_lokerAdTask.awayStartMs > 0) {
         _lokerAdTask.accumulatedMs += (Date.now() - _lokerAdTask.awayStartMs);
         _lokerAdTask.awayStartMs = 0;
@@ -1436,16 +1487,22 @@
     }
   });
 
-  function runMonetag20SecLoker(onComplete) {
+  async function runMonetag20SecLoker(onComplete) {
+    const isBlocked = await checkPrivateDnsBlocked();
+    if (isBlocked) {
+      showDnsBlockerAlert();
+      return;
+    }
+    const zoneUrl = getNextMonetagZoneUrl();
     _lokerAdTask = {
-      url: MONETAG_URL,
+      url: zoneUrl,
       requiredMs: 20000,
       accumulatedMs: 0,
       awayStartMs: Date.now(),
       onComplete: onComplete
     };
     renderLokerStrictModal();
-    openMonetagExternal(MONETAG_URL);
+    openMonetagExternal(zoneUrl);
   }
 
   // 1. Ganti label $PAPUA -> $PAPUAN
@@ -1506,24 +1563,33 @@
       card.appendChild(btn);
       box.appendChild(card);
     });
-    if (typeof injectAdsterraBanner === "function") injectAdsterraBanner(document.getElementById("misiBannerSlot"));
+    if (typeof injectAdsterraBanner === "function") {
+      injectAdsterraBanner(document.getElementById("misiBannerSlot"));
+    }
   };
   window.renderSmartlinks();
 
   // 4. Pasang di tombol Klaim ke Akun & Withdraw
   const origTransfer = window.transferLokerToMainApp;
   window.transferLokerToMainApp = function() {
-    if (typeof getCoins === "function" && getCoins() < 100) return alert("Minimal klaim adalah 100.00 $PAPUAN.");
-    runMonetag20SecLoker(() => { if (typeof origTransfer === "function") origTransfer(); });
+    if (typeof getCoins === "function" && getCoins() < 100) {
+      return alert("Minimal klaim adalah 100.00 $PAPUAN.");
+    }
+    runMonetag20SecLoker(() => {
+      if (typeof origTransfer === "function") origTransfer();
+    });
   };
   const origWd = window.requestWithdrawPapua;
   window.requestWithdrawPapua = function() {
-    if (typeof getCoins === "function" && getCoins() < 500) return alert("Minimal penarikan adalah 500.00 $PAPUAN.");
-    runMonetag20SecLoker(() => { if (typeof origWd === "function") origWd(); });
+    if (typeof getCoins === "function" && getCoins() < 500) {
+      return alert("Minimal penarikan adalah 500.00 $PAPUAN.");
+    }
+    runMonetag20SecLoker(() => {
+      if (typeof origWd === "function") origWd();
+    });
   };
 })();
-    </script>
-  
+</script>
   
 </body>
 </html>
