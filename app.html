@@ -9353,6 +9353,155 @@ window.refreshAllSlidesUI = function() {
   };
 })();
     </script>
+  <!-- === PAKET FINAL: EVENT 30 JAN 2027, HAPUS BANNER ONE PIECE & FITUR $BERRY === -->
+<script>
+(function applyFinalEventAndBerryBundle() {
+  const NEW_DEADLINE_LABEL = "30 Jan 2027";
+  const NEW_DEADLINE_MS = new Date("2027-01-30T23:59:59+07:00").getTime();
+
+  function renderAllCustomUI() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const diff = NEW_DEADLINE_MS - now;
+    const days = Math.max(0, Math.floor(diff / 86400000));
+    const hrs = Math.max(0, Math.floor((diff % 86400000) / 3600000));
+    const cdText = diff <= 0
+      ? ("🔒 EVENT BERAKHIR (" + NEW_DEADLINE_LABEL.toUpperCase() + ")")
+      : ("⏳ Berakhir " + NEW_DEADLINE_LABEL + " (" + days + " Hari " + hrs + " Jam lagi)");
+
+    const curCheckin = (typeof st === "number") ? st : 0;
+    const curRef = (typeof refCnt === "number") ? refCnt : 0;
+    const isDoubleEligible = (curCheckin >= 30 && curRef >= 3);
+
+    // 1. Banner Event Top 10 Miners (Bonus Ganda 2x)
+    const bnr = document.getElementById("top10TieredBanner");
+    if (bnr) {
+      bnr.style.cssText = "background:linear-gradient(145deg,rgba(240,185,11,.15),rgba(14,203,129,.10));border:1.5px solid #F0B90B;border-radius:12px;padding:11px;margin-bottom:10px;text-align:left";
+      bnr.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b style="font-size:12px;color:#F0B90B">🏆 HADIAH EVENT TOP 10 MINERS</b>' +
+          '<span class="mbadge on">BONUS GANDA 2X</span>' +
+        '</div>' +
+        '<div style="font-size:11px;color:#EAECEF;line-height:1.65">' +
+          '🥇 <b>Juara 1:</b> <b style="color:#0ECB81">1.000.000</b> + <b style="color:#F0B90B">1.000.000 $PAPUAN</b><br>' +
+          '🥈 <b>Juara 2:</b> <b style="color:#0ECB81">750.000</b> + <b style="color:#F0B90B">750.000 $PAPUAN</b><br>' +
+          '🥉 <b>Juara 3:</b> <b style="color:#0ECB81">500.000</b> + <b style="color:#F0B90B">500.000 $PAPUAN</b><br>' +
+          '🎖️ <b>Juara 4 – 10:</b> <b style="color:#0ECB81">250.000</b> + <b style="color:#F0B90B">250.000 $PAPUAN</b>' +
+        '</div>' +
+        '<div style="margin-top:7px;padding:7px 9px;border-radius:8px;background:rgba(11,14,17,0.88);border:1px solid ' + (isDoubleEligible ? '#0ECB81' : 'rgba(240,185,11,0.4)') + ';font-size:10.5px;line-height:1.45">' +
+          '<div style="color:#F0B90B;font-weight:800;margin-bottom:2px">Syarat Bonus Tambahan (+): Check-in 30 Hari + 3 Referral</div>' +
+          '<span style="color:' + (curCheckin >= 30 ? '#0ECB81' : '#F6465D') + ';font-weight:700">• Check-in Anda: ' + curCheckin + '/30 Hari</span> &nbsp;|&nbsp; ' +
+          '<span style="color:' + (curRef >= 3 ? '#0ECB81' : '#F6465D') + ';font-weight:700">• Undang: ' + curRef + '/3 Teman</span><br>' +
+          '<span style="color:#94A3B8;font-size:10px">' +
+            (isDoubleEligible
+              ? '✅ Akun Anda lolos syarat Bonus Ganda (+100%)!'
+              : 'ℹ️ Jika tidak mengundang 3 teman &amp; check-in 30 hari, hanya dapat hadiah awal tanpa (+).') +
+          '</span>' +
+        '</div>' +
+        '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(240,185,11,.4);font-size:10.5px;font-weight:800;color:#F0B90B">' + cdText + '</div>';
+    }
+
+    // 2. Banner Fast-Track Referral di Tab TIM
+    const refBnr = document.getElementById("top3RefTieredBanner");
+    if (refBnr) {
+      refBnr.style.cssText = "background:linear-gradient(145deg,rgba(14,203,129,.14),rgba(240,185,11,.10));border:1.5px solid #0ECB81;border-radius:12px;padding:10px;margin:8px 0;text-align:left";
+      refBnr.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><b style="font-size:12px;color:#0ECB81">⚡ FAST-TRACK REFERRAL CHALLENGE</b><span class="mbadge on">POOL 22 JUTA $PAPUAN</span></div>' +
+        '<div style="font-size:11px;color:#EAECEF;line-height:1.6">🥇 <b>Juara 1 (Min. 10 Ref):</b> <b style="color:#F0B90B">10.000.000 $PAPUAN</b><br>🥈 <b>Juara 2 (Min. 5 Ref):</b> <b style="color:#F0B90B">7.000.000 $PAPUAN</b><br>🥉 <b>Juara 3 (Min. 3 Ref):</b> <b style="color:#F0B90B">5.000.000 $PAPUAN</b></div>' +
+        '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(14,203,129,.4);font-size:10.5px;font-weight:800;color:#0ECB81">' + cdText + '</div>';
+    }
+
+    // 3. Hapus Banner Airdrop ONE PIECE di Beranda
+    const opBox = document.getElementById("adContainer");
+    if (opBox && (opBox.innerHTML.includes("ONE PIECE") || opBox.innerHTML.includes("BERRY"))) {
+      opBox.innerHTML = "";
+      opBox.style.display = "none";
+    }
+
+    // 4. Kotak Saldo $BERRY Permanen di Tab DOMPET User
+    const wdPanel = document.getElementById("p-wd");
+    if (wdPanel) {
+      const bBal = (typeof berryBal === "number") ? berryBal : 0;
+      const est1Pc = bBal / 2;
+      let wBox = document.getElementById("walletPermanentBerryCard");
+      if (!wBox) {
+        wBox = document.createElement("div");
+        wBox.id = "walletPermanentBerryCard";
+        wBox.style.cssText =
+          "background:linear-gradient(135deg,rgba(14,203,129,0.12),rgba(11,14,17,0.92));" +
+          "border:1.5px solid rgba(14,203,129,0.45);border-radius:12px;padding:12px;margin:10px 0;text-align:left";
+        const firstCard = wdPanel.querySelector(".card");
+        if (firstCard) firstCard.insertAdjacentElement("afterend", wBox);
+        else wdPanel.prepend(wBox);
+      }
+      wBox.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+          '<b style="font-size:12px;color:#0ECB81">🏴‍☠️ Saldo Airdrop ONE PIECE ($BERRY)</b>' +
+          '<span class="mbadge on" style="background:rgba(14,203,129,0.18);color:#0ECB81">2 $BERRY = 1 $1PC</span>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;background:#0B0E11;border:1px solid #2B3139;border-radius:8px;padding:8px 10px">' +
+          '<div><div style="font-size:10px;color:#848E9C">Saldo $BERRY Anda</div><b style="font-size:14px;color:#0ECB81">' + bBal.toFixed(2) + ' $BERRY</b></div>' +
+          '<div style="text-align:right"><div style="font-size:10px;color:#848E9C">Estimasi Token $1PC</div><b style="font-size:14px;color:#F0B90B">≈ ' + est1Pc.toFixed(2) + ' $1PC</b></div>' +
+        '</div>';
+    }
+
+    // 5. Form Kirim Saldo $BERRY Manual di Panel Admin
+    const csvBtn = document.getElementById("btnExportBerryCsv");
+    if (csvBtn && !document.getElementById("admGiveBerryBox")) {
+      const aBox = document.createElement("div");
+      aBox.id = "admGiveBerryBox";
+      aBox.style.cssText = "margin-top:10px;padding-top:10px;border-top:1px dashed rgba(14,203,129,0.4);text-align:left";
+      aBox.innerHTML =
+        '<div style="font-size:11px;font-weight:800;color:#0ECB81;margin-bottom:6px">🎁 Kirim Saldo $BERRY ke User (Manual)</div>' +
+        '<input type="text" id="admBerryTargetInp" class="inp plain-inp" style="margin-bottom:6px;font-size:11px" placeholder="Email atau Wallet BSC (0x...) User">' +
+        '<div style="display:flex;gap:6px">' +
+          '<input type="number" id="admBerryAmtInp" class="inp plain-inp" style="margin-bottom:0;font-size:11px;flex:1" placeholder="Jumlah $BERRY (misal: 500)">' +
+          '<button type="button" id="btnAdmGiveBerry" class="btn btn-green" style="margin-top:0;width:auto;padding:0 14px;font-size:11px;white-space:nowrap" onclick="adminSendBerryToUser()">Kirim $BERRY</button>' +
+        '</div>';
+      csvBtn.insertAdjacentElement("afterend", aBox);
+    }
+  }
+
+  window.renderOnePieceAirdropCard = function() {
+    const opBox = document.getElementById("adContainer");
+    if (opBox) { opBox.innerHTML = ""; opBox.style.display = "none"; }
+  };
+
+  window.adminSendBerryToUser = async function() {
+    const target = (document.getElementById("admBerryTargetInp")?.value || "").trim();
+    const amt = parseFloat(document.getElementById("admBerryAmtInp")?.value || "0");
+    if (!target) return showNotif("Input Kosong", "Masukkan email atau alamat wallet user terlebih dahulu.");
+    if (!amt || amt <= 0) return showNotif("Nominal Salah", "Masukkan jumlah $BERRY yang valid.");
+
+    const btn = document.getElementById("btnAdmGiveBerry");
+    if (btn) { btn.disabled = true; btn.innerText = "Mengirim..."; }
+    try {
+      const updated = await sbRpc("rpc_admin_give_berry", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_target: target,
+        p_amount: amt
+      });
+      document.getElementById("admBerryTargetInp").value = "";
+      document.getElementById("admBerryAmtInp").value = "";
+      if (typeof loadAdminBerryStats === "function") loadAdminBerryStats();
+      showNotif("Berhasil Terkirim! 🏴‍☠️", "+" + amt + " $BERRY berhasil ditambahkan ke akun " + (updated?.name || target) + "!");
+    } catch (err) {
+      showNotif("Gagal Kirim $BERRY", err.message || "Terjadi kesalahan.");
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "Kirim $BERRY"; }
+    }
+  };
+
+  const origLoadTop10 = window.loadTop10;
+  window.loadTop10 = async function() {
+    if (typeof origLoadTop10 === "function") await origLoadTop10();
+    renderAllCustomUI();
+  };
+
+  renderAllCustomUI();
+  setInterval(renderAllCustomUI, 1000);
+})();
+</script>
   
 </body>
 </html>
