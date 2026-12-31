@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PAPUA ORACLE — Tarot, Primbon, Zodiak &amp; Jodoh</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#040406" />
+  <style>
+    :root {
+      --bg: #040406;
+      --surface: #0B0C10;
+      --surface-2: #12141C;
+      --gold: #D4AF37;
+      --gold-dim: rgba(212, 175, 55, 0.28);
+      --text: #F8FAFC;
+      --muted: #8E96A4;
+      --danger: #E06C75;
+      --line: rgba(212, 175, 55, 0.16);
+    }
+    * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      max-width: 450px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 0 12px 90px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ornamen Batik Emas Meliuk di Pinggir Kiri & Kanan Layar */
+    .batik-edge-left, .batik-edge-right {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 14px;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.45;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0px,
+        transparent 10px,
+        rgba(212, 175, 55, 0.35) 14px,
+        transparent 18px,
+        rgba(212, 175, 55, 0.6) 26px,
+        transparent 34px
+      );
+      border-left: 1px solid rgba(212, 175, 55, 0.25);
+      border-right: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .batik-edge-left { left: 2px; border-radius: 0 12px 12px 0; }
+    .batik-edge-right { right: 2px; border-radius: 12px 0 0 12px; }
+
+    .top-hdr { position: sticky; top: 0; z-index: 60; background: rgba(4, 4, 6, 0.92); backdrop-filter: blur(18px); padding: 14px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .brand-title { font-family: Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 1.4px; color: var(--gold); display: flex; align-items: center; gap: 6px; }
+    .wallet-sub { font-size: 10px; color: var(--muted); margin-top: 2px; font-family: monospace; }
+    .pill-gold { background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold-dim); color: var(--gold); padding: 5px 11px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .pill-outline { background: transparent; border: 1px solid var(--gold-dim); color: var(--text); padding: 5px 10px; border-radius: 99px; font-size: 10px; font-weight: 600; cursor: pointer; }
+
+    .seg-nav { display: flex; justify-content: space-between; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--bg); }
+    .seg-item { padding: 12px 4px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s; }
+    .seg-item.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    .tarot-card {
+      background: linear-gradient(160deg, #0E1016 0%, #08090D 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 18px;
+      padding: 16px;
+      margin: 12px 8px;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    .tarot-card::before {
+      content: "✦ ─── ☽ ─── ✦";
+      display: block;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: rgba(212, 175, 55, 0.45);
+      margin-bottom: 8px;
+    }
+    .card-title { font-family: Georgia, serif; font-size: 16px; font-weight: 700; color: var(--text); text-align: center; margin-bottom: 4px; }
+    .card-desc { font-size: 11.5px; color: var(--muted); text-align: center; margin-bottom: 14px; line-height: 1.45; }
+    .lbl { font-size: 11px; color: var(--gold); display: block; margin-bottom: 5px; font-weight: 600; }
+    .inp-tarot { width: 100%; background: var(--surface-2); border: 1px solid var(--gold-dim); color: var(--text); padding: 11px 14px; border-radius: 12px; font-size: 13px; outline: none; margin-bottom: 12px; }
+    .btn-tarot { width: 100%; background: rgba(212, 175, 55, 0.14); border: 1px solid var(--gold); color: var(--gold); padding: 12px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.4px; cursor: pointer; transition: 0.15s; }
+    .btn-tarot:active { transform: scale(0.985); background: rgba(212, 175, 55, 0.24); }
+
+    .oracle-out { background: rgba(18, 20, 28, 0.92); border: 1px solid var(--gold-dim); border-radius: 14px; padding: 14px; margin-top: 14px; font-size: 12.5px; line-height: 1.6; color: #E2E8F0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+    .box-stat { background: #07080B; border: 1px solid rgba(212, 175, 55, 0.18); border-radius: 10px; padding: 9px 10px; }
+    .box-stat small { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .box-stat b { font-size: 12px; color: var(--gold); }
+    .box-stat b.bad { color: var(--danger); }
+
+    .sponsor-card { margin: 12px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px; text-align: center; min-height: 274px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .sponsor-lbl { font-size: 9.5px; letter-spacing: 1.2px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .hidden { display: none !important; }
+  </style>
+  <script>
+    (function(s){
+      s.dataset.zone = '12564232';
+      s.src = 'https:' + '//nap5k' + '.com/tag.min.js';
+    })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+  </script>
+</head>
+<body>
+  <div class="batik-edge-left"></div>
+  <div class="batik-edge-right"></div>
+
+  <div class="top-hdr">
+    <div>
+      <div class="brand-title">✦ PAPUA ORACLE</div>
+      <div id="oracleWalletLbl" class="wallet-sub">Menghubungkan wallet...</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button id="btnInstallOracle" class="pill-outline hidden" onclick="installOracleApp()">+ Install</button>
+      <div class="pill-gold" id="oraclePointPill">0.00 $PAPUA</div>
+    </div>
+  </div>
+
+  <div class="seg-nav">
+    <div id="tab-zodiak" class="seg-item active" onclick="switchOracleTab('zodiak')">Zodiak</div>
+    <div id="tab-primbon" class="seg-item" onclick="switchOracleTab('primbon')">Primbon</div>
+    <div id="tab-jodoh" class="seg-item" onclick="switchOracleTab('jodoh')">Cek Jodoh</div>
+    <div id="tab-tanya" class="seg-item" onclick="switchOracleTab('tanya')">Tanya Oracle</div>
+  </div>
+
+  <div id="pane-zodiak">
+    <div class="tarot-card">
+      <div class="card-title">Kartu Takdir &amp; Zodiak</div>
+      <div class="card-desc">Baca arah mata angin rezeki, nomor hoki, hari keberuntungan, hari sial, dan pasangan zodiak Anda.</div>
+      <label class="lbl">Pilih Rasi Bintang Anda:</label>
+      <select id="zodiakSelect" class="inp-tarot">
+        <option value="Aries">♈ Aries (21 Maret – 19 April)</option>
+        <option value="Taurus">♉ Taurus (20 April – 20 Mei)</option>
+        <option value="Gemini">♊ Gemini (21 Mei – 20 Juni)</option>
+        <option value="Cancer">♋ Cancer (21 Juni – 22 Juli)</option>
+        <option value="Leo">♌ Leo (23 Juli – 22 Agustus)</option>
+        <option value="Virgo">♍ Virgo (23 Agustus – 22 September)</option>
+        <option value="Libra">♎ Libra (23 September – 22 Oktober)</option>
+        <option value="Scorpio">♏ Scorpio (23 Oktober – 21 November)</option>
+        <option value="Sagitarius">♐ Sagitarius (22 November – 21 Desember)</option>
+        <option value="Capricorn">♑ Capricorn (22 Desember – 19 Januari)</option>
+        <option value="Aquarius">♒ Aquarius (20 Januari – 18 Februari)</option>
+        <option value="Pisces">♓ Pisces (19 Februari – 20 Maret)</option>
+      </select>
+      <button class="btn-tarot" onclick="bukaKartuZodiak()">Buka Kartu Zodiak (+15 $PAPUA) ✦</button>
+      <div id="zodiakResultBox" class="oracle-out hidden"></div>
+    </div>
+    <div class="sponsor-card"><div class="sponsor-lbl">Sponsor · Adsterra Network</div><div id="adZodiakSlot"></div></div>
+  </div>
+
+  <div id="pane-primbon" class="hidden">
+    <div class="tarot-card">
+      <div class="card-title">Kitab Primbon &amp; Neptu Weton</div>
+      <div class="card-desc">Hitung Hari Pasaran Jawa, Neptu kelahiran, arah mata angin kejayaan, serta hari naas/pantangan.</div>
+      <label class="lbl">Tanggal Lahir Anda:</label>
+      <input type="date" id="wetonBirthInput" class="inp-tarot" value="1995-08-17" />
+      <button class="btn-tarot" onclick="hitungPrimbonWeton()">Singkap Primbon Weton (+15 $PAPUA) ✦</button>
+      <div id="primbonResultBox" class="oracle-out hidden"></div>
+    </div>
+    <div class="sponsor-card"><div class="sponsor-lbl">Sponsor · Adsterra Network</div><div id="adPrimbonSlot"></div></div>
+  </div>
+
+  <div id="pane-jodoh" class="hidden">
+    <div class="tarot-card">
+      <div class="card-title">Ramalan Jodoh &amp; Pasangan</div>
+      <div class="card-desc">Uji kecocokan Neptu &amp; Bintang kelahiran Anda dan pasangan berdasarkan 8 hitungan Primbon Jawa.</div>
+      <label class="lbl">Nama &amp; Tanggal Lahir Anda:</label>
+      <input type="text" id="jodohName1" class="inp-tarot" placeholder="Nama Anda" />
+      <input type="date" id="jodohDate1" class="inp-tarot" value="1996-05-12" />
+      <label class="lbl">Nama &amp; Tanggal Lahir Pasangan:</label>
+      <input type="text" id="jodohName2" class="inp-tarot" placeholder="Nama Pasangan" />
+      <input type="date" id="jodohDate2" class="inp-tarot" value="1998-09-20" />
+      <button class="btn-tarot" onclick="hitungKecocokanJodoh()">Baca Kecocokan Jodoh (+15 $PAPUA) ✦</button>
+      <div id="jodohResultBox" class="oracle-out hidden"></div>
+    </div>
+    <div class="sponsor-card"><div class="sponsor-lbl">Sponsor · Adsterra Network</div><div id="adJodohSlot"></div></div>
+  </div>
+
+  <div id="pane-tanya" class="hidden">
+    <div class="tarot-card">
+      <div class="card-title">Tanya Jawab Sang Oracle</div>
+      <div class="card-desc">Tanyakan apa saja: jodoh zodiak, kecocokan weton, arah mata angin rezeki, atau hari sial.</div>
+      <label class="lbl">Tulis Pertanyaan Anda:</label>
+      <textarea id="oracleQuestionInput" rows="3" class="inp-tarot" style="resize:none;" placeholder="Contoh: Kalau Aries jodohnya apa? atau Weton Jumat Kliwon arah rezekinya kemana?"></textarea>
+      <button class="btn-tarot" onclick="tanyaSangOracle()">Tanyakan ke Oracle (+15 $PAPUA) ✦</button>
+      <div id="tanyaResultBox" class="oracle-out hidden"></div>
+    </div>
+
+    <div class="tarot-card">
+      <div class="card-title" style="font-size:14.5px;">Ritual Sponsor &amp; Bonus Koin</div>
+      <div class="card-desc" style="margin-bottom:10px;">Kunjungi halaman sponsor selama 15 detik untuk klaim tambahan +25 $PAPUA.</div>
+      <div id="oracleSmartlinkBox"></div>
+    </div>
+
+    <div class="sponsor-card"><div class="sponsor-lbl">Sponsor · Adsterra Network</div><div id="adTanyaSlot"></div></div>
+  </div>
+  <script>
+  const ADSTERRA_KEY = "419859bc86f5ce5694ac9b3e5c57cd63";
+  const ORACLE_SMARTLINKS = [
+    { title: "Gerbang Sponsor Mystical #1", reward: 25, url: "https:" + "//araplhn" + ".org/4/ad3dc7a33b887eca94a92e0f98ba7c64" },
+    { title: "Gerbang Sponsor Mystical #2", reward: 25, url: "https:" + "//asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b" }
+  ];
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let activeWallet = urlParams.get("wallet") || localStorage.getItem("loker_wallet") || "";
+  if (activeWallet) localStorage.setItem("loker_wallet", activeWallet);
+
+  function getOracleCoins() {
+    return parseFloat(localStorage.getItem("loker_papua_coins_" + (activeWallet || "guest")) || "0");
+  }
+  function addOracleCoins(amt) {
+    const next = getOracleCoins() + amt;
+    localStorage.setItem("loker_papua_coins_" + (activeWallet || "guest"), next.toFixed(2));
+    syncOracleUI();
+  }
+  function syncOracleUI() {
+    document.getElementById("oraclePointPill").innerText = getOracleCoins().toFixed(2) + " $PAPUA";
+    document.getElementById("oracleWalletLbl").innerText = activeWallet
+      ? (activeWallet.slice(0, 6) + "..." + activeWallet.slice(-4))
+      : "Mode Tamu · Buka dari PAPUA-CHAIN / BlackPearl";
+  }
+
+  // Inject Banner Adsterra di Semua Tab
+  function injectOracleBanner(elId) {
+    const el = document.getElementById(elId);
+    if (!el || el.dataset.loaded) return;
+    el.dataset.loaded = "1";
+    const ifr = document.createElement("iframe");
+    ifr.width = "300"; ifr.height = "250"; ifr.frameBorder = "0"; ifr.scrolling = "no";
+    ifr.style.cssText = "width:300px;height:250px;border:none;display:block;border-radius:10px;";
+    const srcJs = "https:" + "//bauval" + ".org/" + ADSTERRA_KEY + "/invoke.js";
+    const sOpen = "<" + "script>";
+    const sClose = "<" + "/script>";
+    ifr.srcdoc =
+      "<!DOCTYPE html><html><body style='margin:0;background:transparent;'>" +
+      sOpen + "atOptions={'key':'" + ADSTERRA_KEY + "','format':'iframe','height':250,'width':300,'params':{}};" + sClose +
+      "<" + "script src='" + srcJs + "'>" + sClose +
+      "</body></html>";
+    el.appendChild(ifr);
+  }
+
+  // Database Lengkap 12 Zodiak
+  const ZODIAK_DATA = {
+    Aries: { arah: "Timur & Timur Laut", nomor: "1, 9, 19", hoki: "Selasa & Kamis", sial: "Sabtu", jodoh: "Leo, Sagitarius, Gemini", ramalan: "Energi api memperkuat keberanian Anda mengambil peluang baru. Rezeki datang dari keputusan cepat dan relasi baru." },
+    Taurus: { arah: "Selatan & Tenggara", nomor: "2, 6, 24", hoki: "Jumat & Senin", sial: "Rabu", jodoh: "Virgo, Capricorn, Cancer", ramalan: "Stabilitas finansial mulai menguat. Hindari pengeluaran impulsif pada hari pantangan dan fokus pada aset jangka panjang." },
+    Gemini: { arah: "Barat & Barat Laut", nomor: "3, 5, 14", hoki: "Rabu & Jumat", sial: "Kamis", jodoh: "Libra, Aquarius, Aries", ramalan: "Komunikasi membuka pintu rezeki tak terduga. Kabar baik datang lewat pesan atau pertemuan singkat." },
+    Cancer: { arah: "Utara & Timur Laut", nomor: "2, 7, 16", hoki: "Senin & Kamis", sial: "Selasa", jodoh: "Scorpio, Pisces, Taurus", ramalan: "Intuisi Anda sedang tajam. Dengarkan firasat sebelum menandatangani kesepakatan atau memulai kerja sama." },
+    Leo: { arah: "Timur & Selatan", nomor: "1, 4, 22", hoki: "Minggu & Selasa", sial: "Sabtu", jodoh: "Aries, Sagitarius, Libra", ramalan: "Karisma Anda menarik perhatian orang penting. Peluang kenaikan posisi atau keuntungan usaha terbuka lebar." },
+    Virgo: { arah: "Barat Daya & Selatan", nomor: "5, 14, 23", hoki: "Rabu & Sabtu", sial: "Jumat", jodoh: "Taurus, Capricorn, Scorpio", ramalan: "Ketelitian Anda membuahkan hasil manis. Masalah lama perlahan menemukan jalan keluar yang rapi." },
+    Libra: { arah: "Barat & Barat Daya", nomor: "6, 15, 24", hoki: "Jumat & Sabtu", sial: "Minggu", jodoh: "Gemini, Aquarius, Leo", ramalan: "Keseimbangan batin membawa kelancaran rezeki. Kerja sama tim jauh lebih menguntungkan dibanding berjalan sendiri." },
+    Scorpio: { arah: "Utara & Barat Laut", nomor: "8, 11, 27", hoki: "Selasa & Senin", sial: "Kamis", jodoh: "Cancer, Pisces, Virgo", ramalan: "Kekuatan fokus Anda membawa terobosan besar. Rahasia peluang baru segera terungkap dalam waktu dekat." },
+    Sagitarius: { arah: "Timur & Tenggara", nomor: "3, 9, 21", hoki: "Kamis & Minggu", sial: "Rabu", jodoh: "Aries, Leo, Aquarius", ramalan: "Perjalanan atau wawasan baru mendatangkan keberuntungan. Jangan ragu melangkah keluar dari zona nyaman." },
+    Capricorn: { arah: "Selatan & Utara", nomor: "4, 8, 17", hoki: "Sabtu & Selasa", sial: "Senin", jodoh: "Taurus, Virgo, Pisces", ramalan: "Kerja keras Anda mulai menunjukkan hasil nyata. Rezeki mengalir stabil dari ketekunan yang konsisten." },
+    Aquarius: { arah: "Barat & Utara", nomor: "7, 11, 29", hoki: "Sabtu & Rabu", sial: "Selasa", jodoh: "Gemini, Libra, Sagitarius", ramalan: "Ide segar Anda menjadi kunci pembuka rezeki. Pertemuan dengan sahabat lama membawa peluang baru." },
+    Pisces: { arah: "Timur Laut & Utara", nomor: "3, 7, 12", hoki: "Kamis & Senin", sial: "Jumat", jodoh: "Cancer, Scorpio, Capricorn", ramalan: "Ketenangan hati menarik energi keberuntungan. Rezeki datang dari arah yang tidak disangka-sangka." }
+  };
+
+  function renderStatsGrid(box, items) {
+    const grid = document.createElement("div");
+    grid.className = "grid-2";
+    items.forEach(it => {
+      const cell = document.createElement("div");
+      cell.className = "box-stat";
+      const sm = document.createElement("small");
+      sm.innerText = it.label;
+      const b = document.createElement("b");
+      if (it.bad) b.className = "bad";
+      b.innerText = it.val;
+      cell.appendChild(sm);
+      cell.appendChild(b);
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+  }
+
+  function bukaKartuZodiak() {
+    const z = document.getElementById("zodiakSelect").value;
+    const d = ZODIAK_DATA[z];
+    const box = document.getElementById("zodiakResultBox");
+    box.innerHTML = "";
+    box.classList.remove("hidden");
+
+    const hdr = document.createElement("div");
+    hdr.style.cssText = "font-family:Georgia,serif;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:6px;";
+    hdr.innerText = "✦ Kartu Takdir: " + z.toUpperCase();
+    box.appendChild(hdr);
+
+    renderStatsGrid(box, [
+      { label: "Arah Mata Angin Rezeki", val: d.arah },
+      { label: "Nomor Keberuntungan", val: d.nomor },
+      { label: "Hari Keberuntungan", val: d.hoki },
+      { label: "Hari Sial / Pantangan", val: d.sial, bad: true }
+    ]);
+
+    const jEl = document.createElement("div");
+    jEl.style.cssText = "margin:8px 0;color:var(--gold);font-weight:600;";
+    jEl.innerText = "Jodoh Terbaik: " + d.jodoh;
+    box.appendChild(jEl);
+
+    const p = document.createElement("p");
+    p.innerText = d.ramalan;
+    box.appendChild(p);
+
+    addOracleCoins(15);
+  }
+      // Perhitungan Weton Jawa Akurat (Referensi 1 Jan 1970 = Kamis Wage)
+  const HARI_JAWA = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const NEPTU_HARI =;
+  const PASARAN_JAWA = ["Wage", "Kliwon", "Legi", "Pahing", "Pon"];
+  const NEPTU_PASARAN =;
+
+  function calcWetonData(dateStr) {
+    const parts = dateStr.split("-");
+    const dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+    const dayIdx = dt.getUTCDay();
+    const diffDays = Math.floor(dt.getTime() / 86400000);
+    const pasIdx = ((diffDays % 5) + 5) % 5;
+    const neptu = NEPTU_HARI[dayIdx] + NEPTU_PASARAN[pasIdx];
+    const arahList = ["Utara (Sandang)", "Timur (Pangan)", "Selatan (Kejayaan)", "Barat (Kebijaksanaan)"];
+    const arah = arahList[neptu % 4];
+    const hariSial = HARI_JAWA[(dayIdx + 3) % 7] + " " + PASARAN_JAWA[(pasIdx + 2) % 5];
+    const hariJaya = HARI_JAWA[(dayIdx + 2) % 7] + " " + PASARAN_JAWA[(pasIdx + 1) % 5];
+    return {
+      weton: HARI_JAWA[dayIdx] + " " + PASARAN_JAWA[pasIdx],
+      neptu,
+      arah,
+      hariSial,
+      hariJaya
+    };
+  }
+
+  function hitungPrimbonWeton() {
+    const val = document.getElementById("wetonBirthInput").value;
+    if (!val) return alert("Pilih tanggal lahir terlebih dahulu!");
+    const w = calcWetonData(val);
+    const box = document.getElementById("primbonResultBox");
+    box.innerHTML = "";
+    box.classList.remove("hidden");
+
+    const hdr = document.createElement("div");
+    hdr.style.cssText = "font-family:Georgia,serif;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:6px;";
+    hdr.innerText = "✦ Weton: " + w.weton + " (Neptu " + w.neptu + ")";
+    box.appendChild(hdr);
+
+    renderStatsGrid(box, [
+      { label: "Arah Mata Angin Rezeki", val: w.arah },
+      { label: "Nomor Hoki Neptu", val: w.neptu + ", " + (w.neptu + 7) + ", " + (w.neptu * 2) },
+      { label: "Hari Kejayaan", val: w.hariJaya },
+      { label: "Hari Naas / Sial", val: w.hariSial, bad: true }
+    ]);
+
+    const p = document.createElement("p");
+    p.innerText = w.neptu >= 14
+      ? "Neptu besar menandakan jiwa pemimpin dan pembawa rezeki bagi keluarga. Hindari mengambil keputusan besar pada hari naas Anda."
+      : "Neptu seimbang menandakan keluwesan bergaul dan rezeki yang mengalir bertahap namun pasti.";
+    box.appendChild(p);
+
+    addOracleCoins(15);
+  }
+
+  const HASIL_JODOH_8 = [
+    { nama: "PESTHI (Sisa 0 / 8)", arti: "Rumah tangga rukun, tenteram, harmonis, dan langgeng hingga tua." },
+    { nama: "PEGAT (Sisa 1)", arti: "Sering menghadapi ujian ekonomi atau perbedaan prinsip; butuh kesabaran ekstra." },
+    { nama: "RATU (Sisa 2)", arti: "Pasangan berwibawa, dihormati lingkungan, dan rezekinya sangat lancar." },
+    { nama: "JODOH (Sisa 3)", arti: "Saling menerima kekurangan dan kelebihan; ikatan batin sangat kuat." },
+    { nama: "TOPO (Sisa 4)", arti: "Di awal pernikahan mengalami perjuangan berat, namun berujung makmur di masa depan." },
+    { nama: "TINARI (Sisa 5)", arti: "Selalu diberi kemudahan mencari rezeki dan jarang mengalami kekurangan." },
+    { nama: "PADU (Sisa 6)", arti: "Sering terjadi perdebatan kecil namun cepat akur kembali." },
+    { nama: "SUJANAN (Sisa 7)", arti: "Perlu menjaga rasa saling percaya dan komunikasi agar terhindar dari salah paham." }
+  ];
+
+  function hitungKecocokanJodoh() {
+    const n1 = document.getElementById("jodohName1").value.trim() || "Anda";
+    const n2 = document.getElementById("jodohName2").value.trim() || "Pasangan";
+    const d1 = document.getElementById("jodohDate1").value;
+    const d2 = document.getElementById("jodohDate2").value;
+    if (!d1 || !d2) return alert("Lengkapi kedua tanggal lahir!");
+
+    const w1 = calcWetonData(d1);
+    const w2 = calcWetonData(d2);
+    const totalNeptu = w1.neptu + w2.neptu;
+    const sisa = totalNeptu % 8;
+    const hasil = HASIL_JODOH_8[sisa];
+
+    const box = document.getElementById("jodohResultBox");
+    box.innerHTML = "";
+    box.classList.remove("hidden");
+
+    const hdr = document.createElement("div");
+    hdr.style.cssText = "font-family:Georgia,serif;font-size:15px;font-weight:700;color:var(--gold);margin-bottom:6px;";
+    hdr.innerText = "✦ " + n1 + " & " + n2;
+    box.appendChild(hdr);
+
+    renderStatsGrid(box, [
+      { label: n1, val: w1.weton + " (" + w1.neptu + ")" },
+      { label: n2, val: w2.weton + " (" + w2.neptu + ")" },
+      { label: "Total Neptu Gabungan", val: totalNeptu + " (Hitungan " + hasil.nama + ")" },
+      { label: "Arah Rumah / Rezeki", val: w1.arah.split(" ")[0] + " & " + w2.arah.split(" ")[0] }
+    ]);
+
+    const p = document.createElement("p");
+    p.innerText = hasil.arti;
+    box.appendChild(p);
+
+    addOracleCoins(15);
+  }
+
+  // Tanya Jawab Interaktif Sang Oracle
+  function tanyaSangOracle() {
+    const q = (document.getElementById("oracleQuestionInput").value || "").trim();
+    if (!q) return alert("Tulis pertanyaan Anda terlebih dahulu!");
+    const low = q.toLowerCase();
+    const box = document.getElementById("tanyaResultBox");
+    box.innerHTML = "";
+    box.classList.remove("hidden");
+
+    let jawaban = "";
+    const foundZodiak = Object.keys(ZODIAK_DATA).find(z => low.includes(z.toLowerCase()));
+
+    if (foundZodiak) {
+      const zd = ZODIAK_DATA[foundZodiak];
+      jawaban = "Untuk rasi bintang " + foundZodiak + ", pasangan paling selaras secara energi adalah " + zd.jodoh +
+        ". Arah mata angin rezeki terbaik menuju " + zd.arah + ", dengan nomor hoki " + zd.nomor +
+        ", hari kejayaan " + zd.hoki + ", dan sebaiknya berhati-hati pada hari " + zd.sial + ".";
+    } else if (/weton|primbon|neptu|kliwon|legi|pahing|pon|wage/.test(low)) {
+      jawaban = "Dalam Kitab Primbon Jawa, kecocokan weton ditentukan dari gabungan Neptu hari dan pasaran. Weton berneptu tinggi (14–18) sangat serasi berpasangan dengan neptu 10–13 agar jatuh pada hitungan Ratu, Jodoh, atau Pesthi. Gunakan tab 'Cek Jodoh' di atas untuk menghitung tanggal lahir pastinya.";
+    } else if (/arah|mata angin|rezeki|uang|usaha/.test(low)) {
+      jawaban = "Menurut petunjuk bintang hari ini, arah mata angin yang membawa kelancaran rezeki dan negosiasi adalah Timur Laut dan Selatan. Mulailah langkah penting pada pagi hari dengan nomor keberuntungan 7, 14, atau 21.";
+    } else if (/sial|pantangan|apes|hati-hati/.test(low)) {
+      jawaban = "Energi semesta menyarankan untuk menunda keputusan spekulatif pada malam hari menjelang pergantian pasaran. Perbanyak sedekah dan jaga ketenangan batin agar energi negatif berbalik menjadi keberuntungan.";
+    } else {
+      jawaban = "Kartu Tarot 'The Star & Wheel of Fortune' terbuka untuk pertanyaan Anda: Perubahan positif sedang bergerak mendekat. Arah keberuntungan Anda mengarah ke Timur, nomor hoki hari ini 8 & 19, dan keselarasan jodoh menguat bila Anda membuka komunikasi dengan tulus.";
+    }
+
+    const hdr = document.createElement("div");
+    hdr.style.cssText = "font-family:Georgia,serif;font-size:14px;font-weight:700;color:var(--gold);margin-bottom:6px;";
+    hdr.innerText = "✦ Bisikan Sang Oracle:";
+    const p = document.createElement("p");
+    p.innerText = jawaban;
+    box.appendChild(hdr);
+    box.appendChild(p);
+
+    addOracleCoins(15);
+  }
+
+  function renderOracleSmartlinks() {
+    const box = document.getElementById("oracleSmartlinkBox");
+    box.innerHTML = "";
+    ORACLE_SMARTLINKS.forEach(s => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);";
+      const left = document.createElement("div");
+      left.innerText = s.title + " (+" + s.reward + " $PAPUA)";
+      left.style.fontSize = "12px";
+      const btn = document.createElement("button");
+      btn.className = "pill-outline";
+      btn.innerText = "Kunjungi · 15d";
+      btn.onclick = () => {
+        window.open(s.url, "_blank", "noopener,noreferrer");
+        let sec = 15;
+        btn.disabled = true;
+        const iv = setInterval(() => {
+          sec--;
+          if (sec > 0) btn.innerText = "Tunggu · " + sec + "d";
+          else {
+            clearInterval(iv);
+            btn.disabled = false;
+            btn.style.color = "var(--gold)";
+            btn.innerText = "Klaim +" + s.reward;
+            btn.onclick = () => {
+              addOracleCoins(s.reward);
+              alert("+" + s.reward + " $PAPUA berhasil ditambahkan!");
+              renderOracleSmartlinks();
+            };
+          }
+        }, 1000);
+      };
+      row.appendChild(left);
+      row.appendChild(btn);
+      box.appendChild(row);
+    });
+  }
+
+  function switchOracleTab(t) {
+    ["zodiak", "primbon", "jodoh", "tanya"].forEach(k => {
+      document.getElementById("pane-" + k).classList.toggle("hidden", k !== t);
+      document.getElementById("tab-" + k).classList.toggle("active", k === t);
+    });
+    const slotMap = { zodiak: "adZodiakSlot", primbon: "adPrimbonSlot", jodoh: "adJodohSlot", tanya: "adTanyaSlot" };
+    injectOracleBanner(slotMap[t]);
+  }
+
+  let deferredOraclePrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredOraclePrompt = e;
+    document.getElementById("btnInstallOracle").classList.remove("hidden");
+  });
+  async function installOracleApp() {
+    if (!deferredOraclePrompt) return;
+    deferredOraclePrompt.prompt();
+    await deferredOraclePrompt.userChoice;
+    deferredOraclePrompt = null;
+    document.getElementById("btnInstallOracle").classList.add("hidden");
+  }
+
+  syncOracleUI();
+  injectOracleBanner("adZodiakSlot");
+  renderOracleSmartlinks();
+</script>
+</body>
+</html>
