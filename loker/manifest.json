@@ -1,0 +1,15 @@
+{
+  "name": "PAPUA LOKER — Executive Career & $PAPUA",
+  "short_name": "PapuaLoker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [
+    {
+      "src": "../image_fa256936.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
