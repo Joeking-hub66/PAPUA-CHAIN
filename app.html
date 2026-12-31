@@ -7849,6 +7849,82 @@ window.refreshAllSlidesUI = function() {
     if (!w) window.location.href = bpWebUrl;
   }
 </script>
+  <!-- === PANEL ADMIN: MONITOR 100 PENDAFTAR BARU (EVENT TAHUN BARU) === -->
+<script>
+(function initAdminNewRegistrantsPanel() {
+  const adminPnl = document.getElementById("p-admin");
+  const allMinersCard = document.getElementById("adminMinerAssetMonitorCard");
+  if (adminPnl && !document.getElementById("admNewRegistrantsCard")) {
+    const card = document.createElement("div");
+    card.id = "admNewRegistrantsCard";
+    card.className = "abox";
+    card.style.cssText = "border-color:#0ECB81;text-align:left;margin-top:12px";
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<b style="font-size:12.5px;color:#0ECB81">🆕 Pendaftar Baru (Slot 100 Pertama)</b>' +
+        '<button type="button" onclick="loadAdminNewRegistrants()" class="back-btn" style="font-size:10px;color:#F0B90B">🔄 Segarkan</button>' +
+      '</div>' +
+      '<div style="font-size:10.5px;color:#848E9C;margin-bottom:8px">Menampilkan maksimal 100 pengguna terbaru beserta alamat wallet BSC untuk distribusi airdrop:</div>' +
+      '<div id="admNewRegistrantsList" style="max-height:340px;overflow-y:auto;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px">' +
+        '<span style="color:#848E9C">Memuat daftar pendaftar baru...</span>' +
+      '</div>';
+    if (allMinersCard) {
+      allMinersCard.insertAdjacentElement("beforebegin", card);
+    } else {
+      adminPnl.appendChild(card);
+    }
+  }
+
+  window.loadAdminNewRegistrants = async function() {
+    if (typeof isAdminAccount === "function" && !isAdminAccount()) return;
+    const listEl = document.getElementById("admNewRegistrantsList");
+    if (!listEl) return;
+    listEl.innerHTML = '<span style="color:#F0B90B">Mengambil data 100 pendaftar terbaru...</span>';
+    try {
+      const rows = await sbFetch("miners?select=id,name,email,wallet,created_at&order=id.desc&limit=100");
+      const list = Array.isArray(rows) ? rows : [];
+      if (list.length === 0) {
+        listEl.innerHTML = '<span style="color:#848E9C">Belum ada pendaftar.</span>';
+        return;
+      }
+      listEl.innerHTML = list.map((u, idx) => {
+        const hasWl = u.wallet && String(u.wallet).startsWith("0x");
+        const tgl = u.created_at
+          ? new Date(u.created_at).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })
+          : "Baru";
+        return (
+          '<div style="padding:8px 4px;border-bottom:1px solid #2B3139">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span><b style="color:#F0B90B">#' + (idx + 1) + '</b> <b style="color:#EAECEF">' + escHtml(u.name || "Miner") + '</b></span>' +
+              '<span style="font-size:9.5px;color:#0ECB81;background:rgba(14,203,129,0.14);padding:2px 6px;border-radius:5px">' + tgl + '</span>' +
+            '</div>' +
+            '<div style="font-size:10px;color:#848E9C;margin:2px 0">' + escHtml(u.email || "-") + '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px">' +
+              '<span style="font-size:10px;font-family:monospace;color:' + (hasWl ? '#0ECB81' : '#F6465D') + ';word-break:break-all">' +
+                (hasWl ? escHtml(u.wallet) : "Belum ikat alamat 0x...") +
+              '</span>' +
+              (hasWl
+                ? '<button type="button" onclick="copySafeText(\'' + escHtml(u.wallet) + '\');showNotif(\'Wallet Disalin!\',\'' + escHtml(u.wallet) + '\')" style="background:#1E2329;color:#F0B90B;border:1px solid #2B3139;border-radius:5px;padding:3px 7px;font-size:9.5px;font-weight:800;cursor:pointer;white-space:nowrap">Salin 0x</button>'
+                : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (err) {
+      listEl.innerHTML = '<span style="color:#F6465D">Gagal memuat: ' + escHtml(err.message) + '</span>';
+    }
+  };
+
+  // Otomatis muat saat Admin membuka panel Admin Control
+  const origLoadAdm = window.loadAdmin;
+  if (typeof origLoadAdm === "function") {
+    window.loadAdmin = async function() {
+      await origLoadAdm();
+      await window.loadAdminNewRegistrants();
+    };
+  }
+})();
+</script>
   
 </body>
 </html>
