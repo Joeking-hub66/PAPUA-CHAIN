@@ -956,5 +956,32 @@
   fetchIndonesianRssJobs();
         
 </script>
+  <script>
+(function connectLokerToPapuaChain() {
+  const anchor = document.getElementById("weeklyDanaGiveawayCard") || document.getElementById("exploreNusantaraHeroBanner");
+  if (!anchor || document.getElementById("papuaLokerCard")) return;
+  const card = document.createElement("div");
+  card.id = "papuaLokerCard";
+  card.style.cssText = "margin:0 16px 12px;border-radius:16px;padding:14px 16px;border:1px solid rgba(212,175,55,0.35);background:linear-gradient(145deg,#0D0F14,#14171F);display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;z-index:2;position:relative";
+  card.innerHTML =
+    '<div style="text-align:left;flex:1">' +
+      '<div style="font-size:10px;font-weight:700;color:#D4AF37;letter-spacing:0.6px;margin-bottom:3px">✦ EXECUTIVE CAREERS · $PAPUA</div>' +
+      '<div style="font-size:14px;font-weight:700;color:#F8FAFC">Portal Lowongan Kerja Indonesia</div>' +
+      '<div style="font-size:11px;color:#848E9C;margin-top:2px">Cari loker terdekat &amp; klaim reward +25 $PAPUA ›</div>' +
+    '</div>' +
+    '<span style="background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.4);color:#D4AF37;border-radius:99px;padding:7px 14px;font-size:11px;font-weight:700;white-space:nowrap">Buka ↗</span>';
+  card.onclick = function() {
+    const wl = (typeof myWl === "string" && myWl.startsWith("0x")) ? myWl : "";
+    const lokerUrl = "https:" + "//papuachain" + ".my.id/loker/" + (wl ? ("?wallet=" + encodeURIComponent(wl)) : "");
+    if (typeof openDappBrowser === "function") {
+      openDappBrowser(lokerUrl, "PAPUA LOKER");
+    } else {
+      window.location.href = lokerUrl;
+    }
+  };
+  anchor.insertAdjacentElement("afterend", card);
+})();
+  </script>
+  
 </body>
 </html>
