@@ -9628,6 +9628,227 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
+  <!-- =========================================================================
+     ALL-IN-ONE MONETAG 5 ZONES ROTATOR, STRICT PAUSE TIMER & DNS DETECTOR
+     ========================================================================= -->
+<script>
+(function papuaMonetag5ZonesStrictSystem() {
+  const MONETAG_ZONES = new Array(
+    "https:" + "//uplcm" + ".com/4/12540508",
+    "https:" + "//uplcm" + ".com/4/12545114",
+    "https:" + "//uplcm" + ".com/4/12526575",
+    "https:" + "//uplcm" + ".com/4/12545112",
+    "https:" + "//uplcm" + ".com/4/12561691"
+  );
+
+  let _zoneCursor = 0;
+  let _activeTask = null;
+
+  // 1. Pembagi Merata (Round-Robin) untuk 5 Direct Link Monetag
+  function getNextMonetagZoneUrl() {
+    const chosen = MONETAG_ZONES[_zoneCursor % MONETAG_ZONES.length];
+    _zoneCursor++;
+    return chosen;
+  }
+
+  // 2. Deteksi Private DNS / AdBlock Sebelum Membuka Tugas Iklan
+  async function checkPrivateDnsBlocked() {
+    if (typeof verifyRealAdNetwork === "function") {
+      try {
+        const ok = await verifyRealAdNetwork();
+        if (!ok) return true;
+      } catch (_) {}
+    }
+    try {
+      const ctrl = new AbortController();
+      const tId = setTimeout(() => ctrl.abort(), 3200);
+      await fetch("https:" + "//uplcm" + ".com/4/12540508?ping=" + Date.now(), {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: ctrl.signal
+      });
+      clearTimeout(tId);
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function showDnsBlockerAlert() {
+    const old = document.getElementById("dnsBlockAlertMdl");
+    if (old) old.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "dnsBlockAlertMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(11,14,17,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#161A1E;border:1.5px solid #F6465D;border-radius:16px;padding:18px;text-align:center;">' +
+        '<div style="font-size:16px;font-weight:900;color:#F6465D;margin-bottom:6px;">🚫 DNS Pribadi / AdBlock Terdeteksi</div>' +
+        '<p style="font-size:12px;color:#EAECEF;line-height:1.55;margin-bottom:14px;">' +
+          'Sistem mendeteksi <b>Private DNS</b> (AdGuard / NextDNS) atau pemblokir iklan aktif di perangkat Anda. Matikan DNS Pribadi di pengaturan HP agar tugas iklan dapat dimuat dan reward bisa cair.' +
+        '</p>' +
+        '<button type="button" id="btnCloseDnsAlert" class="btn" style="margin-top:0;padding:11px;font-size:12.5px;background:#F6465D;color:#FFFFFF;">Saya Mengerti</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+    document.getElementById("btnCloseDnsAlert").onclick = () => mdl.remove();
+  }
+
+  // 3. Pembuka Tautan Iklan ke Browser Eksternal
+  function launchExternalAdTab(url) {
+    let target = String(url || getNextMonetagZoneUrl());
+    if (/araplhn|asiafilm|uplcm/i.test(target)) {
+      if (!target.includes("/4/")) {
+        target = getNextMonetagZoneUrl();
+      }
+    }
+    const sep = target.includes("?") ? "&" : "?";
+    const finalUrl = target + sep + "cb=" + Date.now();
+    try {
+      const a = document.createElement("a");
+      a.href = finalUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      window.location.href = finalUrl;
+    }
+  }
+
+  // 4. Penghitung Sisa Waktu (Hanya Berjalan Saat User Berada di Luar APK)
+  function getLockedRemainingSec() {
+    if (!_activeTask) return 0;
+    let totalAwayMs = _activeTask.accumulatedMs;
+    if (document.hidden && _activeTask.awayStartMs > 0) {
+      totalAwayMs += (Date.now() - _activeTask.awayStartMs);
+    }
+    return Math.max(0, Math.ceil((_activeTask.requiredMs - totalAwayMs) / 1000));
+  }
+
+  function renderStrictLockOverlay() {
+    if (!_activeTask) return;
+    const old = document.getElementById("monetagStrictLockMdl");
+    if (old) old.remove();
+
+    const remSec = getLockedRemainingSec();
+    const isFinished = remSec <= 0;
+
+    const mdl = document.createElement("div");
+    mdl.id = "monetagStrictLockMdl";
+    mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(11,14,17,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
+    mdl.innerHTML =
+      '<div style="width:100%;max-width:340px;background:#161A1E;border:1.5px solid ' + (isFinished ? "#0ECB81" : "#F6465D") + ';border-radius:16px;padding:18px;text-align:center;">' +
+        '<div style="font-size:15px;font-weight:900;color:' + (isFinished ? "#0ECB81" : "#F0B90B") + ';margin-bottom:6px;">' +
+          (isFinished ? "✅ Verifikasi Iklan Selesai!" : "⏸️ Timer Terkunci (" + remSec + "d Tersisa)") +
+        '</div>' +
+        '<p style="font-size:12px;color:#848E9C;line-height:1.5;margin-bottom:14px;">' +
+          (isFinished
+            ? "Durasi kunjungan iklan telah terpenuhi. Klik tombol di bawah untuk mengambil reward <b style='color:#0ECB81'>$PAPUAN</b> Anda!"
+            : "Timer otomatis dikunci karena Anda kembali sebelum waktu habis. Kunjungi halaman iklan selama <b style='color:#F0B90B'>" + remSec + " detik</b> lagi atau reward dibatalkan.") +
+        '</p>' +
+        (isFinished
+          ? '<button type="button" id="btnMonetagClaimFinal" class="btn btn-green" style="margin-top:0;padding:11px;font-size:12.5px;">Klaim Reward Sekarang ✓</button>'
+          : '<button type="button" id="btnMonetagResumeFinal" class="btn" style="margin-top:0;padding:11px;font-size:12.5px;margin-bottom:8px;">🌐 Lanjutkan Iklan (' + remSec + 'd)</button>' +
+            '<button type="button" id="btnMonetagCancelFinal" style="width:100%;padding:8px;border-radius:8px;border:1px solid #F6465D;background:transparent;color:#F6465D;font-size:11px;font-weight:700;cursor:pointer;">Batalkan Tugas (Reward Hangus)</button>') +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    if (isFinished) {
+      document.getElementById("btnMonetagClaimFinal").onclick = async () => {
+        const callback = _activeTask ? _activeTask.onComplete : null;
+        _activeTask = null;
+        mdl.remove();
+        if (typeof callback === "function") {
+          await callback();
+        }
+      };
+    } else {
+      document.getElementById("btnMonetagResumeFinal").onclick = () => {
+        if (!_activeTask) return;
+        _activeTask.awayStartMs = Date.now();
+        launchExternalAdTab(_activeTask.url);
+      };
+      document.getElementById("btnMonetagCancelFinal").onclick = () => {
+        _activeTask = null;
+        mdl.remove();
+        if (typeof showNotif === "function") {
+          showNotif("Tugas Dibatalkan", "Kunjungan iklan tidak diselesaikan. Reward dibatalkan.");
+        }
+      };
+    }
+  }
+
+  // Pantau perpindahan layar HP (Keluar ke browser iklan vs Kembali ke APK)
+  document.addEventListener("visibilitychange", () => {
+    if (!_activeTask) return;
+    if (document.hidden) {
+      _activeTask.awayStartMs = Date.now();
+    } else {
+      if (_activeTask.awayStartMs > 0) {
+        _activeTask.accumulatedMs += (Date.now() - _activeTask.awayStartMs);
+        _activeTask.awayStartMs = 0;
+      }
+      renderStrictLockOverlay();
+    }
+  });
+
+  // 5. Override Fungsi Tugas Iklan Utama (Watch Ad, Channel WA, Offerwall, Spin, Dll)
+  window.playAd10Sec = async function(onDone, sec) {
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      if (typeof onDone === "function") await onDone();
+      return;
+    }
+    const isBlocked = await checkPrivateDnsBlocked();
+    if (isBlocked) {
+      showDnsBlockerAlert();
+      return;
+    }
+    const dur = Math.max(15, Number(sec) || 15);
+    const zoneUrl = getNextMonetagZoneUrl();
+    _activeTask = {
+      url: zoneUrl,
+      requiredMs: dur * 1000,
+      accumulatedMs: 0,
+      awayStartMs: Date.now(),
+      onComplete: onDone
+    };
+    renderStrictLockOverlay();
+    launchExternalAdTab(zoneUrl);
+  };
+
+  // 6. Override Fungsi Kunjungan Tautan Eksternal & Smartlink
+  window.startTrackedSponsorVisit = async function(url, sec, onDone) {
+    const isBlocked = await checkPrivateDnsBlocked();
+    if (isBlocked) {
+      showDnsBlockerAlert();
+      return;
+    }
+    const dur = Math.max(15, Number(sec) || 15);
+    let targetUrl = String(url || "");
+    if (!targetUrl || /araplhn|asiafilm|uplcm/i.test(targetUrl)) {
+      targetUrl = getNextMonetagZoneUrl();
+    }
+    _activeTask = {
+      url: targetUrl,
+      requiredMs: dur * 1000,
+      accumulatedMs: 0,
+      awayStartMs: Date.now(),
+      onComplete: onDone
+    };
+    renderStrictLockOverlay();
+    launchExternalAdTab(targetUrl);
+  };
+
+  window.openSponsorExternal = function(url) {
+    let targetUrl = String(url || "");
+    if (!targetUrl || /araplhn|asiafilm|uplcm/i.test(targetUrl)) {
+      targetUrl = getNextMonetagZoneUrl();
+    }
+    launchExternalAdTab(targetUrl);
+  };
+})();
+</script>
   
 </body>
 </html>
