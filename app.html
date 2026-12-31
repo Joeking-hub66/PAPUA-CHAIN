@@ -8684,6 +8684,193 @@ window.refreshAllSlidesUI = function() {
   };
 })();
 </script>
+  <!-- === BANK SOAL 45+ KALIMAT PERCAKAPAN SEHARI-HARI (ASR & LLM READY) === -->
+<script>
+(function expandPapuaAiQuestPrompts() {
+  const EXPANDED_PROMPTS = [
+    { type: "Sapaan & Perkenalan", text: "Selamat pagi, nama saya berasal dari kampung di pinggir pantai." },
+    { type: "Sapaan & Perkenalan", text: "Apa kabar keluarga di rumah hari ini? Semoga semuanya sehat." },
+    { type: "Sapaan & Perkenalan", text: "Sudah lama kita tidak bertemu, ke mana saja kamu selama ini?" },
+    { type: "Sapaan & Perkenalan", text: "Silakan masuk dan duduk dulu, saya buatkan teh hangat." },
+    { type: "Sapaan & Perkenalan", text: "Terima kasih banyak atas bantuanmu, Tuhan memberkati." },
+    { type: "Sapaan & Perkenalan", text: "Maaf, saya tidak sengaja menjatuhkan barangmu tadi." },
+    { type: "Transaksi Pasar", text: "Berapa harga satu ikat sayur dan ikan segar ini?" },
+    { type: "Transaksi Pasar", text: "Boleh kurang sedikit harganya? Saya mau beli dua kilogram." },
+    { type: "Transaksi Pasar", text: "Tolong bungkuskan pinang, sirih, dan kapur secukupnya." },
+    { type: "Transaksi Pasar", text: "Uang kembaliannya masih kurang lima ribu rupiah." },
+    { type: "Transaksi Pasar", text: "Hari ini pasar sangat ramai karena banyak kapal baru tiba." },
+    { type: "Arah & Transportasi", text: "Permisi, jalan menuju ke pelabuhan atau bandara lewat mana?" },
+    { type: "Arah & Transportasi", text: "Dari sini lurus saja sampai jembatan, lalu belok ke kanan." },
+    { type: "Arah & Transportasi", text: "Perahu motor akan berangkat besok pagi jam enam tepat." },
+    { type: "Arah & Transportasi", text: "Jarak dari kampung kami ke kota memakan waktu dua jam." },
+    { type: "Arah & Transportasi", text: "Hati-hati di jalan karena jembatan kayu sedang licin." },
+    { type: "Waktu & Cuaca", text: "Hari ini matahari sangat terik, cocok untuk menjemur hasil kebun." },
+    { type: "Waktu & Cuaca", text: "Sepertinya sebentar lagi akan turun hujan lebat dan angin kencang." },
+    { type: "Waktu & Cuaca", text: "Kemarin malam ombak di laut sangat tinggi sehingga nelayan tidak melaut." },
+    { type: "Waktu & Cuaca", text: "Besok pagi kita harus bangun lebih awal sebelum matahari terbit." },
+    { type: "Waktu & Cuaca", text: "Minggu depan akan ada pertemuan adat di balai kampung." },
+    { type: "Aktivitas Sehari-hari", text: "Ibu sedang memasak papeda dan kuah kuning di dapur." },
+    { type: "Aktivitas Sehari-hari", text: "Ayah pergi ke kebun untuk menanam ubi, keladi, dan pisang." },
+    { type: "Aktivitas Sehari-hari", text: "Anak-anak sedang bermain bola di lapangan dekat sekolah." },
+    { type: "Aktivitas Sehari-hari", text: "Saya sedang belajar menggunakan teknologi baru di ponsel." },
+    { type: "Aktivitas Sehari-hari", text: "Tolong ambilkan air minum di atas meja itu." },
+    { type: "Kesehatan & Darurat", text: "Kepala saya terasa pusing dan badan agak demam sejak semalam." },
+    { type: "Kesehatan & Darurat", text: "Di mana letak puskesmas atau rumah sakit terdekat dari sini?" },
+    { type: "Kesehatan & Darurat", text: "Tolong panggilkan bantuan segera, ada orang yang terjatuh." },
+    { type: "Kesehatan & Darurat", text: "Jangan lupa minum obat dan istirahat yang cukup agar cepat sembuh." },
+    { type: "Alam & Lingkungan", text: "Kita wajib menjaga hutan dan laut agar tetap bersih untuk anak cucu." },
+    { type: "Alam & Lingkungan", text: "Burung cenderawasih hanya hidup bebas di hutan tanah Papua." },
+    { type: "Alam & Lingkungan", text: "Air sungai di pegunungan ini sangat jernih dan sejuk." },
+    { type: "Alam & Lingkungan", text: "Jangan membuang sampah plastik sembarangan ke dalam laut." },
+    { type: "Budaya & Tradisi", text: "Ceritakan secara singkat makna alat musik tradisional atau tarian dari sukumu:" },
+    { type: "Budaya & Tradisi", text: "Apa makanan khas daerahmu dan bagaimana cara membuatnya?" },
+    { type: "Budaya & Tradisi", text: "Tuliskan satu peribahasa atau ungkapan bijak dalam bahasa sukumu beserta artinya:" }
+  ];
+
+  let _idxPro = Math.floor(Math.random() * EXPANDED_PROMPTS.length);
+  window.nextPapuaAiQuest = function() {
+    _idxPro = (_idxPro + 1) % EXPANDED_PROMPTS.length;
+    const item = EXPANDED_PROMPTS[_idxPro];
+    const tEl = document.getElementById("aiQuestTypeLbl");
+    const pEl = document.getElementById("aiQuestPromptBox");
+    if (tEl) tEl.textContent = item.type;
+    if (pEl) pEl.textContent = item.text;
+  };
+  if (document.getElementById("aiQuestPromptBox")) window.nextPapuaAiQuest();
+})();
+</script>
+  <!-- === FILTER KUALITAS DATASET B2B DI PANEL ADMIN === -->
+<script>
+(function initAdminDatasetQualityFilter() {
+  const aiBox = document.getElementById("admAiDatasetMonitorBox");
+  if (!aiBox || document.getElementById("admAiFilterMode")) return;
+
+  const gridEl = aiBox.querySelector("div[style*='grid-template-columns:1fr 1fr']");
+  if (gridEl) {
+    const filterWrap = document.createElement("div");
+    filterWrap.style.cssText = "margin-bottom:8px";
+    filterWrap.innerHTML =
+      '<label style="font-size:10.5px;color:#CBD5E1;display:block;margin-bottom:3px">Filter Kualitas Ekspor B2B:</label>' +
+      '<select id="admAiFilterMode" onchange="updateAdminFilteredCount()" style="margin:0;padding:7px;font-size:11px;border-color:#0ECB81">' +
+        '<option value="all">Semua Data Masuk (Mentah)</option>' +
+        '<option value="verified" selected>Hanya Lolos Validasi Komunitas (Skor ≥ 1)</option>' +
+        '<option value="audio_verified">Paket Audio + Tervalidasi (Siap Jual B2B)</option>' +
+      '</select>' +
+      '<div id="admAiFilteredStat" style="font-size:10px;color:#0ECB81;margin-top:4px;font-weight:700"></div>';
+    gridEl.insertAdjacentElement("afterend", filterWrap);
+  }
+
+  window.getFilteredAiDatasetRows = function() {
+    const allRows = Array.isArray(window._cachedAiQuests) ? window._cachedAiQuests : [];
+    const mode = document.getElementById("admAiFilterMode")?.value || "verified";
+    return allRows.filter(r => {
+      const score = Number(r.verify_count || 0);
+      const audMatch = String(r.target_text || "").match(/AudioURL=(https?:\/\/[^\s\]]+)/);
+      const hasAudio = Boolean(r.audio_url || (audMatch && audMatch[1]));
+      if (mode === "verified") return score >= 1;
+      if (mode === "audio_verified") return score >= 1 && hasAudio;
+      return true;
+    });
+  };
+
+  window.updateAdminFilteredCount = function() {
+    const filtered = window.getFilteredAiDatasetRows();
+    const statEl = document.getElementById("admAiFilteredStat");
+    if (statEl) {
+      statEl.textContent = "✓ Siap Ekspor: " + filtered.length + " baris data terpilih";
+    }
+  };
+
+  // Timpa fungsi ekspor agar otomatis mengikuti filter yang dipilih Admin
+  const origExport = window.exportAiDatasetFile;
+  window.exportAiDatasetFile = function(fmt) {
+    const backupAll = window._cachedAiQuests;
+    const filtered = window.getFilteredAiDatasetRows();
+    if (filtered.length === 0) {
+      return showNotif("Data Filter Kosong", "Belum ada data yang memenuhi kriteria filter ini. Ubah filter atau tunggu validasi komunitas.");
+    }
+    window._cachedAiQuests = filtered;
+    try {
+      if (typeof origExport === "function") origExport(fmt);
+    } finally {
+      window._cachedAiQuests = backupAll;
+    }
+  };
+
+  const origLoadAi = window.loadAdminAiDataset;
+  if (typeof origLoadAi === "function") {
+    window.loadAdminAiDataset = async function() {
+      await origLoadAi();
+      window.updateAdminFilteredCount();
+    };
+  }
+})();
+      </script>
+  <!-- === BANNER AJAKAN DATA QUEST & EKSPOR BATCH URL AUDIO (.TXT) === -->
+<script>
+(function initAiQuestCalloutAndAudioTxtExport() {
+  // 1. Banner Ajakan Interaktif di Halaman Utama
+  const aiHeroCard = document.getElementById("papuaAiHubHeroCard");
+  if (aiHeroCard && !document.getElementById("aiTribeCalloutStrip")) {
+    const strip = document.createElement("div");
+    strip.id = "aiTribeCalloutStrip";
+    strip.style.cssText =
+      "margin:-4px 16px 12px;border-radius:12px;padding:10px 12px;" +
+      "background:linear-gradient(90deg,rgba(124,58,237,0.18),rgba(14,203,129,0.14));" +
+      "border:1px dashed #0ECB81;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;z-index:2;position:relative";
+    strip.innerHTML =
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:11.5px;font-weight:900;color:#0ECB81">🎙️ Misi Bahasa Daerah &amp; Suku</div>' +
+        '<div style="font-size:10px;color:#EAECEF;line-height:1.35;margin-top:2px">' +
+          'Rekam suara &amp; terjemahkan bahasa sukumu (Biak, Sentani, Dani, Jawa, Bugis, dll) untuk panen <b>+50 $PAPUAN</b>!' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" onclick="openPapuaAiHubPage(\'quest\')" style="background:#0ECB81;color:#0B0E11;border:none;border-radius:8px;padding:8px 11px;font-size:10.5px;font-weight:900;white-space:nowrap;cursor:pointer">Rekam ›</button>';
+    aiHeroCard.insertAdjacentElement("afterend", strip);
+  }
+
+  // 2. Tombol Unduh Daftar URL Audio (.TXT) di Panel Admin untuk Batch Download
+  const adminAiBox = document.getElementById("admAiDatasetMonitorBox");
+  if (adminAiBox && !document.getElementById("btnExportAudioUrlsTxt")) {
+    const previewEl = document.getElementById("admAiRecentPreview");
+    if (previewEl) {
+      const btnTxt = document.createElement("button");
+      btnTxt.id = "btnExportAudioUrlsTxt";
+      btnTxt.type = "button";
+      btnTxt.className = "btn btn-sec";
+      btnTxt.style.cssText = "margin:0 0 8px 0;padding:8px;font-size:11px;color:#38BDF8;border-color:rgba(56,189,248,0.5)";
+      btnTxt.textContent = "📥 Unduh Daftar Link Audio (.TXT untuk Batch Download)";
+      btnTxt.onclick = function() {
+        const rows = (typeof window.getFilteredAiDatasetRows === "function")
+          ? window.getFilteredAiDatasetRows()
+          : (window._cachedAiQuests || []);
+
+        const urls = rows.map(r => {
+          const audMatch = String(r.target_text || "").match(/AudioURL=(https?:\/\/[^\s\]]+)/);
+          return r.audio_url || (audMatch ? audMatch[1] : "");
+        }).filter(u => u && u.startsWith("http"));
+
+        if (urls.length === 0) {
+          return showNotif("Audio Kosong", "Belum ada file audio yang lolos filter saat ini.");
+        }
+
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const filename = "PAPUA_AI_AUDIO_URLS_" + dateStr + ".txt";
+        const blobUrl = URL.createObjectURL(new Blob([urls.join("\n")], { type: "text/plain;charset=utf-8;" }));
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+        showNotif("Daftar Audio Diunduh!", "Berhasil mengekspor " + urls.length + " link file audio (.webm) ke " + filename);
+      };
+      previewEl.insertAdjacentElement("beforebegin", btnTxt);
+    }
+  }
+})();
+      </script>
   
 </body>
 </html>
