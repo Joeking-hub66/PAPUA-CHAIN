@@ -475,12 +475,20 @@
     });
     injectAdsterraBanner(document.getElementById("misiBannerSlot"));
   }
-
+  </script>
   <script>
   const LOKER_SB_URL = "https:" + "//wpelemllgcajtezmpyax" + ".supabase.co";
   const LOKER_SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
   const ADMIN_WALLET_LOKER = "0x47d5dd20b255ba53cef455abefd11120f441c806";
-
+  try {
+    if (!activeWallet && window.parent && window.parent !== window && typeof window.parent.myWl === "string") {
+      activeWallet = window.parent.myWl;
+      if (activeWallet) localStorage.setItem("loker_wallet", activeWallet);
+    }
+  } catch (_) {}
+  syncUI();
+  checkAdminAccessLoker();
+    
   const CITY_COORDS = {
     Jayapura: [-2.5916, 140.6690, "Jayapura, Papua"],
     Sorong: [-0.8762, 131.2558, "Sorong, Papua Barat Daya"],
