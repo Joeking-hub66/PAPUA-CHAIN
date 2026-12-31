@@ -9263,6 +9263,27 @@ window.refreshAllSlidesUI = function() {
   setTimeout(applyFix, 1000);
 })();
 </script>
+  <!-- === FIX TEKS REWARD BERKEDIP DI BERANDA === -->
+<script>
+(function stopRewardFlicker() {
+  function lockLabels() {
+    const pill = document.getElementById("webMissionRewardPill");
+    if (pill && pill.textContent !== "+250 $PAPUAN") pill.textContent = "+250 $PAPUAN";
+
+    const sub = document.getElementById("webMissionSubTxt");
+    if (sub && sub.textContent.includes("+50")) {
+      sub.textContent = sub.textContent.replace("+50 $PAPUAN", "+250 $PAPUAN");
+    }
+
+    const expSub = document.getElementById("expHeroSub");
+    if (expSub && expSub.textContent.includes("25 $PAPUAN")) {
+      expSub.textContent = expSub.textContent.replace("25 $PAPUAN", "150 $PAPUAN");
+    }
+  }
+  lockLabels();
+  setInterval(lockLabels, 250);
+})();
+</script>
   
 </body>
 </html>
