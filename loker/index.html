@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PAPUA LOKER — Executive Career & $PAPUA Portal</title>
+  <title>PAPUA LOKER — Executive Career &amp; $PAPUA Portal</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#050507" />
   <style>
@@ -12,98 +12,167 @@
       --surface: #0D0F14;
       --surface-2: #14171F;
       --gold: #D4AF37;
-      --gold-soft: rgba(212, 175, 55, 0.25);
+      --gold-soft: rgba(212, 175, 55, 0.28);
       --text: #F8FAFC;
       --muted: #848E9C;
       --line: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); max-width: 450px; margin: 0 auto; min-height: 100vh; padding-bottom: 86px; }
-    
-    .top-hdr { position: sticky; top: 0; z-index: 60; background: rgba(5, 5, 7, 0.9); backdrop-filter: blur(18px); padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
-    .brand-title { font-size: 14px; font-weight: 800; letter-spacing: 1px; color: var(--text); display: flex; align-items: center; gap: 7px; }
+    body {
+      background: radial-gradient(circle at top, #12151E 0%, #050507 65%);
+      color: var(--text);
+      max-width: 450px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 92px;
+      border-left: 1px solid rgba(255, 255, 255, 0.04);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .top-hdr {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(5, 5, 7, 0.92); backdrop-filter: blur(18px);
+      padding: 14px 16px; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold-soft);
+      display: flex; align-items: center; justify-content: center; color: var(--gold);
+    }
+    .brand-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.9px; color: var(--text); }
     .wallet-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-family: monospace; }
-    .pill-gold { background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold-soft); color: var(--gold); padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; }
-    .pill-outline { background: transparent; border: 1px solid var(--line); color: var(--text); padding: 6px 11px; border-radius: 99px; font-size: 10.5px; font-weight: 600; cursor: pointer; }
-
-    .seg-nav { display: flex; gap: 22px; padding: 0 18px; border-bottom: 1px solid var(--line); background: var(--bg); }
-    .seg-item { padding: 12px 0; font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s; }
+    .pill-gold {
+      background: rgba(212, 175, 55, 0.14); border: 1px solid var(--gold);
+      color: var(--gold); padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    }
+    .pill-outline {
+      background: transparent; border: 1px solid var(--line);
+      color: var(--text); padding: 6px 11px; border-radius: 99px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    }
+        .seg-nav {
+      display: flex; justify-content: space-around; padding: 0 12px;
+      border-bottom: 1px solid var(--line); background: rgba(5, 5, 7, 0.9);
+    }
+    .seg-item {
+      padding: 12px 6px; font-size: 12.5px; font-weight: 600; color: var(--muted);
+      cursor: pointer; border-bottom: 2px solid transparent; transition: 0.2s;
+    }
     .seg-item.active { color: var(--text); border-bottom-color: var(--gold); }
-
     .filter-wrap { padding: 14px 16px 6px; display: flex; flex-direction: column; gap: 8px; }
-    .search-pill { width: 100%; background: var(--surface); border: 1px solid var(--line); color: var(--text); padding: 11px 16px; border-radius: 99px; font-size: 12.5px; outline: none; transition: 0.2s; }
+    .search-pill {
+      width: 100%; background: var(--surface); border: 1px solid var(--line);
+      color: var(--text); padding: 11px 16px; border-radius: 99px; font-size: 12.5px; outline: none; transition: 0.2s;
+    }
     .search-pill:focus { border-color: var(--gold-soft); }
     .loc-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .loc-select { background: var(--surface); border: 1px solid var(--line); color: var(--text); padding: 10px 14px; border-radius: 99px; font-size: 12px; outline: none; cursor: pointer; }
-    .gps-pill { background: var(--surface-2); border: 1px solid var(--gold-soft); color: var(--gold); padding: 0 14px; border-radius: 99px; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-    .gps-pill:active { transform: scale(0.97); }
-
-    .exec-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin: 10px 16px; transition: 0.2s; }
+    .loc-select {
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--text); padding: 10px 14px; border-radius: 99px; font-size: 12px; outline: none; cursor: pointer;
+    }
+    .gps-pill {
+      background: var(--surface-2); border: 1px solid var(--gold-soft); color: var(--gold);
+      padding: 0 14px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .exec-card {
+      background: linear-gradient(180deg, #10131A 0%, #0B0D12 100%);
+      border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin: 10px 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); transition: 0.2s;
+    }
     .exec-card:hover { border-color: var(--gold-soft); }
     .meta-line { font-size: 11px; color: var(--gold); font-weight: 600; letter-spacing: 0.2px; margin-bottom: 6px; display: flex; justify-content: space-between; }
     .job-title { font-size: 15.5px; font-weight: 700; color: var(--text); margin-bottom: 3px; line-height: 1.3; }
-    .job-comp { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .job-sal { font-size: 12.5px; font-weight: 600; color: #E2E8F0; margin-bottom: 14px; }
-    .btn-exec { width: 100%; background: var(--surface-2); border: 1px solid var(--gold-soft); color: var(--text); padding: 11px 16px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; transition: 0.15s; }
+    .job-comp { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .job-sal { font-size: 12.5px; font-weight: 600; color: #E2E8F0; margin-bottom: 4px; }
+    .job-rew-note { font-size: 11px; color: var(--gold); font-style: italic; margin-bottom: 14px; }
+    .btn-exec {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--gold-soft);
+      color: var(--text); padding: 11px 16px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; transition: 0.15s;
+    }
     .btn-exec:active { background: #1C202B; transform: scale(0.985); }
-    .btn-exec-gold { background: rgba(212, 175, 55, 0.14); border: 1px solid var(--gold); color: var(--gold); font-weight: 700; }
-
-    .sponsor-card { margin: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px; text-align: center; min-height: 274px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .btn-exec-gold { background: rgba(212, 175, 55, 0.16); border: 1px solid var(--gold); color: var(--gold); font-weight: 700; }
+    .sponsor-card {
+      margin: 12px 16px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 10px; text-align: center; min-height: 274px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
     .sponsor-lbl { font-size: 9.5px; letter-spacing: 1.2px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .btm-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 450px; z-index: 70;
+      background: rgba(9, 11, 16, 0.96); backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      display: flex; justify-content: space-around; padding: 8px 0 10px;
+    }
+    .btm-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 10.5px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .btm-item.active { color: var(--gold); }
     .hidden { display: none !important; }
   </style>
-  <!-- Monetag In-Page Tag -->
+    <!-- Monetag In-Page Tag -->
   <script>
     (function(s){
       s.dataset.zone = '12564232';
-      s.src = 'https:' + '//nap5k' + '.com/tag.min.js';
+      s.src = 'https:' + '//nap5k' + '.com/' + 'tag.min.js';
     })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
   </script>
 </head>
 <body>
-<!-- SPLASH SCREEN ANIMASI PAPUA LOKER -->
-<style>
-  #lokerSplash {
-    position: fixed; inset: 0; z-index: 9999;
-    background: radial-gradient(circle at center, #11141D 0%, #050507 100%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: opacity 0.45s ease, visibility 0.45s ease;
-  }
-  #lokerSplash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-  .loker-logo-anim {
-    width: 124px; height: 124px; border-radius: 28px;
-    box-shadow: 0 14px 40px rgba(212, 175, 55, 0.25);
-    animation: lokerSwingDash 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  @keyframes lokerSwingDash {
-    0%   { opacity: 0; transform: scale(0.75) translateX(0) rotate(0deg); }
-    20%  { opacity: 1; transform: scale(1) translateX(-28px) rotate(-10deg); }
-    45%  { opacity: 1; transform: scale(1.03) translateX(28px) rotate(10deg); }
-    65%  { opacity: 1; transform: scale(1.05) translateX(-10px) rotate(-4deg); }
-    100% { opacity: 0; transform: scale(1.18) translateX(140vw) rotate(14deg); }
-  }
-  .splash-caption {
-    margin-top: 18px; font-size: 13px; font-weight: 800; letter-spacing: 3px;
-    color: #D4AF37; text-transform: uppercase;
-    animation: fadeCap 1.8s ease forwards;
-  }
-  @keyframes fadeCap { 0% { opacity: 0; } 30% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
-</style>
-<div id="lokerSplash">
-  <img src="logo-loker.png" alt="PAPUA LOKER" class="loker-logo-anim" />
-  <div class="splash-caption">PAPUA LOKER</div>
-</div>
-<script>
-  setTimeout(function() {
-    var sp = document.getElementById("lokerSplash");
-    if (sp) sp.classList.add("hide");
-  }, 2050);
-</script>
-  
+  <!-- SPLASH SCREEN ANIMASI PAPUA LOKER -->
+  <style>
+    #lokerSplash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at center, #11141D 0%, #050507 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #lokerSplash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loker-logo-anim {
+      width: 124px; height: 124px; border-radius: 28px;
+      box-shadow: 0 14px 40px rgba(212, 175, 55, 0.25);
+      animation: lokerSwingDash 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes lokerSwingDash {
+      0%   { opacity: 0; transform: scale(0.75) translateX(0) rotate(0deg); }
+      20%  { opacity: 1; transform: scale(1) translateX(-28px) rotate(-10deg); }
+      45%  { opacity: 1; transform: scale(1.03) translateX(28px) rotate(10deg); }
+      65%  { opacity: 1; transform: scale(1.05) translateX(-10px) rotate(-4deg); }
+      100% { opacity: 0; transform: scale(1.18) translateX(140vw) rotate(14deg); }
+    }
+    .splash-caption {
+      margin-top: 18px; font-size: 13px; font-weight: 800; letter-spacing: 3px;
+      color: #D4AF37; text-transform: uppercase;
+      animation: fadeCap 1.8s ease forwards;
+    }
+    @keyframes fadeCap { 0% { opacity: 0; } 30% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  </style>
+  <div id="lokerSplash">
+    <img src="logo-loker.png" alt="PAPUA LOKER" class="loker-logo-anim" />
+    <div class="splash-caption">PAPUA LOKER</div>
+  </div>
+  <script>
+    setTimeout(function() {
+      var sp = document.getElementById("lokerSplash");
+      if (sp) sp.classList.add("hide");
+    }, 2050);
+  </script>
+
   <div class="top-hdr">
-    <div>
-      <div class="brand-title"><span>✦</span> PAPUA LOKER</div>
-      <div id="userWalletLabel" class="wallet-sub">Menghubungkan wallet...</div>
+    <div class="brand-wrap">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">PAPUA LOKER</div>
+        <div id="userWalletLabel" class="wallet-sub">Menghubungkan wallet...</div>
+      </div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button id="btnInstallLoker" class="pill-outline hidden" onclick="installLokerApp()">+ Install</button>
@@ -120,9 +189,16 @@
 
   <div id="pane-jobs">
     <div class="filter-wrap">
-      <input type="text" id="jobSearch" class="search-pill" placeholder="Cari posisi, perusahaan, atau keahlian..." oninput="renderJobs()" />
-      <div class="loc-row">
-        <select id="catSelect" class="loc-select" style="width:100%;" onchange="renderJobs()">
+      <div style="position:relative;display:flex;align-items:center;">
+        <input type="text" id="jobSearch" class="search-pill" style="padding:11px 48px 11px 16px;" placeholder="Cari posisi, lokasi, atau perusahaan..." oninput="renderJobs()" onkeydown="if(event.key==='Enter') renderJobs()" />
+        <button type="button" aria-label="Cari Loker" onclick="renderJobs()" style="position:absolute;right:6px;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-soft);background:var(--surface-2);color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+            <select id="catSelect" class="loc-select" style="width:100%;" onchange="renderJobs()">
         <option value="ALL">Semua Profesi (Harian Lepas s/d Eksekutif)</option>
         <option value="Harian &amp; Buruh">Pekerja Harian Lepas · Buruh · Tukang · Kebersihan</option>
         <option value="Driver &amp; Kurir">Driver · Sopir · Kurir · Logistik &amp; Gudang</option>
@@ -131,7 +207,8 @@
         <option value="Admin &amp; Kantor">Admin · Customer Service · Akuntansi &amp; Staf</option>
         <option value="Digital &amp; WFH">Digital · IT · Kreator &amp; Kerja Remote (WFH)</option>
         <option value="Manajer &amp; Eksekutif">Supervisor · Manajer · Eksekutif &amp; Profesional</option>
-        </select>
+      </select>
+      <div class="loc-row">
         <select id="citySelect" class="loc-select" onchange="onCityDropdownChange()">
           <option value="ALL">Seluruh Indonesia (Semua Kota)</option>
           <option value="NEAREST">📍 Terdekat dari Lokasi Saya (GPS)</option>
@@ -158,10 +235,10 @@
   <div id="pane-misi" class="hidden">
     <div class="exec-card">
       <div class="meta-line"><span>SPONSOR PARTNER MISSIONS</span><span>+15.00 $PAPUA</span></div>
-      <div class="job-title">Misi Kunjungan Mitra</div>
-      <div class="job-comp" style="margin-bottom:14px;">Kunjungi halaman mitra sponsor selama 15 detik untuk klaim koin $PAPUA otomatis.</div>
-      <div id="smartlinkTasksBox"></div>
+      <div class="job-title">Misi Kunjungi Sponsor</div>
+      <div class="job-comp" style="margin-bottom:4px;">Kunjungi halaman sponsor selama 15 detik untuk klaim reward $PAPUA.</div>
     </div>
+    <div id="smartlinkTasksBox"></div>
     <div class="sponsor-card">
       <div class="sponsor-lbl">Sponsor · Adsterra Network</div>
       <div id="misiBannerSlot"></div>
@@ -171,20 +248,24 @@
   <div id="pane-wd" class="hidden">
     <div class="exec-card">
       <div class="meta-line"><span>BSC BEP-20 PAYOUT</span><span>MIN. 500 $PAPUA</span></div>
-      <div class="job-title" style="margin-bottom:4px;">Akun Penerima $PAPUA</div>
+      <div class="job-title" style="margin-bottom:4px;">Akun Penerima $PAPUA (BSC BEP-20)</div>
       <div class="job-comp">Terhubung otomatis dengan BlackPearl &amp; PAPUA-CHAIN.</div>
-      <input type="text" id="walletInput" class="search-pill" style="border-radius:14px;margin-bottom:12px;" placeholder="Alamat BSC (0x...)" onchange="saveManualWallet(this.value)" />
+      <input type="text" id="walletInput" class="search-pill plain-inp" style="border-radius:14px;" placeholder="Alamat BSC (0x...)" onchange="saveManualWallet(this.value)" />
       <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:var(--surface-2);border-radius:14px;margin-bottom:14px;">
-        <span style="font-size:12px;color:var(--muted);">Saldo Tersedia</span>
+        <span style="font-size:12px;color:var(--muted);">Saldo Tersedia (Min. 500 $PAPUA)</span>
         <b id="wdBalDisplay" style="font-size:15px;color:var(--gold);">0.00 $PAPUA</b>
       </div>
-        <!-- PANE 4: PANEL ADMIN KHUSUS KELOLA LOKER & WITHDRAW -->
+      <button class="btn-exec btn-exec-gold" onclick="requestWithdrawPapua()">Withdraw $PAPUA ↗</button>
+      <div id="wdStatusBox" style="font-size:11.5px;color:var(--gold);margin-top:10px;"></div>
+    </div>
+  </div>
+
   <div id="pane-adm" class="hidden">
     <div class="exec-card">
       <div class="meta-line"><span>EXECUTIVE ADMIN</span><span>SUPABASE LIVE</span></div>
       <div class="job-title" style="margin-bottom:12px;">+ Pasang Lowongan Baru</div>
-      <input type="text" id="admJobTitle" class="search-pill" style="border-radius:12px;" placeholder="Posisi (misal: Operator Alat Berat)" />
-      <input type="text" id="admJobComp" class="search-pill" style="border-radius:12px;" placeholder="Nama Perusahaan" />
+      <input type="text" id="admJobTitle" class="search-pill plain-inp" style="border-radius:12px;" placeholder="Posisi (misal: Operator Alat Berat)" />
+      <input type="text" id="admJobComp" class="search-pill plain-inp" style="border-radius:12px;" placeholder="Nama Perusahaan" />
       <select id="admJobCity" class="loc-select" style="width:100%;border-radius:12px;margin-bottom:8px;">
         <option value="Jayapura">Papua • Jayapura (-2.59, 140.66)</option>
         <option value="Sorong">Papua Barat Daya • Sorong (-0.87, 131.25)</option>
@@ -199,7 +280,7 @@
         <option value="Medan">Sumatera Utara • Medan (3.59, 98.67)</option>
         <option value="WFH">Remote / WFH (Seluruh Indonesia)</option>
       </select>
-            <select id="admJobCat" class="loc-select" style="width:100%;border-radius:12px;margin-bottom:8px;">
+      <select id="admJobCat" class="loc-select" style="width:100%;border-radius:12px;margin-bottom:8px;">
         <option value="Harian &amp; Buruh">Kategori: Pekerja Harian Lepas / Buruh / Tukang</option>
         <option value="Driver &amp; Kurir">Kategori: Driver / Kurir / Logistik &amp; Gudang</option>
         <option value="Toko &amp; F&amp;B">Kategori: Pelayan / Kasir / Retail &amp; Sales</option>
@@ -207,33 +288,47 @@
         <option value="Admin &amp; Kantor">Kategori: Admin / CS / Staf Kantor</option>
         <option value="Digital &amp; WFH">Kategori: Digital / IT / Remote (WFH)</option>
         <option value="Manajer &amp; Eksekutif">Kategori: Supervisor / Manajer / Eksekutif</option>
-            </select>
-      
-      <input type="text" id="admJobSal" class="search-pill" style="border-radius:12px;" placeholder="Gaji (misal: IDR 5.000.000 - 7.500.000)" />
-      <input type="text" id="admJobUrl" class="search-pill" style="border-radius:12px;" placeholder="Link Lamar Eksternal (https://...)" />
+      </select>
+      <input type="text" id="admJobSal" class="search-pill plain-inp" style="border-radius:12px;" placeholder="Gaji (misal: IDR 5.000.000 - 7.500.000)" />
+      <input type="text" id="admJobUrl" class="search-pill plain-inp" style="border-radius:12px;" placeholder="Link Lamar Eksternal (https://...)" />
       <button id="btnAdmPublish" class="btn-exec btn-exec-gold" onclick="adminPublishJob()">Terbitkan Lowongan Sekarang</button>
     </div>
-
     <div class="exec-card">
       <div class="meta-line"><span>QUEUE</span><span>PAYOUT REQUESTS</span></div>
       <div class="job-title" style="margin-bottom:10px;">Antrean Withdraw $PAPUA</div>
       <div id="admWdQueueBox" style="font-size:12px;color:var(--muted);">Memuat antrean...</div>
     </div>
-  </div>
-      
-      <button class="btn-exec btn-exec-gold" onclick="requestWithdrawPapua()">Ajukan Withdraw $PAPUA ↗</button>
-      <div id="wdStatusBox" style="font-size:11.5px;color:var(--gold);margin-top:10px;"></div>
+    <div class="exec-card">
+      <div class="meta-line"><span>APPLICANTS</span><span>LIVE TRACKER</span></div>
+      <div class="job-title" style="margin-bottom:10px;">Daftar Pelamar Loker</div>
+      <div id="admApplicantsBox" style="font-size:12px;color:var(--muted);">Memuat pelamar...</div>
     </div>
   </div>
-  <script>
+
+  <!-- BOTTOM NAVIGATION BAR SEPERTI ILUSTRASI -->
+  <div class="btm-nav">
+    <div id="btm-jobs" class="btm-item active" onclick="switchTab('jobs')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <span>Loker</span>
+    </div>
+    <div id="btm-misi" class="btm-item" onclick="switchTab('misi')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+      <span>Misi</span>
+    </div>
+    <div id="btm-wd" class="btm-item" onclick="switchTab('wd')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <span>Wallet</span>
+    </div>
+  </div>
+
+    <script>
   const ADSTERRA_KEY = "419859bc86f5ce5694ac9b3e5c57cd63";
-  const SMARTLINKS = [
+  const SMARTLINKS = new Array(
     { title: "Misi Sponsor Mitra #1", reward: 15, url: "https:" + "//araplhn" + ".org/4/ad3dc7a33b887eca94a92e0f98ba7c64" },
     { title: "Misi Sponsor Mitra #2", reward: 15, url: "https:" + "//asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b" },
     { title: "Misi Sponsor Mitra #3", reward: 15, url: "https:" + "//asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6" }
-  ];
-
-  const EXTERNAL_JOBS = [
+  );
+  const EXTERNAL_JOBS = new Array(
     { title: "Admin Logistik & Gudang", company: "PT Papua Mandiri", city: "Jayapura", area: "Jayapura / Sentani", lat: -2.5916, lon: 140.6690, type: "Full-time", salary: "IDR 4.500.000 - 6.000.000", applyUrl: "https:" + "//www.jobstreet" + ".co.id" },
     { title: "Operator Alat Berat & Tambang", company: "PT Timur Raya Mineral", city: "Sorong", area: "Sorong / Papua Barat Daya", lat: -0.8762, lon: 131.2558, type: "Kontrak", salary: "IDR 8.500.000 - 12.000.000", applyUrl: "https:" + "//www.linkedin" + ".com/jobs" },
     { title: "Safety Officer (HSE)", company: "PT Freeport Mitra Karya", city: "Timika", area: "Timika / Mimika", lat: -4.5467, lon: 136.8833, type: "Full-time", salary: "IDR 9.000.000 - 14.000.000", applyUrl: "https:" + "//www.jobstreet" + ".co.id" },
@@ -246,13 +341,11 @@
     { title: "Civil & Site Supervisor IKN", company: "PT Borneo Konstruksi", city: "Balikpapan", area: "Balikpapan / Nusantara IKN", lat: -1.2379, lon: 116.8529, type: "Kontrak", salary: "IDR 7.500.000 - 11.000.000", applyUrl: "https:" + "//www.linkedin" + ".com/jobs" },
     { title: "Area Sales Supervisor", company: "PT Deli Agribisnis", city: "Medan", area: "Medan, Sumut", lat: 3.5952, lon: 98.6722, type: "Full-time", salary: "IDR 4.600.000 - 6.800.000", applyUrl: "https:" + "//glints" + ".com/id" },
     { title: "Customer Support & Moderator (WFH)", company: "Global Web3 Remote", city: "WFH", area: "Seluruh Indonesia (Remote)", lat: 0, lon: 0, type: "Remote", salary: "IDR 4.000.000 - 6.500.000", applyUrl: "https:" + "//www.kalibrr" + ".com" }
-  ];
-
+  );
   const urlParams = new URLSearchParams(window.location.search);
   let activeWallet = urlParams.get("wallet") || localStorage.getItem("loker_wallet") || "";
   if (activeWallet) localStorage.setItem("loker_wallet", activeWallet);
   let userCoords = null;
-
   function getCoins() {
     return parseFloat(localStorage.getItem("loker_papua_coins_" + (activeWallet || "guest")) || "0");
   }
@@ -294,7 +387,7 @@
     btn.innerText = "Mencari...";
     st.innerText = "Mendeteksi titik lokasi terdekat Anda...";
     const applyPosition = (lat, lon, label) => {
-      userCoords = { lat, lon };
+      userCoords = { lat: lat, lon: lon };
       document.getElementById("citySelect").value = "NEAREST";
       btn.innerText = "📍 Terdekat";
       st.innerText = "Diurutkan dari lokasi terdekat: " + label;
@@ -316,7 +409,7 @@
       );
     }
   }
-      function injectAdsterraBanner(el) {
+        function injectAdsterraBanner(el) {
     if (!el || el.dataset.loaded) return;
     el.dataset.loaded = "1";
     const ifr = document.createElement("iframe");
@@ -335,30 +428,44 @@
       "</body></html>";
     el.appendChild(ifr);
   }
-
-  function renderJobs() {
+  function getFilteredJobsList() {
     const q = (document.getElementById("jobSearch").value || "").toLowerCase();
     const cityFilter = document.getElementById("citySelect").value;
-    const box = document.getElementById("jobListContainer");
-    box.innerHTML = "";
-
+    const catVal = (document.getElementById("catSelect") || {}).value || "ALL";
     let list = EXTERNAL_JOBS.map(j => {
       const dist = userCoords ? calcKm(userCoords.lat, userCoords.lon, j.lat, j.lon) : null;
-      return Object.assign({}, j, { dist });
+      return Object.assign({}, j, { dist: dist });
     });
-
+    if (catVal !== "ALL") {
+      list = list.filter(j => {
+        const text = (j.title + " " + j.type + " " + (j.cat || "")).toLowerCase();
+        if (catVal === "Harian & Buruh") return /harian|buruh|tukang|helper|kebersihan|cleaning|kuli|produksi/.test(text);
+        if (catVal === "Driver & Kurir") return /driver|sopir|kurir|logistik|gudang|pengiriman/.test(text);
+        if (catVal === "Toko & F&B") return /kasir|pelayan|barista|toko|retail|sales|pramuniaga/.test(text);
+        if (catVal === "Teknik & Tambang") return /operator|alat berat|tambang|teknisi|mekanik|safety|hse|proyek|civil/.test(text);
+        if (catVal === "Admin & Kantor") return /admin|staff|staf|akuntansi|finance|hrd|office/.test(text);
+        if (catVal === "Digital & WFH") return /remote|wfh|digital|marketing|it|support|moderator|desain/.test(text);
+        if (catVal === "Manajer & Eksekutif") return /supervisor|manajer|manager|kepala|direktur|eksekutif|lead/.test(text);
+        return true;
+      });
+    }
     if (cityFilter === "NEAREST" && userCoords) {
       list.sort((a, b) => a.dist - b.dist);
     } else if (cityFilter !== "ALL" && cityFilter !== "NEAREST") {
       list = list.filter(j => j.city === cityFilter || j.city === "WFH");
     }
-
     if (q) {
       list = list.filter(j =>
         j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.area.toLowerCase().includes(q)
       );
     }
-
+    return list;
+  }
+  function renderJobs() {
+    const box = document.getElementById("jobListContainer");
+    box.innerHTML = "";
+    const list = getFilteredJobsList();
+    const isAdm = activeWallet && activeWallet.toLowerCase() === ADMIN_WALLET_LOKER.toLowerCase();
     if (!list.length) {
       const empty = document.createElement("div");
       empty.style.cssText = "text-align:center;padding:30px 16px;color:var(--muted);font-size:12.5px;";
@@ -366,12 +473,10 @@
       box.appendChild(empty);
       return;
     }
-
     list.forEach((j, i) => {
       const distTag = (j.dist !== null && j.dist < 5000) ? (" · " + j.dist.toFixed(0) + " km") : "";
       const card = document.createElement("div");
       card.className = "exec-card";
-
       const meta = document.createElement("div");
       meta.className = "meta-line";
       const mLeft = document.createElement("span");
@@ -380,34 +485,48 @@
       mRight.innerText = "+25 $PAPUA";
       meta.appendChild(mLeft);
       meta.appendChild(mRight);
-
       const title = document.createElement("div");
       title.className = "job-title";
       title.innerText = j.title;
-
       const comp = document.createElement("div");
       comp.className = "job-comp";
       comp.innerText = j.company;
-
       const sal = document.createElement("div");
       sal.className = "job-sal";
       sal.innerText = j.salary;
-
+      const rewNote = document.createElement("div");
+      rewNote.className = "job-rew-note";
+      rewNote.innerText = "+25 $PAPUA reward on apply";
       const btn = document.createElement("button");
       btn.className = "btn-exec";
       btn.innerText = "Lamar di Sumber Asli ↗";
       btn.onclick = () => {
-        addCoins(5);
+        addCoins(25);
+        trackJobApplicant(j);
         window.open(j.applyUrl, "_blank", "noopener,noreferrer");
       };
-
       card.appendChild(meta);
       card.appendChild(title);
       card.appendChild(comp);
       card.appendChild(sal);
+      card.appendChild(rewNote);
       card.appendChild(btn);
+      if (isAdm && j.id) {
+        const delBtn = document.createElement("button");
+        delBtn.className = "pill-outline";
+        delBtn.style.cssText = "width:100%;margin-top:8px;border-color:rgba(255,77,106,0.45);color:#FF4D6A;";
+        delBtn.innerText = "Hapus Lowongan (Admin)";
+        delBtn.onclick = async () => {
+          if (!confirm("Hapus lowongan '" + j.title + "' dari daftar?")) return;
+          await sbLokerFetch("loker_jobs?id=eq." + j.id, {
+            method: "PATCH",
+            body: JSON.stringify({ is_active: false })
+          });
+          await loadJobsFromSupabase();
+        };
+        card.appendChild(delBtn);
+      }
       box.appendChild(card);
-
       if ((i + 1) % 2 === 0) {
         const spCard = document.createElement("div");
         spCard.className = "sponsor-card";
@@ -422,29 +541,20 @@
       }
     });
   }
-
   function renderSmartlinks() {
     const box = document.getElementById("smartlinkTasksBox");
     box.innerHTML = "";
-    SMARTLINKS.forEach((s, idx) => {
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);";
-
-      const info = document.createElement("div");
+    SMARTLINKS.forEach(s => {
+      const card = document.createElement("div");
+      card.className = "exec-card";
       const titleEl = document.createElement("div");
-      titleEl.style.cssText = "font-size:13px;font-weight:700;color:var(--text);";
+      titleEl.style.cssText = "font-size:14px;font-weight:700;color:var(--text);";
       titleEl.innerText = s.title;
-
       const rewEl = document.createElement("div");
-      rewEl.style.cssText = "font-size:11.5px;color:var(--gold);font-weight:600;margin-top:2px;";
+      rewEl.style.cssText = "font-size:12px;color:var(--gold);font-weight:600;margin:4px 0 12px;";
       rewEl.innerText = "+" + s.reward.toFixed(2) + " $PAPUA";
-
-      info.appendChild(titleEl);
-      info.appendChild(rewEl);
-
       const btn = document.createElement("button");
-      btn.className = "pill-outline";
-      btn.style.padding = "7px 14px";
+      btn.className = "btn-exec";
       btn.innerText = "Kunjungi · 15d";
       btn.onclick = () => {
         window.open(s.url, "_blank", "noopener,noreferrer");
@@ -457,9 +567,8 @@
           } else {
             clearInterval(iv);
             btn.disabled = false;
-            btn.style.borderColor = "var(--gold)";
-            btn.style.color = "var(--gold)";
-            btn.innerText = "Klaim +" + s.reward;
+            btn.className = "btn-exec btn-exec-gold";
+            btn.innerText = "Klaim +" + s.reward + " $PAPUA";
             btn.onclick = () => {
               addCoins(s.reward);
               alert("Selamat! +" + s.reward + " $PAPUA berhasil ditambahkan.");
@@ -468,16 +577,14 @@
           }
         }, 1000);
       };
-
-      row.appendChild(info);
-      row.appendChild(btn);
-      box.appendChild(row);
+      card.appendChild(titleEl);
+      card.appendChild(rewEl);
+      card.appendChild(btn);
+      box.appendChild(card);
     });
     injectAdsterraBanner(document.getElementById("misiBannerSlot"));
   }
-  </script>
-  <script>
-  const LOKER_SB_URL = "https:" + "//wpelemllgcajtezmpyax" + ".supabase.co";
+        const LOKER_SB_URL = "https:" + "//wpelemllgcajtezmpyax" + ".supabase.co";
   const LOKER_SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
   const ADMIN_WALLET_LOKER = "0x47d5dd20b255ba53cef455abefd11120f441c806";
   try {
@@ -486,22 +593,20 @@
       if (activeWallet) localStorage.setItem("loker_wallet", activeWallet);
     }
   } catch (_) {}
-  syncUI();
-  checkAdminAccessLoker();
-    
+
   const CITY_COORDS = {
-    Jayapura: [-2.5916, 140.6690, "Jayapura, Papua"],
-    Sorong: [-0.8762, 131.2558, "Sorong, Papua Barat Daya"],
-    Timika: [-4.5467, 136.8833, "Timika, Papua Tengah"],
-    Jakarta: [-6.2088, 106.8456, "DKI Jakarta"],
-    Surabaya: [-7.3500, 112.6300, "Surabaya & Gresik, Jatim"],
-    Bandung: [-6.9175, 107.6191, "Bandung, Jabar"],
-    Semarang: [-6.9667, 110.4167, "Semarang & Jogja"],
-    Denpasar: [-8.6705, 115.2126, "Denpasar & Badung, Bali"],
-    Makassar: [-5.1477, 119.4327, "Makassar, Sulsel"],
-    Balikpapan: [-1.2379, 116.8529, "Balikpapan & IKN"],
-    Medan: [3.5952, 98.6722, "Medan, Sumut"],
-    WFH: [0, 0, "Seluruh Indonesia (Remote)"]
+    Jayapura: new Array(-2.5916, 140.6690, "Jayapura, Papua"),
+    Sorong: new Array(-0.8762, 131.2558, "Sorong, Papua Barat Daya"),
+    Timika: new Array(-4.5467, 136.8833, "Timika, Papua Tengah"),
+    Jakarta: new Array(-6.2088, 106.8456, "DKI Jakarta"),
+    Surabaya: new Array(-7.3500, 112.6300, "Surabaya & Gresik, Jatim"),
+    Bandung: new Array(-6.9175, 107.6191, "Bandung, Jabar"),
+    Semarang: new Array(-6.9667, 110.4167, "Semarang & Jogja"),
+    Denpasar: new Array(-8.6705, 115.2126, "Denpasar & Badung, Bali"),
+    Makassar: new Array(-5.1477, 119.4327, "Makassar, Sulsel"),
+    Balikpapan: new Array(-1.2379, 116.8529, "Balikpapan & IKN"),
+    Medan: new Array(3.5952, 98.6722, "Medan, Sumut"),
+    WFH: new Array(0, 0, "Seluruh Indonesia (Remote)")
   };
 
   async function sbLokerFetch(path, opt) {
@@ -513,10 +618,9 @@
     }, opt.headers || {});
     const res = await fetch(LOKER_SB_URL + "/rest/v1/" + path, opt);
     const txt = await res.text();
-    return txt ? JSON.parse(txt) : [];
+    return txt ? JSON.parse(txt) : new Array();
   }
 
-  // Ambil daftar lowongan langsung dari Supabase
   async function loadJobsFromSupabase() {
     try {
       const rows = await sbLokerFetch("loker_jobs?is_active=eq.true&order=id.desc&limit=50");
@@ -541,7 +645,6 @@
     } catch (_) {}
   }
 
-  // Tampilkan Tab Admin otomatis jika wallet cocok dengan wallet Admin Anda
   function checkAdminAccessLoker() {
     const isAdm = activeWallet && activeWallet.toLowerCase() === ADMIN_WALLET_LOKER.toLowerCase();
     const tabAdm = document.getElementById("tab-adm");
@@ -552,6 +655,7 @@
     const title = document.getElementById("admJobTitle").value.trim();
     const company = document.getElementById("admJobComp").value.trim();
     const city = document.getElementById("admJobCity").value;
+    const cat = (document.getElementById("admJobCat") || {}).value || "Umum";
     const salary = document.getElementById("admJobSal").value.trim();
     const apply_url = document.getElementById("admJobUrl").value.trim();
     if (!title || !company || !salary || !apply_url.startsWith("http")) {
@@ -560,15 +664,14 @@
     const btn = document.getElementById("btnAdmPublish");
     btn.disabled = true;
     btn.innerText = "Menerbitkan...";
-    const geo = CITY_COORDS[city] || [0, 0, city];
+    const geo = CITY_COORDS[city] || new Array(0, 0, city);
     try {
       await sbLokerFetch("loker_jobs", {
         method: "POST",
         body: JSON.stringify({
-          title, company, city,
+          title: title, company: company, city: city,
           area: geo[2], lat: geo[0], lon: geo[1],
-          job_type: city === "WFH" ? "Remote" : "Full-time",
-          salary, apply_url
+          job_type: cat, salary: salary, apply_url: apply_url
         })
       });
       document.getElementById("admJobTitle").value = "";
@@ -576,7 +679,7 @@
       document.getElementById("admJobSal").value = "";
       document.getElementById("admJobUrl").value = "";
       await loadJobsFromSupabase();
-      alert("Lowongan berhasil diterbitkan dan langsung tampil ke seluruh user!");
+      alert("Lowongan berhasil diterbitkan ke kategori " + cat + "!");
       switchTab("jobs");
     } catch (e) {
       alert("Gagal menyimpan: " + e.message);
@@ -620,279 +723,6 @@
     } catch (_) {}
   }
 
-  // Override Withdraw agar langsung tercatat ke tabel Supabase
-  window.requestWithdrawPapua = async function() {
-    const st = document.getElementById("wdStatusBox");
-    if (!activeWallet || !activeWallet.startsWith("0x")) return alert("Masukkan alamat wallet BSC (0x...) terlebih dahulu!");
-    const bal = getCoins();
-    if (bal < 500) return alert("Minimal penarikan adalah 500 $PAPUA.");
-    try {
-      await sbLokerFetch("loker_withdrawals", {
-        method: "POST",
-        body: JSON.stringify({ wallet_address: activeWallet, amount: bal, status: "pending" })
-      });
-      localStorage.setItem("loker_papua_coins_" + activeWallet, "0");
-      syncUI();
-      st.innerText = "Pengajuan withdraw " + bal.toFixed(2) + " $PAPUA berhasil dikirim ke antrean Admin!";
-    } catch (e) {
-      alert("Gagal mengajukan withdraw: " + e.message);
-    }
-  };
-
-  window.switchTab = function(t) {
-    ["jobs", "misi", "wd", "adm"].forEach(k => {
-      const p = document.getElementById("pane-" + k);
-      const tb = document.getElementById("tab-" + k);
-      if (p) p.classList.toggle("hidden", k !== t);
-      if (tb) tb.classList.toggle("active", k === t);
-    });
-    if (t === "adm") loadAdminWithdrawQueue();
-  };
-
-  const origSaveWallet = window.saveManualWallet;
-  window.saveManualWallet = function(val) {
-    origSaveWallet(val);
-    checkAdminAccessLoker();
-  };
-
-  checkAdminAccessLoker();
-  loadJobsFromSupabase();
-
-      if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-  }
-  let deferredPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById("btnInstallLoker").classList.remove("hidden");
-  });
-  async function installLokerApp() {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    document.getElementById("btnInstallLoker").classList.add("hidden");
-  }
-
-  syncUI();
-  renderJobs();
-  renderSmartlinks();
-  checkAdminAccessLoker();
-  loadJobsFromSupabase();
-      // Tombol Hapus Lowongan Khusus Admin
-  const origRenderJobsForAdmin = window.renderJobs;
-  window.renderJobs = function() {
-    origRenderJobsForAdmin();
-    const isAdm = activeWallet && activeWallet.toLowerCase() === ADMIN_WALLET_LOKER.toLowerCase();
-    if (!isAdm) return;
-
-    const cards = document.querySelectorAll("#jobListContainer .exec-card");
-    const q = (document.getElementById("jobSearch").value || "").toLowerCase();
-    const cityFilter = document.getElementById("citySelect").value;
-    let list = EXTERNAL_JOBS.slice();
-    if (cityFilter !== "ALL" && cityFilter !== "NEAREST") {
-      list = list.filter(j => j.city === cityFilter || j.city === "WFH");
-    }
-    if (q) {
-      list = list.filter(j => j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.area.toLowerCase().includes(q));
-    }
-
-    cards.forEach((card, idx) => {
-      const job = list[idx];
-      if (!job || !job.id) return;
-      const delBtn = document.createElement("button");
-      delBtn.className = "pill-outline";
-      delBtn.style.cssText = "width:100%;margin-top:8px;border-color:rgba(255,77,106,0.45);color:#FF4D6A;";
-      delBtn.innerText = "Hapus Lowongan (Admin)";
-      delBtn.onclick = async () => {
-        if (!confirm("Hapus lowongan '" + job.title + "' dari daftar?")) return;
-        await sbLokerFetch("loker_jobs?id=eq." + job.id, {
-          method: "PATCH",
-          body: JSON.stringify({ is_active: false })
-        });
-        await loadJobsFromSupabase();
-      };
-      card.appendChild(delBtn);
-    });
-  };
-        // Filter & Simpan Kategori Profesi Lengkap (Harian Lepas s/d Eksekutif)
-  const origRenderWithCat = window.renderJobs;
-  window.renderJobs = function() {
-    const catVal = (document.getElementById("catSelect") || {}).value || "ALL";
-    if (catVal === "ALL") {
-      return origRenderWithCat();
-    }
-    const backup = EXTERNAL_JOBS.slice();
-    const filteredByCat = backup.filter(j => {
-      const text = (j.title + " " + j.type + " " + (j.cat || "")).toLowerCase();
-      if (catVal === "Harian & Buruh") return /harian|buruh|tukang|helper|kebersihan|cleaning|kuli|produksi/.test(text);
-      if (catVal === "Driver & Kurir") return /driver|sopir|kurir|logistik|gudang|pengiriman/.test(text);
-      if (catVal === "Toko & F&B") return /kasir|pelayan|barista|toko|retail|sales|pramuniaga/.test(text);
-      if (catVal === "Teknik & Tambang") return /operator|alat berat|tambang|teknisi|mekanik|safety|hse|proyek|civil/.test(text);
-      if (catVal === "Admin & Kantor") return /admin|staff|staf|akuntansi|finance|hrd|office/.test(text);
-      if (catVal === "Digital & WFH") return /remote|wfh|digital|marketing|it|support|moderator|desain/.test(text);
-      if (catVal === "Manajer & Eksekutif") return /supervisor|manajer|manager|kepala|direktur|eksekutif|lead/.test(text);
-      return true;
-    });
-    EXTERNAL_JOBS.length = 0;
-    filteredByCat.forEach(item => EXTERNAL_JOBS.push(item));
-    origRenderWithCat();
-    EXTERNAL_JOBS.length = 0;
-    backup.forEach(item => EXTERNAL_JOBS.push(item));
-  };
-
-  const origAdminPublish = window.adminPublishJob;
-  window.adminPublishJob = async function() {
-    const title = document.getElementById("admJobTitle").value.trim();
-    const company = document.getElementById("admJobComp").value.trim();
-    const city = document.getElementById("admJobCity").value;
-    const cat = (document.getElementById("admJobCat") || {}).value || "Umum";
-    const salary = document.getElementById("admJobSal").value.trim();
-    const apply_url = document.getElementById("admJobUrl").value.trim();
-    if (!title || !company || !salary || !apply_url.startsWith("http")) {
-      return alert("Lengkapi semua kolom dan pastikan link diawali https://");
-    }
-    const btn = document.getElementById("btnAdmPublish");
-    btn.disabled = true;
-    btn.innerText = "Menerbitkan...";
-    const geo = CITY_COORDS[city] || [0, 0, city];
-    try {
-      await sbLokerFetch("loker_jobs", {
-        method: "POST",
-        body: JSON.stringify({
-          title, company, city,
-          area: geo[2], lat: geo[0], lon: geo[1],
-          job_type: cat,
-          salary, apply_url
-        })
-      });
-      document.getElementById("admJobTitle").value = "";
-      document.getElementById("admJobComp").value = "";
-      document.getElementById("admJobSal").value = "";
-      document.getElementById("admJobUrl").value = "";
-      await loadJobsFromSupabase();
-      alert("Lowongan berhasil diterbitkan ke kategori " + cat + "!");
-      switchTab("jobs");
-    } catch (e) {
-      alert("Gagal menyimpan: " + e.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "Terbitkan Lowongan Sekarang";
-    }
-  };
-      // MESIN AUTOPILOT: SEDOT LOWONGAN OTOMATIS DARI WEB EKSTERNAL (100% TANPA ADMIN)
-  async function autoFetchExternalJobs() {
-    const statusEl = document.getElementById("gpsStatusLine");
-    if (statusEl && !userCoords) {
-      statusEl.innerText = "Menyinkronkan lowongan terbaru dari portal karir...";
-    }
-
-    const fetchedList = [];
-    const geoMap = [
-      { key: /jakarta|indonesia|jabodetabek|tangerang|bekasi/i, city: "Jakarta", area: "Jakarta / Indonesia", lat: -6.2088, lon: 106.8456 },
-      { key: /surabaya|gresik|sidoarjo|east java|jawa timur/i, city: "Surabaya", area: "Surabaya / Gresik", lat: -7.3500, lon: 112.6300 },
-      { key: /bandung|west java|jawa barat/i, city: "Bandung", area: "Bandung, Jabar", lat: -6.9175, lon: 107.6191 },
-      { key: /bali|denpasar|badung|ubud/i, city: "Denpasar", area: "Denpasar / Bali", lat: -8.6705, lon: 115.2126 },
-      { key: /papua|jayapura|sorong|timika/i, city: "Jayapura", area: "Papua & Sekitarnya", lat: -2.5916, lon: 140.6690 },
-      { key: /makassar|sulawesi/i, city: "Makassar", area: "Makassar, Sulsel", lat: -5.1477, lon: 119.4327 },
-      { key: /medan|sumatra|sumatera/i, city: "Medan", area: "Medan, Sumut", lat: 3.5952, lon: 98.6722 },
-      { key: /balikpapan|kalimantan|ikn/i, city: "Balikpapan", area: "Balikpapan / IKN", lat: -1.2379, lon: 116.8529 }
-    ];
-
-    function detectGeoFromText(locStr) {
-      for (let i = 0; i < geoMap.length; i++) {
-        if (geoMap[i].key.test(locStr)) return geoMap[i];
-      }
-      return { city: "WFH", area: locStr || "Remote / Indonesia", lat: 0, lon: 0 };
-    }
-
-    // Sumber 1: Feed Lowongan Global & Asia (Remotive API)
-    try {
-      const r1 = await fetch("https:" + "//remotive" + ".com/api/remote-jobs?limit=25");
-      const d1 = await r1.json();
-      if (d1 && Array.isArray(d1.jobs)) {
-        d1.jobs.forEach(j => {
-          const g = detectGeoFromText(j.candidate_required_location || "Remote");
-          fetchedList.push({
-            title: j.title,
-            company: j.company_name,
-            city: g.city,
-            area: j.candidate_required_location || g.area,
-            lat: g.lat,
-            lon: g.lon,
-            type: j.job_type ? j.job_type.replace("_", " ") : "Full-time",
-            salary: j.salary || "Kompetitif (Cek Sumber)",
-            applyUrl: j.url
-          });
-        });
-      }
-    } catch (_) {}
-
-    // Sumber 2: Feed Lowongan Internasional & Remote (Jobicy API)
-    try {
-      const r2 = await fetch("https:" + "//jobicy" + ".com/api/v2/remote-jobs?count=25");
-      const d2 = await r2.json();
-      if (d2 && Array.isArray(d2.jobs)) {
-        d2.jobs.forEach(j => {
-          const g = detectGeoFromText(j.jobGeo || "Remote");
-          const salStr = (j.annualSalaryMin && j.annualSalaryMax)
-            ? (j.salaryCurrency + " " + Number(j.annualSalaryMin).toLocaleString() + " - " + Number(j.annualSalaryMax).toLocaleString())
-            : "Kompetitif (Cek Sumber)";
-          fetchedList.push({
-            title: j.jobTitle,
-            company: j.companyName,
-            city: g.city,
-            area: j.jobGeo || g.area,
-            lat: g.lat,
-            lon: g.lon,
-            type: Array.isArray(j.jobType) ? j.jobType[0] : "Full-time",
-            salary: salStr,
-            applyUrl: j.url
-          });
-        });
-      }
-    } catch (_) {}
-
-    // Sumber 3: Feed Lowongan Eropa & Asia (Arbeitnow API)
-    try {
-      const r3 = await fetch("https:" + "//www.arbeitnow" + ".com/api/job-board-api");
-      const d3 = await r3.json();
-      if (d3 && Array.isArray(d3.data)) {
-        d3.data.slice(0, 25).forEach(j => {
-          const g = detectGeoFromText(j.location || "Remote");
-          fetchedList.push({
-            title: j.title,
-            company: j.company_name,
-            city: j.remote ? "WFH" : g.city,
-            area: j.location || "Remote / Global",
-            lat: g.lat,
-            lon: g.lon,
-            type: j.remote ? "Remote" : "Full-time",
-            salary: "Sesuai Standar Perusahaan",
-            applyUrl: j.url
-          });
-        });
-      }
-    } catch (_) {}
-
-    // Gabungkan lowongan lokal Indonesia + hasil sedot otomatis dari web eksternal
-    if (fetchedList.length > 0) {
-      const baseLocalJobs = EXTERNAL_JOBS.slice(0, 12);
-      EXTERNAL_JOBS.length = 0;
-      baseLocalJobs.forEach(item => EXTERNAL_JOBS.push(item));
-      fetchedList.forEach(item => EXTERNAL_JOBS.push(item));
-      renderJobs();
-      if (statusEl && !userCoords) {
-        statusEl.innerText = "Menampilkan " + EXTERNAL_JOBS.length + " lowongan aktif (Auto-Sync Live)";
-      }
-    }
-  }
-
-  // Jalankan otomatis saat halaman dibuka
-  autoFetchExternalJobs();
-
-             // 1. PENCATAT KLIEN / PELAMAR OTOMATIS + BONUS +25 $PAPUA
   async function trackJobApplicant(job) {
     try {
       await sbLokerFetch("loker_applicants", {
@@ -907,34 +737,6 @@
     } catch (_) {}
   }
 
-  const origRenderForTrack = window.renderJobs;
-  window.renderJobs = function() {
-    origRenderForTrack();
-    document.querySelectorAll("#jobListContainer .meta-line span:last-child").forEach(el => {
-      if (el.innerText.includes("+5")) el.innerText = "+25 $PAPUA";
-    });
-    const btns = document.querySelectorAll("#jobListContainer .exec-card .btn-exec");
-    const q = (document.getElementById("jobSearch").value || "").toLowerCase();
-    const cityFilter = document.getElementById("citySelect").value;
-    let list = EXTERNAL_JOBS.slice();
-    if (cityFilter !== "ALL" && cityFilter !== "NEAREST") {
-      list = list.filter(j => j.city === cityFilter || j.city === "WFH");
-    }
-    if (q) {
-      list = list.filter(j => j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q) || j.area.toLowerCase().includes(q));
-    }
-    btns.forEach((btn, idx) => {
-      const job = list[idx];
-      if (!job) return;
-      btn.onclick = () => {
-        addCoins(25);
-        trackJobApplicant(job);
-        window.open(job.applyUrl, "_blank", "noopener,noreferrer");
-      };
-    });
-  };
-
-  // 2. PANEL ADMIN: MUAT DAFTAR KLIEN YANG MELAMAR
   async function loadAdminApplicants() {
     const box = document.getElementById("admApplicantsBox");
     if (!box) return;
@@ -961,15 +763,130 @@
         box.appendChild(row);
       });
     } catch (_) {}
-  }
-
-  const origSwitchForAdm = window.switchTab;
-  window.switchTab = function(t) {
-    origSwitchForAdm(t);
-    if (t === "adm") loadAdminApplicants();
+                                        }
+        window.requestWithdrawPapua = async function() {
+    const st = document.getElementById("wdStatusBox");
+    if (!activeWallet || !activeWallet.startsWith("0x")) return alert("Masukkan alamat wallet BSC (0x...) terlebih dahulu!");
+    const bal = getCoins();
+    if (bal < 500) return alert("Minimal penarikan adalah 500 $PAPUA.");
+    try {
+      await sbLokerFetch("loker_withdrawals", {
+        method: "POST",
+        body: JSON.stringify({ wallet_address: activeWallet, amount: bal, status: "pending" })
+      });
+      localStorage.setItem("loker_papua_coins_" + activeWallet, "0");
+      syncUI();
+      st.innerText = "Pengajuan withdraw " + bal.toFixed(2) + " $PAPUA berhasil dikirim ke antrean Admin!";
+    } catch (e) {
+      alert("Gagal mengajukan withdraw: " + e.message);
+    }
   };
 
-  // 3. RSS FEED LOKER INDONESIA OTOMATIS
+  window.switchTab = function(t) {
+    new Array("jobs", "misi", "wd", "adm").forEach(k => {
+      const p = document.getElementById("pane-" + k);
+      const tb = document.getElementById("tab-" + k);
+      const bm = document.getElementById("btm-" + k);
+      if (p) p.classList.toggle("hidden", k !== t);
+      if (tb) tb.classList.toggle("active", k === t);
+      if (bm) bm.classList.toggle("active", k === t);
+    });
+    if (t === "adm") {
+      loadAdminWithdrawQueue();
+      loadAdminApplicants();
+    }
+  };
+
+  const origSaveWallet = window.saveManualWallet;
+  window.saveManualWallet = function(val) {
+    origSaveWallet(val);
+    checkAdminAccessLoker();
+  };
+
+  // MESIN AUTOPILOT: SEDOT LOWONGAN OTOMATIS DARI 3 PORTAL WEB EKSTERNAL
+  async function autoFetchExternalJobs() {
+    const statusEl = document.getElementById("gpsStatusLine");
+    if (statusEl && !userCoords) {
+      statusEl.innerText = "Menyinkronkan lowongan terbaru dari portal karir...";
+    }
+    const fetchedList = new Array();
+    const geoMap = new Array(
+      { key: /jakarta|indonesia|jabodetabek|tangerang|bekasi/i, city: "Jakarta", area: "Jakarta / Indonesia", lat: -6.2088, lon: 106.8456 },
+      { key: /surabaya|gresik|sidoarjo|east java|jawa timur/i, city: "Surabaya", area: "Surabaya / Gresik", lat: -7.3500, lon: 112.6300 },
+      { key: /bandung|west java|jawa barat/i, city: "Bandung", area: "Bandung, Jabar", lat: -6.9175, lon: 107.6191 },
+      { key: /bali|denpasar|badung|ubud/i, city: "Denpasar", area: "Denpasar / Bali", lat: -8.6705, lon: 115.2126 },
+      { key: /papua|jayapura|sorong|timika/i, city: "Jayapura", area: "Papua & Sekitarnya", lat: -2.5916, lon: 140.6690 },
+      { key: /makassar|sulawesi/i, city: "Makassar", area: "Makassar, Sulsel", lat: -5.1477, lon: 119.4327 },
+      { key: /medan|sumatra|sumatera/i, city: "Medan", area: "Medan, Sumut", lat: 3.5952, lon: 98.6722 },
+      { key: /balikpapan|kalimantan|ikn/i, city: "Balikpapan", area: "Balikpapan / IKN", lat: -1.2379, lon: 116.8529 }
+    );
+    function detectGeoFromText(locStr) {
+      for (let i = 0; i < geoMap.length; i++) {
+        if (geoMap[i].key.test(locStr)) return geoMap[i];
+      }
+      return { city: "WFH", area: locStr || "Remote / Indonesia", lat: 0, lon: 0 };
+    }
+    try {
+      const r1 = await fetch("https:" + "//remotive" + ".com/api/remote-jobs?limit=25");
+      const d1 = await r1.json();
+      if (d1 && Array.isArray(d1.jobs)) {
+        d1.jobs.forEach(j => {
+          const g = detectGeoFromText(j.candidate_required_location || "Remote");
+          fetchedList.push({
+            title: j.title, company: j.company_name, city: g.city,
+            area: j.candidate_required_location || g.area, lat: g.lat, lon: g.lon,
+            type: j.job_type ? j.job_type.replace("_", " ") : "Full-time",
+            salary: j.salary || "Kompetitif (Cek Sumber)", applyUrl: j.url
+          });
+        });
+      }
+    } catch (_) {}
+    try {
+      const r2 = await fetch("https:" + "//jobicy" + ".com/api/v2/remote-jobs?count=25");
+      const d2 = await r2.json();
+      if (d2 && Array.isArray(d2.jobs)) {
+        d2.jobs.forEach(j => {
+          const g = detectGeoFromText(j.jobGeo || "Remote");
+          const salStr = (j.annualSalaryMin && j.annualSalaryMax)
+            ? (j.salaryCurrency + " " + Number(j.annualSalaryMin).toLocaleString() + " - " + Number(j.annualSalaryMax).toLocaleString())
+            : "Kompetitif (Cek Sumber)";
+          fetchedList.push({
+            title: j.jobTitle, company: j.companyName, city: g.city,
+            area: j.jobGeo || g.area, lat: g.lat, lon: g.lon,
+            type: Array.isArray(j.jobType) ? j.jobType[0] : "Full-time",
+            salary: salStr, applyUrl: j.url
+          });
+        });
+      }
+    } catch (_) {}
+    try {
+      const r3 = await fetch("https:" + "//www.arbeitnow" + ".com/api/job-board-api");
+      const d3 = await r3.json();
+      if (d3 && Array.isArray(d3.data)) {
+        d3.data.slice(0, 25).forEach(j => {
+          const g = detectGeoFromText(j.location || "Remote");
+          fetchedList.push({
+            title: j.title, company: j.company_name, city: j.remote ? "WFH" : g.city,
+            area: j.location || "Remote / Global", lat: g.lat, lon: g.lon,
+            type: j.remote ? "Remote" : "Full-time",
+            salary: "Sesuai Standar Perusahaan", applyUrl: j.url
+          });
+        });
+      }
+    } catch (_) {}
+    if (fetchedList.length > 0) {
+      const baseLocalJobs = EXTERNAL_JOBS.slice(0, 12);
+      EXTERNAL_JOBS.length = 0;
+      baseLocalJobs.forEach(item => EXTERNAL_JOBS.push(item));
+      fetchedList.forEach(item => EXTERNAL_JOBS.push(item));
+      renderJobs();
+      if (statusEl && !userCoords) {
+        statusEl.innerText = "Menampilkan " + EXTERNAL_JOBS.length + " lowongan aktif (Auto-Sync Live)";
+      }
+    }
+  }
+
+  // RSS FEED LOKER INDONESIA OTOMATIS
   async function fetchIndonesianRssJobs() {
     try {
       const rssFeedUrl = "https:" + "//news.google" + ".com/rss/search?q=lowongan+kerja+terbaru+indonesia+OR+papua+OR+surabaya+OR+jakarta&hl=id&gl=ID&ceid=ID:id";
@@ -982,15 +899,9 @@
           const jobTitle = parts[0] || item.title;
           const pubSource = parts[1] || "Portal Karir Indonesia";
           EXTERNAL_JOBS.push({
-            title: jobTitle,
-            company: pubSource,
-            city: "Jakarta",
-            area: "Indonesia · Info Terkini",
-            lat: -6.2088,
-            lon: 106.8456,
-            type: "Info Web",
-            salary: "Cek Detail di Sumber",
-            applyUrl: item.link
+            title: jobTitle, company: pubSource, city: "Jakarta",
+            area: "Indonesia · Info Terkini", lat: -6.2088, lon: 106.8456,
+            type: "Info Web", salary: "Cek Detail di Sumber", applyUrl: item.link
           });
         });
         renderJobs();
@@ -998,9 +909,30 @@
     } catch (_) {}
   }
 
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("btnInstallLoker").classList.remove("hidden");
+  });
+  async function installLokerApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById("btnInstallLoker").classList.add("hidden");
+  }
+
+  syncUI();
+  checkAdminAccessLoker();
   renderJobs();
+  renderSmartlinks();
+  loadJobsFromSupabase();
+  autoFetchExternalJobs();
   fetchIndonesianRssJobs();
-        
 </script>
 </body>
 </html>
