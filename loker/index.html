@@ -1254,7 +1254,38 @@
       alert(err.message);
     }
   };
-        
+          // === UPGRADE REWARD BESAR PAPUA LOKER (+100 LAMAR & +150 SPONSOR) ===
+  SMARTLINKS.forEach(s => { s.reward = 150; });
+
+  const origRenderJobs = window.renderJobs;
+  window.renderJobs = function() {
+    if (typeof origRenderJobs === "function") origRenderJobs();
+    const box = document.getElementById("jobListContainer");
+    if (box) {
+      box.innerHTML = box.innerHTML.replace(/\+25 \$PAPUA/g, "+100 $PAPUA");
+    }
+    document.querySelectorAll("#jobListContainer .exec-card").forEach((card, idx) => {
+      const btn = card.querySelector(".btn-exec");
+      const list = (typeof getFilteredJobsList === "function") ? getFilteredJobsList() : EXTERNAL_JOBS;
+      const job = list[idx];
+      if (btn && job) {
+        btn.onclick = () => {
+          addCoins(100);
+          if (typeof trackJobApplicant === "function") trackJobApplicant(job);
+          window.open(job.applyUrl, "_blank", "noopener,noreferrer");
+        };
+      }
+    });
+  };
+
+  const paneMisi = document.getElementById("pane-misi");
+  if (paneMisi) {
+    paneMisi.innerHTML = paneMisi.innerHTML.replace(/\+15\.00 \$PAPUA/g, "+150.00 $PAPUA");
+  }
+
+  renderJobs();
+  renderSmartlinks();
+      
 </script>
 </body>
 </html>
