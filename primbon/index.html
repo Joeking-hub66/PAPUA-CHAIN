@@ -914,6 +914,15 @@
     });
   };
   window.renderOracleSmartlinks();
+    // Ubah semua label tampilan $PAPUA -> $PAPUAN di PAPUA ORACLE
+  document.body.innerHTML = document.body.innerHTML.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
+  const origSyncOracleUI = window.syncOracleUI;
+  window.syncOracleUI = function() {
+    if (typeof origSyncOracleUI === "function") origSyncOracleUI();
+    const pill = document.getElementById("oraclePointPill");
+    if (pill) pill.innerText = pill.innerText.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
+  };
+  window.syncOracleUI();
 })();
 </script>
   
