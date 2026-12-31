@@ -1341,9 +1341,9 @@
   })();
       
 </script>
-  <!-- === MONETAG 20 DETIK DI SEMUA TOMBOL REWARD PAPUA LOKER === -->
+  <!-- === MONETAG 20 DETIK ANTI-CURANG (TIMER PAUSE SAAT KEMBALI KE APK) === -->
 <script>
-(function hookMonetag20sAllLokerButtons() {
+(function hookMonetag20sStrictLoker() {
   const MONETAG_URL = "https:" + "//uplcm" + ".com";
   let _lokerAdTask = null;
 
@@ -1362,30 +1362,41 @@
     }
   }
 
-  function renderLokerTrackerModal() {
+  function getRemainingSec() {
+    if (!_lokerAdTask) return 0;
+    let totalWatchedMs = _lokerAdTask.accumulatedMs;
+    // Hanya tambah waktu jika halaman ini sedang tersembunyi (user benar-benar di browser iklan)
+    if (document.hidden && _lokerAdTask.awayStartMs > 0) {
+      totalWatchedMs += (Date.now() - _lokerAdTask.awayStartMs);
+    }
+    return Math.max(0, Math.ceil((_lokerAdTask.requiredMs - totalWatchedMs) / 1000));
+  }
+
+  function renderLokerStrictModal() {
     if (!_lokerAdTask) return;
     const old = document.getElementById("lokerMonetag20sMdl");
     if (old) old.remove();
 
-    const remSec = Math.max(0, Math.ceil((_lokerAdTask.endTime - Date.now()) / 1000));
+    const remSec = getRemainingSec();
     const isDone = remSec <= 0;
 
     const mdl = document.createElement("div");
     mdl.id = "lokerMonetag20sMdl";
     mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(5,5,7,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
     mdl.innerHTML =
-      '<div style="width:100%;max-width:340px;background:#10131C;border:1.5px solid ' + (isDone ? "#0ECB81" : "#D4AF37") + ';border-radius:18px;padding:20px;text-align:center;">' +
+      '<div style="width:100%;max-width:340px;background:#10131C;border:1.5px solid ' + (isDone ? "#0ECB81" : "#F6465D") + ';border-radius:18px;padding:20px;text-align:center;">' +
         '<div style="font-size:15px;font-weight:800;color:' + (isDone ? "#0ECB81" : "#F3D98B") + ';margin-bottom:6px;">' +
-          (isDone ? "✓ Verifikasi Iklan Selesai!" : "⏳ Sponsor Berjalan (" + remSec + "d)") +
+          (isDone ? "✓ Verifikasi Iklan Selesai!" : "⏸️ Timer Terkunci (" + remSec + "d Tersisa)") +
         '</div>' +
         '<p style="font-size:12px;color:#9CA3AF;line-height:1.5;margin-bottom:14px;">' +
           (isDone
-            ? "Waktu kunjungan sponsor 20 detik telah terpenuhi. Klik tombol di bawah untuk mengambil hadiah <b style='color:#F3D98B'>$PAPUAN</b>!"
-            : "Anda kembali lebih awal. Sisa waktu wajib di halaman sponsor: <b style='color:#F3D98B'>" + remSec + " detik</b> lagi.") +
+            ? "Anda telah menonton sponsor selama 20 detik penuh. Klik tombol di bawah untuk mengambil hadiah <b style='color:#F3D98B'>$PAPUAN</b>!"
+            : "Timer otomatis berhenti karena Anda kembali sebelum selesai. Buka kembali halaman sponsor selama <b style='color:#F3D98B'>" + remSec + " detik</b> lagi.") +
         '</p>' +
         (isDone
           ? '<button id="btnLokerClaimNow20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#0ECB81;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;">Klaim Reward Sekarang ✓</button>'
-          : '<button id="btnLokerResume20" style="width:100%;padding:12px;border-radius:99px;border:1px solid #D4AF37;background:#D4AF37;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;">🌐 Lanjutkan Iklan (' + remSec + 'd)</button>') +
+          : '<button id="btnLokerResume20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#D4AF37;color:#050507;font-weight:800;font-size:12.5px;cursor:pointer;margin-bottom:8px;">🌐 Lanjutkan Iklan (' + remSec + 'd)</button>' +
+            '<button id="btnLokerCancel20" style="width:100%;padding:9px;border-radius:99px;border:1px solid #2B3139;background:transparent;color:#848E9C;font-size:11px;cursor:pointer;">Batalkan Tugas</button>') +
       '</div>';
     document.body.appendChild(mdl);
 
@@ -1398,34 +1409,46 @@
       };
     } else {
       document.getElementById("btnLokerResume20").onclick = () => {
-        if (_lokerAdTask) openMonetagExternal(_lokerAdTask.url);
+        if (!_lokerAdTask) return;
+        _lokerAdTask.awayStartMs = Date.now();
+        openMonetagExternal(_lokerAdTask.url);
+      };
+      document.getElementById("btnLokerCancel20").onclick = () => {
+        _lokerAdTask = null;
+        mdl.remove();
       };
     }
   }
 
-  setInterval(() => {
-    if (!_lokerAdTask) return;
-    const remSec = Math.max(0, Math.ceil((_lokerAdTask.endTime - Date.now()) / 1000));
-    const btn = document.getElementById("btnLokerResume20");
-    if (btn && remSec > 0) btn.innerText = "🌐 Lanjutkan Iklan (" + remSec + "d)";
-    else if (remSec <= 0 && document.getElementById("lokerMonetag20sMdl")) renderLokerTrackerModal();
-  }, 1000);
-
+  // Deteksi saat user keluar ke browser iklan vs kembali menekan tombol Back ke APK
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && _lokerAdTask) renderLokerTrackerModal();
+    if (!_lokerAdTask) return;
+    if (document.hidden) {
+      // Mulai hitung waktu hanya saat layar aplikasi ditinggalkan ke browser iklan
+      _lokerAdTask.awayStartMs = Date.now();
+    } else {
+      // User kembali ke APK: bekukan (pause) durasi yang sudah tercapai
+      if (_lokerAdTask.awayStartMs > 0) {
+        _lokerAdTask.accumulatedMs += (Date.now() - _lokerAdTask.awayStartMs);
+        _lokerAdTask.awayStartMs = 0;
+      }
+      renderLokerStrictModal();
+    }
   });
 
   function runMonetag20SecLoker(onComplete) {
     _lokerAdTask = {
       url: MONETAG_URL,
-      endTime: Date.now() + 20000,
+      requiredMs: 20000,
+      accumulatedMs: 0,
+      awayStartMs: Date.now(),
       onComplete: onComplete
     };
-    renderLokerTrackerModal();
+    renderLokerStrictModal();
     openMonetagExternal(MONETAG_URL);
   }
 
-  // 1. Ganti semua label $PAPUA -> $PAPUAN
+  // 1. Ganti label $PAPUA -> $PAPUAN
   document.body.innerHTML = document.body.innerHTML.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
   const origSyncUI = window.syncUI;
   window.syncUI = function() {
@@ -1437,7 +1460,7 @@
   };
   window.syncUI();
 
-  // 2. Pasang Monetag 20 detik di tombol Lamar Lowongan
+  // 2. Pasang di tombol Lamar Lowongan
   const origRenderJobs = window.renderJobs;
   window.renderJobs = function() {
     if (typeof origRenderJobs === "function") origRenderJobs();
@@ -1460,7 +1483,7 @@
   };
   window.renderJobs();
 
-  // 3. Pasang Monetag 20 detik di tab Misi Sponsor
+  // 3. Pasang di tab Misi Sponsor
   window.renderSmartlinks = function() {
     const box = document.getElementById("smartlinkTasksBox");
     if (!box) return;
@@ -1487,7 +1510,7 @@
   };
   window.renderSmartlinks();
 
-  // 4. Pasang Monetag 20 detik di tombol Klaim ke Akun & Withdraw
+  // 4. Pasang di tombol Klaim ke Akun & Withdraw
   const origTransfer = window.transferLokerToMainApp;
   window.transferLokerToMainApp = function() {
     if (typeof getCoins === "function" && getCoins() < 100) return alert("Minimal klaim adalah 100.00 $PAPUAN.");
@@ -1499,7 +1522,8 @@
     runMonetag20SecLoker(() => { if (typeof origWd === "function") origWd(); });
   };
 })();
-</script>
+    </script>
+  
   
 </body>
 </html>
