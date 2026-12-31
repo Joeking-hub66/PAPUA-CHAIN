@@ -763,11 +763,10 @@
     };
     pillsRow.insertBefore(backBtn, pillsRow.firstChild);
   })();
-    
       </script>
-  <!-- === MONETAG 20 DETIK DI SEMUA TOMBOL REWARD PAPUA ORACLE === -->
+<!-- === MONETAG 20 DETIK ANTI-CURANG (TIMER PAUSE SAAT KEMBALI KE APK) === -->
 <script>
-(function hookMonetag20sAllOracleButtons() {
+(function hookMonetag20sStrictOracle() {
   const MONETAG_URL = "https:" + "//uplcm" + ".com";
   let _oracleAdTask = null;
 
@@ -786,30 +785,40 @@
     }
   }
 
-  function renderOracleTrackerModal() {
+  function getRemainingSec() {
+    if (!_oracleAdTask) return 0;
+    let totalWatchedMs = _oracleAdTask.accumulatedMs;
+    if (document.hidden && _oracleAdTask.awayStartMs > 0) {
+      totalWatchedMs += (Date.now() - _oracleAdTask.awayStartMs);
+    }
+    return Math.max(0, Math.ceil((_oracleAdTask.requiredMs - totalWatchedMs) / 1000));
+  }
+
+  function renderOracleStrictModal() {
     if (!_oracleAdTask) return;
     const old = document.getElementById("oracleMonetag20sMdl");
     if (old) old.remove();
 
-    const remSec = Math.max(0, Math.ceil((_oracleAdTask.endTime - Date.now()) / 1000));
+    const remSec = getRemainingSec();
     const isDone = remSec <= 0;
 
     const mdl = document.createElement("div");
     mdl.id = "oracleMonetag20sMdl";
     mdl.style.cssText = "position:fixed;inset:0;z-index:999999;background:rgba(6,7,10,0.96);display:flex;align-items:center;justify-content:center;padding:18px;";
     mdl.innerHTML =
-      '<div style="width:100%;max-width:340px;background:#0D0E13;border:1.5px solid ' + (isDone ? "#0ECB81" : "#D4AF37") + ';border-radius:18px;padding:20px;text-align:center;">' +
+      '<div style="width:100%;max-width:340px;background:#0D0E13;border:1.5px solid ' + (isDone ? "#0ECB81" : "#F6465D") + ';border-radius:18px;padding:20px;text-align:center;">' +
         '<div style="font-family:Georgia,serif;font-size:15px;font-weight:700;color:' + (isDone ? "#0ECB81" : "#F3D98B") + ';margin-bottom:6px;">' +
-          (isDone ? "✦ Ritual Sponsor Selesai ✦" : "✦ Ritual Sponsor (" + remSec + "d) ✦") +
+          (isDone ? "✦ Ritual Sponsor Selesai ✦" : "⏸️ Timer Terkunci (" + remSec + "d Tersisa)") +
         '</div>' +
         '<p style="font-size:12px;color:#9C9688;line-height:1.5;margin-bottom:14px;">' +
           (isDone
-            ? "Energi sponsor 20 detik telah terkumpul. Klik tombol di bawah untuk membuka hasil &amp; klaim poin!"
-            : "Anda kembali terlalu cepat. Tunggu sisa <b style='color:#F3D98B'>" + remSec + " detik</b> di halaman sponsor.") +
+            ? "Anda telah menyelesaikan ritual sponsor 20 detik penuh. Klik tombol di bawah untuk membuka hasil &amp; klaim poin!"
+            : "Timer berhenti karena Anda menekan kembali sebelum selesai. Tunggu sisa <b style='color:#F3D98B'>" + remSec + " detik</b> di halaman sponsor.") +
         '</p>' +
         (isDone
           ? '<button id="btnOracleClaimNow20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#0ECB81;color:#06070A;font-weight:800;font-size:12.5px;cursor:pointer;">Buka Hasil &amp; Klaim ✦</button>'
-          : '<button id="btnOracleResume20" style="width:100%;padding:12px;border-radius:99px;border:1px solid #D4AF37;background:#D4AF37;color:#06070A;font-weight:800;font-size:12.5px;cursor:pointer;">🌐 Lanjutkan Sponsor (' + remSec + 'd)</button>') +
+          : '<button id="btnOracleResume20" style="width:100%;padding:12px;border-radius:99px;border:none;background:#D4AF37;color:#06070A;font-weight:800;font-size:12.5px;cursor:pointer;margin-bottom:8px;">🌐 Lanjutkan Sponsor (' + remSec + 'd)</button>' +
+            '<button id="btnOracleCancel20" style="width:100%;padding:9px;border-radius:99px;border:1px solid #2B3139;background:transparent;color:#848E9C;font-size:11px;cursor:pointer;">Batalkan Tugas</button>') +
       '</div>';
     document.body.appendChild(mdl);
 
@@ -822,34 +831,43 @@
       };
     } else {
       document.getElementById("btnOracleResume20").onclick = () => {
-        if (_oracleAdTask) openMonetagExternal(_oracleAdTask.url);
+        if (!_oracleAdTask) return;
+        _oracleAdTask.awayStartMs = Date.now();
+        openMonetagExternal(_oracleAdTask.url);
+      };
+      document.getElementById("btnOracleCancel20").onclick = () => {
+        _oracleAdTask = null;
+        mdl.remove();
       };
     }
   }
 
-  setInterval(() => {
-    if (!_oracleAdTask) return;
-    const remSec = Math.max(0, Math.ceil((_oracleAdTask.endTime - Date.now()) / 1000));
-    const btn = document.getElementById("btnOracleResume20");
-    if (btn && remSec > 0) btn.innerText = "🌐 Lanjutkan Sponsor (" + remSec + "d)";
-    else if (remSec <= 0 && document.getElementById("oracleMonetag20sMdl")) renderOracleTrackerModal();
-  }, 1000);
-
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && _oracleAdTask) renderOracleTrackerModal();
+    if (!_oracleAdTask) return;
+    if (document.hidden) {
+      _oracleAdTask.awayStartMs = Date.now();
+    } else {
+      if (_oracleAdTask.awayStartMs > 0) {
+        _oracleAdTask.accumulatedMs += (Date.now() - _oracleAdTask.awayStartMs);
+        _oracleAdTask.awayStartMs = 0;
+      }
+      renderOracleStrictModal();
+    }
   });
 
   function runMonetag20SecOracle(onComplete) {
     _oracleAdTask = {
       url: MONETAG_URL,
-      endTime: Date.now() + 20000,
+      requiredMs: 20000,
+      accumulatedMs: 0,
+      awayStartMs: Date.now(),
       onComplete: onComplete
     };
-    renderOracleTrackerModal();
+    renderOracleStrictModal();
     openMonetagExternal(MONETAG_URL);
   }
 
-  // Bungkus semua tombol berhadiah di PAPUA ORACLE dengan Monetag 20 detik
+  // Bungkus semua tombol berhadiah di PAPUA ORACLE
   const origZodiak = window.bukaKartuZodiak;
   window.bukaKartuZodiak = function() {
     runMonetag20SecOracle(() => { if (typeof origZodiak === "function") origZodiak(); });
@@ -887,7 +905,7 @@
   const origClaimOracle = window.transferOracleToMainApp;
   window.transferOracleToMainApp = function() {
     if (typeof getOracleCoins === "function" && getOracleCoins() < 100) {
-      return alert("Minimal penarikan adalah 100.00 $PAPUA. Kumpulkan poin terlebih dahulu!");
+      return alert("Minimal penarikan adalah 100.00 $PAPUAN. Kumpulkan poin terlebih dahulu!");
     }
     runMonetag20SecOracle(() => { if (typeof origClaimOracle === "function") origClaimOracle(); });
   };
@@ -906,7 +924,7 @@
       btn.onclick = () => {
         runMonetag20SecOracle(() => {
           addOracleCoins(250);
-          alert("Selamat! +250 $PAPUA berhasil ditambahkan.");
+          alert("Selamat! +250 $PAPUAN berhasil ditambahkan.");
         });
       };
       row.appendChild(btn);
@@ -914,7 +932,8 @@
     });
   };
   window.renderOracleSmartlinks();
-    // Ubah semua label tampilan $PAPUA -> $PAPUAN di PAPUA ORACLE
+
+  // Ubah semua label $PAPUA -> $PAPUAN
   document.body.innerHTML = document.body.innerHTML.replace(/\$PAPUA(?!N)/g, "$PAPUAN");
   const origSyncOracleUI = window.syncOracleUI;
   window.syncOracleUI = function() {
@@ -924,7 +943,7 @@
   };
   window.syncOracleUI();
 })();
+                                                                                         </script>
 </script>
-  
 </body>
 </html>
