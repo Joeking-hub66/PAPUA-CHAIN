@@ -61,7 +61,45 @@
   </script>
 </head>
 <body>
-
+<!-- SPLASH SCREEN ANIMASI PAPUA LOKER -->
+<style>
+  #lokerSplash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at center, #11141D 0%, #050507 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+  }
+  #lokerSplash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .loker-logo-anim {
+    width: 124px; height: 124px; border-radius: 28px;
+    box-shadow: 0 14px 40px rgba(212, 175, 55, 0.25);
+    animation: lokerSwingDash 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes lokerSwingDash {
+    0%   { opacity: 0; transform: scale(0.75) translateX(0) rotate(0deg); }
+    20%  { opacity: 1; transform: scale(1) translateX(-28px) rotate(-10deg); }
+    45%  { opacity: 1; transform: scale(1.03) translateX(28px) rotate(10deg); }
+    65%  { opacity: 1; transform: scale(1.05) translateX(-10px) rotate(-4deg); }
+    100% { opacity: 0; transform: scale(1.18) translateX(140vw) rotate(14deg); }
+  }
+  .splash-caption {
+    margin-top: 18px; font-size: 13px; font-weight: 800; letter-spacing: 3px;
+    color: #D4AF37; text-transform: uppercase;
+    animation: fadeCap 1.8s ease forwards;
+  }
+  @keyframes fadeCap { 0% { opacity: 0; } 30% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+<div id="lokerSplash">
+  <img src="logo-loker.png" alt="PAPUA LOKER" class="loker-logo-anim" />
+  <div class="splash-caption">PAPUA LOKER</div>
+</div>
+<script>
+  setTimeout(function() {
+    var sp = document.getElementById("lokerSplash");
+    if (sp) sp.classList.add("hide");
+  }, 2050);
+</script>
+  
   <div class="top-hdr">
     <div>
       <div class="brand-title"><span>✦</span> PAPUA LOKER</div>
