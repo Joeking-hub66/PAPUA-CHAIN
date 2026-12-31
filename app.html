@@ -9245,6 +9245,12 @@ window.refreshAllSlidesUI = function() {
 <script>
 (function fixLokerJpgAndLabels() {
   function applyFix() {
+        const oracleCard = document.getElementById("papuaOracleCard");
+    if (oracleCard) {
+      const oSub = oracleCard.querySelector("div[style*='color:#0ECB81']");
+      if (oSub) oSub.innerHTML = "Zodiak, Weton, Shio &amp; Klaim +100 $PAPUAN ›";
+    }
+    
     const expSub = document.getElementById("expHeroSub");
     if (expSub) expSub.innerHTML = expSub.innerHTML.replace(/25 \$PAPUAN/g, "150 $PAPUAN");
 
@@ -9284,6 +9290,69 @@ window.refreshAllSlidesUI = function() {
   setInterval(lockLabels, 250);
 })();
 </script>
+  <!-- === FIX ADMIN BLACKPEARL MONITOR & PENDAFTAR BARU === -->
+<script>
+(function fixAdminMonitorQueries() {
+  window.loadAdminBpLockedStats = async function() {
+    if (typeof isAdminAccount === "function" && !isAdminAccount()) return;
+    try {
+      const rows = await sbRpc("rpc_admin_get_bp_locked", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved
+      });
+      const list = Array.isArray(rows) ? rows : new Array();
+      window._cachedBpLockedHolders = list;
+      const totalLocked = list.reduce((sum, u) => sum + (parseFloat(u.bp_locked_papua) || 0), 0);
+      const totEl = document.getElementById("admBpLockedTotal");
+      const cntEl = document.getElementById("admBpLockedHoldersCnt");
+      if (totEl) totEl.textContent = totalLocked.toFixed(4) + " $PAPUA";
+      if (cntEl) cntEl.textContent = list.length + " Users";
+    } catch (err) {
+      const totEl = document.getElementById("admBpLockedTotal");
+      if (totEl) totEl.textContent = "0.0000 $PAPUA";
+    }
+  };
+
+  window.loadAdminNewRegistrants = async function() {
+    if (typeof isAdminAccount === "function" && !isAdminAccount()) return;
+    const listEl = document.getElementById("admNewRegistrantsList");
+    if (!listEl) return;
+    try {
+      const rows = await sbRpc("rpc_admin_get_new_registrants", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved
+      });
+      const list = Array.isArray(rows) ? rows : new Array();
+      if (list.length === 0) {
+        listEl.innerHTML = '<span style="color:#848E9C">Belum ada pendaftar.</span>';
+        return;
+      }
+      listEl.innerHTML = list.map((u, idx) => {
+        const hasWl = u.wallet && String(u.wallet).startsWith("0x");
+        const refs = parseInt(u.ref_count || 0, 10);
+        const locked = parseFloat(u.bp_locked_papua || 0);
+        const tgl = u.created_at ? new Date(u.created_at).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "Baru";
+        const safeName = String(u.name || "Miner").replace(/'/g, "\\'");
+        return (
+          '<div style="padding:8px 4px;border-bottom:1px solid #2B3139">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span><b style="color:#F0B90B">#' + (idx + 1) + '</b> <b style="color:#EAECEF">' + escHtml(u.name || "Miner") + '</b></span>' +
+              '<span style="font-size:9.5px;color:#0ECB81;background:rgba(14,203,129,0.14);padding:2px 6px;border-radius:5px">' + tgl + '</span>' +
+            '</div>' +
+            '<div style="font-size:10px;color:#848E9C;margin:2px 0">' + escHtml(u.email || "-") + ' • <b style="color:#38BDF8">Ref: ' + refs + '</b> • <b style="color:#F5B800">Locked: ' + locked.toFixed(0) + '</b></div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px">' +
+              '<span style="font-size:10px;font-family:monospace;color:' + (hasWl ? '#0ECB81' : '#F6465D') + ';word-break:break-all">' + (hasWl ? escHtml(u.wallet) : "Belum ikat alamat 0x...") + '</span>' +
+              (hasWl ? '<button type="button" onclick="adminGiveBpLockedToUser(\'' + escHtml(u.email) + '\',\'' + safeName + '\')" style="background:#F5B800;color:#0B0E11;border:none;border-radius:6px;padding:4px 8px;font-size:9.5px;font-weight:900;cursor:pointer;white-space:nowrap">🔒 Kirim Locked</button>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    } catch (err) {
+      listEl.innerHTML = '<span style="color:#F6465D">' + escHtml(err.message) + '</span>';
+    }
+  };
+})();
+    </script>
   
 </body>
 </html>
