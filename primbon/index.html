@@ -108,6 +108,47 @@
   </script>
 </head>
 <body>
+  <!-- SPLASH SCREEN ANIMASI KARTU TAROT PAPUA ORACLE -->
+<style>
+  #oracleSplash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(circle at center, #121018 0%, #040406 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    perspective: 1000px;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+  #oracleSplash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .oracle-card-flip {
+    width: 136px; height: 136px; border-radius: 28px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    box-shadow: 0 16px 48px rgba(212, 175, 55, 0.3);
+    transform-style: preserve-3d;
+    animation: tarotFlipReveal 2.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  }
+  @keyframes tarotFlipReveal {
+    0%   { opacity: 0; transform: rotateY(-180deg) scale(0.75); }
+    35%  { opacity: 1; transform: rotateY(180deg) scale(1.04); }
+    70%  { opacity: 1; transform: rotateY(540deg) scale(1.08); }
+    100% { opacity: 0; transform: rotateY(720deg) scale(1.22); }
+  }
+  .oracle-splash-txt {
+    margin-top: 20px; font-family: Georgia, serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 3.5px; color: #D4AF37; text-transform: uppercase;
+    animation: oracleTxtFade 2.1s ease forwards;
+  }
+  @keyframes oracleTxtFade { 0% { opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+</style>
+<div id="oracleSplash">
+  <img src="logo-oracle.png" alt="PAPUA ORACLE" class="oracle-card-flip" />
+  <div class="oracle-splash-txt">✦ PAPUA ORACLE ✦</div>
+</div>
+<script>
+  setTimeout(function() {
+    var osp = document.getElementById("oracleSplash");
+    if (osp) osp.classList.add("hide");
+  }, 2250);
+</script>
+  
   <div class="batik-edge-left"></div>
   <div class="batik-edge-right"></div>
 
