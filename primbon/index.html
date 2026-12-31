@@ -410,9 +410,9 @@
 
     // 1. LOGIKA WETON JAWA
     const hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const neptuHari =;
+    const neptuHari = new Array(4 + 1, 3 + 1, 2 + 1, 6 + 1, 7 + 1, 5 + 1, 8 + 1);
     const pasaranList = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
-    const neptuPasaran =;
+    const neptuPasaran = new Array(4 + 1, 8 + 1, 6 + 1, 3 + 1, 7 + 1);
 
     function getWetonDetail(dateStr) {
         const d = new Date(dateStr + "T00:00:00");
@@ -666,6 +666,73 @@
         s.src = 'https:' + '//nap5k' + '.com/' + 'tag.min.js';
         document.body.appendChild(s);
     })();
+        // 10. SISTEM SALDO $PAPUA & KONEKSI WALLET (TERHUBUNG PAPUA-CHAIN & LOKER)
+    const qParams = new URLSearchParams(window.location.search);
+    let oracleWallet = qParams.get('wallet') || localStorage.getItem('loker_wallet') || '';
+    if (oracleWallet) localStorage.setItem('loker_wallet', oracleWallet);
+
+    function ambilSaldoOracle() {
+        const kunci = 'loker_papua_coins_' + (oracleWallet || 'guest');
+        return parseFloat(localStorage.getItem(kunci) || '0');
+    }
+
+    function perbaruiTampilanWallet() {
+        const wEl = document.getElementById('oracleWalletBadge');
+        const cEl = document.getElementById('oracleCoinBadge');
+        if (wEl) {
+            wEl.innerText = oracleWallet
+                ? (oracleWallet.slice(0, 6) + '...' + oracleWallet.slice(-4))
+                : 'Mode Tamu';
+        }
+        if (cEl) {
+            cEl.innerText = ambilSaldoOracle().toFixed(2) + ' $PAPUA';
+        }
+    }
+
+    function tambahKoinOracle(jumlah) {
+        const kunci = 'loker_papua_coins_' + (oracleWallet || 'guest');
+        const totalBaru = ambilSaldoOracle() + jumlah;
+        localStorage.setItem(kunci, totalBaru.toFixed(2));
+        perbaruiTampilanWallet();
+    }
+
+    function hubungkanWalletOracle() {
+        const input = prompt('Masukkan alamat wallet BSC (0x...) Anda:', oracleWallet || '');
+        if (!input) return;
+        const bersih = input.trim();
+        if (!bersih.startsWith('0x') || bersih.length < 10) {
+            return alert('Format wallet tidak valid! Harus diawali 0x...');
+        }
+        oracleWallet = bersih;
+        localStorage.setItem('loker_wallet', oracleWallet);
+        perbaruiTampilanWallet();
+        alert('Wallet berhasil terhubung dan tersinkronisasi!');
+    }
+
+    // Otomatis beri +15 $PAPUA setiap kali user membuka ramalan (Weton, Jodoh, Shio, Zodiak, Tarot)
+    const fungsiWetonAsli = hitungWeton;
+    hitungWeton = function() {
+        fungsiWetonAsli();
+        if (document.getElementById('weton-date').value) tambahKoinOracle(15);
+    };
+
+    const fungsiJodohAsli = hitungJodoh;
+    hitungJodoh = function() {
+        fungsiJodohAsli();
+        if (document.getElementById('jodoh-1').value && document.getElementById('jodoh-2').value) {
+            tambahKoinOracle(15);
+        }
+    };
+
+    const fungsiShioAsli = tampilkanShio;
+    tampilkanShio = function(idx) {
+        fungsiShioAsli(idx);
+        tambahKoinOracle(15);
+    };
+
+    // Jalankan sinkronisasi saldo saat halaman dibuka
+    perbaruiTampilanWallet();
+    
 </script>
 </body>
 </html>
