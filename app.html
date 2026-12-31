@@ -7925,6 +7925,52 @@ window.refreshAllSlidesUI = function() {
   }
 })();
 </script>
+  <!-- === TRANSFER $PAPUA KE BLACKPEARL WALLET (TERKUNCI PRA-TGE) === -->
+<script>
+(function initTransferToBlackPearlLocked() {
+  const wdBtn = document.getElementById("bWdTok");
+  if (wdBtn && !document.getElementById("btnTransferBpLocked")) {
+    const box = document.createElement("div");
+    box.style.cssText = "margin-top:10px;padding:10px;border-radius:10px;background:rgba(245,184,0,0.08);border:1px dashed #F5B800;text-align:left";
+    box.innerHTML =
+      '<div style="font-size:11.5px;font-weight:800;color:#F5B800;margin-bottom:4px">🔒 Transfer ke BlackPearl Wallet (Pra-TGE)</div>' +
+      '<div style="font-size:10px;color:#CBD5E1;line-height:1.4;margin-bottom:8px">Pindahkan saldo <b>Unlocked $PAPUA</b> ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status <b>Terkunci (Locked)</b> dan otomatis terbuka saat TGE Resmi!</div>' +
+      '<button type="button" id="btnTransferBpLocked" onclick="executeTransferToBpLocked()" class="btn" style="margin-top:0;background:linear-gradient(90deg,#F5B800,#D97706);color:#0B0E11;font-size:11.5px">Kirim ke BlackPearl Wallet (Locked)</button>';
+    wdBtn.insertAdjacentElement("afterend", box);
+  }
+
+  window.executeTransferToBpLocked = async function() {
+    if (!myWl || !myWl.startsWith("0x")) {
+      return showNotif("Wallet Belum Diikat", "Buat atau ikat alamat Web3 Wallet (0x...) terlebih dahulu!");
+    }
+    const maxVal = Math.floor(tokBal * 10000) / 10000;
+    if (maxVal < 1) {
+      return showNotif("Saldo Kurang", "Minimal transfer ke BlackPearl Wallet adalah 1.0000 $PAPUA (Unlocked).");
+    }
+    const rawAmt = prompt("Masukkan jumlah $PAPUA yang ingin ditransfer ke BlackPearl Wallet (Min 1.0000, Max " + maxVal.toFixed(4) + "):", maxVal.toFixed(4));
+    const amt = parseFloat(String(rawAmt || "0").replace(",", "."));
+    if (isNaN(amt) || amt < 1 || amt > maxVal) return;
+
+    if (!confirm("KONFIRMASI TRANSFER PRA-TGE:\n\nJumlah: " + amt.toFixed(4) + " $PAPUA\nTujuan: BlackPearl Wallet (" + myWl.slice(0, 6) + "..." + myWl.slice(-4) + ")\nStatus: Terkunci hingga TGE Resmi\n\nLanjutkan?")) return;
+
+    const btn = document.getElementById("btnTransferBpLocked");
+    if (btn) { btn.disabled = true; btn.innerText = "Mentransfer..."; }
+    try {
+      const updated = await sbRpc("rpc_transfer_to_bp_locked", {
+        p_email: uEmail,
+        p_password: uPassSaved,
+        p_amount: amt
+      });
+      if (updated && typeof loadUserData === "function") await loadUserData(updated);
+      showNotif("Transfer Berhasil! 🔒", amt.toFixed(4) + " $PAPUA berhasil dikirim ke BlackPearl Wallet dalam status Terkunci (Locked Pra-TGE)!\n\nBuka BlackPearl Wallet dengan 12 kata yang sama untuk melihat saldo Anda.");
+    } catch (err) {
+      showNotif("Transfer Gagal", err.message || "Terjadi kesalahan.");
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "Kirim ke BlackPearl Wallet (Locked)"; }
+    }
+  };
+})();
+</script>
   
 </body>
 </html>
