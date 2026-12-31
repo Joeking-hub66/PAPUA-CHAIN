@@ -1285,6 +1285,27 @@
 
   renderJobs();
   renderSmartlinks();
+        // === TOMBOL KEMBALI KE PAPUA-CHAIN (LOKER) ===
+  (function addBackToPapuaChainBtnLoker() {
+    const hdr = document.querySelector(".top-hdr .brand-wrap");
+    if (!hdr || document.getElementById("btnBackMainLoker")) return;
+    const backBtn = document.createElement("button");
+    backBtn.id = "btnBackMainLoker";
+    backBtn.type = "button";
+    backBtn.className = "pill-outline";
+    backBtn.style.cssText = "padding:6px 10px;border-color:rgba(212,175,55,0.45);color:#F3D98B;font-weight:700;";
+    backBtn.innerText = "← App";
+    backBtn.onclick = function() {
+      try {
+        if (window.parent && window.parent !== window) {
+          const mdl = window.parent.document.getElementById("dappBrowserMdl");
+          if (mdl) { mdl.remove(); return; }
+        }
+      } catch (_) {}
+      window.location.href = "../app.html";
+    };
+    hdr.insertBefore(backBtn, hdr.firstChild);
+  })();
       
 </script>
 </body>
