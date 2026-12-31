@@ -8885,6 +8885,383 @@ window.refreshAllSlidesUI = function() {
   setTimeout(applyUniformCards, 800);
 })();
   </script>
-  
+  <!-- === UPGRADE FULL: MINING 0.0125/DETIK & SEMUA REWARD TUGAS === -->
+<script>
+(function boostAllPapuaRewardsComplete() {
+  const NEW_MINE_RATE = 0.0125;
+
+  // 1. Kecepatan Mining 0.0125 / detik
+  window.getCurrentMineRate = function() {
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const burnMult = (typeof boostEnd !== "undefined" && boostEnd > now) ? 2 : 1;
+    const speedBoostMult = (typeof boostUntilMs !== "undefined" && boostUntilMs > now) ? 1.5 : 1;
+    const refBonus = 1 + (Math.min(typeof refCnt !== "undefined" ? refCnt : 0, 10) * 0.10);
+    const kycBonus = (typeof kycStatus !== "undefined" && kycStatus === "approved") ? 1.5 : 1;
+    let vipMult = 1;
+    if (typeof vipEnd !== "undefined" && vipEnd > now) {
+      const t = String(typeof vipTier !== "undefined" ? vipTier : "").toLowerCase();
+      if (t === "diamond") vipMult = 5.0;
+      else if (t === "gold") vipMult = 4.0;
+      else if (t === "silver") vipMult = 2.5;
+    }
+    return NEW_MINE_RATE * burnMult * speedBoostMult * refBonus * kycBonus * vipMult;
+  };
+
+  // 2. Perbarui Angka Lucky Wheel (50 - 2.500 $PAPUAN)
+  const wheelNums =;
+  document.querySelectorAll("#wheelEl .w-num").forEach((el, idx) => {
+    if (wheelNums[idx] !== undefined) el.textContent = wheelNums[idx];
+  });
+
+  // 3. Perbarui Daily Check-in (+100 / +200 Diamond VIP)
+  window.chk = function() {
+    const g = document.getElementById("gd");
+    if (!g) return;
+    g.innerHTML = "";
+    const curSt = (typeof st !== "undefined") ? st : 0;
+    const cycleDay = curSt % 7 === 0 && curSt > 0 ? 7 : curSt % 7;
+    const isDia = (typeof isDiamondVipActive === "function" && isDiamondVipActive());
+    const rewLbl = isDia ? "+200" : "+100";
+    for (let i = 1; i <= 7; i++) {
+      g.innerHTML += '<div class="dbox ' + (i <= cycleDay ? 'ok' : '') + '">Day ' + i + '<br><b>' + rewLbl + '</b></div>';
+    }
+    const dayCntEl = document.getElementById("dayCnt");
+    if (dayCntEl) dayCntEl.innerText = curSt + " / 30 Days";
+    const now = (typeof nowSrv === "function") ? nowSrv() : Date.now();
+    const canClaim = (now - (typeof lt !== "undefined" ? lt : 0)) >= 86400000;
+    const cBtn = document.getElementById("cBtn");
+    if (cBtn) {
+      cBtn.disabled = !canClaim;
+      cBtn.innerText = canClaim ? ("Claim Daily Check-in (" + rewLbl + ".0000 $PAPUAN)") : "Come back tomorrow!";
+    }
+  };
+
+  // 4. Perbarui Semua Teks Hadiah di Layar
+  function refreshAllBigLabels() {
+    const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setT("tDaily", "Daily Check-in (+100.0000 $PAPUAN)");
+    setT("tAdTask", "Watch Ad Task (+100 $PAPUAN)");
+    setT("tSpinSub", "Prizes: 50, 150, 250, 500, 1000, or 2500 $PAPUAN! (1 Free + 3 Ads / 2h)");
+    setT("tgGrpDesc", "Join the community & claim +150.0000 $PAPUAN bonus!");
+    setT("btnTgGrpTask", "Join & Claim +150");
+    setT("tgBotDesc", "Open PAPUA-CHAIN Bot on Telegram & share link (+150.0000 $PAPUAN)!");
+    setT("btnTgBotTask", "Open Bot & Share +150");
+    setT("webMissionRewardPill", "+250 $PAPUAN");
+    setT("webMissionSubTxt", "Cek info kontrak BSC, NFT & Roadmap (15d) untuk klaim +250 $PAPUAN!");
+    setT("btnClaimWebReward", "Klaim +250 $PAPUAN");
+
+    ["papuaAiHubHeroCard", "aiTribeCalloutStrip", "papuaLokerCard", "papuaOracleCard", "exploreNusantaraHeroBanner", "papuaHomeWidgetsContainer"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = el.innerHTML
+        .replace(/\+50 \$PAPUAN/g, "+250 $PAPUAN")
+        .replace(/\+25 \$PAPUAN/g, "+150 $PAPUAN")
+        .replace(/Claim 25 \$PAPUAN/g, "Claim 150 $PAPUAN")
+        .replace(/100 \$PAPUAN/g, "500 $PAPUAN");
+    });
+
+    for (let i = 0; i < 3; i++) {
+      const p = document.getElementById("pillAff" + i);
+      if (p && p.textContent.includes("+100")) p.textContent = "+500 $PAPUAN";
+      const d = document.getElementById("descAff" + i);
+      if (d) d.textContent = d.textContent.replace("100 $PAPUAN", "500 $PAPUAN");
+    }
+  }
+
+  // 5. Lipatgandakan SEMUA Reward ke Server Supabase
+  const origSbRpc = window.sbRpc;
+  if (typeof origSbRpc === "function") {
+    window.sbRpc = async function(fnName, params = {}) {
+      const p = Object.assign({}, params);
+
+      // Tugas Iklan & Telegram -> 100 & 150 $PAPUAN
+      if (fnName === "rpc_ad_task") {
+        p.p_reward = (Number(p.p_reward) >= 25) ? 150 : 100;
+      }
+
+      // Banner 15s (100), Explore/Loker/Oracle (150), Website (250), Shopee/LG/TikTok (500)
+      if (fnName === "rpc_add_papuan") {
+        const amt = Number(p.p_amount || 0);
+        if (amt === 15) p.p_amount = 100;
+        else if (amt === 25) p.p_amount = 150;
+        else if (amt === 50) p.p_amount = 250;
+        else if (amt === 100) p.p_amount = 500;
+      }
+
+      // Game 3D Arcade (Hadiah dikali 5x, maks 500 $PAPUAN)
+      if (fnName === "rpc_claim_minigame_reward") {
+        const gRew = Number(p.p_reward || 10);
+        p.p_reward = Math.min(500, gRew * 5);
+      }
+
+      const res = await origSbRpc(fnName, p);
+
+      // Tambahan otomatis untuk tugas yang dikunci server SQL
+      const extraMap = {
+        "rpc_claim_checkin": (typeof isDiamondVipActive === "function" && isDiamondVipActive()) ? 170 : 85, // Jadi 200 / 100
+        "rpc_submit_ai_quest": 200, // Jadi 250 $PAPUAN
+        "rpc_verify_ai_quest": 40,  // Jadi 50 $PAPUAN
+        "rpc_claim_new_user_pack": 750 // Jadi 1.000 $PAPUAN
+      };
+
+      if (extraMap[fnName] && typeof uEmail === "string" && uEmail) {
+        try {
+          const boosted = await origSbRpc("rpc_add_papuan", {
+            p_email: uEmail,
+            p_password: uPassSaved,
+            p_amount: extraMap[fnName],
+            p_reason: "Big Reward (" + fnName + ")"
+          });
+          if (boosted) return boosted;
+        } catch (_) {}
+      }
+
+      // Lucky Spin & Mystery Box (5x Lipat)
+      if ((fnName === "rpc_spin_wheel" || fnName === "rpc_open_mystery_box") && res && res.user) {
+        const baseWon = Number(res.won || res.reward_amt || 0);
+        if (baseWon > 0) {
+          const bigWon = baseWon * 5;
+          if (res.won !== undefined) res.won = bigWon;
+          if (res.reward_amt !== undefined) res.reward_amt = bigWon;
+          try {
+            const boosted = await origSbRpc("rpc_add_papuan", {
+              p_email: uEmail,
+              p_password: uPassSaved,
+              p_amount: bigWon - baseWon,
+              p_reason: "5x Big Reward (" + fnName + ")"
+            });
+            if (boosted) res.user = boosted;
+          } catch (_) {}
+        }
+      }
+
+      return res;
+    };
+  }
+
+  refreshAllBigLabels();
+  if (typeof window.chk === "function") window.chk();
+  if (typeof window.upd === "function") window.upd();
+  setInterval(refreshAllBigLabels, 2000);
+})();
+</script>
+  <!-- === TUGAS GABUNG CHANNEL WHATSAPP RESMI (+150 $PAPUAN) === -->
+<script>
+(function setupJoinWhatsAppChannelTask() {
+  const WA_CHANNEL_URL = "https://whatsapp.com";
+
+  function renderSingleWaChannelCard() {
+    const secTitle = document.getElementById("tgSecTitle");
+    if (!secTitle) return;
+    const containerBox = secTitle.parentElement;
+    if (!containerBox || containerBox.dataset.waCardDone === "1") return;
+    containerBox.dataset.waCardDone = "1";
+
+    containerBox.innerHTML =
+      '<b style="font-size:12.5px;color:#0ECB81;display:block;margin-bottom:8px">Tugas Komunitas &amp; Channel WhatsApp</b>' +
+      '<div style="background:var(--bg-main);border:1px solid rgba(14,203,129,0.45);border-radius:10px;padding:11px;text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+          '<b style="font-size:12.5px;color:#FFF9D2">Gabung Channel WhatsApp Resmi</b>' +
+          '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px">+150 $PAPUAN</span>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:var(--text-muted);margin:3px 0 9px;line-height:1.4">Klik tombol di bawah, ikuti (Follow) Channel WhatsApp resmi PAPUA-CHAIN, dan klaim bonus <b style="color:#F0B90B">+150.0000 $PAPUAN</b>!</p>' +
+        '<button type="button" id="btnJoinWaChannelMain" onclick="claimTelegramPromoTask(\'wa_join\')" class="btn btn-green" style="margin-top:0;padding:9px;font-size:11.5px">Gabung Channel WA &amp; Klaim +150</button>' +
+      '</div>';
+  }
+
+  window.claimTelegramPromoTask = async function() {
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+      return;
+    }
+    const userKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const storageKey = "p_wa_channel_joined_" + userKey;
+
+    if (localStorage.getItem(storageKey) === "1") {
+      if (typeof showNotif === "function") {
+        showNotif("Sudah Bergabung ✓", "Bonus +150.0000 $PAPUAN untuk tugas Gabung Channel WhatsApp sudah diklaim. Membuka saluran...");
+      }
+      setTimeout(() => {
+        if (typeof window.openSponsorExternal === "function") window.openSponsorExternal(WA_CHANNEL_URL);
+        else window.location.href = WA_CHANNEL_URL;
+      }, 600);
+      return;
+    }
+
+    const rewardAndOpenWa = async () => {
+      try {
+        const user = await sbRpc("rpc_ad_task", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_reward: 150
+        });
+        localStorage.setItem(storageKey, "1");
+        if (user && typeof loadUserData === "function") await loadUserData(user);
+        const btn = document.getElementById("btnJoinWaChannelMain");
+        if (btn) btn.textContent = "✓ Sudah Bergabung (Buka Channel WA)";
+        if (typeof showNotif === "function") {
+          showNotif("Bonus +150 $PAPUAN Berhasil!", "Terima kasih! Silakan tekan 'Ikuti / Follow' di Channel WhatsApp yang terbuka.");
+        }
+        setTimeout(() => {
+          if (typeof window.openSponsorExternal === "function") window.openSponsorExternal(WA_CHANNEL_URL);
+          else window.location.href = WA_CHANNEL_URL;
+        }, 600);
+      } catch (err) {
+        if (typeof showNotif === "function") showNotif("Info Tugas WA", err.message || "Gagal memproses klaim.");
+      }
+    };
+
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      return rewardAndOpenWa();
+    }
+    if (typeof playAd10Sec === "function") {
+      playAd10Sec(rewardAndOpenWa, 15);
+    } else {
+      rewardAndOpenWa();
+    }
+  };
+
+  renderSingleWaChannelCard();
+  setInterval(renderSingleWaChannelCard, 1500);
+})();
+</script>
+  <!-- === TUGAS GABUNG CHANNEL WHATSAPP RESMI (BERANDA & TAB TIM • +150 $PAPUAN) === -->
+<script>
+(function setupJoinWhatsAppChannelGlobal() {
+  const WA_CHANNEL_URL = "https://whatsapp.com";
+
+  function getWaChannelDone() {
+    const userKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    return localStorage.getItem("p_wa_channel_joined_" + userKey) === "1";
+  }
+
+  function setWaChannelDone() {
+    const userKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    localStorage.setItem("p_wa_channel_joined_" + userKey, "1");
+  }
+
+  // 1. Kartu Tugas Gabung Channel WA di Halaman Beranda (Home)
+  function injectHomeWaChannelCard() {
+    const anchor = document.getElementById("streakShieldBanner") || document.getElementById("cBtn");
+    if (!anchor || document.getElementById("homeWaChannelMissionCard")) return;
+
+    const isDone = getWaChannelDone();
+    const card = document.createElement("div");
+    card.id = "homeWaChannelMissionCard";
+    card.style.cssText =
+      "margin:10px 0;background:linear-gradient(135deg,#062419 0%,#0B3B28 55%,#064E3B 100%);" +
+      "border:1.5px solid #0ECB81;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left";
+
+    card.innerHTML =
+      '<div style="width:42px;height:42px;min-width:42px;background:#25D366;border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(37,211,102,0.35)">' +
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="#0B0E11"><path d="M12.03 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.49 1.34 5.01L2 22l5.13-1.34A9.96 9.96 0 0 0 12.03 22c5.52 0 10-4.48 10-10s-4.48-10-10-10zm5.83 14.12c-.24.68-1.41 1.3-1.96 1.38-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.72.81 2.01.96.3.15.49.22.56.34.08.13.08.73-.16 1.41z"/></svg>' +
+      '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">' +
+          '<span style="background:#25D366;color:#0B0E11;font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px">CHANNEL WA</span>' +
+          '<span style="font-size:10px;color:#F0B90B;font-weight:800">+150 $PAPUAN</span>' +
+        '</div>' +
+        '<div style="font-size:12.5px;font-weight:800;color:#FFF9D2">Gabung Channel WhatsApp Resmi</div>' +
+        '<div style="font-size:10px;color:#A7F3D0;margin-top:2px">Ikuti saluran resmi PAPUA-CHAIN untuk klaim +150 $PAPUAN</div>' +
+      '</div>' +
+      '<button type="button" id="btnHomeWaChannel" onclick="claimTelegramPromoTask(\'wa_home\')" style="background:' + (isDone ? '#1E293B' : '#25D366') + ';color:' + (isDone ? '#0ECB81' : '#0B0E11') + ';border:' + (isDone ? '1px solid #0ECB81' : 'none') + ';font-weight:900;font-size:11px;padding:9px 12px;border-radius:8px;white-space:nowrap;cursor:pointer">' +
+        (isDone ? 'Buka WA ↗' : 'Gabung +150') +
+      '</button>';
+
+    anchor.insertAdjacentElement("afterend", card);
+  }
+
+  // 2. Kartu Tugas Gabung Channel WA di Tab TIM (p-team)
+  function renderTeamWaChannelCard() {
+    const secTitle = document.getElementById("tgSecTitle");
+    if (!secTitle) return;
+    const containerBox = secTitle.parentElement;
+    if (!containerBox || containerBox.dataset.waCardDone === "1") return;
+    containerBox.dataset.waCardDone = "1";
+
+    const isDone = getWaChannelDone();
+    containerBox.innerHTML =
+      '<b style="font-size:12.5px;color:#0ECB81;display:block;margin-bottom:8px">Tugas Komunitas &amp; Channel WhatsApp</b>' +
+      '<div style="background:var(--bg-main);border:1px solid rgba(14,203,129,0.45);border-radius:10px;padding:11px;text-align:left">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">' +
+          '<b style="font-size:12.5px;color:#FFF9D2">Gabung Channel WhatsApp Resmi</b>' +
+          '<span style="background:rgba(14,203,129,0.18);color:#0ECB81;border:1px solid #0ECB81;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px">+150 $PAPUAN</span>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:var(--text-muted);margin:3px 0 9px;line-height:1.4">Klik tombol di bawah, ikuti (Follow) Channel WhatsApp resmi PAPUA-CHAIN, dan klaim bonus <b style="color:#F0B90B">+150.0000 $PAPUAN</b>!</p>' +
+        '<button type="button" id="btnJoinWaChannelMain" onclick="claimTelegramPromoTask(\'wa_team\')" class="btn btn-green" style="margin-top:0;padding:9px;font-size:11.5px">' +
+          (isDone ? '✓ Sudah Bergabung (Buka Channel WA)' : 'Gabung Channel WA &amp; Klaim +150') +
+        '</button>' +
+      '</div>';
+  }
+
+  // 3. Fungsi Klaim & Buka Saluran WhatsApp Resmi
+  window.claimTelegramPromoTask = async function() {
+    if (typeof verifyRealAdNetwork === "function" && !(await verifyRealAdNetwork())) {
+      if (typeof showAdBlockWarning === "function") showAdBlockWarning();
+      return;
+    }
+
+    if (getWaChannelDone()) {
+      if (typeof showNotif === "function") {
+        showNotif("Sudah Bergabung ✓", "Bonus +150.0000 $PAPUAN sudah masuk ke saldo Anda. Membuka Channel WhatsApp...");
+      }
+      setTimeout(() => {
+        if (typeof window.openSponsorExternal === "function") window.openSponsorExternal(WA_CHANNEL_URL);
+        else window.location.href = WA_CHANNEL_URL;
+      }, 600);
+      return;
+    }
+
+    const rewardAndOpenWa = async () => {
+      try {
+        const user = await sbRpc("rpc_ad_task", {
+          p_email: uEmail,
+          p_password: uPassSaved,
+          p_reward: 150
+        });
+        setWaChannelDone();
+        if (user && typeof loadUserData === "function") await loadUserData(user);
+
+        const btnHome = document.getElementById("btnHomeWaChannel");
+        if (btnHome) {
+          btnHome.textContent = "Buka WA ↗";
+          btnHome.style.background = "#1E293B";
+          btnHome.style.color = "#0ECB81";
+          btnHome.style.border = "1px solid #0ECB81";
+        }
+        const btnTeam = document.getElementById("btnJoinWaChannelMain");
+        if (btnTeam) btnTeam.textContent = "✓ Sudah Bergabung (Buka Channel WA)";
+
+        if (typeof showNotif === "function") {
+          showNotif("Bonus +150 $PAPUAN Berhasil!", "Terima kasih! Silakan tekan 'Ikuti / Follow' di Channel WhatsApp yang terbuka.");
+        }
+        setTimeout(() => {
+          if (typeof window.openSponsorExternal === "function") window.openSponsorExternal(WA_CHANNEL_URL);
+          else window.location.href = WA_CHANNEL_URL;
+        }, 600);
+      } catch (err) {
+        if (typeof showNotif === "function") showNotif("Info Tugas WA", err.message || "Gagal memproses klaim.");
+      }
+    };
+
+    if (typeof isAdminAccount === "function" && isAdminAccount()) {
+      return rewardAndOpenWa();
+    }
+    if (typeof playAd10Sec === "function") {
+      playAd10Sec(rewardAndOpenWa, 15);
+    } else {
+      rewardAndOpenWa();
+    }
+  };
+
+  injectHomeWaChannelCard();
+  renderTeamWaChannelCard();
+  setInterval(() => {
+    injectHomeWaChannelCard();
+    renderTeamWaChannelCard();
+  }, 1500);
+})();
+</script>
+
 </body>
 </html>
