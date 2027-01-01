@@ -1003,6 +1003,133 @@
   window.syncOracleUI();
 })();
 </script>
+  <!-- === KITAB TAFSIR MIMPI LENGKAP (BAGIAN 1/3) === -->
+<script>
+(function upgradePapuaOracleDreamInterpreter() {
+  const KITAB_MIMPI_LENGKAP = [
+    { k: /digigit ular|dipatuk ular/, t: "Mimpi Digigit Ular", m: "Menurut Primbon Jawa, mimpi digigit ular menandakan akan datangnya jodoh yang mendekat atau banyak orang yang menaruh perhatian pada Anda.", h: "08 • 23 • 59" },
+    { k: /ular besar|ular kobra|ular piton|ular sanca|ular/, t: "Mimpi Melihat Ular", m: "Simbol datangnya rezeki besar, kenaikan derajat, atau pertanda agar lebih berhati-hati menjaga rahasia usaha.", h: "08 • 32 • 64" },
+    { k: /gigi copot|gigi tanggal|gigi patah|gigi lepas|gigi/, t: "Mimpi Gigi Copot / Patah", m: "Dalam Primbon dan psikologi, menandakan fase perubahan besar dalam hidup, tekanan batin, atau pengingat agar menjaga kesehatan keluarga.", h: "09 • 24 • 51" },
+    { k: /emas|perhiasan|cincin|kalung|gelang|berlian/, t: "Mimpi Emas & Perhiasan", m: "Pertanda kemuliaan, terbukanya pintu rezeki tak terduga, dan meningkatnya kepercayaan orang di sekitar Anda.", h: "14 • 27 • 88" },
+    { k: /uang|duit|harta|koin|kaya|rupiah|dollar/, t: "Mimpi Mendapat Uang / Harta", m: "Isyarat kelancaran rezeki dari usaha yang sedang dirintis, namun tetap perlu bijak mengatur pengeluaran.", h: "11 • 29 • 75" },
+    { k: /buang air besar|bab|berak|kotoran|tinja/, t: "Mimpi Buang Air Besar", m: "Menurut Primbon Jawa, mimpi buang air besar justru pertanda baik: akan mendapat rezeki nomplok atau terbebas dari beban masalah.", h: "05 • 18 • 62" },
+    { k: /banjir|air bah|air meluap/, t: "Mimpi Banjir / Air Meluap", m: "Air jernih meluap menandakan rezeki deras; jika air keruh menandakan gejolak emosi yang perlu ditenangkan.", h: "04 • 21 • 70" },
+    { k: /laut|pantai|samudra|ombak|kapal|perahu|berlayar/, t: "Mimpi Laut & Pelayaran", m: "Berlayar di laut tenang menandakan keuntungan besar dalam perniagaan atau perjalanan jauh yang membawa berkah.", h: "03 • 16 • 81" },
+    { k: /sungai|danau|telaga|kolam|sumur|air jernih|air/, t: "Mimpi Sungai / Air Jernih", m: "Melambangkan ketenangan batin, kesehatan yang membaik, dan rezeki yang mengalir stabil.", h: "04 • 19 • 72" },
+    { k: /tenggelam|hanyut/, t: "Mimpi Tenggelam / Hanyut", m: "Cerminan emosi atau beban tanggung jawab yang terasa berat; disarankan menenangkan pikiran dan meminta saran orang terdekat.", h: "07 • 25 • 49" },
+    { k: /terbang|melayang|angkasa|langit|awan/, t: "Mimpi Terbang ke Udara", m: "Pertanda cita-cita tinggi akan segera tercapai, kebebasan dari masalah, dan kenaikan posisi sosial.", h: "01 • 17 • 64" },
+    { k: /jatuh|terjatuh|jurang|terpeleset/, t: "Mimpi Terjatuh", m: "Peringatan Primbon agar lebih teliti dalam mengambil keputusan finansial atau pekerjaan agar tidak merugi.", h: "02 • 15 • 44" },
+    { k: /dikejar|diburu|lari|melarikan diri/, t: "Mimpi Dikejar Sesuatu", m: "Menunjukkan adanya tekanan atau masalah yang sedang dihindari; hadapi perlahan dengan kepala dingin.", h: "06 • 20 • 53" },
+    { k: /menikah|nikah|pengantin|pernikahan|lamaran/, t: "Mimpi Menikah / Lamaran", m: "Melambangkan dimulainya fase hidup baru, komitmen besar, atau tanggung jawab baru yang membawa kedewasaan.", h: "06 • 22 • 79" },
+    { k: /hamil|melahirkan|bayi|anak kecil|gendong bayi/, t: "Mimpi Hamil / Melahirkan / Bayi", m: "Simbol lahirnya peluang usaha baru, kabar gembira dalam keluarga, dan datangnya rezeki yang membawa kebahagiaan.", h: "03 • 12 • 68" },
+    { k: /selingkuh|berpisah|putus|cerai|bertengkar/, t: "Mimpi Konflik / Pasangan Selingkuh", m: "Umumnya dipicu rasa cemas atau rindu perhatian; jadikan pengingat untuk mempererat komunikasi dengan pasangan.", h: "09 • 19 • 47" },
+        { k: /meninggal|mati|kematian|kuburan|mayat|pocong|hantu|setan/, t: "Mimpi Kematian / Bertemu Orang Meninggal", m: "Dalam Primbon Jawa, mimpi meninggal justru bermakna panjang umur, bergantinya nasib lama ke arah yang lebih baik, atau pengingat untuk mendoakan leluhur.", h: "04 • 13 • 90" },
+    { k: /potong rambut|gunting rambut|rambut rontok|botak|rambut/, t: "Mimpi Potong Rambut", m: "Potong rambut pendek menandakan datangnya rezeki tak terduga dan pembaruan semangat; rambut rontok menandakan perlunya menjaga kesehatan.", h: "05 • 26 • 58" },
+    { k: /rumah terbakar|kebakaran|api|terbakar/, t: "Mimpi Kebakaran / Api", m: "Api menyala terang melambangkan semangat dan rezeki besar, namun tetap perlu mengendalikan amarah agar tidak memicu konflik.", h: "09 • 27 • 83" },
+    { k: /rumah baru|bangun rumah|pindah rumah|rumah/, t: "Mimpi Rumah Baru / Pindah Rumah", m: "Pertanda kemantapan hidup, peningkatan taraf ekonomi, dan perlindungan bagi keluarga.", h: "02 • 14 • 66" },
+    { k: /ikan|mancing|memancing|ikan mas|ikan besar/, t: "Mimpi Menangkap / Melihat Ikan", m: "Pertanda sangat baik dalam Primbon: akan memperoleh rezeki halal, keuntungan dagang, atau bertemu jodoh yang mapan.", h: "07 • 21 • 85" },
+    { k: /kucing|anjing|burung|ayam|sapi|kerbau|kuda|gajah|harimau|buaya/, t: "Mimpi Hewan / Satwa", m: "Menaiki atau memelihara hewan jinak menandakan dukungan dari orang berpengaruh; menghadapi hewan buas berarti keberanian menaklukkan rintangan.", h: "08 • 16 • 61" },
+    { k: /pelangi|bintang|bulan|matahari|gerhana/, t: "Mimpi Benda Langit (Bintang/Bulan/Pelangi)", m: "Melihat pelangi atau bintang beralih menandakan berdamainya perselisihan dan terwujudnya harapan besar.", h: "01 • 10 • 77" },
+    { k: /hujan|petir|badai|angin kencang/, t: "Mimpi Hujan / Badai", m: "Hujan lebat melambangkan turunnya berkah dan kesuburan rezeki; badai menandakan ujian sementara sebelum suasana cerah.", h: "04 • 18 • 73" },
+    { k: /sekolah|ujian|kuliah|belajar|guru|buku/, t: "Mimpi Sekolah / Ujian", m: "Menandakan Anda sedang diuji kesiapannya menghadapi tanggung jawab atau peluang baru dalam karier.", h: "05 • 15 • 42" },
+    { k: /mobil|motor|pesawat|kereta|kecelakaan|nyetir/, t: "Mimpi Kendaraan / Perjalanan", m: "Mengendarai kendaraan dengan lancar menandakan kendali penuh atas arah hidup dan kelancaran rezeki.", h: "03 • 24 • 67" },
+    { k: /makan|makanan|nasi|buah|kelapa|pisang|minum/, t: "Mimpi Makan / Buah-buahan", m: "Makan makanan lezat atau membelah buah kelapa menandakan kepuasan batin, kesehatan, dan rezeki yang cukup.", h: "06 • 17 • 54" },
+    { k: /masjid|gereja|pura|berdoa|sholat|ibadah|ulama|pendeta/, t: "Mimpi Tempat Ibadah / Berdoa", m: "Pertanda ketenangan spiritual, terkabulnya doa, dan datangnya petunjuk baik dalam mengambil keputusan.", h: "01 • 11 • 99" },
+    { k: /pencuri|maling|kecurian|hilang|dompet hilang|hp hilang/, t: "Mimpi Kecurian / Kehilangan Barang", m: "Peringatan Primbon agar lebih waspada menjaga harta benda dan tidak mudah percaya pada janji manis orang asing.", h: "02 • 19 • 48" },
+    { k: /menangis|sedih|air mata/, t: "Mimpi Menangis", m: "Dalam Primbon Jawa, menangis dalam mimpi sering bermakna kebalikannya: akan segera mendapat kabar gembira dan kelegaan hati.", h: "07 • 28 • 63" }
+  ];
+
+  function generateDeterministicNumbers(str) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash |= 0;
+    }
+    const a = String((Math.abs(hash) % 29) + 1).padStart(2, "0");
+    const b = String((Math.abs(hash * 7) % 59) + 10).padStart(2, "0");
+    const c = String((Math.abs(hash * 13) % 89) + 10).padStart(2, "0");
+    return a + " • " + b + " • " + c;
+  }
+
+  async function interpretAnyDream(rawDream) {
+    const clean = String(rawDream || "").trim();
+    const low = clean.toLowerCase();
+
+    const matched = KITAB_MIMPI_LENGKAP.filter(item => item.k.test(low));
+    if (matched.length > 0) {
+      const top = matched[0];
+      const extraNote = matched.length > 1
+        ? ("<br><span style='color:#D4AF37'>Simbol Tambahan (" + matched[1].t + "):</span> " + matched[1].m)
+        : "";
+      return (
+        '<b style="color:var(--gold-light);font-family:Georgia,serif;">✦ ' + top.t + '</b><br>' +
+        top.m + extraNote +
+        '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(212,175,55,0.25);color:#F3D98B;font-size:11.5px;">' +
+          '<b>Angka Hoki Primbon:</b> ' + top.h +
+        '</div>'
+      );
+    }
+
+    const hokiDinamis = generateDeterministicNumbers(low);
+    try {
+      const postUrl = "https:" + "//text.pollinations" + ".ai/";
+      const res = await fetch(postUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            { role: "system", content: "Kamu adalah Sang Oracle ahli Kitab Primbon Jawa dan tafsir mimpi psikologi. Tafsirkan mimpi pengguna secara spesifik sesuai isi mimpinya dalam 2-3 kalimat bahasa Indonesia yang bijak dan mudah dipahami. Jangan gunakan tanda bintang." },
+            { role: "user", content: "Apa arti mimpi: " + clean }
+          ],
+          model: "openai",
+          private: true
+        })
+      });
+      const aiText = await res.text();
+      if (res.ok && aiText && !aiText.includes("Not Found") && !aiText.includes("<!DOCTYPE")) {
+        const safeText = aiText.replace(/[*#_`]/g, "").trim();
+        return (
+          '<b style="color:var(--gold-light);font-family:Georgia,serif;">✦ Tafsir Oracle: ' + clean + '</b><br>' +
+          safeText +
+          '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(212,175,55,0.25);color:#F3D98B;font-size:11.5px;">' +
+            '<b>Angka Hoki:</b> ' + hokiDinamis +
+          '</div>'
+        );
+      }
+    } catch (_) {}
+      
+</body>    return (
+      '<b style="color:var(--gold-light);font-family:Georgia,serif;">✦ Tafsir Sasmita: ' + clean + '</b><br>' +
+      'Menurut Kitab Primbon Jawa, peristiwa <i>"' + clean + '"</i> merupakan sasmita alam bawah sadar yang menandakan adanya perubahan situasi dalam pekerjaan atau hubungan sosial Anda. Tetap jaga ketenangan batin dan ambil keputusan dengan pertimbangan matang.' +
+      '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(212,175,55,0.25);color:#F3D98B;font-size:11.5px;">' +
+        '<b>Angka Hoki:</b> ' + hokiDinamis +
+      '</div>'
+    );
+  }
+
+  window.bacaTafsirMimpi = async function() {
+    const kw = (document.getElementById("mimpiKeywordInput")?.value || "").trim();
+    if (!kw) return alert("Ketik kejadian dalam mimpi Anda terlebih dahulu!");
+    const box = document.getElementById("mimpiResultBox");
+    if (box) {
+      box.classList.remove("hidden");
+      box.innerHTML = '<i style="color:var(--gold)">✦ Sang Oracle sedang membuka Kitab Primbon...</i>';
+      box.innerHTML = await interpretAnyDream(kw);
+    }
+    if (typeof addOracleCoins === "function") addOracleCoins(100);
+  };
+
+  // Sambungkan ke tombol Tafsirkan Mimpi dengan tetap menjaga sistem sponsor 20 detik
+  const mimpiBtn = document.querySelector("#pane-shio button[onclick*='bacaTafsirMimpi']");
+  if (mimpiBtn) {
+    mimpiBtn.removeAttribute("onclick");
+    mimpiBtn.addEventListener("click", function() {
+      const kw = (document.getElementById("mimpiKeywordInput")?.value || "").trim();
+      if (!kw) return alert("Ketik kejadian dalam mimpi Anda terlebih dahulu!");
+      window.bacaTafsirMimpi();
+    });
+  }
+})();
+</script>
   
-</body>
 </html>
