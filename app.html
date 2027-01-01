@@ -1699,10 +1699,9 @@ async function doAuth() {
     try { localStorage.setItem("papua_explore_claim25_" + emailKey + "_" + todayWib, "1"); } catch (_) {}
   }
   const srvBoxTs = Number(u.last_mbox_ts || 0);
-  const srvBoxCnt = Number(u.mbox_count || u.mbox_cnt || 0);
-  if (srvBoxTs >= startOfWibDayMs || srvBoxCnt >= 5) {
-    mboxCnt = Math.min(5, Math.max(0, srvBoxCnt));
-    lastMboxTs = srvBoxTs;
+const srvBoxCnt = Number(u.mbox_count || u.mbox_cnt || 0);
+lastMboxTs = srvBoxTs;
+mboxCnt = (srvBoxTs >= startOfWibDayMs || srvBoxCnt >= 5) ? Math.min(5, Math.max(0, srvBoxCnt)) : 0;
   } else {
     mboxCnt = 0;
     lastMboxTs = 0;
