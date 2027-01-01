@@ -5945,58 +5945,67 @@ async function installPWA() {
     animation: papuaOuterRingPulse 3.6s ease-in-out infinite !important;
   }
 
-  /* 2. Lapisan luar Sigil khusus BERPUTAR berlawanan arah jarum jam */
-  #papuaSacredGeoOverlay {
-    position: absolute;
-    inset: 20px;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 4;
-    background: none !important;
-    animation: papuaSigilCounterClockwise 36s linear infinite !important;
-    will-change: transform;
-  }
+  /* 2. Lapisan luar Sigil khusus BERPUTAR */
+#papuaSacredGeoOverlay {
+  position: absolute;
+  inset: 20px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  background: none !important;
+  animation: papuaSigilCounterClock 14s linear infinite !important;
+  will-change: transform;
+}
 
-  /* Lapisan dalam Sigil (::after) khusus BERKEDIP pelan */
-  #papuaSacredGeoOverlay::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: url("sigil-coin.png") center / 100% auto no-repeat;
-    animation: papuaSigilBlinkOnly 2.8s ease-in-out infinite !important;
-    will-change: opacity, filter;
-  }
+/* Lapisan dalam Sigil (::after) khusus GAMBAR & BERKEDIP */
+#papuaSacredGeoOverlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: url("sigil-coin.png") center / cover no-repeat;
+  animation: papuaSigilBlinkOnly 2.6s ease-in-out infinite !important;
+  will-change: opacity, filter;
+}
 
-  @keyframes papuaOuterRingPulse {
-    0%, 100% {
-      filter: brightness(0.95) drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
-    }
-    50% {
-      filter: brightness(1.16) drop-shadow(0 0 26px rgba(0, 240, 255, 0.8));
-    }
+/* Keyframes untuk memutar Sigil berlawanan arah jarum jam */
+@keyframes papuaSigilCounterClock {
+  0% {
+    transform: rotate(360deg);
   }
+  100% {
+    transform: rotate(0deg);
+  }
+}
 
-  @keyframes papuaSigilBlinkOnly {
-    0%, 100% {
-      opacity: 0.35;
-      filter: contrast(1.25) brightness(0.95) drop-shadow(0 0 3px rgba(255, 200, 0, 0.4));
-    }
-    50% {
-      opacity: 1;
-      filter: contrast(1.55) brightness(1.4) saturate(1.4) drop-shadow(0 0 14px rgba(255, 215, 0, 1));
-    }
+/* Keyframes denyut cahaya ring luar */
+@keyframes papuaOuterRingPulse {
+  0%, 100% {
+    filter: brightness(0.95) drop-shadow(0 0 8px rgba(255, 215, 0, 0.35));
   }
+  50% {
+    filter: brightness(1.16) drop-shadow(0 0 18px rgba(255, 215, 0, 0.75));
+  }
+}
+
+/* Keyframes efek kedip koin Sigil */
+@keyframes papuaSigilBlinkOnly {
+  0%, 100% {
+    opacity: 0.35;
+    filter: contrast(1.25) brightness(0.95);
+  }
+  50% {
+    opacity: 1;
+    filter: contrast(1.55) brightness(1.25);
+  }
+}
 </style>
   
 <script>
 (function injectDirectGoldSigil() {
   function attachSigilLayer() {
     const ring = document.getElementById("radialTickRing");
-    if (!ring) return;
-
-    const old = document.getElementById("papuaSacredGeoOverlay");
-    if (old) old.remove();
+    if (!ring || document.getElementById("papuaSacredGeoOverlay")) return;
 
     const layer = document.createElement("div");
     layer.id = "papuaSacredGeoOverlay";
@@ -6007,6 +6016,7 @@ async function installPWA() {
   setTimeout(attachSigilLayer, 600);
 })();
 </script>
+
   <!-- === UNIVERSAL 9-LANGUAGE TRANSLATOR (BAGIAN 1/5) === -->
 <script>
 (function initUniversal9LangEngine() {
