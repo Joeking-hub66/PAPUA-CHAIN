@@ -5933,42 +5933,53 @@ async function installPWA() {
     display: none !important;
   }
 </style>
-  <!-- === UKIRAN SIGIL EMAS MENYALA (BERLAWANAN ARAH JARUM JAM) === -->
-<!-- === EFEK KOIN & PENTAGRAM BERKEDIP PELAN SAMBIL BERPUTAR === -->
+<!-- === KOIN & PENTAGRAM BERPUTAR + BERKEDIP (TERPISAH AGAR AMAN DI APK) === -->
 <style>
-  /* Koin utama berputar + berdenyut cahaya pelan */
+  /* 1. Koin utama tetap berputar murni tanpa terganggu */
   #radialTickRing.is-mining #centerSpinningCoin {
-    animation:
-      smoothCoinSpin60fps 14s linear infinite,
-      papuaCoinPulse 3.6s ease-in-out infinite !important;
+    animation: smoothCoinSpin60fps 14s linear infinite !important;
   }
 
-  /* Sigil pentagram berputar berlawanan arah + berkedip emas menyala pelan */
+  /* Denyut cahaya koin dipasang di kontainer luarnya */
+  #radialTickRing.is-mining {
+    animation: papuaOuterRingPulse 3.6s ease-in-out infinite !important;
+  }
+
+  /* 2. Lapisan luar Sigil khusus BERPUTAR berlawanan arah jarum jam */
   #papuaSacredGeoOverlay {
     position: absolute;
     inset: 20px;
     border-radius: 50%;
     pointer-events: none;
     z-index: 4;
-    background: url("sigil-coin.png") center / 100% auto no-repeat;
-    animation:
-      papuaSigilCounterClockwise 36s linear infinite,
-      papuaSigilBlink 2.8s ease-in-out infinite !important;
-    will-change: transform, opacity, filter;
+    background: none !important;
+    animation: papuaSigilCounterClockwise 36s linear infinite !important;
+    will-change: transform;
   }
 
-  @keyframes papuaCoinPulse {
+  /* Lapisan dalam Sigil (::after) khusus BERKEDIP pelan */
+  #papuaSacredGeoOverlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: url("sigil-coin.png") center / 100% auto no-repeat;
+    animation: papuaSigilBlinkOnly 2.8s ease-in-out infinite !important;
+    will-change: opacity, filter;
+  }
+
+  @keyframes papuaOuterRingPulse {
     0%, 100% {
-      filter: brightness(0.92) drop-shadow(0 0 14px rgba(0, 240, 255, 0.35));
+      filter: brightness(0.95) drop-shadow(0 0 10px rgba(0, 240, 255, 0.3));
     }
     50% {
-      filter: brightness(1.18) drop-shadow(0 0 32px rgba(0, 240, 255, 0.85));
+      filter: brightness(1.16) drop-shadow(0 0 26px rgba(0, 240, 255, 0.8));
     }
   }
 
-  @keyframes papuaSigilBlink {
+  @keyframes papuaSigilBlinkOnly {
     0%, 100% {
-      opacity: 0.38;
+      opacity: 0.35;
       filter: contrast(1.25) brightness(0.95) drop-shadow(0 0 3px rgba(255, 200, 0, 0.4));
     }
     50% {
@@ -5977,8 +5988,7 @@ async function installPWA() {
     }
   }
 </style>
-
-
+  
 <script>
 (function injectDirectGoldSigil() {
   function attachSigilLayer() {
