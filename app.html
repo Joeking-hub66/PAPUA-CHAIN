@@ -5365,74 +5365,16 @@ async function installPWA() {
   setTimeout(injectOneMenuButton, 800);
 })();
 </script>
-  <!-- === PERBAIKAN KLIK FOTO PROFIL GALERI HP === -->
+<!-- === HILANGKAN AVATAR BERANDA & AKTIFKAN GANTI FOTO DI SUB-MENU KOIN === -->
 <style>
-  .hdr {
-    position: relative !important;
-    z-index: 50 !important;
-  }
+  /* Sembunyikan lingkaran avatar di beranda depan */
   .hdr-avatar-big-wrap {
-    position: relative !important;
-    z-index: 9999 !important;
-    pointer-events: auto !important;
-  }
-  #avaFileIn {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    opacity: 0 !important;
-    cursor: pointer !important;
-    z-index: 10000 !important;
-    display: block !important;
-  }
-</style>
-<script>
-(function fixProfileAvatarTap() {
-  function bindAvatarPicker() {
-    const wrap = document.querySelector(".hdr-avatar-big-wrap");
-    const fileIn = document.getElementById("avaFileIn");
-    if (!wrap || !fileIn) return;
-
-    fileIn.removeAttribute("capture");
-    fileIn.setAttribute("accept", "image/*");
-
-    wrap.addEventListener("click", function(e) {
-      if (e.target !== fileIn) {
-        fileIn.value = "";
-        fileIn.click();
-      }
-    }, true);
-
-    wrap.addEventListener("touchend", function(e) {
-      if (e.target !== fileIn) {
-        e.preventDefault();
-        fileIn.value = "";
-        fileIn.click();
-      }
-    }, { passive: false });
-  }
-
-  bindAvatarPicker();
-  setTimeout(bindAvatarPicker, 1000);
-})();
-</script>
-  <!-- === SOLUSI FOTO PROFIL KHUSUS APK ANDROID WEBVIEW === -->
-<style>
-  .hdr {
-    position: relative !important;
-    z-index: 60 !important;
-  }
-  .hdr-avatar-big-wrap {
-    position: relative !important;
-    z-index: 9999 !important;
-    pointer-events: auto !important;
-    cursor: pointer !important;
+    display: none !important;
   }
 </style>
 
 <script>
-(function setupApkFriendlyAvatarPicker() {
+(function setupCoinSubMenuAvatarEditor() {
   const PRESET_AVATARS = [
     { name: "Black Pearl", img: "image_fa256936.png" },
     { name: "Diamond VIP", img: "diamond-card.png" },
@@ -5448,6 +5390,13 @@ async function installPWA() {
     { name: "Raja Ampat 2", img: "rajaampat-banner2.png" }
   ];
 
+  function getSavedAvatarForCurrentUser() {
+    const emKey = (typeof uEmail === "string" && uEmail)
+      ? uEmail.toLowerCase()
+      : (localStorage.getItem("p_em") || "default").toLowerCase();
+    return localStorage.getItem("p_avatar_" + emKey) || "image_fa256936.png";
+  }
+
   window.saveSelectedAvatarUrl = function(url) {
     const clean = String(url || "").trim();
     if (!clean) return;
@@ -5456,15 +5405,13 @@ async function installPWA() {
       : (localStorage.getItem("p_em") || "default").toLowerCase();
     localStorage.setItem("p_avatar_" + emKey, clean);
 
-    const hdrImg = document.getElementById("hdrAvatarImg");
-    if (hdrImg) hdrImg.src = clean;
-    const profImg = document.querySelector("#profMdl .mcard > img");
+    const profImg = document.getElementById("profSubMenuAvatarImg") || document.querySelector("#profMdl .mcard img");
     if (profImg) profImg.src = clean;
 
     const mdl = document.getElementById("apkAvatarModal");
     if (mdl) mdl.remove();
     if (typeof showNotif === "function") {
-      showNotif("Foto Profil Diperbarui!", "Avatar profil Anda berhasil dipasang.");
+      showNotif("Foto Profil Diperbarui!", "Avatar profil di menu akun Anda berhasil disimpan.");
     }
   };
 
@@ -5493,7 +5440,7 @@ async function installPWA() {
           '<b style="font-size:14.5px;color:var(--gold);">📷 Ganti Foto Profil</b>' +
           '<button type="button" onclick="document.getElementById(\'apkAvatarModal\').remove()" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>' +
         '</div>' +
-        '<p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px;">Pilih Avatar Ekosistem PAPUA-CHAIN (Instan di APK):</p>' +
+        '<p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px;">Pilih Avatar Ekosistem PAPUA-CHAIN (Langsung Aktif di APK):</p>' +
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:36vh;overflow-y:auto;margin-bottom:10px;">' +
           gridHtml +
         '</div>' +
@@ -5511,22 +5458,41 @@ async function installPWA() {
     document.body.appendChild(mdl);
   };
 
-  function bindAvatarClickForApk() {
-    const wrap = document.querySelector(".hdr-avatar-big-wrap");
-    if (!wrap) return;
-    const oldIn = wrap.querySelector("input[type='file']");
-    if (oldIn) oldIn.remove();
-    wrap.onclick = function(ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
+  function enhanceSubMenuProfileAvatar() {
+    const profCard = document.querySelector("#profMdl .mcard");
+    if (!profCard || document.getElementById("profSubMenuAvatarWrap")) return;
+
+    const oldImg = profCard.querySelector("img");
+    const savedSrc = getSavedAvatarForCurrentUser();
+
+    const wrap = document.createElement("div");
+    wrap.id = "profSubMenuAvatarWrap";
+    wrap.title = "Ketuk untuk ganti foto profil";
+    wrap.style.cssText = "position:relative;width:68px;height:68px;margin:0 auto 8px;cursor:pointer;";
+    wrap.innerHTML =
+      '<img id="profSubMenuAvatarImg" src="' + savedSrc + '" alt="Profile" style="width:68px;height:68px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;display:block;box-shadow:0 0 14px rgba(0,240,255,0.35);">' +
+      '<span style="position:absolute;bottom:0;right:0;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#030712;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #05070A;">📷</span>';
+
+    wrap.onclick = function() {
       openApkAvatarModal();
     };
+
+    if (oldImg) oldImg.replaceWith(wrap);
   }
 
-  bindAvatarClickForApk();
-  setTimeout(bindAvatarClickForApk, 800);
+  // Pastikan setiap kali ikon koin pojok kiri atas diklik (openProf), foto selalu sinkron & bisa diklik
+  const origOpenProf = window.openProf;
+  window.openProf = function() {
+    if (typeof origOpenProf === "function") origOpenProf();
+    enhanceSubMenuProfileAvatar();
+    const img = document.getElementById("profSubMenuAvatarImg");
+    if (img) img.src = getSavedAvatarForCurrentUser();
+  };
+
+  enhanceSubMenuProfileAvatar();
 })();
 </script>
+  
   <!-- === PERBAIKAN CONNECT WALLET LANGSUNG KE BLACKPEARL === -->
 <script>
 (function bindBlackPearlConnectMenu() {
