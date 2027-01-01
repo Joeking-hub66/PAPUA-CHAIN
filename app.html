@@ -5966,9 +5966,9 @@ async function installPWA() {
   animation: papuaSigilBlinkOnly 5s ease-in-out infinite !important;
   will-change: opacity, filter;
 }
-
-/* 3. Sapu bersih SEMUA kotak hitam & ubah jadi Putih Neon di dalam area koin */
-#radialTickRing *:not(#papuaSacredGeoOverlay):not(#centerSpin):not(.coin-face):not(img):not(canvas):not(svg) {
+/* 3. Sapu bersih kotak hitam HANYA pada wadah teks tengah (biar garis pinggir tetap aman) */
+#radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"]),
+#radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"]) * {
   background: none !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -5984,17 +5984,21 @@ async function installPWA() {
     0 0 20px rgba(180, 240, 255, 0.75) !important;
 }
 
-/* Pastikan lapisan teks selalu berada di depan koin yang berputar */
-#radialTickRing > div:not(#papuaSacredGeoOverlay) {
-  z-index: 6 !important;
-}
-#radialTickRing *:not(#papuaSacredGeoOverlay)::before,
-#radialTickRing *:not(#papuaSacredGeoOverlay)::after {
+/* Matikan ::before dan ::after hanya di wadah teks tengah */
+#radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"])::before,
+#radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"])::after,
+#radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"]) *::before,
+#radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"]) *::after {
   background: none !important;
   background-color: transparent !important;
   box-shadow: none !important;
   border: none !important;
-  }
+}
+
+/* Pastikan lapisan teks selalu berada di depan koin yang berputar */
+#radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"]) {
+  z-index: 6 !important;
+}
   
 /* Keyframes putar pelan berlawanan arah jarum jam */
 @keyframes papuaSigilCounterClock {
