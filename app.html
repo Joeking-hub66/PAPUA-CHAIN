@@ -5159,6 +5159,212 @@ async function installPWA() {
   }
 })();
 </script>
+  <!-- === BAGIAN 1: MODE BERANDA BERSIH === -->
+<style>
+  body > .card:not(#cleanMenuTriggerCard),
+  #papuaAiHubHeroCard,
+  #exploreNusantaraHeroBanner,
+  #weeklyDanaGiveawayCard,
+  #papuaLokerCard,
+  #papuaOracleCard,
+  #officialWebMissionCard,
+  #homeWaChannelMissionCard,
+  #shopeeDailyMissionCard,
+  #ruleBoxHome {
+    display: none !important;
+  }
+  #cleanMenuTriggerCard {
+    display: block !important;
+    margin: 0 16px 12px !important;
+    padding: 12px 14px !important;
+  }
+  .hub-sec-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin: 14px 0 8px;
+    text-align: left;
+  }
+  .hub-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 6px;
+    text-align: center;
+  }
+  .hub-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hub-list-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+  }
+  .hub-list-btn:active {
+    transform: scale(0.985);
+    border-color: var(--gold);
+  }
+</style>
+<script>
+(function initCleanHomeMenuHub() {
+  function injectOneMenuButton() {
+    const statStrip = document.querySelector(".stat-strip");
+    if (!statStrip || document.getElementById("cleanMenuTriggerCard")) return;
+    const triggerCard = document.createElement("div");
+    triggerCard.id = "cleanMenuTriggerCard";
+    triggerCard.className = "card";
+    triggerCard.innerHTML =
+      '<button type="button" onclick="openAllFeaturesHubModal()" class="btn" style="margin:0;padding:13px 14px;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;">' +
+        '<span>☰ Menu Utama &amp; Ekosistem</span>' +
+        '<span style="background:rgba(3,7,18,0.28);padding:3px 9px;border-radius:99px;font-size:11px;">Semua Fitur ›</span>' +
+      '</button>';
+    statStrip.insertAdjacentElement("afterend", triggerCard);
+  }
+    window.openAllFeaturesHubModal = function() {
+    let mdl = document.getElementById("allFeaturesHubModal");
+    if (mdl) mdl.remove();
+
+    const domPapua = "papuachain" + ".my.id";
+    const domBp = "joeking-hub66" + ".github.io";
+    const wlQuery = myWl ? ("?wallet=" + encodeURIComponent(myWl)) : "";
+    const bpUrl = "https://" + domBp + "/Black-Pearl/www/";
+    const lokerUrl = "https://" + domPapua + "/loker/" + wlQuery;
+    const oracleUrl = "https://" + domPapua + "/primbon/" + wlQuery;
+
+    const now = Date.now();
+    const emKey = (uEmail || "default").toLowerCase();
+    const missions = window._AFF_MISSIONS || [];
+    const affCardsHtml = [
+      { idx: 0, title: "1/4 • Voucher Shopee (Gratis Ongkir)", sub: "Syarat 1 DANA + Bonus 500 $PAPUAN" },
+      { idx: 1, title: "2/4 • Lapakgaming Top Up Murah", sub: "Syarat 2 DANA + Bonus 500 $PAPUAN" },
+      { idx: 2, title: "3/4 • TikTok Business Ads ($6,000)", sub: "Syarat 3 DANA + Bonus 500 $PAPUAN" }
+    ].map(function(item) {
+      const m = missions[item.idx];
+      let badgeTxt = "+500 $PAPUAN";
+      if (m) {
+        const lastClaim = Number(localStorage.getItem(m.key + emKey) || 0);
+        const cdLeft = (lastClaim + (window._AFF_CD_MS || 21600000)) - now;
+        if (cdLeft > 0) badgeTxt = "Selesai ✓";
+        else if (m.ready) badgeTxt = "Klaim +500!";
+        else if (m.endTime > now) badgeTxt = "Berjalan...";
+      }
+      return (
+        '<div class="hub-list-btn" onclick="triggerHubAffMission(' + item.idx + ')">' +
+          '<div style="flex:1;min-width:0;">' +
+            '<b style="font-size:12.5px;color:var(--text-main);display:block;">' + item.title + '</b>' +
+            '<div style="font-size:10px;color:var(--text-muted);margin-top:2px;">' + item.sub + '</div>' +
+          '</div>' +
+          '<span class="mbadge on" style="white-space:nowrap;">' + badgeTxt + '</span>' +
+        '</div>'
+      );
+    }).join("");
+
+    const partGridHtml =
+      '<div style="width:100%;max-height:88vh;background:var(--bg-card);border-top:2px solid var(--gold);border-radius:22px 22px 0 0;padding:16px 16px 32px;overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,0.92);">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);position:sticky;top:-16px;background:var(--bg-card);z-index:10;padding-top:4px;">' +
+          '<b style="font-size:15px;color:var(--gold);">☰ Semua Menu &amp; Ekosistem</b>' +
+          '<button type="button" onclick="document.getElementById(\'allFeaturesHubModal\').remove()" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<div class="hub-sec-title">Dompet, Mining &amp; Finansial</div>' +
+        '<div class="hub-grid-4">' +
+          '<div class="it" onclick="closeHubAndRun(function(){openOfferwallPage()})"><div class="ico">🎁</div><div class="lbl">Offerwall</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){sw(\'wallet\',document.querySelectorAll(\'.nav .nit\')[1])})"><div class="ico">👛</div><div class="lbl">Wallet</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){sw(\'receive\');loadTxHistory()})"><div class="ico">📥</div><div class="lbl">Receive</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){sw(\'send\');loadTxHistory()})"><div class="ico">📤</div><div class="lbl">Send</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){sw(\'stake\');updStakeUI()})"><div class="ico">🔒</div><div class="lbl">Staking</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){sw(\'spin\');updSpinUI()})"><div class="ico">🎡</div><div class="lbl">Lucky Spin</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){sw(\'swap\',document.querySelectorAll(\'.nav .nit\')[4])})"><div class="ico">🔄</div><div class="lbl">Swap</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){openVipModal()})"><div class="ico">👑</div><div class="lbl">VIP Pass</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){sw(\'kyc\')})"><div class="ico">🛡️</div><div class="lbl">KYC</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){openPapuaGameLobby()})"><div class="ico">🎮</div><div class="lbl">Game 3D</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){openCommunityChatPage()})"><div class="ico">💬</div><div class="lbl">Live Chat</div></div>' +
+          '<div class="it" onclick="closeHubAndRun(function(){openTg()})"><div class="ico">👥</div><div class="lbl">Community</div></div>' +
+        '</div>' +
+        '<div class="hub-sec-title">4 Misi Sponsor &amp; Giveaway DANA</div>' +
+        '<div class="hub-card-list">' +
+          affCardsHtml +
+          '<div class="hub-list-btn" style="border-color:var(--gold);" onclick="closeHubAndRun(function(){openDanaClaimCheckModal()})">' +
+            '<div style="flex:1;min-width:0;">' +
+              '<b style="font-size:12.5px;color:var(--gold);display:block;">4/4 • 💸 Cairkan DANA Rp 10.000 Mingguan</b>' +
+              '<div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Cek status 5 syarat wajib &amp; ajukan pencairan</div>' +
+            '</div>' +
+            '<span style="color:var(--gold);font-weight:900;">Cek ›</span>' +
+          '</div>' +
+        '</div>';
+          const partEcoHtml =
+        '<div class="hub-sec-title">Ekosistem &amp; Misi Bonus Lainnya</div>' +
+        '<div class="hub-card-list">' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openPapuaAiHubPage(\'quest\')})">' +
+            '<div><b style="font-size:12.5px;color:var(--gold);">✦ Papua AI Hub (Data Quest &amp; Studio)</b><div style="font-size:10px;color:var(--text-muted);">Latih AI bahasa Nusantara &amp; klaim +250 $PAPUAN</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">›</span>' +
+          '</div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openExplorePage()})">' +
+            '<div><b style="font-size:12.5px;">🏝️ Explore Nusantara &amp; GPS Wisata</b><div style="font-size:10px;color:var(--text-muted);">Kalkulator biaya travel, rute GPS &amp; klaim 150 $PAPUAN</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">›</span>' +
+          '</div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + lokerUrl + '\',\'PAPUA LOKER\')})">' +
+            '<div><b style="font-size:12.5px;">💼 PAPUA LOKER</b><div style="font-size:10px;color:var(--text-muted);">Portal lowongan kerja &amp; klaim +150 $PAPUAN</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">›</span>' +
+          '</div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + oracleUrl + '\',\'PAPUA ORACLE\')})">' +
+            '<div><b style="font-size:12.5px;">🔮 PAPUA ORACLE</b><div style="font-size:10px;color:var(--text-muted);">Zodiak, Weton, Shio &amp; klaim +100 $PAPUAN</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">›</span>' +
+          '</div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){startOfficialWebMission()})">' +
+            '<div><b style="font-size:12.5px;">🌐 Portal Resmi papuachain.my.id</b><div style="font-size:10px;color:var(--text-muted);">Kunjungi website resmi (20d) &amp; klaim +250 $PAPUAN</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">›</span>' +
+          '</div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){claimTelegramPromoTask(\'wa_hub\')})">' +
+            '<div><b style="font-size:12.5px;">📢 Channel WhatsApp Resmi</b><div style="font-size:10px;color:var(--text-muted);">Gabung saluran resmi &amp; klaim +150 $PAPUAN</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">›</span>' +
+          '</div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + bpUrl + '\',\'BlackPearl Wallet &amp; DEX\')})">' +
+            '<div><b style="font-size:12.5px;color:var(--gold);">🖤 BlackPearl Multi-Chain Wallet</b><div style="font-size:10px;color:var(--text-muted);">Sinkronisasi 12 kata untuk klaim TGE &amp; DEX</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">↗</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    mdl = document.createElement("div");
+    mdl.id = "allFeaturesHubModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483640;align-items:flex-end;padding:0;";
+    mdl.onclick = function(ev) { if (ev.target === mdl) mdl.remove(); };
+    mdl.innerHTML = partGridHtml + partEcoHtml;
+
+    document.body.appendChild(mdl);
+    history.pushState({ papuaLock: 2, hubOpen: true }, "", window.location.href);
+  };
+
+  window.triggerHubAffMission = function(idx) {
+    const mdl = document.getElementById("allFeaturesHubModal");
+    if (mdl) mdl.remove();
+    const origBtn = document.getElementById("btnAff" + idx);
+    if (origBtn && typeof origBtn.onclick === "function") origBtn.onclick();
+    else if (origBtn) origBtn.click();
+  };
+
+  window.closeHubAndRun = function(fn) {
+    const mdl = document.getElementById("allFeaturesHubModal");
+    if (mdl) mdl.remove();
+    if (typeof fn === "function") fn();
+  };
+
+  injectOneMenuButton();
+  setTimeout(injectOneMenuButton, 800);
+})();
+</script>
   
 </body>
 </html>
