@@ -5365,6 +5365,58 @@ async function installPWA() {
   setTimeout(injectOneMenuButton, 800);
 })();
 </script>
+  <!-- === PERBAIKAN KLIK FOTO PROFIL GALERI HP === -->
+<style>
+  .hdr {
+    position: relative !important;
+    z-index: 50 !important;
+  }
+  .hdr-avatar-big-wrap {
+    position: relative !important;
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+  }
+  #avaFileIn {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 0 !important;
+    cursor: pointer !important;
+    z-index: 10000 !important;
+    display: block !important;
+  }
+</style>
+<script>
+(function fixProfileAvatarTap() {
+  function bindAvatarPicker() {
+    const wrap = document.querySelector(".hdr-avatar-big-wrap");
+    const fileIn = document.getElementById("avaFileIn");
+    if (!wrap || !fileIn) return;
+
+    fileIn.removeAttribute("capture");
+    fileIn.setAttribute("accept", "image/*");
+
+    wrap.addEventListener("click", function(e) {
+      if (e.target !== fileIn) {
+        fileIn.value = "";
+        fileIn.click();
+      }
+    }, true);
+
+    wrap.addEventListener("touchend", function(e) {
+      if (e.target !== fileIn) {
+        e.preventDefault();
+        fileIn.value = "";
+        fileIn.click();
+      }
+    }, { passive: false });
+  }
+
+  bindAvatarPicker();
+  setTimeout(bindAvatarPicker, 1000);
+})();
+</script>
   
 </body>
 </html>
