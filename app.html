@@ -1702,10 +1702,6 @@ async function doAuth() {
 const srvBoxCnt = Number(u.mbox_count || u.mbox_cnt || 0);
 lastMboxTs = srvBoxTs;
 mboxCnt = (srvBoxTs >= startOfWibDayMs || srvBoxCnt >= 5) ? Math.min(5, Math.max(0, srvBoxCnt)) : 0;
-  } else {
-    mboxCnt = 0;
-    lastMboxTs = 0;
-  }
   const gTs = Number(u.last_game_ts || 0);
   gameTicketsUsed = (gTs >= startOfWibDayMs) ? (parseInt(u.game_tickets_used) || 0) : 0;
   localStorage.setItem("p_em", uEmail);
