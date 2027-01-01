@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#05070A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="image_fa256936.png">
+<link rel="apple-touch-icon" href="image_fa256936.png">
+<title>PAPUA-CHAIN</title>
+<script>
+(function(){
+  var s = document.createElement('script');
+  s.src = 'https:' + '//' + 'cdn' + '.' + 'jsdelivr' + '.' + 'net' + '/npm/ethers@6.13.4/dist/ethers.umd.min.js';
+  document.head.appendChild(s);
+})();
+</script>
+<style>
+:root{
+  --bg-main:#05070A;--bg-card:#0B0F17;--bg-elevated:#101622;--border:rgba(0,240,255,.26);
+  --text-main:#E6F7FF;--text-muted:#7A94B0;--gold:#00F0FF;--green:#00E5FF;--red:#FF3B5C;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at 50% 0%,#0A1322 0%,#05070A 65%);color:var(--text-main);min-height:100vh;padding-bottom:96px;position:relative;overflow-x:hidden}
+.splash-scr{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at center,#0D1626 0%,#05070A 75%);display:flex;flex-direction:column;justify-content:center;align-items:center;animation:autoHideSplash .5s ease 5s forwards}
+@keyframes autoHideSplash{to{opacity:0;visibility:hidden;pointer-events:none}}
+.splash-scr.hide{opacity:0;visibility:hidden;pointer-events:none}
+.splash-coin-wrap{position:relative;width:128px;height:128px;border-radius:50%;margin-bottom:16px;overflow:hidden;box-shadow:0 0 32px rgba(0,240,255,.35);z-index:10;animation:papuaSpinZoom 5s cubic-bezier(.22,1,.36,1) forwards}
+.splash-coin-wrap img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.splash-coin-wrap::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 35%,rgba(224,248,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:neonShimmer 2.2s ease-in-out 0.4s 2}
+@keyframes papuaSpinZoom{0%{transform:scale(.45) rotateY(0deg);opacity:0}20%{transform:scale(.92) rotateY(360deg);opacity:1}72%{transform:scale(1.05) rotateY(720deg);opacity:1}92%{transform:scale(9.5) rotateY(720deg);opacity:1}100%{transform:scale(11) rotateY(720deg);opacity:0}}
+@keyframes neonShimmer{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.splash-bar{width:190px;height:3px;background:#101622;border-radius:99px;margin:16px auto 0;overflow:hidden}
+.splash-fill{height:100%;width:0%;background:linear-gradient(90deg,#0077B6,#00B4D8,#00F0FF);animation:loadFill 4.8s ease forwards}
+@keyframes loadFill{to{width:100%}}
+.auth-scr{position:fixed;inset:0;background:var(--bg-main);display:flex;justify-content:center;align-items:center;z-index:9999;padding:20px}
+.acard{background:linear-gradient(145deg,#0C111B,#06090F);border-radius:16px;padding:24px 20px;width:100%;max-width:350px;text-align:center;border:1px solid var(--border);box-shadow:0 8px 30px rgba(0,0,0,.85),inset 0 0 12px rgba(0,240,255,.06)}
+.acoin{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin-bottom:10px;background:var(--bg-main);box-shadow:0 0 16px rgba(0,240,255,.35)}
+.lang-sel{padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--text-main);font-size:11px;font-weight:600;cursor:pointer;outline:none}
+.tabs{display:flex;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:3px;margin:16px 0}
+.tab{flex:1;padding:8px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;color:var(--text-muted)}
+.tab.on{background:var(--bg-elevated);color:var(--gold);text-shadow:0 0 8px rgba(0,240,255,.45)}
+  .top{background:rgba(5,7,10,.65);position:relative;z-index:1;padding:12px 10px 46px;border-bottom:1px solid var(--border);box-shadow:0 4px 20px rgba(0,240,255,.1)}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:18px;width:100%;padding:0}
+.hdr-left-group{display:flex;align-items:flex-start;justify-content:flex-start;gap:9px;flex:0 1 auto}
+.hdr-coin-col{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:44px;overflow:visible;flex-shrink:0}
+.coin{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);background:var(--bg-main);display:block;box-shadow:0 0 12px rgba(0,240,255,.35)}
+.hdr-avatar-big-wrap{width:54px;height:54px;border-radius:50%;border:2px solid #00F0FF;background:var(--bg-main);box-shadow:0 0 16px rgba(0,240,255,.45);position:relative;overflow:hidden;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hdr-avatar-big-wrap img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.hdr-avatar-cam{position:absolute;bottom:0;right:0;background:#00F0FF;color:#030712;font-size:10px;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;font-weight:900}
+.ann-btn{position:relative;width:36px;height:36px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;flex-shrink:0}
+.ann-dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--red);border-radius:50%}
+.bdg{background:var(--bg-elevated);border:1px solid var(--border);padding:4px 8px;border-radius:8px;text-align:right}
+.bal{position:static;text-align:center;padding:282px 0 4px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.bal > *{position:relative;z-index:2}
+.bnum{font-size:42px;line-height:1.1;margin:4px 0;font-weight:900;letter-spacing:-0.5px;color:#00F0FF;font-variant-numeric:tabular-nums;text-shadow:0 0 16px rgba(0,240,255,.65),0 2px 6px #000}
+#rt{display:inline-block;font-size:11.5px;font-weight:700;margin-top:6px;padding:3px 10px;border-radius:8px;background:rgba(5,7,10,.88);border:1px solid var(--border);color:var(--gold);text-shadow:0 0 8px rgba(0,240,255,.35)}
+.stat-strip,.card{background:linear-gradient(145deg,rgba(12,17,27,.92),rgba(6,9,15,.96));border:1px solid var(--border);box-shadow:0 6px 22px rgba(0,0,0,.75),inset 0 0 12px rgba(0,240,255,.05);position:relative;z-index:2}
+.stat-strip{margin:-24px 16px 12px;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-around;align-items:center;text-align:center;z-index:4}
+.card{margin:0 16px 12px;border-radius:14px;padding:16px 12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;text-align:center;align-items:start}
+.it{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;width:100%}
+.ico{width:48px;height:48px;border-radius:12px;background:#0B111D;color:#00F0FF;display:flex;align-items:center;justify-content:center;margin-bottom:6px;border:1px solid rgba(0,240,255,.35);box-shadow:0 0 12px rgba(0,240,255,.15)}
+.lbl{font-size:11px;font-weight:600;color:var(--text-main);line-height:1.2;text-shadow:0 0 8px rgba(0,240,255,.25)}
+.svg-ic{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.svg-sm{width:17px;height:17px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+  .pnl{background:var(--bg-card);margin:0 16px 12px;border-radius:14px;padding:16px;display:none;color:var(--text-main);border:1px solid var(--border);box-shadow:0 6px 24px rgba(0,0,0,.78)}
+.pnl.show{display:block}
+.pnl.subpage{position:fixed;inset:0;z-index:250;margin:0;border-radius:0;overflow-y:auto;padding:16px 16px 100px;background:var(--bg-main)}
+.sub-hdr{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border);position:sticky;top:-16px;background:rgba(5,7,10,.95);backdrop-filter:blur(6px);z-index:50;padding-top:4px}
+.back-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg-elevated);color:var(--gold);font-size:12px;font-weight:700;cursor:pointer;position:relative;z-index:60;flex-shrink:0}
+.abox,.w3-box,.boost-box,.rule-box,.kyc-card,.rkrow{background:linear-gradient(145deg,#0C111B,#06090F);color:var(--text-main);border:1px solid var(--border);border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 4px 18px rgba(0,0,0,.72),inset 0 0 10px rgba(0,240,255,.04)}
+.seed-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.seed-word{background:var(--bg-main);border:1px solid var(--border);border-radius:6px;padding:5px 7px;font-size:11px;font-weight:600;color:var(--gold);text-align:left;user-select:text}
+.krow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:12px}
+.kyc-card{padding:10px;margin-bottom:8px;font-size:12px}
+.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0;text-align:center}
+.dbox{background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:6px 1px;font-size:10px;color:var(--text-muted)}
+.dbox.ok{background:rgba(0,240,255,.14);color:var(--gold);border-color:var(--gold)}
+.btn,.btn-green{width:100%;padding:11px;border:none;border-radius:10px;font-weight:900;font-size:13px;cursor:pointer;background:linear-gradient(90deg,#0077B6 0%,#00B4D8 50%,#00F0FF 100%);color:#030712;margin-top:8px;box-shadow:0 4px 15px rgba(0,240,255,.28)}
+.btn:disabled,.btn-sec:disabled{background:#0A0E17;color:#475569;border:1px solid #1E293B;box-shadow:none;cursor:not-allowed}
+.btn-sec{background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);box-shadow:none}
+.mitem{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elevated);color:var(--text-main);font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:space-between;margin-top:8px;cursor:pointer}
+.mitem-l{display:flex;align-items:center;gap:8px}
+.mbadge{background:var(--bg-main);color:var(--text-muted);padding:3px 8px;border-radius:6px;font-size:10px;font-weight:700;border:1px solid var(--border)}
+.mbadge.on{background:rgba(0,240,255,.15);color:var(--gold);border-color:var(--gold)}
+input,textarea,select{width:100%;padding:10px 11px;border-radius:8px;border:1px solid var(--border);margin:6px 0;font-size:13px;user-select:text;color:var(--text-main);background:var(--bg-main);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 8px rgba(0,240,255,.25)}
+.inp-wrap{position:relative;display:flex;align-items:center;margin:6px 0}
+.inp-wrap input{margin:0;padding-right:60px}
+.max-btn{position:absolute;right:8px;background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:10px;font-weight:800;cursor:pointer}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(8,12,20,.96);backdrop-filter:blur(8px);border-top:1px solid var(--border);padding:6px 4px 10px;display:flex;justify-content:space-around;z-index:300}
+.nit{color:var(--text-muted);font-size:10px;font-weight:600;text-align:center;cursor:pointer;padding:5px 8px;border-radius:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nit.on{color:var(--gold);text-shadow:0 0 10px rgba(0,240,255,.55)}
+.mdl{display:none;position:fixed;inset:0;background:rgba(3,5,10,.88);justify-content:center;align-items:center;z-index:999;padding:16px}
+.mcard{background:linear-gradient(145deg,#0C111B,#06090F);color:var(--text-main);border-radius:16px;padding:20px 18px;width:100%;max-width:360px;text-align:center;border:1px solid var(--border);max-height:86vh;overflow-y:auto;box-shadow:0 10px 35px rgba(0,0,0,.9)}
+ .ntf-ico{width:48px;height:48px;border-radius:50%;margin:0 auto 10px;border:1.5px solid var(--gold);object-fit:cover;background:var(--bg-main)}
+.news-item{background:var(--bg-elevated);border-left:3px solid var(--gold);padding:10px;border-radius:8px;text-align:left;margin-bottom:8px}
+.rkrow{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;margin-bottom:6px;font-size:12px}
+.txrow{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);font-size:11px}
+.ad-slot{margin:12px 16px 0;background:linear-gradient(145deg,#0C111B,#06090F);border:1px solid var(--border);border-radius:12px;padding:8px;text-align:center;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ad-lbl{font-size:9px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.papua-hero-bg{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:365px;height:365px;border-radius:50%;background:url('image_fa256936.png') center/cover no-repeat;opacity:0.28;pointer-events:none;z-index:0;filter:contrast(1.1) drop-shadow(0 0 26px rgba(0,240,255,.25))}
+#radialTickRing{position:absolute;top:91.5px;left:50%;transform:translateX(-50%);width:278px;height:278px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2;cursor:pointer}
+.r-tick{position:absolute;top:0;left:50%;width:2.5px;height:15px;margin-left:-1.25px;background:rgba(255,255,255,.24);border-radius:2px;transform-origin:50% 139px;pointer-events:none}
+@keyframes smoothCoinSpin60fps{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+#radialTickRing.is-mining #centerSpinningCoin{animation:smoothCoinSpin60fps 14s linear infinite;box-shadow:0 0 32px rgba(0,240,255,.55)}
+#radialTickRing.is-mining .r-tick.neon-on{background:linear-gradient(180deg,#FFFFFF 0%,#00F0FF 65%,#0284C7 100%);box-shadow:0 0 7px #FFFFFF,0 0 13px #00F0FF}
+#radialTickRing.is-mining .r-tick.neon-head{background:#FFFFFF;box-shadow:0 0 12px #FFFFFF,0 0 22px #00F0FF;height:18px}
+#centerSpinningCoin{position:absolute;top:50%;left:50%;width:236px;height:236px;margin-top:-118px;margin-left:-118px;border-radius:50%;object-fit:cover;border:2.5px solid #00F0FF;box-shadow:0 0 26px rgba(0,240,255,.35);pointer-events:none;z-index:1;will-change:transform}
+#radialTickRing .front-overlay{position:relative;z-index:5;text-align:center;pointer-events:none}
+#innerStartMineBtn{display:inline-block;margin-top:8px;padding:6px 15px;border-radius:99px;background:linear-gradient(90deg,#0077B6,#00B4D8,#00F0FF);color:#030712;font-size:11px;font-weight:900;letter-spacing:.4px;box-shadow:0 3px 14px rgba(0,240,255,.45);cursor:pointer}
+#poolWrap{position:relative;z-index:5;margin-top:4px;display:inline-block;background:rgba(5,7,10,.88);border:1px solid var(--border);border-radius:10px;padding:5px 12px}
+.wheel-box{position:relative;width:215px;height:215px;border-radius:50%;margin:12px auto;border:3px solid var(--gold);background:repeating-conic-gradient(from 0deg,rgba(0,240,255,.45) 0deg 1deg,rgba(5,7,10,.2) 1deg 59deg,rgba(0,240,255,.45) 59deg 60deg),url('image_fa256936.png') center/cover no-repeat;box-shadow:0 8px 26px rgba(0,0,0,.9),0 0 24px rgba(0,240,255,.35);transition:transform 3s cubic-bezier(.17,.67,.12,.99);display:flex;align-items:center;justify-content:center}
+.w-num{position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;padding-top:14px;font-size:15.5px;font-weight:900;color:#E0F8FF;transform:rotate(calc(var(--i) * 60deg + 30deg));text-shadow:0 2px 6px #000,0 0 10px rgba(0,240,255,.85)}
+.league-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 6px;border-radius:99px;font-size:10.5px;font-weight:900;border:1px solid var(--border);background:rgba(0,240,255,.12);color:#00F0FF;margin-top:4px;white-space:nowrap;width:max-content}
+#papuaCustomBgLayer{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none}
+#papuaCustomBgDimmer{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
+.theme-swatch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0;max-height:38vh;overflow-y:auto;padding-right:2px}
+.theme-swatch-btn{border-radius:10px;padding:8px;border:1.5px solid var(--border);color:#E6F7FF;font-size:10.5px;font-weight:800;text-align:left;cursor:pointer;min-height:64px;display:flex;align-items:flex-end;text-shadow:0 1px 4px #000;box-shadow:inset 0 -24px 20px rgba(0,0,0,.75)}
+.theme-swatch-btn.active{border-color:#00F0FF;box-shadow:0 0 12px rgba(0,240,255,.55),inset 0 -24px 20px rgba(0,0,0,.75)}
+@keyframes vipCardSpinAndSettle{0%{transform:perspective(900px) rotateY(-540deg) scale(.5);opacity:0}100%{transform:perspective(900px) rotateY(0deg) scale(1);opacity:1}}
+.vip-3d-stage{position:relative;width:100%;border-radius:14px;overflow:hidden;animation:vipCardSpinAndSettle 1.2s ease forwards}
+.vip-thumb-shimmer-wrap{position:relative;overflow:hidden;border-radius:10px;cursor:zoom-in}
+</style>
+  <script>
+if ((localStorage.getItem("p_em") || "").toLowerCase() !== "woworkombor@gmail.com") {
+  (function(s){
+    s.dataset.zone = '12561689';
+    s.src = 'https:' + '//' + 'n6wxm' + '.com/vignette.min.js';
+  })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')));
+}
+</script>
+</head>
+<body>
+  <div class="papua-hero-bg"></div>
+  <div class="splash-scr" id="splashScr">
+    <div class="splash-coin-wrap">
+      <img src="image_fa256936.png" alt="PAPUA-CHAIN">
+    </div>
+    <h1 style="font-size:21px;font-weight:800;letter-spacing:1.2px;color:var(--gold)">PAPUA-CHAIN</h1>
+    <p style="font-size:11.5px;color:var(--text-muted);margin-top:4px" id="tSplashSub">The Black Pearl of Raja Ampat • Papua</p>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+  <div class="auth-scr" id="authScr">
+    <div class="acard" style="max-height:92vh;overflow-y:auto">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+        <select class="lang-sel" id="langAuth" onchange="setLang(this.value)">
+          <option value="en">🇬🇧 English</option>
+          <option value="id">🇮🇩 Indonesia</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="vi">🇻🇳 Tiếng Việt</option>
+          <option value="sg">🇸🇬 Singapore</option>
+          <option value="tl">🇵🇭 Filipino</option>
+        </select>
+      </div>
+      <img src="image_fa256936.png" class="acoin">
+      <h2 style="font-size:18px;color:var(--text-main)">PAPUA-CHAIN</h2>
+      <p style="font-size:11px;color:var(--text-muted)" id="tSub">The Black Pearl Cloud Mining</p>
+      <div class="tabs">
+        <div class="tab on" id="tIn" onclick="setMode('in')">SIGN IN</div>
+        <div class="tab" id="tUp" onclick="setMode('up')">REGISTER</div>
+      </div>
+      <input id="uName" placeholder="Full Name (e.g. Andre Joeking)" style="display:none">
+      <input id="uMail" type="email" placeholder="Email Address">
+      <input id="uPass" type="password" autocomplete="current-password" placeholder="Password (min 6 chars)" onkeydown="if(event.key==='Enter')doAuth()">
+      <input id="uRef" placeholder="Referral Code (Optional)" style="display:none">
+      <button class="btn" id="aBtn" onclick="doAuth()">Sign In to Account</button>
+      <p id="aMsg" style="font-size:11px;color:var(--red);margin-top:8px;font-weight:600"></p>
+      <p style="font-size:11px;color:var(--text-muted);margin-top:10px;cursor:pointer;text-decoration:underline" id="tForgotPass" onclick="openTg('PAPUA_AIRDROP')">Forgot Password? Contact Admin</p>
+      <button class="btn btn-green" id="instBtn" style="display:none;margin-top:8px" onclick="installPWA()">Install App (Full Screen)</button>
+    </div>
+  </div>
+    <div class="top">
+    <div class="hdr">
+      <div class="hdr-left-group">
+        <div class="hdr-coin-col">
+          <div onclick="openProf()" style="cursor:pointer;line-height:0">
+            <img src="image_fa256936.png" class="coin" alt="PAPUA">
+          </div>
+          <div class="ann-btn" onclick="openNews()" title="Announcements">
+            <svg class="svg-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <div class="ann-dot" id="newsDot"></div>
+          </div>
+          <div id="minerLeagueUnderBell" class="league-pill">
+            <img src="emblem_bronze.png" alt="Emblem" style="width:18px;height:18px;object-fit:contain">
+            <span>Raja Ampat Scout</span>
+          </div>
+        </div>
+        <div class="hdr-avatar-big-wrap" title="Ketuk untuk ganti foto dari Galeri HP">
+          <img id="hdrAvatarImg" src="image_fa256936.png" alt="Profile">
+          <span class="hdr-avatar-cam">📷</span>
+          <input type="file" id="avaFileIn" accept="image/*" onchange="handleAvatarUpload(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:20">
+        </div>
+        <div style="text-align:left;padding-top:2px">
+          <div style="font-size:13.5px;font-weight:800;color:var(--text-main);line-height:1.2">PAPUA-CHAIN</div>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:3px">
+            <span id="mName" style="font-size:11.5px;color:var(--gold);font-weight:700">Miner Account</span>
+            <span id="hdrVipCrownBadge" style="display:none;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:900"></span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0">
+        <div id="topWalletPill" onclick="sw('wallet',document.querySelectorAll('.nav .nit')[1])" style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,240,255,.12);border:1px solid var(--gold);color:var(--gold);padding:2px 7px;border-radius:6px;font-size:9.5px;font-weight:700;cursor:pointer">WalletConnect</div>
+        <div class="bdg">
+          <div style="font-size:9.5px;color:var(--text-muted)">Mainnet</div>
+          <div style="font-size:10.5px;font-weight:700;color:var(--gold)">BSC BEP-20</div>
+        </div>
+        <button id="btnHeaderDappSearch" type="button" title="Explore Web3 DApps" onclick="openDappBrowser('https:' + '//' + 'flap' + '.sh/bnb/' + PAPUA_CA, 'Web3 DApp Explorer')" style="width:36px;height:36px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border);color:var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
+          <svg class="svg-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="radialTickRing" onclick="clkM()">
+      <img id="centerSpinningCoin" src="image_fa256936.png" alt="PAPUA Coin">
+      <div class="front-overlay">
+        <div style="font-size:12.5px;color:var(--text-muted);font-weight:700">
+          <span id="tTotBal">Total Balance</span>
+          <span style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);padding:2px 7px;border-radius:6px;font-weight:800;font-size:11px">$PAPUAN</span>
+        </div>
+        <div class="bnum" id="bal">0.0000</div>
+        <div id="rt">Tap coin above to start (12 Hours)</div>
+        <div><span id="innerStartMineBtn">⛏ TAP TO START MINING</span></div>
+      </div>
+    </div>
+    <div class="bal">
+      <div id="poolWrap">
+        <div style="font-size:10px;color:var(--text-muted);font-weight:600" id="tRemPool">Remaining Mining Pool Supply</div>
+        <div style="font-size:13px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;margin-top:1px" id="remPoolVal">449,999,990,816.5000 $PAPUAN</div>
+      </div>
+    </div>
+  </div>
+  <div class="stat-strip">
+    <div>
+      <div style="font-size:9.5px;color:var(--text-muted)" id="tActMiners">Active Miners</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text-main);margin-top:2px" id="netMiners">Loading...</div>
+    </div>
+    <div style="width:1px;height:24px;background:var(--border)"></div>
+    <div>
+      <div style="font-size:9.5px;color:var(--text-muted)" id="tTotMined">Total $PAPUAN Mined</div>
+      <div style="font-size:13px;font-weight:700;color:var(--gold);margin-top:2px" id="netSupply">Loading...</div>
+    </div>
+  </div>
+    <div class="card">
+    <div class="grid">
+      <div class="it" onclick="openOfferwallPage()">
+        <div class="ico" style="position:relative">
+          <svg class="svg-ic" viewBox="0 0 24 24"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <span style="position:absolute;bottom:-4px;background:var(--bg-main);color:var(--gold);border:1px solid var(--border);font-size:7.5px;font-weight:800;padding:1px 4px;border-radius:4px">$USDT</span>
+        </div>
+        <div class="lbl" id="gOfferwall">Offerwall</div>
+      </div>
+      <div class="it" onclick="sw('wallet',this)">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+        <div class="lbl" id="gWallet">Wallet</div>
+      </div>
+      <div class="it" onclick="sw('receive',this);loadTxHistory()">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg></div>
+        <div class="lbl" id="gReceive">Receive</div>
+      </div>
+      <div class="it" onclick="sw('send',this);loadTxHistory()">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+        <div class="lbl" id="gSend">Send</div>
+      </div>
+      <div class="it" onclick="sw('stake',this);updStakeUI()">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg></div>
+        <div class="lbl" id="gStake">Staking</div>
+      </div>
+      <div class="it" onclick="sw('spin',this);updSpinUI()">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7"/><path d="M12 14v7"/><path d="m4.2 7.5 6.1 3.5"/><path d="m13.7 13 6.1 3.5"/><path d="m19.8 7.5-6.1 3.5"/><path d="m10.3 13-6.1 3.5"/></svg></div>
+        <div class="lbl" id="gSpin">Lucky Spin</div>
+      </div>
+      <div class="it" onclick="sw('kyc',this)">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div class="lbl" id="gKyc">KYC</div>
+      </div>
+      <div class="it" onclick="openTg('PAPUA_AIRDROP')">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="lbl" id="gComm">Community</div>
+      </div>
+      <div class="it" onclick="openCommunityChatPage()">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="lbl" id="gLiveChat12">Live Chat</div>
+      </div>
+      <div class="it" onclick="openPapuaGameLobby()">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg></div>
+        <div class="lbl" id="gGames12">Game 3D</div>
+      </div>
+      <div class="it" onclick="sw('swap',document.querySelectorAll('.nav .nit')[4])">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></div>
+        <div class="lbl" id="gSwap12">Swap</div>
+      </div>
+      <div class="it" onclick="openVipModal()">
+        <div class="ico"><svg class="svg-ic" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg></div>
+        <div class="lbl" id="gVip12">VIP Pass</div>
+      </div>
+    </div>
+    </div>
+      <div id="papuaAiHubHeroCard" onclick="openPapuaAiHubPage('quest')" class="card" style="cursor:pointer;text-align:left;padding:13px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">✦ PAPUA NEURAL AI • DEPIN</span>
+      <span style="background:#05070A;color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px">+250 $PAPUAN / MISI</span>
+    </div>
+    <div style="font-size:14.5px;font-weight:900;color:var(--text-main)">Papua AI Hub: Data Quest &amp; Studio</div>
+    <div style="font-size:10.5px;color:var(--text-muted);margin-top:3px">Latih AI bahasa Nusantara, Neural Chat &amp; AI Art Studio ›</div>
+  </div>
+  <div id="exploreNusantaraHeroBanner" onclick="openExplorePage()" class="card" style="cursor:pointer;text-align:left;padding:13px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px">🏝️ INDONESIA TOURISM</span>
+      <span style="font-size:9.5px;color:var(--text-muted);font-weight:700">GPS &amp; KALKULATOR</span>
+    </div>
+    <div id="expHeroTitle" style="font-size:15px;font-weight:900;color:var(--text-main)">Explore Nusantara</div>
+    <div id="expHeroSub" style="font-size:11px;font-weight:800;color:var(--gold);margin-top:2px">🎁 Open for Claim 150 $PAPUAN (2 Iklan 15d) ›</div>
+  </div>
+  <div id="weeklyDanaGiveawayCard" onclick="openDanaClaimCheckModal()" class="card" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;text-align:left">
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+        <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">💸 EVENT MINGGUAN DANA</span>
+      </div>
+      <div style="font-size:14.5px;font-weight:900;color:var(--text-main)">Giveaway DANA Rp 10.000</div>
+      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-top:3px">Cek 5 Syarat Rutin &amp; Cairkan ›</div>
+    </div>
+    <img src="logo-dana.png" alt="DANA" style="width:64px;height:64px;border-radius:14px;object-fit:cover;border:1px solid var(--border);flex-shrink:0" onerror="this.src='image_fa256936.png'">
+  </div>
+  <div id="papuaLokerCard" onclick="openDappBrowser('https:' + '//' + 'papuachain' + '.my.id/loker/' + (myWl ? ('?wallet=' + encodeURIComponent(myWl)) : ''), 'PAPUA LOKER')" class="card" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;text-align:left">
+    <div style="flex:1;min-width:0">
+      <div style="margin-bottom:5px"><span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px">💼 EXECUTIVE CAREERS</span></div>
+      <div style="font-size:14.5px;font-weight:900;color:var(--text-main)">PAPUA LOKER</div>
+      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-top:3px">Portal Loker &amp; Klaim +150 $PAPUA ›</div>
+    </div>
+    <img src="logo-papua-loker.jpg" alt="PAPUA LOKER" style="width:64px;height:64px;border-radius:14px;object-fit:cover;border:1px solid var(--border);flex-shrink:0" onerror="this.src='image_fa256936.png'">
+  </div>
+  <div id="papuaOracleCard" onclick="openDappBrowser('https:' + '//' + 'papuachain' + '.my.id/primbon/' + (myWl ? ('?wallet=' + encodeURIComponent(myWl)) : ''), 'PAPUA ORACLE')" class="card" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;text-align:left">
+    <div style="flex:1;min-width:0">
+      <div style="margin-bottom:5px"><span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px">🔮 ROYAL TAROT &amp; PRIMBON</span></div>
+      <div style="font-size:14.5px;font-weight:900;color:var(--text-main)">PAPUA ORACLE</div>
+      <div style="font-size:11px;font-weight:700;color:var(--gold);margin-top:3px">Zodiak, Weton, Shio &amp; Klaim +100 $PAPUA ›</div>
+    </div>
+    <img src="logo-papua-oracle.png" alt="PAPUA ORACLE" style="width:64px;height:64px;border-radius:14px;object-fit:cover;border:1px solid var(--border);flex-shrink:0" onerror="this.src='image_fa256936.png'">
+  </div>
+  <div id="officialWebMissionCard" class="card" style="text-align:left;padding:12px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+      <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">🌐 PORTAL RESMI ECOSYSTEM</span>
+      <span id="webMissionRewardPill" style="background:#05070A;color:var(--gold);border:1px solid var(--border);font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:20px">+250 $PAPUAN</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13.5px;font-weight:900;color:var(--text-main)">Kunjungi Website papuachain.my.id</div>
+        <div id="webMissionSubTxt" style="font-size:10px;color:var(--text-muted);margin-top:3px">Cek info kontrak BSC, NFT &amp; Roadmap (20d) untuk klaim +250 $PAPUAN!</div>
+      </div>
+      <button type="button" id="btnStartWebMission" onclick="startOfficialWebMission()" class="btn" style="width:auto;margin-top:0;padding:9px 12px;font-size:11px;white-space:nowrap">Kunjungi ›</button>
+    </div>
+  </div>
+    <div id="papuaHomeWidgetsContainer" style="margin:0 16px 12px;display:flex;flex-direction:column;gap:10px;position:relative;z-index:2"></div>
+  <div class="pnl show" id="p-airdrop">
+    <div id="newUser60sWelcomeBox" class="abox" style="display:none;margin-top:0;margin-bottom:12px"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:13px;color:var(--text-main)" id="tDaily">Daily Check-in (+100.0000 $PAPUAN)</b>
+      <span id="dayCnt" style="font-size:11px;font-weight:700;color:var(--gold)">0 / 30 Days</span>
+    </div>
+    <div class="dgrid" id="gd"></div>
+    <button class="btn" id="cBtn" onclick="claim()">Claim Daily Check-in (+100.0000 $PAPUAN)</button>
+    <div id="streakShieldBanner"></div>
+    <div id="homeWaChannelMissionCard" class="abox" style="display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+          <span style="background:rgba(0,240,255,.15);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 6px;border-radius:4px">CHANNEL WA</span>
+          <span style="font-size:10px;color:var(--gold);font-weight:800">+150 $PAPUAN</span>
+        </div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--text-main)">Gabung Channel WhatsApp Resmi</div>
+        <div style="font-size:10px;color:var(--text-muted);margin-top:2px">Ikuti saluran resmi PAPUA-CHAIN untuk klaim +150 $PAPUAN</div>
+      </div>
+      <button type="button" id="btnHomeWaChannel" onclick="claimTelegramPromoTask('wa_home')" class="btn" style="width:auto;margin-top:0;padding:9px 12px;font-size:11px;white-space:nowrap">Gabung +150</button>
+    </div>
+    <div id="shopeeDailyMissionCard" style="margin:12px 0;position:relative;overflow:hidden;border-radius:14px">
+      <div id="affSliderTrack" style="display:flex;width:400%;transition:transform 0.45s cubic-bezier(0.25,1,0.5,1)">
+        <div style="width:25%;padding:0 1px;box-sizing:border-box">
+          <div class="abox" style="margin:0;height:124px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">1/4 • VOUCHER SHOPEE</span>
+              <span id="pillAff0" style="color:var(--gold);font-size:9.5px;font-weight:800">+500 $PAPUAN</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13.5px;font-weight:900;color:var(--text-main)">Klaim Gratis Ongkir &amp; Diskon s/d 90%!</div>
+                <div id="descAff0" style="font-size:10px;color:var(--text-muted);margin-top:2px">Syarat 1 buka kunci DANA + Bonus 500 $PAPUAN</div>
+              </div>
+              <button id="btnAff0" type="button" class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:11px;white-space:nowrap">Buka ›</button>
+            </div>
+          </div>
+        </div>
+        <div style="width:25%;padding:0 1px;box-sizing:border-box">
+          <div class="abox" style="margin:0;height:124px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">2/4 • LAPAKGAMING TOP UP</span>
+              <span id="pillAff1" style="color:var(--gold);font-size:9.5px;font-weight:800">+500 $PAPUAN</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13.5px;font-weight:900;color:var(--text-main)">Diskon Diamond MLBB, FF &amp; Robux!</div>
+                <div id="descAff1" style="font-size:10px;color:var(--text-muted);margin-top:2px">Syarat 2 buka kunci DANA + Bonus 500 $PAPUAN</div>
+              </div>
+              <button id="btnAff1" type="button" class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:11px;white-space:nowrap">Top Up ›</button>
+            </div>
+          </div>
+        </div>
+        <div style="width:25%;padding:0 1px;box-sizing:border-box">
+          <div class="abox" style="margin:0;height:124px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">3/4 • TIKTOK BUSINESS ADS</span>
+              <span id="pillAff2" style="color:var(--gold);font-size:9.5px;font-weight:800">+500 $PAPUAN</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13.5px;font-weight:900;color:var(--text-main)">Punya Usaha? Klaim Iklan TikTok $6,000!</div>
+                <div id="descAff2" style="font-size:10px;color:var(--text-muted);margin-top:2px">Syarat 3 buka kunci DANA + Bonus 500 $PAPUAN</div>
+              </div>
+              <button id="btnAff2" type="button" class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:11px;white-space:nowrap">Daftar ›</button>
+            </div>
+          </div>
+        </div>
+        <div style="width:25%;padding:0 1px;box-sizing:border-box">
+          <div class="abox" style="margin:0;height:124px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="background:rgba(0,240,255,.12);color:var(--gold);border:1px solid var(--border);font-size:9px;font-weight:900;padding:2px 8px;border-radius:20px">4/4 • REWARD DANA MINGGUAN</span>
+              <span id="pillAff3" style="color:var(--gold);font-size:9.5px;font-weight:800">RP 10.000</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13.5px;font-weight:900;color:var(--text-main)">Cairkan Saldo DANA Rp 10.000!</div>
+                <div id="descAff3" style="font-size:10px;color:var(--text-muted);margin-top:2px">Wajib 5 Syarat Rutin Mingguan</div>
+              </div>
+              <button id="btnAff3" type="button" onclick="openDanaClaimCheckModal()" class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:11px;white-space:nowrap">Cek 5 Syarat ›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding:0 4px">
+        <button type="button" onclick="goAffSlide((window._curAffSlide+3)%4)" class="back-btn" style="padding:3px 9px;font-size:10px">◀ Geser</button>
+        <div style="display:flex;gap:6px;align-items:center">
+          <span id="dotAff0" onclick="goAffSlide(0)" style="width:18px;height:6px;border-radius:99px;background:#00F0FF;cursor:pointer;transition:all .3s"></span>
+          <span id="dotAff1" onclick="goAffSlide(1)" style="width:7px;height:6px;border-radius:99px;background:#1E293B;cursor:pointer;transition:all .3s"></span>
+          <span id="dotAff2" onclick="goAffSlide(2)" style="width:7px;height:6px;border-radius:99px;background:#1E293B;cursor:pointer;transition:all .3s"></span>
+          <span id="dotAff3" onclick="goAffSlide(3)" style="width:7px;height:6px;border-radius:99px;background:#1E293B;cursor:pointer;transition:all .3s"></span>
+        </div>
+        <button type="button" onclick="goAffSlide((window._curAffSlide+1)%4)" class="back-btn" style="padding:3px 9px;font-size:10px">Geser ▶</button>
+      </div>
+    </div>
+    <div class="rule-box" id="ruleBoxHome"></div>
+  </div>
+    <div class="pnl subpage" id="p-explore">
+    <div class="sub-hdr" style="justify-content:space-between">
+      <button type="button" class="back-btn" id="btnBackExplore" onclick="forceCloseExploreToHome(event)">← Back</button>
+      <b style="font-size:13px;color:var(--gold)" id="expPgTitle">🏝️ Explore Nusantara &amp; Travel</b>
+      <select id="expQuickLangSel" class="lang-sel" onchange="setLang(this.value)" style="width:auto;min-width:64px;padding:4px 6px;font-size:10px;margin:0">
+        <option value="en">🇬🇧 EN</option><option value="id">🇮🇩 ID</option><option value="fr">🇫🇷 FR</option>
+        <option value="zh">🇨🇳 ZH</option><option value="ja">🇯🇵 JA</option><option value="th">🇹🇭 TH</option>
+        <option value="vi">🇻🇳 VI</option><option value="sg">🇸🇬 SG</option><option value="tl">🇵🇭 TL</option>
+      </select>
+    </div>
+    <div id="freeTourismSearchBox" class="abox" style="text-align:left;margin-top:0">
+      <div style="font-size:13px;font-weight:900;color:var(--gold);margin-bottom:4px">Cari Destinasi Wisata Bebas (Seluruh Indonesia)</div>
+      <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Ketik nama pantai, gunung, air terjun, atau kota tujuan untuk cek jarak &amp; rute langsung dari lokasi Anda:</div>
+      <div style="display:flex;gap:6px">
+        <input id="freeDestSearchInput" type="text" placeholder="Contoh: Pantai Kuta, Tumpak Sewu, Raja Ampat..." style="margin:0;flex:1;font-size:12px" onkeydown="if(event.key==='Enter')searchCustomTourismPlace()">
+        <button type="button" id="btnFreeDestSearch" onclick="searchCustomTourismPlace()" class="btn" style="width:auto;margin:0;padding:0 14px;font-size:11.5px;white-space:nowrap">Cari</button>
+      </div>
+      <div id="freeDestSearchStatus" style="font-size:10.5px;color:var(--text-muted);margin-top:6px"></div>
+      <div id="freeDestSearchResults" style="margin-top:8px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div id="gpsNearby200Card" class="abox" style="text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <b style="font-size:13px;color:var(--gold)">📍 Wisata Terdekat (Radius 200 km)</b>
+        <button type="button" id="btnScanGps200" onclick="scanNearbyTourism200Km()" class="btn" style="width:auto;margin:0;padding:7px 11px;font-size:11px;white-space:nowrap">📡 Deteksi GPS</button>
+      </div>
+      <div id="gpsNearbyStatus" style="font-size:11px;color:var(--text-muted);line-height:1.45">Ketuk <b>Deteksi GPS</b> untuk melihat daftar tempat wisata terdekat dalam jarak maksimal 200 km dari lokasi Anda sekarang.</div>
+      <div id="gpsNearbyResults" style="margin-top:8px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="abox" style="text-align:left">
+      <div style="font-size:13.5px;font-weight:800;color:var(--gold);margin-bottom:4px" id="expPgBannerT">Ekosistem Wisata Kepulauan Nusantara</div>
+      <p style="font-size:11px;color:var(--text-muted);line-height:1.5" id="expPgBannerD">Rencanakan perjalanan impian Anda ke seluruh kepulauan Indonesia. Cek estimasi biaya destinasi, hitung anggaran liburan, dan pesan akomodasi melalui partner resmi kami.</p>
+    </div>
+    <div class="abox" style="text-align:left">
+      <div style="font-size:13px;font-weight:800;color:var(--gold);margin-bottom:8px" id="expCalcT">🧮 Kalkulator Estimasi Biaya Wisata Nusantara</div>
+      <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px" id="expLblDest">Pilih Destinasi Utama:</label>
+      <select id="calc-dest" onchange="hitungBudgetNusantara()" style="margin-bottom:8px;font-size:12px">
+        <option value="rajaampat">Papua • Raja Ampat</option>
+        <option value="baliem">Papua • Lembah Baliem</option>
+        <option value="bandaneira">Maluku • Banda Neira</option>
+        <option value="labuanbajo">NTT • Labuan Bajo &amp; Komodo</option>
+        <option value="bali">Bali • Ubud &amp; Nusa Penida</option>
+        <option value="bromo">Jawa • Gunung Bromo</option>
+        <option value="jogja">Jawa • Yogyakarta &amp; Borobudur</option>
+        <option value="wakatobi">Sulawesi • Wakatobi</option>
+        <option value="bunaken">Sulawesi • Bunaken</option>
+        <option value="derawan">Kalimantan • Derawan</option>
+        <option value="toba">Sumatra • Danau Toba</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <div><label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px" id="expLblDays">Durasi (Hari):</label><input type="number" id="calc-days" value="4" min="1" max="30" oninput="hitungBudgetNusantara()" style="margin:0"></div>
+        <div><label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px" id="expLblPax">Jumlah Orang:</label><input type="number" id="calc-pax" value="2" min="1" max="20" oninput="hitungBudgetNusantara()" style="margin:0"></div>
+      </div>
+      <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:3px" id="expLblTier">Gaya Perjalanan:</label>
+      <select id="calc-tier" onchange="hitungBudgetNusantara()" style="margin-bottom:10px;font-size:12px">
+        <option value="backpacker" id="expOptBack">Backpacker / Homestay Lokal</option>
+        <option value="standard" id="expOptStd" selected>Standar Nyaman (Hotel + Tour)</option>
+        <option value="luxury" id="expOptLux">VIP Resort &amp; Private Boat</option>
+      </select>
+      <div style="background:rgba(0,240,255,.08);border:1px dashed var(--gold);border-radius:10px;padding:10px;text-align:center">
+        <div style="font-size:10.5px;color:var(--text-main)" id="expEstLbl">Estimasi Total Biaya (Tiket Pesawat + Penginapan + Makan + Transport):</div>
+        <div id="calc-result" style="font-size:18px;font-weight:900;color:var(--gold);margin:3px 0">Rp 22.800.000</div>
+        <div id="calc-breakdown" style="font-size:10.5px;color:var(--text-muted);text-align:left;line-height:1.45;margin-top:6px"></div>
+      </div>
+    </div>
+    <div id="expCatalogContainer"></div>
+    <div class="ad-slot" id="subAdSlot_p-explore" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+    </div>
+      <div class="pnl subpage" id="p-wallet">
+    <div class="sub-hdr">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px" id="tMyWl">My Crypto Wallet (BEP-20)</b>
+    </div>
+    <div class="abox">
+      <div style="font-size:11px;color:var(--text-muted)" id="tAvailBal">Available Mined Balance</div>
+      <div style="font-size:15px;font-weight:800;margin:4px 0;color:var(--gold)" id="wBal">0.0000 $PAPUAN | 0.0000 $PAPUA</div>
+      <div style="font-size:10.5px;color:var(--text-muted);word-break:break-all" id="wSaved">Registered Wallet: Not set yet</div>
+    </div>
+    <div id="walletPermanentBerryCard" class="abox" style="text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:12px;color:var(--gold)">🏴‍☠️ Saldo Airdrop ONE PIECE ($BERRY)</b>
+        <span class="mbadge on">2 $BERRY = 1 $1PC</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;padding:8px 10px">
+        <div><div style="font-size:10px;color:var(--text-muted)">Saldo $BERRY Anda</div><b id="wBerryVal" style="font-size:14px;color:var(--gold)">0.00 $BERRY</b></div>
+        <div style="text-align:right"><div style="font-size:10px;color:var(--text-muted)">Estimasi Token $1PC</div><b id="w1pcEstVal" style="font-size:14px;color:var(--text-main)">≈ 0.00 $1PC</b></div>
+      </div>
+    </div>
+    <div class="abox" id="vipPassWalletCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:13px;color:var(--gold)" id="tVipCardTitle">VIP Miner Pass (Fast-Track)</b>
+        <span id="vipStatusBadge" class="mbadge">FREE TIER (1x)</span>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);line-height:1.45;margin-bottom:6px" id="tVipCardDesc">Boost mining speed up to 5x + instant $PAPUA bonus via USDT / BNB (BEP-20)!</p>
+      <div id="vipActiveTimerTxt" style="font-size:10.5px;color:var(--gold);font-weight:600;margin-bottom:8px"></div>
+      <button type="button" class="btn" style="margin-top:0;font-size:12px" id="bOpenVip" onclick="openVipModal()">Upgrade VIP Miner Pass</button>
+    </div>
+    <div class="boost-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:13px;color:var(--gold)" id="tBurnTitle">2x Mining Speed Booster (Burn)</b>
+        <span id="boostBadge" class="mbadge">1x NORMAL</span>
+      </div>
+      <p style="font-size:11px;color:var(--text-muted);line-height:1.45;margin:6px 0" id="tBurnDesc">Permanently burn 10 $PAPUA on-chain to Dead Wallet (0x000...dEaD) for 2x mining speed for 7 days!</p>
+      <div id="boostInfoTxt" style="font-size:10.5px;color:var(--text-main);margin-bottom:6px"></div>
+      <button class="btn btn-sec" id="buyBoostBtn" style="margin-top:0;font-size:12px" onclick="buyMiningBooster()">Burn 10 $PAPUA &amp; Activate 2x (7 Days)</button>
+    </div>
+        <div class="w3-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:13px;color:var(--gold)" id="tW3Title">$PAPUA Web3 Wallet (Non-Custodial)</b>
+        <button onclick="loadOnChainBalances()" class="back-btn" style="font-size:10px;padding:4px 8px" id="bRefBsc">Refresh BSC</button>
+      </div>
+      <div id="w3NoWallet" style="margin-top:8px">
+        <p style="font-size:11px;color:var(--text-muted);line-height:1.45" id="tW3Intro">Create a new internal BSC BEP-20 wallet (12 recovery words) or import your existing wallet. Auto-bound for KYC.</p>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn" style="margin-top:0;font-size:11.5px" id="bW3Create" onclick="createWeb3Wallet()">+ Create New Wallet</button>
+          <button class="btn btn-sec" style="margin-top:0;font-size:11.5px" id="bW3Imp" onclick="toggleImportBox()">Import 12 Words</button>
+        </div>
+        <div id="w3ImportBox" style="display:none;margin-top:8px">
+          <textarea id="w3SeedIn" rows="2" placeholder="Enter 12 recovery words separated by spaces..."></textarea>
+          <button class="btn" style="font-size:11.5px" id="bW3Rest" onclick="importWeb3Wallet()">Restore &amp; Bind Wallet</button>
+        </div>
+      </div>
+      <div id="w3HasWallet" style="display:none;margin-top:8px">
+        <div style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:10px;color:var(--gold);font-weight:700">BSC BEP-20 Active Wallet</span>
+            <a id="w3ScanLink" href="#" onclick="event.preventDefault();openDappBrowser('https:' + '//' + 'bscscan' + '.com','BscScan Explorer')" style="font-size:10px;color:var(--gold);text-decoration:none;font-weight:700">BscScan ↗</a>
+          </div>
+          <div style="font-size:18px;font-weight:800;color:var(--gold);margin:6px 0 2px" id="onChainPapua">0.0000 $PAPUA</div>
+          <div style="font-size:11.5px;font-weight:600;color:var(--text-main)" id="onChainBnb">0.000000 BNB</div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span id="w3AddrTxt" style="font-size:10.5px;font-weight:600;color:var(--gold);word-break:break-all;user-select:text">0x...</span>
+            <button type="button" onclick="copyWeb3Addr()" class="back-btn" style="font-size:10px;padding:4px 8px;white-space:nowrap" id="bCpW3">Copy</button>
+          </div>
+        </div>
+        <div id="w3FullActionGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">
+          <button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px" onclick="openW3SubAction('rcv')">📥 Terima</button>
+          <button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px" onclick="openW3SubAction('snd')">📤 Kirim</button>
+          <button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px" onclick="openW3SubAction('wd')">🏦 Withdraw</button>
+          <button type="button" class="btn btn-sec" style="margin-top:0;padding:8px 2px;font-size:10.5px" onclick="openW3SubAction('sec')">🔑 Backup</button>
+        </div>
+        <div id="w3PanelRcv" style="display:none;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;text-align:center">
+          <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:4px">Receive BNB / BEP-20 Tokens</div>
+          <div id="w3ReceiveQrBox" style="margin:6px auto 8px;width:142px;height:142px;background:#fff;padding:6px;border-radius:10px;display:flex;align-items:center;justify-content:center;border:2px solid var(--gold)"></div>
+          <div id="w3RcvAddrFull" style="font-size:10.5px;font-weight:700;color:var(--gold);background:var(--bg-card);padding:8px;border-radius:6px;word-break:break-all;user-select:text">0x...</div>
+          <button type="button" class="btn" style="margin-top:6px;padding:8px;font-size:11px" onclick="copyWeb3Addr()">Copy Receive Address</button>
+        </div>
+        <div id="w3FullSendPanel" style="display:none;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;text-align:left">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <b style="font-size:11.5px;color:var(--gold)">📤 Kirim Aset On-Chain (BSC BEP-20)</b>
+            <select id="w3SendAssetType" style="width:auto;margin:0;padding:3px 6px;font-size:10.5px;font-weight:700"><option value="PAPUA">$PAPUA (BEP-20)</option><option value="BNB">BNB (Smart Chain)</option></select>
+          </div>
+          <input id="w3OutToAddr" placeholder="Alamat Tujuan BSC (0x...)" style="font-size:11.5px;margin:4px 0">
+          <div class="inp-wrap" style="margin:4px 0"><input id="w3OutAmt" type="number" step="0.0001" placeholder="Jumlah Kirim"><button type="button" class="max-btn" onclick="setMaxW3OnChainSend()">MAX</button></div>
+          <button type="button" id="btnExecW3OnChainSend" onclick="executeW3OnChainSend()" class="btn" style="margin-top:4px;padding:9px;font-size:11.5px">Kirim On-Chain Sekarang</button>
+          <div id="w3OnChainSendStatus" style="font-size:10px;color:var(--gold);margin-top:5px;word-break:break-all"></div>
+        </div>
+        <div id="w3QuickWdPanel" style="display:none;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;text-align:left">
+          <b style="font-size:11.5px;color:var(--gold);display:block;margin-bottom:4px">🏦 Withdraw Saldo ke Web3 Wallet</b>
+          <p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Tarik <b>Unlocked $PAPUA</b> atau <b>USDT Offerwall</b> ke Web3 Wallet:</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <button type="button" onclick="sw('swap')" class="btn" style="margin-top:0;padding:8px;font-size:11px">WD $PAPUA (TGE)</button>
+            <button type="button" onclick="openOfferwallPage()" class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11px">WD $USDT</button>
+          </div>
+        </div>
+        <div id="w3SeedView" style="display:none;background:var(--bg-main);border:1px solid var(--red);border-radius:10px;padding:10px;margin-bottom:8px">
+          <div style="font-size:10px;color:var(--red);margin-bottom:4px;font-weight:700" id="tW3SeedWarn">Secret! Never share these 12 recovery words with anyone:</div>
+          <div class="seed-grid" id="w3SeedGrid"></div>
+          <button type="button" class="btn" style="margin-top:6px;padding:7px;font-size:11px" onclick="copyWeb3Seed()">Copy 12 Recovery Words</button>
+        </div>
+        <div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <b style="font-size:11px;color:var(--text-main)" id="tOnChainHist">On-Chain Transaction History</b>
+            <button type="button" onclick="loadUserOnChainHistory()" style="border:none;background:transparent;color:var(--gold);font-size:10px;font-weight:700;cursor:pointer">Reload</button>
+          </div>
+          <div id="w3TxHistoryBox" style="max-height:130px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div id="w3ExtBar" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <button type="button" id="btnExtWeb3" class="btn btn-sec" style="margin-top:0;padding:8px 10px;font-size:11px" onclick="if(window.connectWithWalletConnect)window.connectWithWalletConnect()">Connect External Wallet (WalletConnect)</button>
+          <button type="button" id="btnDiscExt" style="display:none;border:none;background:var(--red);color:#fff;padding:8px 10px;border-radius:8px;font-size:10.5px;font-weight:700;cursor:pointer" onclick="disconnectExternalWallet()">Disconnect</button>
+        </div>
+        <div id="extBadgeInfo" style="display:none;font-size:10px;color:var(--gold);font-weight:600;margin-top:5px"></div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:4px" id="tBindDesc">Or paste external BSC (BEP-20) wallet address manually:</p>
+    <input id="wl" placeholder="Paste BSC Address (0x...)">
+    <button class="btn" id="bSaveWl" onclick="saveWl()">Save Wallet Address</button>
+    <button class="btn btn-sec" id="bBuyFlap" style="margin-top:6px" onclick="openDappBrowser('https:' + '//' + 'flap' + '.sh/bnb/' + PAPUA_CA, 'Buy $PAPUA on flap.sh')">Buy $PAPUA on flap.sh</button>
+    <div class="rule-box" id="ruleBoxWallet"></div>
+    <div class="ad-slot" id="subAdSlot_p-wallet" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+      </div>
+        <div class="pnl subpage" id="p-receive">
+    <div class="sub-hdr">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px" id="tRcvTitle">Receive $PAPUAN &amp; $PAPUA (P2P)</b>
+    </div>
+    <div class="abox" style="margin-top:0">
+      <b style="font-size:12px;color:var(--gold)" id="tRcvPtLbl">1. Receive $PAPUAN (PE-ID)</b>
+      <p style="font-size:10.5px;color:var(--text-muted);margin:4px 0 6px" id="tRcvDesc">Share your Receive ID below to receive $PAPUAN from other miners:</p>
+      <input id="rcvId" readonly style="font-weight:700;text-align:center;color:var(--gold);font-size:13px">
+      <button class="btn" id="bCpRcv" onclick="cpRcv()">Copy Receive ID</button>
+    </div>
+    <div class="abox">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:12px;color:var(--gold)" id="tRcvTkLbl">2. Receive $PAPUA (0x... Internal)</b>
+        <span id="rcvTkBalBadge" style="font-size:11px;font-weight:700;color:var(--gold)">0.0000 $PAPUA</span>
+      </div>
+      <p style="font-size:10.5px;color:var(--text-muted);margin:4px 0 6px" id="tRcvTkDesc">Exclusively for receiving Unlocked $PAPUA between internal PAPUA-CHAIN wallets:</p>
+      <input id="rcvTok0xInput" readonly style="font-weight:700;text-align:center;color:var(--gold);font-size:11.5px">
+      <button class="btn btn-sec" id="bCpRcv0x" onclick="copyInternalToken0x()">Copy 0x... Address</button>
+    </div>
+    <button class="btn" id="bRefBal" onclick="refreshBal()">Refresh Balance &amp; History</button>
+    <div style="margin-top:12px">
+      <b style="font-size:12.5px" id="tTxHist1">Recent P2P Transaction History</b>
+      <div id="txList1" style="margin-top:6px"></div>
+    </div>
+    <div class="rule-box" id="ruleBoxReceive"></div>
+    <div class="ad-slot" id="subAdSlot_p-receive" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+  <div class="pnl subpage" id="p-send">
+    <div class="sub-hdr">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px" id="tSndTitle">Send $PAPUAN / $PAPUA (P2P)</b>
+    </div>
+    <div class="abox" style="margin-top:0">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px" id="tSndChoose">Select Asset Type to Send:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <button type="button" id="btnSelPt" class="btn" style="margin-top:0;padding:8px;font-size:11px" onclick="selectP2PAsset('point')">$PAPUAN (PE-ID)</button>
+        <button type="button" id="btnSelTk" class="btn btn-sec" style="margin-top:0;padding:8px;font-size:11px" onclick="selectP2PAsset('token')">$PAPUA (0x...)</button>
+      </div>
+      <div id="sndAssetHint" style="font-size:10.5px;color:var(--gold);margin-top:6px"></div>
+    </div>
+    <input id="sndTo" placeholder="Recipient Receive ID (e.g. PE-ID-PAPUA-XXXXX)">
+    <div class="inp-wrap">
+      <input id="sndAmt" type="number" step="0.0001" placeholder="Amount (e.g. 10.5000)">
+      <button type="button" class="max-btn" onclick="setMaxSend()">MAX</button>
+    </div>
+    <button class="btn" id="sndBtn" onclick="sendP2P()">Send Now</button>
+    <div style="margin-top:12px">
+      <b style="font-size:12.5px" id="tTxHist2">Recent P2P Transaction History</b>
+      <div id="txList2" style="margin-top:6px"></div>
+    </div>
+    <div class="rule-box" id="ruleBoxSend"></div>
+    <div class="ad-slot" id="subAdSlot_p-send" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+  <div class="pnl subpage" id="p-stake">
+    <div class="sub-hdr">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px" id="tStkTitle">$PAPUA Staking Vault (+5% / 7 Days)</b>
+    </div>
+    <div class="abox">
+      <div style="font-size:11px;color:var(--text-muted)" id="tStkCur">Currently Staked Balance</div>
+      <div style="font-size:20px;font-weight:800;margin:4px 0;color:var(--gold)" id="stkAmtDisplay">0.0000 $PAPUA</div>
+      <div style="font-size:10.5px;color:var(--text-muted)" id="stkStatus">Lock min 1.0000 $PAPUA for 7 days!</div>
+    </div>
+    <div class="inp-wrap" id="stkInWrap">
+      <input id="stkIn" type="number" step="0.0001" placeholder="Enter Amount to Stake (Min 1.0000 $PAPUA)">
+      <button type="button" class="max-btn" onclick="setMaxStake()">MAX</button>
+    </div>
+    <button class="btn" id="stkBtn" onclick="doStake()">Lock &amp; Stake (+5% Bonus)</button>
+    <button class="btn" id="unstkBtn" style="margin-top:6px;display:none" onclick="claimStake()" disabled>Claim Principal + 5% Reward</button>
+    <div class="rule-box" id="ruleBoxStake"></div>
+    <div class="ad-slot" id="subAdSlot_p-stake" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+  <div class="pnl subpage" id="p-spin" style="text-align:center">
+    <div class="sub-hdr" style="text-align:left">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px" id="tSpinTitle">Lucky Wheel (Max 4x per 2 Hours)</b>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin:4px 0" id="tSpinSub">Prizes: 50, 150, 250, 500, 1000, or 2500 $PAPUAN! (1 Free + 3 Ads / 2h)</p>
+    <div id="spinQuota" style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:2px">Remaining Spins (2h): 4 / 4 | Ad Limit: 3 / 3</div>
+    <div id="spinCd" style="font-size:11px;font-weight:600;color:var(--text-main);margin-bottom:4px">Free Spin is ready!</div>
+    <div style="font-size:14px;color:var(--gold);font-weight:800">▼</div>
+    <div class="wheel-box" id="wheelEl">
+      <span class="w-num" style="--i:0">50</span><span class="w-num" style="--i:1">150</span><span class="w-num" style="--i:2">250</span>
+      <span class="w-num" style="--i:3">500</span><span class="w-num" style="--i:4">1000</span><span class="w-num" style="--i:5">2500</span>
+    </div>
+    <button class="btn" id="spinFreeBtn" onclick="doSpin(false)">Free Spin (1x / 2h)</button>
+    <button class="btn btn-sec" id="spinAdBtn" style="margin-top:6px" onclick="doSpin(true)">Extra Spin (Watch Ad • Max 3x/2h)</button>
+    <div class="rule-box" id="ruleBoxSpin" style="text-align:left"></div>
+    <div class="ad-slot" id="subAdSlot_p-spin" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+    <div class="pnl subpage" id="p-kyc">
+    <div class="sub-hdr">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px" id="tKycTitle">KYC Eligibility Verification</b>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin:4px 0 8px" id="tKycDesc">Complete all requirements below to apply for Mainnet KYC:</p>
+    <div class="krow"><span id="tKyc1">1. Active Miner Account</span><span style="color:var(--gold)"><b id="tComp">Completed</b></span></div>
+    <div class="krow"><span id="tKyc2">2. BSC Wallet Bound</span><b id="kWl" style="color:var(--red)">Required</b></div>
+    <div class="krow"><span id="tKyc3">3. Check-in 30 Days</span><b id="kSt" style="color:var(--red)">0 / 30 Days</b></div>
+    <div class="krow"><span id="tKyc4">4. Invite 3–5 Referrals</span><b id="kRf" style="color:var(--red)">0 / 3 Friends</b></div>
+    <div class="krow" style="border:none"><span id="tKyc5">KYC Status</span><b id="kBadge" style="color:var(--gold)">In Progress</b></div>
+    <button class="btn" id="kycBtn" style="margin-top:10px" onclick="subKyc()">Submit KYC Application</button>
+    <div class="rule-box" id="kycRulesBox"></div>
+    <div class="ad-slot" id="subAdSlot_p-kyc" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+  <div class="pnl subpage" id="p-rank">
+    <div class="sub-hdr" style="justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="back-btn" onclick="goHome()">← Back</button>
+        <b style="font-size:14px" id="tRankTitle">Top 10 Miners &amp; On-Chain Proof</b>
+      </div>
+      <button onclick="loadRank();loadOnChainFeed()" id="bRefRank" class="back-btn" style="font-size:11px">Refresh</button>
+    </div>
+    <div id="top10TieredBanner"></div>
+    <div id="rankList"><p style="font-size:11px;color:var(--text-muted)">Loading leaderboard...</p></div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:12.5px;color:var(--gold)" id="tLiveBsc">Live On-Chain BSC Activity</b>
+        <a href="#" onclick="event.preventDefault();openDappBrowser('https:' + '//' + 'bscscan' + '.com','BscScan Explorer')" style="font-size:10px;color:var(--gold);font-weight:700;text-decoration:none">BscScan ↗</a>
+      </div>
+      <div id="onChainFeed"><p style="font-size:11px;color:var(--text-muted)">Checking BSC Mainnet contract...</p></div>
+    </div>
+    <div class="ad-slot" id="subAdSlot_p-rank" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+  <div class="pnl subpage" id="p-team">
+    <div class="sub-hdr" style="justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="back-btn" onclick="goHome()">← Back</button>
+        <b style="font-size:14px" id="tTeamTitle">Invite Friends</b>
+      </div>
+      <span id="refCntBadge" style="font-size:11px;font-weight:700;color:var(--gold)">Invited: 0 / 5</span>
+    </div>
+    <div id="papuaGuildCard" class="abox" style="text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="color:var(--gold);font-size:13px">🛡️ Suku / Clan Mining (Bonus +5%)</b>
+        <span id="activeGuildTag" style="font-size:10.5px;font-weight:800;color:var(--gold)">Belum Gabung</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input id="guildNameInput" type="text" placeholder="Nama Suku (misal: CENDRAWASIH)" style="flex:1;margin:0;padding:8px 10px;font-size:11.5px">
+        <button type="button" onclick="joinPapuaGuild()" class="btn" style="width:auto;margin:0;padding:8px 12px;font-size:11.5px">Gabung</button>
+      </div>
+      <button type="button" onclick="claimGuildBoost()" class="btn" style="margin-top:0;padding:9px;font-size:11.5px">⚡ Klaim Boost Suku +5% (24 Jam)</button>
+    </div>
+    <div class="abox" style="margin-top:4px">
+      <div style="font-size:11px;color:var(--text-muted)" id="tRefBonusLbl">Referral Mining Speed Bonus</div>
+      <div style="font-size:14px;font-weight:800;margin:3px 0;color:var(--gold)" id="teamBoostStat">+0% Mining Speed (+10% / Active Friend)</div>
+      <div style="font-size:10.5px;color:var(--text-muted)" id="tTeamDesc">Undang teman: dapatkan +150 $BERRY (≈ 75 $1PC), +100 $PAPUAN &amp; +10% kecepatan mining per teman aktif yang lolos verifikasi 60 detik!</div>
+    </div>
+    <div id="top3RefTieredBanner"></div>
+    <input id="refIn" readonly style="font-size:11.5px;color:var(--gold)">
+    <button class="btn" id="bCpRef" onclick="cpRef()">Copy Referral Link</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+      <button class="btn" style="margin-top:0;font-size:11.5px" id="bShareWa" onclick="shareRef('wa')">Share WhatsApp</button>
+      <button class="btn btn-sec" style="margin-top:0;font-size:11.5px" id="bShareTg" onclick="shareRef('tg')">Share Telegram</button>
+    </div>
+    <div class="abox" style="margin-top:12px">
+      <b style="font-size:12.5px;color:var(--gold);display:block;margin-bottom:8px" id="tgSecTitle">Tugas Komunitas &amp; Channel WhatsApp</b>
+      <div style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:11px;text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <b style="font-size:12.5px;color:var(--text-main)">Gabung Channel WhatsApp Resmi</b>
+          <span class="mbadge on">+150 $PAPUAN</span>
+        </div>
+        <p style="font-size:10.5px;color:var(--text-muted);margin:3px 0 9px;line-height:1.4">Ikuti Channel WhatsApp resmi PAPUA-CHAIN dan klaim bonus <b style="color:var(--gold)">+150.0000 $PAPUAN</b>!</p>
+        <button type="button" id="btnJoinWaChannelMain" onclick="claimTelegramPromoTask('wa_team')" class="btn" style="margin-top:0;padding:9px;font-size:11.5px">Gabung Channel WA &amp; Klaim +150</button>
+      </div>
+    </div>
+    <div class="rule-box" id="ruleBoxRef"></div>
+    <div class="ad-slot" id="subAdSlot_p-team" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+    <div class="pnl subpage" id="p-swap">
+    <div class="sub-hdr">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px" id="tSwapTitle">Swap $PAPUAN to $PAPUA Token</b>
+    </div>
+    <div class="abox">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted)">
+        <span id="tSwAvailPt">Available $PAPUAN:</span><b id="swPtBal" style="color:var(--gold)">0.0000 $PAPUAN</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+        <span id="tSwUnlTk">Unlocked $PAPUA (50%):</span><b id="swTkBal" style="color:var(--gold);font-size:13.5px">0.0000 $PAPUA</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px;color:var(--text-muted)">
+        <span id="tSwVestTk">Vesting Locked (50% • Unlocks at TGE):</span><b id="swVestBal" style="color:var(--text-main)">0.0000 $PAPUA</b>
+      </div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:6px;border-top:1px solid var(--border);padding-top:6px" id="tSwRateNote">
+        Rate: 1,000 $PAPUAN = 1 $PAPUA Token (50% Liquid, 50% Vesting until TGE)
+      </div>
+    </div>
+    <div class="inp-wrap">
+      <input id="swPtIn" type="number" step="0.0001" placeholder="Enter $PAPUAN Amount (Min 1000.0000)" oninput="calcSwapPt()">
+      <button type="button" class="max-btn" onclick="setMaxSwap()">MAX</button>
+    </div>
+    <div id="swPreview" style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:4px">You will receive: 0.0000 $PAPUA Token (0.0000 Liquid 50% + 0.0000 Vesting 50%)</div>
+    <button class="btn" id="bSwapPt" onclick="doSwapPoint()">Swap $PAPUAN to $PAPUA Token</button>
+    <button class="btn btn-sec" id="bClaimVest" style="margin-top:6px" onclick="claimVestedTokens()">Claim Unlocked Vesting ($PAPUA)</button>
+    <div class="w3-box" style="margin-top:12px">
+      <b style="font-size:12.5px;color:var(--gold)" id="tWdWeb3Title">Send Unlocked $PAPUA to Web3 Wallet</b>
+      <p style="font-size:10.5px;color:var(--text-muted);margin:3px 0 6px" id="tWdWeb3Desc">Withdraw unlocked swap tokens (50%) to your bound BSC BEP-20 wallet:</p>
+      <div id="wdTargetWl" style="font-size:10.5px;font-weight:600;color:var(--gold);background:var(--bg-main);padding:7px 9px;border-radius:8px;margin-bottom:6px;word-break:break-all;border:1px solid var(--border)">Target: Not set yet</div>
+      <div class="inp-wrap">
+        <input id="wdTokIn" type="number" step="0.0001" placeholder="Amount $PAPUA (Min 1.0000)">
+        <button type="button" class="max-btn" onclick="setMaxWdTok()">MAX</button>
+      </div>
+      <button class="btn btn-sec" id="bWdTok" onclick="doWithdrawToken()">Withdraw to Web3 (Opens at TGE)</button>
+      <div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(0,240,255,.05);border:1px dashed var(--border);text-align:left">
+        <div style="font-size:11.5px;font-weight:800;color:var(--gold);margin-bottom:4px">🔒 Transfer ke BlackPearl Wallet (Pra-TGE)</div>
+        <div style="font-size:10px;color:var(--text-muted);line-height:1.4;margin-bottom:8px">Pindahkan saldo <b>Unlocked $PAPUA</b> ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status <b>Terkunci (Locked)</b> dan otomatis terbuka saat TGE Resmi!</div>
+        <button type="button" id="btnTransferBpLocked" onclick="executeTransferToBpLocked()" class="btn" style="margin-top:0;font-size:11.5px">Kirim ke BlackPearl Wallet (Locked)</button>
+      </div>
+    </div>
+    <div class="abox" style="margin-top:12px">
+      <b style="font-size:12.5px;color:var(--text-main)" id="tDexTitle">Trade $PAPUA Token on DEX (BSC)</b>
+      <p style="font-size:11px;color:var(--text-muted);margin:4px 0" id="tDexDesc">$PAPUA / BNB trading on PancakeSwap opens after KYC &amp; TGE phases:</p>
+      <button class="btn btn-sec" id="bSwap" disabled>PancakeSwap (Opens After KYC / TGE)</button>
+    </div>
+    <div class="rule-box" id="ruleBoxSwap"></div>
+    <div class="ad-slot" id="subAdSlot_p-swap" style="margin:12px 0 0"><div class="ad-lbl">SPONSORED ADVERTISEMENT</div><div class="ad-inner" style="width:300px;max-width:100%;height:250px"></div></div>
+  </div>
+  <div class="pnl subpage" id="p-offerwall"></div>
+  <div class="pnl subpage" id="p-admin">
+    <div class="sub-hdr">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <b style="font-size:14px;color:var(--gold)">PAPUA-CHAIN Admin Control</b>
+    </div>
+    <div class="abox">
+      <div style="display:flex;justify-content:space-between;font-size:12px">
+        <span>Total Registered Miners:</span><b id="admUsers">0</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+        <span>Total Mined Supply:</span><b id="admSupply" style="color:var(--gold)">0.0000 $PAPUAN</b>
+      </div>
+    </div>
+    <div id="admPapuaSwapMonitorBox"></div>
+    <div id="admBpLockedMonitorCard"></div>
+    <div id="admOnePieceBerryMonitorBox"></div>
+    <div id="admAiDatasetMonitorBox"></div>
+    <div id="admUsdtOfferwallMonitorBox"></div>
+    <div class="abox">
+      <b style="font-size:12.5px;color:var(--gold);display:block;margin-bottom:4px">Distribusi Hadiah Event Top 10 &amp; Referral</b>
+      <p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Top 10: 1jt / 750rb / 500rb / 250rb • Top 3 Referral: 10jt / 7jt / 5jt $PAPUAN.</p>
+      <button type="button" class="btn" id="btnRewardTop10" style="margin-top:0" onclick="adminRewardTop10()">Kirim Hadiah Top 10 (1jt / 750rb / 500rb / 250rb $PAPUAN)</button>
+      <button type="button" class="btn btn-sec" id="btnRewardTop3Ref" style="margin-top:8px" onclick="adminRewardTop3Referral()">Kirim Hadiah Referral (10jt / 7jt / 5jt $PAPUAN)</button>
+    </div>
+    <div id="admVestingControlBox"></div>
+    <div class="w3-box">
+      <b style="font-size:12.5px;color:var(--gold)">Send $PAPUA Token On-Chain (BSC Mainnet)</b>
+      <p style="font-size:10.5px;color:var(--text-muted);margin:3px 0 6px">Send $PAPUA directly from Admin Web3 wallet to user BEP-20 address:</p>
+      <input id="admTxTo" placeholder="Recipient BSC Address (0x...)">
+      <div class="inp-wrap">
+        <input id="admTxAmt" type="number" step="0.0001" placeholder="Amount $PAPUA (e.g. 100.5000)">
+        <button type="button" class="max-btn" onclick="setMaxAdminOnChain()">MAX</button>
+      </div>
+      <button class="btn" id="admSendOnChainBtn" onclick="adminSendOnChain()">Send Token On-Chain Now</button>
+      <div id="admTxStatus" style="font-size:10.5px;color:var(--gold);margin-top:6px;word-break:break-all"></div>
+    </div>
+    <div class="w3-box">
+      <b style="font-size:12.5px;color:var(--gold)">Credit User USDT Reward Balance</b>
+      <input id="admUsdtEmail" type="email" placeholder="User Email (e.g. user@gmail.com)">
+      <input id="admUsdtAmt" type="number" step="0.0001" placeholder="Amount USDT (e.g. 0.5000)">
+      <button class="btn" id="admUsdtAddBtn" onclick="adminCreditUsdtUser()">Add USDT Balance to User</button>
+    </div>
+    <div class="abox">
+      <b style="font-size:12.5px;color:var(--gold)">Post New Announcement</b>
+      <input id="admTitle" placeholder="Announcement Title">
+      <textarea id="admBody" rows="2" placeholder="Write announcement message..."></textarea>
+      <button class="btn" onclick="postNews()">Publish Announcement</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0 8px">
+      <b style="font-size:12.5px;color:var(--gold)">Pending KYC &amp; Withdrawals</b>
+      <button onclick="loadAdmin()" class="back-btn" style="font-size:10px">Reload</button>
+    </div>
+    <div id="admKycList"><p style="font-size:11px;color:var(--text-muted)">Loading admin queue...</p></div>
+    <div id="admPapuaWdBox"></div>
+    <div id="admUsdtWdWrap"></div>
+    <div id="admNewRegistrantsCard" class="abox" style="text-align:left;margin-top:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b style="font-size:12.5px;color:var(--gold)">🆕 Pendaftar Baru (Slot 100 Pertama)</b>
+        <button type="button" onclick="loadAdminNewRegistrants()" class="back-btn" style="font-size:10px">🔄 Segarkan</button>
+      </div>
+      <div id="admNewRegistrantsList" style="max-height:300px;overflow-y:auto;background:var(--bg-main);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px"><span style="color:var(--text-muted)">Memuat pendaftar baru...</span></div>
+    </div>
+    <div id="adminMinerAssetMonitorCard" class="abox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <b style="font-size:12.5px;color:var(--gold)">📊 Daftar Seluruh Penambang</b>
+        <button type="button" id="btnReloadAllMiners" onclick="loadAllMinersAdminList()" class="back-btn" style="font-size:10px">🔄 Muat</button>
+      </div>
+      <div id="allMinersScrollList" style="max-height:320px;overflow-y:auto;font-size:11px"><span style="color:var(--text-muted)">Klik Muat untuk melihat semua user...</span></div>
+    </div>
+  </div>
+    <div class="ad-slot" id="nativeAdsterraHomeSlot" style="margin:10px 16px 0;min-height:276px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <div class="ad-lbl">SPONSORED ADVERTISEMENT</div>
+    <div id="nativeAdInner" style="width:300px;max-width:100%;height:250px"></div>
+  </div>
+  <div class="ad-slot" id="bannerAdBox2" style="margin-top:10px">
+    <div class="ad-lbl">Official Ecosystem</div>
+    <div id="adContainer2" style="width:320px;max-width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px"></div>
+  </div>
+  <div class="card" style="margin-top:12px;text-align:left;padding:14px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--bg-main);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--gold)">BP</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:800;color:var(--gold)">Hubungkan ke BlackPearl Wallet &amp; DEX</div>
+        <div style="font-size:11px;color:var(--text-muted)">Sinkronisasi 1 alamat (0x...) untuk klaim TGE, Swap &amp; Cairkan IDR</div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);line-height:1.5;margin:0 0 10px">
+      Gunakan <b>12 Kata Pemulihan</b> dari wallet PAPUA-CHAIN ini pada menu <b>"Impor 12 / 24 Kata Pemulihan"</b> di aplikasi <b>BlackPearl Wallet</b> agar alamat dan saldo Anda langsung tersambung otomatis.
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button type="button" onclick="copyWeb3Seed()" class="btn btn-sec" style="margin-top:0;padding:10px 8px;font-size:11.5px">1. Salin 12 Kata</button>
+      <button type="button" onclick="openDappBrowser('https:' + '//' + 'joeking-hub66' + '.github' + '.io/Black-Pearl/www/', 'BlackPearl Wallet & DEX')" class="btn" style="margin-top:0;padding:10px 8px;font-size:11.5px">2. Buka BlackPearl ↗</button>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nit on" onclick="sw('airdrop',this)">
+      <svg class="svg-sm" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <div id="nHome">HOME</div>
+    </div>
+    <div class="nit" onclick="sw('wallet',this)">
+      <svg class="svg-sm" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+      <div id="nWallet">WALLET</div>
+    </div>
+    <div class="nit" onclick="sw('rank',this);loadRank();loadOnChainFeed()">
+      <svg class="svg-sm" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <div id="nRank">TOP 10</div>
+    </div>
+    <div class="nit" onclick="sw('team',this)">
+      <svg class="svg-sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <div id="nTeam">TEAM</div>
+    </div>
+    <div class="nit" onclick="sw('swap',this)">
+      <svg class="svg-sm" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+      <div id="nSwap">SWAP</div>
+    </div>
+  </div>
+  <div class="mdl" id="newsMdl"><div class="mcard"><img src="image_fa256936.png" class="ntf-ico"><h3 style="font-size:15px;margin-bottom:10px;color:var(--gold)" id="tNewsTitle">PAPUA-CHAIN News</h3><div id="newsBox"></div><button class="btn btn-sec" style="margin-top:8px" id="bCloseNews" onclick="closeNews()">Close</button></div></div>
+  <div class="mdl" id="ntfMdl"><div class="mcard"><img src="image_fa256936.png" class="ntf-ico"><h3 style="font-size:15px;margin-bottom:6px;color:var(--gold)" id="ntfTitle">PAPUA-CHAIN</h3><p style="font-size:12px;line-height:1.5;color:var(--text-main);margin-bottom:14px;white-space:pre-line" id="ntfBody"></p><button class="btn" id="bGotIt" onclick="closeNotif()">OK</button></div></div>
+  <div class="mdl" id="profMdl">
+    <div class="mcard">
+      <img src="image_fa256936.png" style="width:54px;height:54px;border-radius:50%;border:1.5px solid var(--gold);margin-bottom:8px;object-fit:cover">
+      <h3 style="font-size:15px;margin-bottom:2px" id="pTitle">Miner Account</h3>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px" id="pMail">miner@papuachain.io</p>
+      <button class="mitem" id="admMenuBtn" style="display:none;color:var(--gold)" onclick="closeProf();sw('admin');loadAdmin()"><span class="mitem-l">Admin Control &amp; KYC Panel</span><span>›</span></button>
+      <button class="mitem" style="color:var(--gold)" onclick="closeProf();openThemeGalleryModal()"><span class="mitem-l"><span>🎨 Tema &amp; Wallpaper Beranda (22 Foto / Galeri)</span></span><span>›</span></button>
+      <button class="mitem" id="adTaskBtn" onclick="doAdTask()"><span class="mitem-l"><span id="tAdTask">Watch Ad Task (+100 $PAPUAN)</span></span><span class="mbadge on" id="adTaskBadge">0 / 10</span></button>
+      <button class="mitem" onclick="togNotif()"><span class="mitem-l"><span id="tMineRem">Mining Reminder</span></span><span class="mbadge" id="nBadge">OFF</span></button>
+      <button class="mitem" onclick="editAcc()"><span class="mitem-l"><span id="tEditAcc">Account Settings (Edit Name)</span></span><span>›</span></button>
+      <button class="mitem" onclick="closeProf();sw('stake');updStakeUI()"><span class="mitem-l"><span id="tProfStk">$PAPUA Staking Vault</span></span><span>›</span></button>
+      <button class="mitem" onclick="closeProf();sw('send');loadTxHistory()"><span class="mitem-l"><span id="tProfSnd">Send $PAPUAN / $PAPUA (P2P)</span></span><span>›</span></button>
+      <button class="mitem" onclick="closeProf();openWhitepaperModal(1)"><span class="mitem-l" id="lblWpProf" style="color:var(--gold)">Whitepaper &amp; Tokenomics</span><span>›</span></button>
+      <button class="mitem" onclick="closeProf();openRoadmapPage()"><span class="mitem-l" style="color:var(--gold)">🗺️ Roadmap (Des 2026 – Q3 2027)</span><span>›</span></button>
+      <div class="mitem" style="cursor:default"><span class="mitem-l"><span id="tLangMenu">Language</span></span><select id="langProf" class="lang-sel" onchange="setLang(this.value)"><option value="en">🇬🇧 English</option><option value="id">🇮🇩 Indonesia</option><option value="fr">🇫🇷 Français</option><option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="th">🇹🇭 ไทย</option><option value="vi">🇻🇳 Tiếng Việt</option><option value="sg">🇸🇬 Singapore</option><option value="tl">🇵🇭 Filipino</option></select></div>
+      <button class="mitem" style="border-color:var(--red);color:var(--red)" onclick="doLogout()"><span class="mitem-l"><span id="tLogout">Log Out</span></span><span>›</span></button>
+      <button class="btn btn-sec" style="margin-top:10px" id="bCloseProf" onclick="closeProf()">Close</button>
+    </div>
+  </div>
+  <div class="mdl" id="adMdl">
+    <div class="mcard">
+      <img src="image_fa256936.png" class="ntf-ico">
+      <h3 style="font-size:15px;margin-bottom:6px;color:var(--gold)" id="tMineSpon">Mining Sponsor</h3>
+      <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px" id="tMineSponDesc">Watch sponsor for 15 seconds to activate your 12-hour mining session!</p>
+      <button class="btn" id="bActMine" onclick="startMineNow()">Activate Mining Now</button>
+      <button class="btn btn-sec" style="margin-top:6px" id="bCancelMine" onclick="document.getElementById('adMdl').style.display='none'">Cancel</button>
+    </div>
+  </div>
+  <div class="mdl" id="wpAboutMdl">
+    <div class="mcard" style="max-width:420px;text-align:left">
+      <div style="text-align:center;margin-bottom:10px">
+        <img src="image_fa256936.png" style="width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);margin-bottom:4px">
+        <h3 id="wpMdlTitle" style="font-size:15px;color:var(--gold);margin-bottom:2px">PAPUA-CHAIN Whitepaper</h3>
+        <div id="wpMdlSub" style="font-size:11px;color:var(--text-muted)">BNB Smart Chain (BEP-20) • Max Supply: 1,000,000,000</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px">
+        <button type="button" id="wpTabBtn1" onclick="switchWpTab(1)" style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);font-size:10.5px;font-weight:700;cursor:pointer">1. Vision</button>
+        <button type="button" id="wpTabBtn2" onclick="switchWpTab(2)" style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);font-size:10.5px;font-weight:700;cursor:pointer">2. Ecosystem</button>
+        <button type="button" id="wpTabBtn3" onclick="switchWpTab(3)" style="padding:7px 4px;border-radius:8px;border:1px solid var(--border);font-size:10.5px;font-weight:700;cursor:pointer">3. Tokenomics</button>
+      </div>
+      <div id="wpContentBox" style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;line-height:1.6;color:var(--text-main);max-height:50vh;overflow-y:auto"></div>
+      <button type="button" id="wpBtnClose" class="btn btn-sec" style="margin-top:10px" onclick="document.getElementById('wpAboutMdl').style.display='none'">Close</button>
+    </div>
+  </div>
+  <div id="streakShieldModal" class="mdl" style="z-index:10001">
+    <div class="mcard" style="max-width:370px;text-align:center">
+      <div style="font-size:32px;margin-bottom:4px">🛡️</div>
+      <b style="color:var(--gold);font-size:15px">MINING STREAK SHIELD</b>
+      <div id="shieldModalDesc" style="font-size:11.5px;color:var(--text-muted);margin:6px 0 14px;line-height:1.45">
+        Streak check-in Anda terputus! Pulihkan kembali hitungan hari Anda tanpa mengulang dari awal:
+      </div>
+      <button type="button" onclick="recoverStreakVia2Ads()" class="btn" style="margin-bottom:8px">
+        🎬 Pulihkan Gratis (2x Iklan Sponsor 15d)
+      </button>
+      <button type="button" onclick="recoverStreakViaBurn()" class="btn btn-sec" style="margin-bottom:8px">
+        🔥 Pulihkan Instan (Potong 50 $PAPUAN)
+      </button>
+      <button type="button" onclick="closeStreakShieldModal()" class="btn btn-sec">
+        Batal
+      </button>
+    </div>
+  </div>
+  <script>
+const ADSTERRA_KEY = "419859bc86f5ce5694ac9b3e5c57cd63";
+const ADSTERRA_BANNER_SRC = "https:" + "//" + "bauval" + ".org/" + ADSTERRA_KEY + "/invoke.js";
+const MONETAG_ZONES = [
+  "https:" + "//" + "uplcm" + ".com/4/12540508",
+  "https:" + "//" + "uplcm" + ".com/4/12545114",
+  "https:" + "//" + "uplcm" + ".com/4/12526575",
+  "https:" + "//" + "uplcm" + ".com/4/12545112",
+  "https:" + "//" + "uplcm" + ".com/4/12561691"
+];
+const GITHUB_AD_HOST = "https:" + "//" + "papuachain" + ".my.id/";
+const SB_URL = "https:" + "//" + "wpelemllgcajtezmpyax" + ".supabase.co";
+const SB_KEY = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
+const BASE_URL = GITHUB_AD_HOST + "?ref=";
+const BSC_RPC = "https:" + "//" + "bsc-dataseed" + ".binance.org/";
+const PAPUA_CA = "0xb8C666B0bb9C9F360B562b05C909D158aa147777";
+const DEAD_WALLET = "0x000000000000000000000000000000000000dEaD";
+const ADMIN_RECEIVE_WALLET = "0x47d5dd20b255ba53cef455abefd11120f441c806";
+const BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955";
+const ADMIN_WA_NUMBER = "62895806422592";
+const BASE_MINE_RATE = 0.0125;
+const MAX_POINT_SUPPLY = 450000000000;
+const SPIN_CD_MS = 7200000;
+const AD_TASK_CD_MS = 21600000;
+const SPONSOR_USDT_CD_MS = 21600000;
+const EVENT_DEADLINE_MS = new Date("2027-01-30T23:59:59+07:00").getTime();
+const ERC20_ABI = [
+  "function balanceOf(address owner) view returns (uint256)",
+  "function decimals() view returns (uint8)",
+  "function transfer(address to, uint256 amount) returns (bool)"
+];
+
+let mode = "in", curLang = localStorage.getItem("p_lang") || "en";
+let uEmail = localStorage.getItem("p_em") || "", uPassSaved = sessionStorage.getItem("p_sess_k") || "";
+let isAdminUser = false, decryptedSeedCache = "", cachedOnChainPapua = "0";
+let b = parseFloat(localStorage.getItem("pb")) || 0, pendingMine = parseFloat(localStorage.getItem("p_mine")) || 0;
+let e = parseInt(localStorage.getItem("pe")) || 0, st = parseInt(localStorage.getItem("ps")) || 0, lt = parseInt(localStorage.getItem("plt")) || 0;
+let myWl = localStorage.getItem("pw") || "", kycStatus = localStorage.getItem("kycSt") || "none";
+let refCnt = parseInt(localStorage.getItem("p_rcnt")) || 0, stkAmt = parseFloat(localStorage.getItem("p_stkA")) || 0, stkEnd = parseInt(localStorage.getItem("p_stkE")) || 0;
+let lastSpin = parseInt(localStorage.getItem("p_spin")) || 0, tokBal = parseFloat(localStorage.getItem("p_tok")) || 0, vestBal = parseFloat(localStorage.getItem("p_vest")) || 0;
+let boostEnd = parseInt(localStorage.getItem("p_boost_end")) || 0, vipTier = localStorage.getItem("p_vip_tier") || "free", vipEnd = parseInt(localStorage.getItem("p_vip_end")) || 0;
+let uUsdtBal = parseFloat(localStorage.getItem("p_usdt_bal")) || 0, berryBal = 0, lastBerryClaim = 0;
+let srvAdCnt = 0, srvAdReset = 0, srvSpinCnt = 0, srvSpinAdCnt = 0, srvSpinReset = 0, srvSponUsdtCnt = 0, srvSponUsdtRst = 0;
+let boostUntilMs = parseInt(localStorage.getItem("p_boost_until_cache")) || 0;
+let mboxCnt = 0, lastMboxTs = 0, gameTicketsUsed = 0, welcomeClaimed = false;
+let serverOffset = 0, globalMinedBase = 0, globalRatePerSec = 0, lastNetSyncTs = Date.now();
+let wheelDeg = 0, isSpinning = false, _p2pAssetType = "point", _wpTab = 1, _liveTgeOpen = false;
+const refFromUrl = new URLSearchParams(window.location.search).get("ref") || "";
+
+function isAdminAccount() {
+  const em = (uEmail || localStorage.getItem("p_em") || "").toLowerCase();
+  return Boolean(isAdminUser) || em === "woworkombor@gmail.com";
+}
+function isDiamondVipActive() {
+  return String(vipTier || "").toLowerCase() === "diamond" && vipEnd > nowSrv();
+}
+function nowSrv() { return Date.now() + serverOffset; }
+function getTodayWibStr() {
+  return new Date(nowSrv() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function getCurrentMineRate() {
+  const now = nowSrv();
+  const burnMult = (boostEnd > now) ? 2 : 1;
+  const speedBoostMult = (boostUntilMs > now) ? 1.5 : 1;
+  const refBonus = 1 + (Math.min(refCnt, 10) * 0.10);
+  const kycBonus = (kycStatus === "approved") ? 1.5 : 1;
+  let vipMult = 1;
+  if (vipEnd > now) {
+    const t = String(vipTier || "").toLowerCase();
+    if (t === "diamond") vipMult = 5.0;
+    else if (t === "gold") vipMult = 4.0;
+    else if (t === "silver") vipMult = 2.5;
+  }
+  return BASE_MINE_RATE * burnMult * speedBoostMult * refBonus * kycBonus * vipMult;
+}
+async function deriveCryptoKey(secret, salt) {
+  const enc = new TextEncoder();
+  const km = await crypto.subtle.importKey("raw", enc.encode(secret || "PAPUA_KEY"), { name: "PBKDF2" }, false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function encryptSeedPhrase(plainSeed, secret) {
+  const enc = new TextEncoder(), salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveCryptoKey(secret, salt);
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(plainSeed));
+  const out = new Uint8Array(salt.length + iv.length + cipher.byteLength);
+  out.set(salt, 0); out.set(iv, 16); out.set(new Uint8Array(cipher), 28);
+  return btoa(String.fromCharCode(...out));
+}
+async function decryptSeedPhrase(storedData, secret) {
+  if (!storedData) return "";
+  if (storedData.trim().split(/\s+/).length >= 12 && !storedData.includes("=")) {
+    if (secret) localStorage.setItem("p_w3_enc_" + (uEmail || "default"), await encryptSeedPhrase(storedData, secret));
+    return storedData;
+  }
+  try {
+    const raw = Uint8Array.from(atob(storedData), c => c.charCodeAt(0));
+    const key = await deriveCryptoKey(secret, raw.slice(0, 16));
+    const buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(16, 28) }, key, raw.slice(28));
+    return new TextDecoder().decode(buf);
+  } catch (_) { return ""; }
+}
+    const I18N = {
+  en: {
+    sub:"The Black Pearl Cloud Mining", splash:"The Black Pearl of Raja Ampat • Papua",
+    signIn:"SIGN IN", register:"REGISTER", btnIn:"Sign In to Account", btnUp:"Create Miner Account",
+    regOk:"Registration successful! Welcome to PAPUA-CHAIN.", loginOk:"Login successful! Welcome back.",
+    forgotPass:"Forgot Password? Contact Admin", totBal:"Total Balance",
+    tapMine:"Tap coin above to start (12 Hours)", actMiners:"Active Miners", totMined:"Total $PAPUAN Mined",
+    remPool:"Remaining Mining Pool Supply", offerwall:"Offerwall", wallet:"Wallet", receive:"Receive",
+    send:"Send", stake:"Staking", spin:"Lucky Spin", kyc:"KYC", comm:"Community",
+    daily:"Daily Check-in (+100.0000 $PAPUAN)", claimBtn:"Claim Daily Check-in (+100.0000 $PAPUAN)",
+    adTask:"Watch Ad Task (+100 $PAPUAN)", logout:"Log Out", home:"HOME", top10:"TOP 10", team:"TEAM", swap:"SWAP",
+    back:"← Back", myWl:"My Crypto Wallet (BEP-20)", availBal:"Available Mined Balance",
+    bindDesc:"Or paste external BSC (BEP-20) wallet address manually:", saveWlBtn:"Save Wallet Address",
+    buyFlap:"Buy $PAPUA on flap.sh", rcvTitle:"Receive $PAPUAN & $PAPUA (P2P)",
+    rcvDesc:"Share your Receive ID below to receive $PAPUAN from other miners:",
+    cpRcvBtn:"Copy Receive ID", refBalBtn:"Refresh Balance & History", txHist:"Recent P2P Transaction History",
+    sndTitle:"Send $PAPUAN / $PAPUA (P2P)", sndBtn:"Send Now", stkTitle:"$PAPUA Staking Vault (+5% / 7 Days)",
+    stkCur:"Currently Staked Balance", stkBtn:"Lock & Stake (+5% Bonus)",
+    spinTitle:"Lucky Wheel (Max 4x per 2 Hours)", spinSub:"Prizes: 50, 150, 250, 500, 1000, or 2500 $PAPUAN! (1 Free + 3 Ads / 2h)",
+    kycTitle:"KYC Eligibility Verification", kycDesc:"Complete all requirements below to apply for Mainnet KYC:",
+    rankTitle:"Top 10 Miners & On-Chain Proof", teamTitle:"Invite Friends",
+    teamDesc:"Invite friends: get +150 $BERRY (≈ 75 $1PC), +100 $PAPUAN & +10% mining speed per active friend!",
+    cpRefBtn:"Copy Referral Link", swapTitle:"Swap $PAPUAN to $PAPUA Token",
+    swapPtBtn:"Swap $PAPUAN to $PAPUA Token", mineRem:"Mining Reminder", editAcc:"Account Settings (Edit Name)",
+    langMenu:"Language", closeBtn:"Close", w3RegLbl:"Registered Wallet: ", w3NotSet:"Not set yet",
+    homeRuleT:"Cloud Mining & Fair-Play Rules",
+    homeRuleB:"• 12-Hour Session: Tap coin & complete 15s sponsor check every 12h.<br>• Anti-Cheat: 1 account per device. VPN, Proxy & AdBlock prohibited.<br>• Boosters: Up to +100% referral, 2x Burn, +50% Speed Boost, +50% KYC, & up to 5x VIP Pass.",
+    wlRuleT:"Critical Wallet & P2P Send Rules",
+    wlRuleB:"• Internal P2P Only: PE-ID transfers work strictly between PAPUA-CHAIN users.<br>• No External Deposits: Never send external crypto to internal PE-ID.<br>• Web3 BSC (BEP-20): Only bind valid 0x... BSC addresses for TGE payouts.",
+    swRuleT:"Swap, 50/50 Vesting & Staking Rules",
+    swRuleB:"• Fixed Rate: 1,000 $PAPUAN = 1.0000 $PAPUA Token.<br>• 50/50 Vesting: 50% unlocks immediately, 50% unlocks at official TGE.<br>• TGE Lock: External withdrawals open at official TGE (requires KYC Approved).",
+    spRuleT:"Lucky Spin Rules", spRuleB:"• 2-Hour Cycle: Maximum 4 spins every 2 hours (1 Free + 3 Extra via sponsor ad).<br>• Instant Credit: Rewards are added directly to your $PAPUAN balance.",
+    rfRuleT:"Referral & Community Rules", rfRuleB:"• Referral Bonus: +150 $BERRY, +100 $PAPUAN & +10% mining speed per active friend.<br>• WhatsApp Channel: Join official channel for +150 $PAPUAN.",
+    stRuleT:"$PAPUA Staking Vault Rules", stRuleB:"• Token-Only: Uses Unlocked $PAPUA balance (min 1.0000 $PAPUA).<br>• 7-Day Lock: Claim principal + 5% $PAPUA profit after 7 days.",
+    kycRuleT:"KYC Rules & Approved Benefits", kycRuleB:"• Approved Bonus: +100 $PAPUA & +50% permanent mining speed.<br>• TGE Schedule: External withdrawals remain locked until official TGE opens."
+  },
+  id: {
+    sub:"Cloud Mining Mutiara Hitam Papua", splash:"Mutiara Hitam Raja Ampat • Papua",
+    signIn:"MASUK", register:"DAFTAR", btnIn:"Masuk ke Akun", btnUp:"Buat Akun Miner",
+    regOk:"Pendaftaran berhasil! Selamat datang di PAPUA-CHAIN.", loginOk:"Login berhasil! Selamat datang kembali.",
+    forgotPass:"Lupa Password? Hubungi Admin", totBal:"Total Saldo",
+    tapMine:"Ketuk koin di atas untuk mulai (12 Jam)", actMiners:"Miner Aktif", totMined:"Total $PAPUAN Ditambang",
+    remPool:"Sisa Alokasi Suplai Mining Pool", offerwall:"Offerwall", wallet:"Dompet", receive:"Terima",
+    send:"Kirim", stake:"Staking", spin:"Roda Hoki", kyc:"KYC", comm:"Komunitas",
+    daily:"Absen Harian (+100.0000 $PAPUAN)", claimBtn:"Klaim Absen Harian (+100.0000 $PAPUAN)",
+    adTask:"Tugas Nonton Iklan (+100 $PAPUAN)", logout:"Keluar Akun", home:"BERANDA", top10:"TOP 10", team:"TIM", swap:"TUKAR",
+    back:"← Kembali", myWl:"Dompet Kripto Saya (BEP-20)", availBal:"Saldo Hasil Tambang Tersedia",
+    bindDesc:"Atau tempel alamat dompet BSC (BEP-20) eksternal secara manual:", saveWlBtn:"Simpan Alamat Dompet",
+    buyFlap:"Beli $PAPUA di flap.sh", rcvTitle:"Terima $PAPUAN & $PAPUA (P2P)",
+    rcvDesc:"Bagikan ID Penerima di bawah ini untuk menerima $PAPUAN dari miner lain:",
+    cpRcvBtn:"Salin ID Penerima", refBalBtn:"Segarkan Saldo & Riwayat", txHist:"Riwayat Transaksi P2P Terbaru",
+    sndTitle:"Kirim $PAPUAN / $PAPUA (P2P)", sndBtn:"Kirim Sekarang", stkTitle:"Brankas Staking $PAPUA (+5% / 7 Hari)",
+    stkCur:"Saldo Sedang Di-Stake", stkBtn:"Kunci & Stake (+5% Bonus)",
+    spinTitle:"Roda Keberuntungan (Maks 4x per 2 Jam)", spinSub:"Hadiah: 50, 150, 250, 500, 1000, atau 2500 $PAPUAN! (1 Gratis + 3 Iklan / 2 Jam)",
+    kycTitle:"Verifikasi Kelayakan KYC", kycDesc:"Lengkapi semua syarat di bawah ini untuk mengajukan KYC Mainnet:",
+    rankTitle:"Top 10 Penambang & Bukti On-Chain", teamTitle:"Undang Teman",
+    teamDesc:"Undang teman: dapatkan +150 $BERRY (≈ 75 $1PC), +100 $PAPUAN & +10% kecepatan mining per teman aktif!",
+    cpRefBtn:"Salin Tautan Referral", swapTitle:"Tukar $PAPUAN ke $PAPUA Token",
+    swapPtBtn:"Tukar $PAPUAN ke $PAPUA Token", mineRem:"Pengingat Mining", editAcc:"Pengaturan Akun (Ubah Nama)",
+    langMenu:"Bahasa", closeBtn:"Tutup", w3RegLbl:"Dompet Terdaftar: ", w3NotSet:"Belum diatur",
+    homeRuleT:"Peraturan Mining & Fair-Play",
+    homeRuleB:"• Sesi 12 Jam: Ketuk koin & selesaikan verifikasi sponsor 15 detik tiap 12 jam.<br>• Anti-Curang: 1 akun per HP/IP. Dilarang memakai VPN, Proxy & AdBlock.<br>• Booster: Hingga +100% referral, 2x Burn, +50% Speed Boost, +50% KYC, & hingga 5x VIP Pass.",
+    wlRuleT:"Peringatan Keras Wallet & Kirim P2P",
+    wlRuleB:"• Khusus Internal P2P: Kode PE-ID hanya untuk transfer sesama pengguna PAPUA-CHAIN.<br>• Dilarang Kirim dari Luar: Jangan pernah mengirim kripto luar ke ID P2P internal.<br>• Web3 BSC (BEP-20): Pastikan alamat 0x... valid untuk distribusi TGE.",
+    swRuleT:"Peraturan Swap, Vesting 50/50 & Staking",
+    swRuleB:"• Kurs Tetap: 1.000 $PAPUAN = 1.0000 $PAPUA Token.<br>• Vesting 50/50: 50% langsung cair, 50% terkunci vesting hingga jadwal TGE resmi.<br>• Kunci TGE: Penarikan ke wallet eksternal dibuka saat jadwal TGE resmi (wajib KYC Approved).",
+    spRuleT:"Peraturan Lucky Spin", spRuleB:"• Siklus 2 Jam: Maksimal 4 putaran setiap 2 jam (1 Gratis + 3 Ekstra iklan sponsor).<br>• Hadiah Langsung: Hadiah otomatis masuk ke saldo $PAPUAN.",
+    rfRuleT:"Peraturan Referral & Komunitas", rfRuleB:"• Bonus Referral: +150 $BERRY, +100 $PAPUAN & +10% kecepatan mining per teman aktif.<br>• Channel WhatsApp: Gabung saluran resmi untuk bonus +150 $PAPUAN.",
+    stRuleT:"Peraturan Staking Vault $PAPUA", stRuleB:"• Khusus Saldo $PAPUA: Menggunakan saldo Unlocked $PAPUA (min 1.0000 $PAPUA).<br>• Kunci 7 Hari: Klaim modal + profit 5% $PAPUA setelah 7 hari.",
+    kycRuleT:"Peraturan & Keuntungan Lolos KYC", kycRuleB:"• Bonus Lolos KYC: +100 $PAPUA & +50% kecepatan mining permanen.<br>• Jadwal TGE: Penarikan token ke wallet luar tetap dikunci hingga TGE resmi dibuka."
+  }
+};
+    I18N.fr = Object.assign({}, I18N.en, { sub:"Minage Cloud Perle Noire", signIn:"CONNEXION", register:"S'INSCRIRE", btnIn:"Se connecter", btnUp:"Créer un compte", totBal:"Solde Total", remPool:"Allocation Restante du Pool", wallet:"Portefeuille", receive:"Recevoir", send:"Envoyer", comm:"Communauté", home:"ACCUEIL", team:"ÉQUIPE", swap:"ÉCHANGE", back:"← Retour", closeBtn:"Fermer" });
+I18N.zh = Object.assign({}, I18N.en, { sub:"黑珍珠云端挖矿", signIn:"登录", register:"注册", btnIn:"登录账户", btnUp:"创建矿工账户", totBal:"总余额", remPool:"剩余挖矿池供应量", offerwall:"任务墙", wallet:"钱包", receive:"接收", send:"发送", stake:"质押", spin:"幸运转盘", kyc:"实名认证", comm:"社区", home:"首页", top10:"排行榜", team:"团队", swap:"兑换", back:"← 返回", closeBtn:"关闭" });
+I18N.ja = Object.assign({}, I18N.en, { sub:"ブラックパール・クラウドマイニング", signIn:"ログイン", register:"新規登録", btnIn:"ログイン", btnUp:"マイナー登録", totBal:"合計残高", remPool:"マイニングプール残り供給量", offerwall:"オファーウォール", wallet:"ウォレット", receive:"受取", send:"送金", comm:"コミュニティ", home:"ホーム", top10:"ランキング", team:"チーム", swap:"交換", back:"← 戻る", closeBtn:"閉じる" });
+I18N.th = Object.assign({}, I18N.en, { sub:"การขุดคลาวด์ไข่มุกดำ", signIn:"เข้าสู่ระบบ", register:"สมัครสมาชิก", btnIn:"เข้าสู่ระบบ", btnUp:"สมัครสมาชิก", totBal:"ยอดคงเหลือทั้งหมด", remPool:"ปริมาณพูลการขุดที่เหลืออยู่", wallet:"กระเป๋าเงิน", receive:"รับ", send:"ส่ง", comm:"ชุมชน", home:"หน้าหลัก", team:"ทีม", swap:"แลกเปลี่ยน", back:"← กลับ", closeBtn:"ปิด" });
+I18N.vi = Object.assign({}, I18N.en, { sub:"Đào Đám Mây Ngọc Trai Đen", signIn:"ĐĂNG NHẬP", register:"ĐĂNG KÝ", btnIn:"ĐĂNG NHẬP", btnUp:"ĐĂNG KÝ", totBal:"Tổng Số Dư", remPool:"Nguồn Cung Pool Khai Thác Còn Lại", wallet:"Ví", receive:"Nhận", send:"Gửi", comm:"Cộng đồng", home:"TRANG CHỦ", team:"ĐỘI NHÓM", swap:"HOÁN ĐỔI", back:"← Quay lại", closeBtn:"Đóng" });
+I18N.sg = Object.assign({}, I18N.en, { sub:"The Black Pearl Cloud Mining (SG)" });
+I18N.tl = Object.assign({}, I18N.en, { remPool:"Natitirang Suplay ng Mining Pool", wallet:"Pitaka", receive:"Tumanggap", send:"Magpadala", comm:"Komunidad", home:"TAHANAN", team:"KOPONAN", swap:"PALITAN", back:"← Bumalik" });
+
+const LANG9_EXP = {
+  en: { chat:"Live Chat", game:"Game 3D", swap:"Swap", vip:"VIP Pass", expT:"Explore Nusantara", pgTitle:"🏝️ Explore Nusantara & Travel", pgBannerT:"The Black Pearl Nusantara Tourism Ecosystem", pgBannerD:"Plan your dream trip across the Indonesian archipelago. Estimate destination costs, calculate budgets, and book via official partners.", calcT:"🧮 Archipelago Travel Cost Calculator", lblDest:"Select Main Destination:", lblDays:"Duration (Days):", lblPax:"Travelers (Pax):", lblTier:"Travel Style:", tBack:"Backpacker / Local Homestay", tStd:"Standard Comfort (Hotel + Tour)", tLux:"VIP Resort & Private Boat", estLbl:"Estimated Total Cost (Flight + Stay + Food + Transport):", catT:"📍 Archipelago Destination Catalog & Estimates", partT:"🤝 Official Travel & Transport Partners", btnStay:"🏨 Check Hotels & Homestays ↗", btnFlight:"✈️ Check Flight Tickets ↗" },
+  id: { chat:"Live Chat", game:"Game 3D", swap:"Swap", vip:"VIP Pass", expT:"Explore Nusantara", pgTitle:"🏝️ Explore Nusantara & Travel", pgBannerT:"Ekosistem Wisata Kepulauan Nusantara", pgBannerD:"Rencanakan perjalanan impian Anda ke seluruh kepulauan Indonesia. Cek estimasi biaya destinasi, hitung anggaran liburan, dan pesan akomodasi melalui partner resmi kami.", calcT:"🧮 Kalkulator Estimasi Biaya Wisata Nusantara", lblDest:"Pilih Destinasi Utama:", lblDays:"Durasi (Hari):", lblPax:"Jumlah Orang:", lblTier:"Gaya Perjalanan:", tBack:"Backpacker / Homestay Lokal", tStd:"Standar Nyaman (Hotel + Tour)", tLux:"VIP Resort & Private Boat", estLbl:"Estimasi Total Biaya (Tiket Pesawat + Penginapan + Makan + Transport):", catT:"📍 Katalog Destinasi Kepulauan Indonesia", partT:"🤝 Partner Resmi Akomodasi & Transportasi", btnStay:"🏨 Cek Penginapan & Homestay ↗", btnFlight:"✈️ Cek Tiket Pesawat ↗" },
+  fr: { chat:"Chat Direct", game:"Jeux 3D", swap:"Échange", vip:"Pass VIP", expT:"Explorer Nusantara", pgTitle:"🏝️ Explorer Nusantara & Voyage", pgBannerT:"Écosystème Touristique de l'Archipel Indonésien", pgBannerD:"Planifiez votre voyage de rêve à travers l'Indonésie.", calcT:"🧮 Calculateur de Budget Voyage", lblDest:"Choisir la Destination :", lblDays:"Durée (Jours) :", lblPax:"Voyageurs (Pers.) :", lblTier:"Style de Voyage :", tBack:"Routard / Chez l'habitant", tStd:"Confort Standard (Hôtel + Tour)", tLux:"Resort VIP & Bateau Privé", estLbl:"Coût Total Estimé :", catT:"📍 Catalogue des Destinations", partT:"🤝 Partenaires Officiels", btnStay:"🏨 Voir Hôtels ↗", btnFlight:"✈️ Voir Billets ↗" },
+  zh: { chat:"在线聊天", game:"3D游戏", swap:"兑换", vip:"VIP通行证", expT:"探索印尼群岛", pgTitle:"🏝️ 探索印尼群岛与旅游", pgBannerT:"印尼群岛生态旅游指南", pgBannerD:"规划您的印度尼西亚群岛梦想之旅。", calcT:"🧮 群岛旅游费用估算计算器", lblDest:"选择主要目的地：", lblDays:"行程天数：", lblPax:"同行人数：", lblTier:"旅行方式：", tBack:"背包客 / 当地民宿", tStd:"舒适标准（酒店 + 拼团游）", tLux:"VIP度假村与私人游艇", estLbl:"预计总费用：", catT:"📍 印尼热门目的地目录", partT:"🤝 官方合作伙伴", btnStay:"🏨 查询酒店 ↗", btnFlight:"✈️ 查询机票 ↗" },
+  ja: { chat:"ライブチャット", game:"3Dゲーム", swap:"交換", vip:"VIPパス", expT:"ヌサンタラ探索", pgTitle:"🏝️ ヌサンタラ探索＆トラベル", pgBannerT:"インドネシア諸島ツーリズム・エコシステム", pgBannerD:"インドネシア諸島への夢の旅行を計画しましょう。", calcT:"🧮 旅行費用見積もり計算機", lblDest:"主な目的地を選択：", lblDays:"日数：", lblPax:"人数：", lblTier:"旅行スタイル：", tBack:"バックパッカー / 民宿", tStd:"スタンダード（ホテル＋ツアー）", tLux:"VIPリゾート＆プライベートボート", estLbl:"推定合計費用：", catT:"📍 諸島観光地カタログ", partT:"🤝 公式パートナー", btnStay:"🏨 ホテルを検索 ↗", btnFlight:"✈️ 航空券を検索 ↗" },
+  th: { chat:"แชทสด", game:"เกม 3D", swap:"แลกเปลี่ยน", vip:"บัตร VIP", expT:"สำรวจนูซันตารา", pgTitle:"🏝️ สำรวจนูซันตาราและการเดินทาง", pgBannerT:"ระบบนิเวศการท่องเที่ยวหมู่เกาะอินโดนีเซีย", pgBannerD:"วางแผนทริปในฝันทั่วหมู่เกาะอินโดนีเซีย", calcT:"🧮 เครื่องคำนวณค่าใช้จ่ายการเดินทาง", lblDest:"เลือกจุดหมายปลายทาง:", lblDays:"ระยะเวลา (วัน):", lblPax:"จำนวนผู้เดินทาง:", lblTier:"สไตล์การเดินทาง:", tBack:"แบ็คแพ็คเกอร์ / โฮมสเตย์", tStd:"มาตรฐานสะดวกสบาย", tLux:"รีสอร์ท VIP", estLbl:"ค่าใช้จ่ายรวมโดยประมาณ:", catT:"📍 แคตตาล็อกสถานที่ท่องเที่ยว", partT:"🤝 พันธมิตรอย่างเป็นทางการ", btnStay:"🏨 ค้นหาโรงแรม ↗", btnFlight:"✈️ ค้นหาตั๋วเครื่องบิน ↗" },
+  vi: { chat:"Trò Chuyện", game:"Game 3D", swap:"Hoán Đổi", vip:"Thẻ VIP", expT:"Khám Phá Nusantara", pgTitle:"🏝️ Khám Phá Nusantara & Du Lịch", pgBannerT:"Hệ Sinh Thái Du Lịch Quần Đảo Indonesia", pgBannerD:"Lên kế hoạch cho chuyến đi mơ ước khắp quần đảo Indonesia.", calcT:"🧮 Công Cụ Dự Toán Chi Phí", lblDest:"Chọn Điểm Đến:", lblDays:"Thời Gian (Ngày):", lblPax:"Số Người:", lblTier:"Phong Cách:", tBack:"Du Lịch Bụi / Homestay", tStd:"Tiêu Chuẩn Thoải Mái", tLux:"Resort VIP & Thuyền Riêng", estLbl:"Tổng Chi Phí Ước Tính:", catT:"📍 Danh Mục Điểm Đến", partT:"🤝 Đối Tác Chính Thức", btnStay:"🏨 Tìm Khách Sạn ↗", btnFlight:"✈️ Tìm Vé Máy Bay ↗" },
+  sg: { chat:"Live Chat", game:"3D Games", swap:"Swap", vip:"VIP Pass", expT:"Explore Nusantara", pgTitle:"🏝️ Explore Nusantara & Travel", pgBannerT:"The Black Pearl Nusantara Tourism Ecosystem", pgBannerD:"Plan your dream getaway across the Indonesian archipelago.", calcT:"🧮 Archipelago Travel Cost Calculator", lblDest:"Select Main Destination:", lblDays:"Duration (Days):", lblPax:"Travelers (Pax):", lblTier:"Travel Style:", tBack:"Backpacker / Local Homestay", tStd:"Standard Comfort", tLux:"VIP Resort & Private Boat", estLbl:"Estimated Total Cost:", catT:"📍 Destination Catalog", partT:"🤝 Official Partners", btnStay:"🏨 Check Hotels ↗", btnFlight:"✈️ Check Flights ↗" },
+  tl: { chat:"Live Chat", game:"3D Games", swap:"Palitan", vip:"VIP Pass", expT:"Tuklasin ang Nusantara", pgTitle:"🏝️ Tuklasin ang Nusantara at Paglalakbay", pgBannerT:"Ekosistema ng Turismo sa Kapuluan ng Indonesia", pgBannerD:"Planuhin ang iyong pangarap na biyahe sa buong Indonesia.", calcT:"🧮 Kalkulator ng Gastos sa Paglalakbay", lblDest:"Pumili ng Destinasyon:", lblDays:"Tagal (Araw):", lblPax:"Bilang ng Tao:", lblTier:"Istilo ng Paglalakbay:", tBack:"Backpacker / Homestay", tStd:"Standard Comfort", tLux:"VIP Resort at Bangka", estLbl:"Tinatayang Kabuuang Gastos:", catT:"📍 Katalogo ng Destinasyon", partT:"🤝 Opisyal na Partner", btnStay:"🏨 Tingnan ang Hotel ↗", btnFlight:"✈️ Tingnan ang Flight ↗" }
+};
+        
+      
