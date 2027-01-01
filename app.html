@@ -5594,6 +5594,259 @@ async function installPWA() {
   };
 })();
       </script>
+  <!-- === BAGIAN 1: RESTORE WEB3 WALLET CORE (CREATE, IMPORT, BALANCES) === -->
+<script>
+(function restoreWeb3WalletCore() {
+  function getW3StorageKey() {
+    const em = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : (localStorage.getItem("p_em") || "default").toLowerCase();
+    return "p_w3_enc_" + em;
+  }
+
+  window.getDecryptedSeed = async function() {
+    if (decryptedSeedCache && decryptedSeedCache.trim().split(/\s+/).length >= 12) {
+      return decryptedSeedCache.trim();
+    }
+    const raw = localStorage.getItem(getW3StorageKey()) || localStorage.getItem("p_w3_enc_default") || "";
+    if (!raw) return "";
+    const secret = uPassSaved || sessionStorage.getItem("p_sess_k") || "PAPUA_KEY";
+    const dec = await decryptSeedPhrase(raw, secret);
+    if (dec) decryptedSeedCache = dec.trim();
+    return decryptedSeedCache;
+  };
+
+  window.bindWeb3AddressToDB = async function(addr) {
+    if (!addr || !addr.startsWith("0x")) return;
+    myWl = addr;
+    localStorage.setItem("pw", addr);
+    if (document.getElementById("wl")) document.getElementById("wl").value = addr;
+    const t = I18N[curLang] || I18N.en;
+    if (document.getElementById("wSaved")) document.getElementById("wSaved").innerText = t.w3RegLbl + addr;
+    if (document.getElementById("wdTargetWl")) document.getElementById("wdTargetWl").innerText = "Target BSC: " + addr;
+    const pill = document.getElementById("topWalletPill");
+    if (pill) pill.innerText = "BSC • " + addr.slice(0, 5) + "..." + addr.slice(-4);
+    if (uEmail && uPassSaved) {
+      try {
+        const u = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_wallet: addr });
+        if (u) await loadUserData(u);
+      } catch (_) {}
+    }
+  };
+
+  window.initWeb3WalletUI = async function() {
+    const noBox = document.getElementById("w3NoWallet");
+    const hasBox = document.getElementById("w3HasWallet");
+    if (!noBox || !hasBox) return;
+
+    const seed = await getDecryptedSeed();
+    if (seed && typeof ethers !== "undefined") {
+      try {
+        const wallet = ethers.Wallet.fromPhrase(seed);
+        noBox.style.display = "none";
+        hasBox.style.display = "block";
+        document.getElementById("w3AddrTxt").innerText = wallet.address;
+        document.getElementById("w3RcvAddrFull").innerText = wallet.address;
+
+        const grid = document.getElementById("w3SeedGrid");
+        if (grid) {
+          grid.innerHTML = seed.split(/\s+/).map(function(w, i) {
+            return '<div class="seed-word">' + (i + 1) + '. ' + w + '</div>';
+          }).join("");
+        }
+
+        const qrBox = document.getElementById("w3ReceiveQrBox");
+        if (qrBox && !qrBox.dataset.qrBuilt) {
+          qrBox.dataset.qrBuilt = "1";
+          const qrApi = "https:" + "//api.qrserver" + ".com/v1/create-qr-code/?size=130x130&data=" + encodeURIComponent(wallet.address);
+          qrBox.innerHTML = '<img src="' + qrApi + '" alt="QR" style="width:128px;height:128px;display:block">';
+        }
+
+        if (!myWl || myWl.toLowerCase() !== wallet.address.toLowerCase()) {
+          await bindWeb3AddressToDB(wallet.address);
+        }
+        loadOnChainBalances();
+        return;
+      } catch (_) {}
+    }
+    noBox.style.display = "block";
+    hasBox.style.display = "none";
+  };
+
+  window.createWeb3Wallet = async function() {
+    if (typeof ethers === "undefined") {
+      return showNotif("Web3 Loading", "Sedang memuat modul Web3, tunggu 2 detik lalu coba lagi.");
+    }
+    const btn = document.getElementById("bW3Create");
+    if (btn) { btn.disabled = true; btn.innerText = "Creating..."; }
+    try {
+      const wallet = ethers.Wallet.createRandom();
+      const phrase = wallet.mnemonic.phrase;
+      const secret = uPassSaved || sessionStorage.getItem("p_sess_k") || "PAPUA_KEY";
+      const enc = await encryptSeedPhrase(phrase, secret);
+      localStorage.setItem(getW3StorageKey(), enc);
+      decryptedSeedCache = phrase;
+      await bindWeb3AddressToDB(wallet.address);
+      await initWeb3WalletUI();
+      openW3SubAction("sec");
+      showNotif("Web3 Wallet Dibuat!", "Simpan 12 Kata Pemulihan Anda di tempat aman!");
+    } catch (err) {
+      showNotif("Gagal", err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "+ Create New Wallet"; }
+    }
+  };
+
+  window.toggleImportBox = function() {
+    const box = document.getElementById("w3ImportBox");
+    if (box) box.style.display = (box.style.display === "none" || !box.style.display) ? "block" : "none";
+  };
+
+  window.importWeb3Wallet = async function() {
+    if (typeof ethers === "undefined") {
+      return showNotif("Web3 Loading", "Sedang memuat modul Web3, tunggu sebentar.");
+    }
+    const rawPhrase = (document.getElementById("w3SeedIn")?.value || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const words = rawPhrase.split(" ");
+    if (words.length !== 12 && words.length !== 24) {
+      return showNotif("Frasa Tidak Valid", "Masukkan 12 atau 24 kata pemulihan yang dipisahkan spasi.");
+    }
+    try {
+      const wallet = ethers.Wallet.fromPhrase(rawPhrase);
+      const secret = uPassSaved || sessionStorage.getItem("p_sess_k") || "PAPUA_KEY";
+      const enc = await encryptSeedPhrase(rawPhrase, secret);
+      localStorage.setItem(getW3StorageKey(), enc);
+      decryptedSeedCache = rawPhrase;
+      document.getElementById("w3SeedIn").value = "";
+      document.getElementById("w3ImportBox").style.display = "none";
+      await bindWeb3AddressToDB(wallet.address);
+      await initWeb3WalletUI();
+      showNotif("Wallet Dipulihkan!", "Alamat BSC " + wallet.address.slice(0, 6) + "..." + wallet.address.slice(-4) + " berhasil terhubung!");
+    } catch (err) {
+      showNotif("Frasa Salah", "12/24 kata pemulihan tidak valid: " + err.message);
+    }
+  };
+        window.openW3SubAction = function(tab) {
+    const map = {
+      rcv: "w3PanelRcv",
+      snd: "w3FullSendPanel",
+      wd: "w3QuickWdPanel",
+      sec: "w3SeedView"
+    };
+    Object.keys(map).forEach(function(k) {
+      const el = document.getElementById(map[k]);
+      if (!el) return;
+      if (k === tab) {
+        el.style.display = (el.style.display === "block") ? "none" : "block";
+      } else {
+        el.style.display = "none";
+      }
+    });
+  };
+
+  window.copyWeb3Addr = function() {
+    const addr = (document.getElementById("w3AddrTxt")?.innerText || myWl || "").trim();
+    if (!addr || !addr.startsWith("0x")) return;
+    copySafeText(addr);
+    showNotif("Alamat Disalin", addr);
+  };
+
+  window.copyWeb3Seed = async function() {
+    const seed = await getDecryptedSeed();
+    if (!seed) {
+      sw("wallet");
+      return showNotif("Belum Ada Wallet", "Klik '+ Create New Wallet' atau 'Import 12 Words' di menu Wallet terlebih dahulu.");
+    }
+    copySafeText(seed);
+    showNotif("12 Kata Disalin!", "12 Kata Pemulihan disalin. Tempel di menu Impor BlackPearl Wallet!");
+  };
+
+  window.loadOnChainBalances = async function() {
+    if (typeof ethers === "undefined") return;
+    const addr = (document.getElementById("w3AddrTxt")?.innerText || myWl || "").trim();
+    if (!addr || !addr.startsWith("0x")) return;
+    try {
+      const provider = new ethers.JsonRpcProvider(BSC_RPC);
+      const [bnbWei, contract] = await Promise.all([
+        provider.getBalance(addr),
+        new ethers.Contract(PAPUA_CA, ERC20_ABI, provider)
+      ]);
+      const [rawPapua, dec] = await Promise.all([
+        contract.balanceOf(addr),
+        contract.decimals()
+      ]);
+      const bnbFmt = parseFloat(ethers.formatEther(bnbWei)).toFixed(6);
+      const papuaFmt = parseFloat(ethers.formatUnits(rawPapua, dec)).toFixed(4);
+      cachedOnChainPapua = papuaFmt;
+      if (document.getElementById("onChainBnb")) document.getElementById("onChainBnb").innerText = bnbFmt + " BNB";
+      if (document.getElementById("onChainPapua")) document.getElementById("onChainPapua").innerText = papuaFmt + " $PAPUA";
+    } catch (_) {}
+  };
+
+  window.setMaxW3OnChainSend = function() {
+    const asset = document.getElementById("w3SendAssetType")?.value || "PAPUA";
+    const inp = document.getElementById("w3OutAmt");
+    if (!inp) return;
+    if (asset === "PAPUA") {
+      inp.value = cachedOnChainPapua || "0";
+    } else {
+      const bnbTxt = (document.getElementById("onChainBnb")?.innerText || "0").split(" ")[0];
+      const maxBnb = Math.max(0, (parseFloat(bnbTxt) || 0) - 0.0005);
+      inp.value = maxBnb > 0 ? maxBnb.toFixed(6) : "0";
+    }
+  };
+
+  window.executeW3OnChainSend = async function() {
+    if (typeof ethers === "undefined") return showNotif("Web3 Loading", "Tunggu sebentar...");
+    const toAddr = (document.getElementById("w3OutToAddr")?.value || "").trim();
+    const amtStr = (document.getElementById("w3OutAmt")?.value || "").trim();
+    const asset = document.getElementById("w3SendAssetType")?.value || "PAPUA";
+    const stEl = document.getElementById("w3OnChainSendStatus");
+    const btn = document.getElementById("btnExecW3OnChainSend");
+    if (!toAddr.startsWith("0x") || toAddr.length !== 42) return showNotif("Alamat Salah", "Masukkan alamat BSC tujuan (0x...) 42 karakter.");
+    if (!amtStr || parseFloat(amtStr) <= 0) return showNotif("Jumlah Salah", "Masukkan jumlah kirim lebih dari 0.");
+    const seed = await getDecryptedSeed();
+    if (!seed) return showNotif("Wallet Terkunci", "Pastikan 12 kata wallet sudah aktif.");
+    if (!confirm("Kirim " + amtStr + " " + asset + " On-Chain BSC ke:\n" + toAddr + "\n\nLanjutkan?")) return;
+
+    if (btn) btn.disabled = true;
+    if (stEl) stEl.innerText = "Mengirim transaksi ke BSC Mainnet...";
+    try {
+      const provider = new ethers.JsonRpcProvider(BSC_RPC);
+      const wallet = ethers.Wallet.fromPhrase(seed).connect(provider);
+      let tx;
+      if (asset === "BNB") {
+        tx = await wallet.sendTransaction({ to: toAddr, value: ethers.parseEther(amtStr) });
+      } else {
+        const contract = new ethers.Contract(PAPUA_CA, ERC20_ABI, wallet);
+        const dec = await contract.decimals();
+        tx = await contract.transfer(toAddr, ethers.parseUnits(amtStr, dec));
+      }
+      if (stEl) stEl.innerText = "Menunggu konfirmasi blok...\n" + tx.hash;
+      await tx.wait();
+      if (stEl) stEl.innerText = "✅ Terkirim! TX: " + tx.hash;
+      document.getElementById("w3OutAmt").value = "";
+      loadOnChainBalances();
+    } catch (err) {
+      if (stEl) stEl.innerText = "❌ Gagal: " + (err.shortMessage || err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.loadUserOnChainHistory = function() {
+    const box = document.getElementById("w3TxHistoryBox");
+    const addr = (document.getElementById("w3AddrTxt")?.innerText || myWl || "").trim();
+    if (!box || !addr) return;
+    const bscUrl = "https:" + "//bscscan" + ".com/address/" + addr;
+    box.innerHTML =
+      '<div style="font-size:10.5px;color:var(--text-muted);padding:6px 0;">' +
+        'Cek seluruh mutasi BEP-20 &amp; BNB langsung di BscScan:<br>' +
+        '<button type="button" onclick="openDappBrowser(\'' + bscUrl + '\',\'Riwayat BscScan\')" class="btn btn-sec" style="margin-top:6px;padding:7px;font-size:10.5px;">Buka Riwayat Transaksi BscScan ↗</button>' +
+      '</div>';
+  };
+
+  setTimeout(initWeb3WalletUI, 500);
+})();
+</script>
   
 </body>
 </html>
