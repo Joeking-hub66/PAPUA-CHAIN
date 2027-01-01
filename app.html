@@ -5939,7 +5939,6 @@ async function installPWA() {
   #radialTickRing.is-mining #centerSpinningCoin {
     animation: smoothCoinSpin60fps 14s linear infinite !important;
   }
-
   /* Denyut cahaya koin dipasang di kontainer luarnya */
   #radialTickRing.is-mining {
     animation: papuaOuterRingPulse 3.6s ease-in-out infinite !important;
@@ -5955,7 +5954,6 @@ async function installPWA() {
   animation: papuaSigilCounterClock 28s linear infinite !important;
   will-change: transform;
 }
-
 /* Lapisan dalam Sigil (::after) khusus GAMBAR & BERKEDIP (diperlambat jadi 5 detik) */
 #papuaSacredGeoOverlay::after {
   content: "";
@@ -5977,13 +5975,15 @@ async function installPWA() {
   outline: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  animation: none !important; /* <-- Mematikan efek kedip pada tulisan & angka */
+  opacity: 1 !important;
+  filter: none !important;
   color: #ffffff !important;
   text-shadow:
-    0 0 4px #ffffff,
-    0 0 10px rgba(255, 255, 255, 0.9),
-    0 0 20px rgba(180, 240, 255, 0.75) !important;
+    0 1px 3px rgba(0, 0, 0, 0.85),        /* Bayangan gelap tipis agar angka tetap terbaca jelas di atas koin emas */
+    0 0 6px rgba(255, 255, 255, 0.65),    /* Cahaya putih neon halus (tidak silau) */
+    0 0 12px rgba(200, 240, 255, 0.35) !important;
 }
-
 /* Matikan ::before dan ::after hanya di wadah teks tengah */
 #radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"])::before,
 #radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"])::after,
@@ -5994,12 +5994,10 @@ async function installPWA() {
   box-shadow: none !important;
   border: none !important;
 }
-
 /* Pastikan lapisan teks selalu berada di depan koin yang berputar */
 #radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"]) {
   z-index: 6 !important;
 }
-  
 /* Keyframes putar pelan berlawanan arah jarum jam */
 @keyframes papuaSigilCounterClock {
   0% {
@@ -6009,7 +6007,6 @@ async function installPWA() {
     transform: rotate(0deg);
   }
 }
-
 /* Keyframes denyut cahaya ring luar */
 @keyframes papuaOuterRingPulse {
   0%, 100% {
@@ -6019,7 +6016,6 @@ async function installPWA() {
     filter: brightness(1.16) drop-shadow(0 0 18px rgba(255, 215, 0, 0.75));
   }
 }
-
 /* Keyframes kedip lembut & lambat */
 @keyframes papuaSigilBlinkOnly {
   0%, 100% {
@@ -6032,7 +6028,6 @@ async function installPWA() {
   }
 }
   </style>
-  
 <script>
 (function injectDirectGoldSigil() {
   function attachSigilLayer() {
