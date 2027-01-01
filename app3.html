@@ -1817,8 +1817,10 @@ function openSponsorExternal(url) {
 const EXT_DOMAINS = [
   "lapakgaming.com", "shopee.co.id", "partnerlinks.io", "tokocrypto.com",
   "indodax.com", "okx.ac", "okx.com", "traveloka.com", "tiket.com",
-  "agoda.com", "klook.com", "trip.com", "freecash.com", "cointiply.mobi", "rewardjoy.com", "whatsapp.com"
+  "agoda.com", "klook.com", "trip.com", "freecash.com", "cointiply.mobi",
+  "rewardjoy.com", "whatsapp.com", "wa.me", "t.me"
 ];
+
 function openDappBrowser(initialUrl, titleLabel) {
   const startUrl = String(initialUrl || ("https:" + "//" + "flap" + ".sh/bnb/" + PAPUA_CA)).trim();
   if (EXT_DOMAINS.some(d => startUrl.toLowerCase().includes(d))) {
@@ -1846,6 +1848,21 @@ function openDappBrowser(initialUrl, titleLabel) {
 function openTg() {
   openSponsorExternal("https:" + "//" + "whatsapp" + ".com/channel/0029VbEjCyCJ93wS3YgnzL1A");
 }
+  function claimBanner15Sec(tag, btnEl) {
+  const em = (uEmail || "guest").toLowerCase();
+  const key = "p_bnr6h_ts_" + em + "_" + tag;
+  const rem = Math.max(0, (Number(localStorage.getItem(key) || 0) + (6 * 3600 * 1000)) - nowSrv());
+  if (rem > 0) return showNotif("Cooldown Aktif", "Bonus banner bisa diklaim kembali setelah 6 jam.");
+  playAd10Sec(async () => {
+    localStorage.setItem(key, String(nowSrv()));
+    if (btnEl) { btnEl.textContent = "⏳ Cooldown 6 Jam"; btnEl.className = "btn btn-sec"; }
+    try {
+      const u = await sbRpc("rpc_add_papuan", { p_email: uEmail, p_password: uPassSaved, p_amount: 100, p_reason: "Banner Sponsor 15s (" + tag + ")" });
+      if (u) await loadUserData(u);
+    } catch (_) { b = parseFloat((b + 100).toFixed(4)); syncLocalOnly(); upd(); }
+    showNotif("Bonus +100 $PAPUAN!", "Kunjungan sponsor 15 detik selesai! +100.0000 $PAPUAN masuk ke saldo Anda.");
+  }, 15);
+  }  
 let _mainDom300Used = false;
 function renderIsolatedAdsterra(targetEl) {
   if (!targetEl || isAdminAccount()) return;
@@ -1879,6 +1896,15 @@ function injectAllAdsterraBanners() {
     if (natHome) natHome.style.display = "none";
     document.querySelectorAll(".pnl.subpage .ad-slot").forEach(el => el.style.display = "none");
     return;
+  }
+  const homeSlot = document.getElementById("nativeAdsterraHomeSlot");
+  if (homeSlot && !document.getElementById("btnBarHomeBanner15s")) {
+    const em = (uEmail || "guest").toLowerCase();
+    const isCd = (Number(localStorage.getItem("p_bnr6h_ts_" + em + "_home_big") || 0) + (6 * 3600 * 1000)) > nowSrv();
+    const bar = document.createElement("div");
+    bar.style.cssText = "margin-top:6px;width:100%";
+    bar.innerHTML = '<button type="button" id="btnBarHomeBanner15s" onclick="claimBanner15Sec(\'home_big\', this)" class="' + (isCd ? "btn btn-sec" : "btn") + '" style="margin-top:0;padding:7px;font-size:10.5px">' + (isCd ? "⏳ Cooldown 6 Jam" : "🎁 Klaim +100 $PAPUAN (Tonton Sponsor 15d)") + '</button>';
+    homeSlot.appendChild(bar);
   }
   renderIsolatedAdsterra(document.getElementById("nativeAdInner"));
   document.querySelectorAll(".pnl.subpage.show .ad-slot .ad-inner").forEach(slotEl => renderIsolatedAdsterra(slotEl));
@@ -2811,7 +2837,7 @@ function cpRef() {
   showNotif("Referral Link Copied", v);
 }
 
-function shareRef() {
+function shareRef(directPlatform) {
   const personalLink = getPersonalRefUrl(), myCode = localStorage.getItem("p_rc") || "PAPUA-MINER";
   const promoMsg = "💎 PAPUA-CHAIN CLOUD MINING & DEPIN AI!\n\nKlaim bonus +250 $PAPUAN & +50 $BERRY gratis sekarang!\nKode Undangan: " + myCode + "\nDaftar lewat tautan resmi saya:\n" + personalLink;
   copySafeText(promoMsg);
@@ -2825,6 +2851,9 @@ function shareRef() {
     };
     playAd10Sec(goSocial, 15);
   };
+  if (directPlatform && typeof directPlatform === "string") {
+    return launchPlatformAfterAd(directPlatform);
+  }
   let mdl = document.getElementById("universalShareModal");
   if (mdl) mdl.remove();
   mdl = document.createElement("div");
@@ -2851,6 +2880,7 @@ function shareRef() {
   document.getElementById("shBtnX").onclick = () => { mdl.remove(); launchPlatformAfterAd("x"); };
   document.getElementById("shBtnOther").onclick = () => { mdl.remove(); launchPlatformAfterAd("other"); };
 }
+
 
 async function claimTelegramPromoTask() {
   const waUrl = "https:" + "//" + "whatsapp" + ".com/channel/0029VbEjCyCJ93wS3YgnzL1A";
