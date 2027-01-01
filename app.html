@@ -4609,7 +4609,6 @@ function togglePapuaAiVoiceMode() {
 }
 
 function startPapuaAiVoiceMic() {
-function startPapuaAiVoiceMic() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) return showNotif("Mikrofon Tidak Didukung", "Gunakan mikrofon pada keyboard HP Anda.");
   const micBtn = document.getElementById("btnPapuaAiMic"), inp = document.getElementById("papuaAiChatIn");
