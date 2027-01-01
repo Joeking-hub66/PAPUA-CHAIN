@@ -5975,6 +5975,373 @@ async function installPWA() {
   setTimeout(attachSigilLayer, 600);
 })();
 </script>
+  <!-- === UNIVERSAL 9-LANGUAGE TRANSLATOR (BAGIAN 1/5) === -->
+<script>
+(function initUniversal9LangEngine() {
+  const U9_DICT = {
+    en: {
+      "Remaining Mining Pool Supply": "Remaining Mining Pool Supply",
+      "Active Miners": "Active Miners",
+      "Total $PAPUAN Mined": "Total $PAPUAN Mined",
+      "SPEED BOOSTER": "SPEED BOOSTER",
+      "Mining +50% selama 2 jam!": "Mining +50% for 2 hours!",
+      "MYSTERY BOX": "MYSTERY BOX",
+      "Hadiah acak s/d 500 $PAPUAN!": "Random reward up to 500 $PAPUAN!",
+      "2x Mining Speed Booster (Burn)": "2x Mining Speed Booster (Burn)",
+      "Permanently burn 10 $PAPUA on-chain to Dead Wallet (0x000...dEaD) for 2x mining speed for 7 days!": "Permanently burn 10 $PAPUA on-chain to Dead Wallet (0x000...dEaD) for 2x mining speed for 7 days!",
+      "Burn 10 $PAPUA & Activate 2x (7 Days)": "Burn 10 $PAPUA & Activate 2x (7 Days)",
+      "$PAPUA Web3 Wallet (Non-Custodial)": "$PAPUA Web3 Wallet (Non-Custodial)",
+      "Refresh BSC": "Refresh BSC",
+      "BSC BEP-20 Active Wallet": "BSC BEP-20 Active Wallet",
+      "Copy": "Copy",
+      "📥 Terima": "📥 Receive",
+      "📤 Kirim": "📤 Send",
+      "🏦 Withdraw": "🏦 Withdraw",
+      "🔑 Backup": "🔑 Backup",
+      "On-Chain Transaction History": "On-Chain Transaction History",
+      "Reload": "Reload",
+      "Connect External Wallet (WalletConnect)": "Connect BlackPearl Wallet",
+      "Or paste external BSC (BEP-20) wallet address manually:": "Or paste external BSC (BEP-20) wallet address manually:",
+      "Save Wallet Address": "Save Wallet Address",
+      "Buy $PAPUA on flap.sh": "Buy $PAPUA on flap.sh",
+      "Saldo Airdrop ONE PIECE ($BERRY)": "ONE PIECE Airdrop Balance ($BERRY)",
+      "Saldo $BERRY Anda": "Your $BERRY Balance",
+      "Estimasi Token $1PC": "Estimated $1PC Tokens",
+      "VIP Miner Pass (Fast-Track)": "VIP Miner Pass (Fast-Track)",
+      "Upgrade VIP Miner Pass": "Upgrade VIP Miner Pass",
+      "Suku / Clan Mining (Bonus +5%)": "Tribe / Clan Mining (+5% Bonus)",
+      "Belum Gabung": "Not Joined",
+      "Gabung": "Join",
+      "Nama Suku (misal: CENDRAWASIH)": "Clan Name (e.g. CENDRAWASIH)",
+      "Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!": "Join or create a Clan (max 20 members). Collective 5,000 $PAPUAN target unlocks +5% mining boost for 24h!",
+      "⚡ Klaim Boost Suku +5% (24 Jam)": "⚡ Claim +5% Clan Boost (24 Hours)",
+      "Referral Mining Speed Bonus": "Referral Mining Speed Bonus",
+      "FAST-TRACK REFERRAL CHALLENGE": "FAST-TRACK REFERRAL CHALLENGE",
+      "POOL 22 JUTA $PAPUAN": "22 MILLION $PAPUAN POOL",
+      "Copy Referral Link": "Copy Referral Link",
+      "Share WhatsApp": "Share WhatsApp",
+      "Share Telegram": "Share Telegram",
+      "Tugas Komunitas & Channel WhatsApp": "Community & WhatsApp Channel Tasks",
+      "Gabung Channel WhatsApp Resmi": "Join Official WhatsApp Channel",
+      "Gabung Channel WA & Klaim +150": "Join WA Channel & Claim +150",
+      "HADIAH EVENT TOP 10 MINERS": "TOP 10 MINERS EVENT PRIZES",
+      "BONUS GANDA 2X": "2X DOUBLE BONUS",
+      "Live On-Chain BSC Activity": "Live On-Chain BSC Activity",
+      "Transfer ke BlackPearl Wallet (Pra-TGE)": "Transfer to BlackPearl Wallet (Pre-TGE)",
+      "Kirim ke BlackPearl Wallet (Locked)": "Send to BlackPearl Wallet (Locked)",
+      "Trade $PAPUA Token on DEX (BSC)": "Trade $PAPUA Token on DEX (BSC)",
+      "PancakeSwap (Opens After KYC / TGE)": "PancakeSwap (Opens After KYC / TGE)",
+      "Tema & Wallpaper Beranda (22 Foto / Galeri)": "Home Theme & Wallpaper (22 Photos / Gallery)",
+      "Whitepaper & Tokenomics": "Whitepaper & Tokenomics",
+      "Roadmap (Des 2026 – Q3 2027)": "Roadmap (Dec 2026 – Q3 2027)",
+      "Come back tomorrow!": "Come back tomorrow!"
+    },
+    id: {
+      "Remaining Mining Pool Supply": "Sisa Alokasi Suplai Mining Pool",
+      "Active Miners": "Miner Aktif",
+      "Total $PAPUAN Mined": "Total $PAPUAN Ditambang",
+      "SPEED BOOSTER": "BOOSTER KECEPATAN",
+      "Mining +50% selama 2 jam!": "Mining +50% selama 2 jam!",
+      "MYSTERY BOX": "KOTAK MISTERI",
+      "Hadiah acak s/d 500 $PAPUAN!": "Hadiah acak s/d 500 $PAPUAN!",
+      "2x Mining Speed Booster (Burn)": "Booster Kecepatan 2x (Burn)",
+      "Permanently burn 10 $PAPUA on-chain to Dead Wallet (0x000...dEaD) for 2x mining speed for 7 days!": "Bakar permanen 10 $PAPUA ke Dead Wallet (0x000...dEaD) untuk kecepatan mining 2x selama 7 hari!",
+      "Burn 10 $PAPUA & Activate 2x (7 Days)": "Bakar 10 $PAPUA & Aktifkan 2x (7 Hari)",
+      "$PAPUA Web3 Wallet (Non-Custodial)": "Dompet Web3 $PAPUA (Non-Kustodial)",
+      "Refresh BSC": "Segarkan BSC",
+      "BSC BEP-20 Active Wallet": "Dompet Aktif BSC BEP-20",
+      "Copy": "Salin",
+      "📥 Terima": "📥 Terima",
+      "📤 Kirim": "📤 Kirim",
+      "🏦 Withdraw": "🏦 Tarik",
+      "🔑 Backup": "🔑 Cadangkan",
+      "On-Chain Transaction History": "Riwayat Transaksi On-Chain",
+      "Reload": "Muat Ulang",
+      "Connect External Wallet (WalletConnect)": "Hubungkan BlackPearl Wallet",
+      "Or paste external BSC (BEP-20) wallet address manually:": "Atau tempel alamat dompet BSC (BEP-20) eksternal secara manual:",
+      "Save Wallet Address": "Simpan Alamat Dompet",
+      "Buy $PAPUA on flap.sh": "Beli $PAPUA di flap.sh",
+      "Saldo Airdrop ONE PIECE ($BERRY)": "Saldo Airdrop ONE PIECE ($BERRY)",
+      "Saldo $BERRY Anda": "Saldo $BERRY Anda",
+      "Estimasi Token $1PC": "Estimasi Token $1PC",
+      "VIP Miner Pass (Fast-Track)": "VIP Miner Pass (Jalur Cepat)",
+      "Upgrade VIP Miner Pass": "Upgrade VIP Miner Pass",
+      "Suku / Clan Mining (Bonus +5%)": "Suku / Clan Mining (Bonus +5%)",
+      "Belum Gabung": "Belum Gabung",
+      "Gabung": "Gabung",
+      "Nama Suku (misal: CENDRAWASIH)": "Nama Suku (misal: CENDRAWASIH)",
+      "Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!": "Gabung atau buat Suku (maks 20 anggota). Target kolektif 5.000 $PAPUAN membuka boost mining +5% selama 24 jam!",
+      "⚡ Klaim Boost Suku +5% (24 Jam)": "⚡ Klaim Boost Suku +5% (24 Jam)",
+      "Referral Mining Speed Bonus": "Bonus Kecepatan Mining Referral",
+      "FAST-TRACK REFERRAL CHALLENGE": "TANTANGAN REFERRAL KILAT",
+      "POOL 22 JUTA $PAPUAN": "POOL 22 JUTA $PAPUAN",
+      "Copy Referral Link": "Salin Tautan Referral",
+      "Share WhatsApp": "Bagikan WhatsApp",
+      "Share Telegram": "Bagikan Telegram",
+      "Tugas Komunitas & Channel WhatsApp": "Tugas Komunitas & Channel WhatsApp",
+      "Gabung Channel WhatsApp Resmi": "Gabung Channel WhatsApp Resmi",
+      "Gabung Channel WA & Klaim +150": "Gabung Channel WA & Klaim +150",
+      "HADIAH EVENT TOP 10 MINERS": "HADIAH EVENT TOP 10 MINERS",
+      "BONUS GANDA 2X": "BONUS GANDA 2X",
+      "Live On-Chain BSC Activity": "Aktivitas On-Chain BSC Langsung",
+      "Transfer ke BlackPearl Wallet (Pra-TGE)": "Transfer ke BlackPearl Wallet (Pra-TGE)",
+      "Kirim ke BlackPearl Wallet (Locked)": "Kirim ke BlackPearl Wallet (Terkunci)",
+      "Trade $PAPUA Token on DEX (BSC)": "Perdagangan Token $PAPUA di DEX (BSC)",
+      "PancakeSwap (Opens After KYC / TGE)": "PancakeSwap (Buka Setelah KYC / TGE)",
+      "Tema & Wallpaper Beranda (22 Foto / Galeri)": "Tema & Wallpaper Beranda (22 Foto / Galeri)",
+      "Whitepaper & Tokenomics": "Whitepaper & Tokenomics",
+      "Roadmap (Des 2026 – Q3 2027)": "Peta Jalan (Des 2026 – Q3 2027)",
+      "Come back tomorrow!": "Kembali lagi besok!"
+    },
+        fr: {
+      "Remaining Mining Pool Supply": "Approvisionnement Restant du Pool",
+      "Active Miners": "Mineurs Actifs",
+      "Total $PAPUAN Mined": "Total $PAPUAN Miné",
+      "SPEED BOOSTER": "ACCÉLÉRATEUR",
+      "Mining +50% selama 2 jam!": "Minage +50% pendant 2 heures !",
+      "MYSTERY BOX": "BOÎTE MYSTÈRE",
+      "Hadiah acak s/d 500 $PAPUAN!": "Récompense jusqu'à 500 $PAPUAN !",
+      "2x Mining Speed Booster (Burn)": "Accélérateur 2x (Burn)",
+      "Burn 10 $PAPUA & Activate 2x (7 Days)": "Brûler 10 $PAPUA & Activer 2x (7 Jours)",
+      "$PAPUA Web3 Wallet (Non-Custodial)": "Portefeuille Web3 $PAPUA",
+      "Refresh BSC": "Actualiser BSC",
+      "Copy": "Copier",
+      "📥 Terima": "📥 Recevoir",
+      "📤 Kirim": "📤 Envoyer",
+      "🏦 Withdraw": "🏦 Retirer",
+      "🔑 Backup": "🔑 Sauvegarde",
+      "Connect External Wallet (WalletConnect)": "Connecter BlackPearl Wallet",
+      "Save Wallet Address": "Enregistrer l'adresse",
+      "Suku / Clan Mining (Bonus +5%)": "Minage de Clan (+5% Bonus)",
+      "Belum Gabung": "Non rejoint",
+      "Gabung": "Rejoindre",
+      "⚡ Klaim Boost Suku +5% (24 Jam)": "⚡ Réclamer Boost Clan +5% (24h)",
+      "Copy Referral Link": "Copier le lien de parrainage",
+      "Share WhatsApp": "Partager WhatsApp",
+      "Share Telegram": "Partager Telegram",
+      "Come back tomorrow!": "Revenez demain !"
+    },
+    zh: {
+      "Remaining Mining Pool Supply": "剩余挖矿池供应量",
+      "Active Miners": "活跃矿工",
+      "Total $PAPUAN Mined": "已挖掘 $PAPUAN 总量",
+      "SPEED BOOSTER": "速度加速器",
+      "Mining +50% selama 2 jam!": "挖矿速度 +50% 持续2小时！",
+      "MYSTERY BOX": "神秘宝箱",
+      "Hadiah acak s/d 500 $PAPUAN!": "随机奖励高达 500 $PAPUAN！",
+      "2x Mining Speed Booster (Burn)": "2倍挖矿速度器（销毁代币）",
+      "Burn 10 $PAPUA & Activate 2x (7 Days)": "销毁 10 $PAPUA 并激活 2倍速度（7天）",
+      "$PAPUA Web3 Wallet (Non-Custodial)": "$PAPUA Web3 非托管钱包",
+      "Refresh BSC": "刷新 BSC",
+      "Copy": "复制",
+      "📥 Terima": "📥 接收",
+      "📤 Kirim": "📤 发送",
+      "🏦 Withdraw": "🏦 提现",
+      "🔑 Backup": "🔑 备份",
+      "On-Chain Transaction History": "链上交易记录",
+      "Reload": "重新加载",
+      "Connect External Wallet (WalletConnect)": "连接 BlackPearl 钱包",
+      "Save Wallet Address": "保存钱包地址",
+      "Buy $PAPUA on flap.sh": "在 flap.sh 购买 $PAPUA",
+      "Suku / Clan Mining (Bonus +5%)": "部落/战队挖矿（+5% 加成）",
+      "Belum Gabung": "未加入",
+      "Gabung": "加入",
+      "Nama Suku (misal: CENDRAWASIH)": "部落名称（例如：CENDRAWASIH）",
+      "⚡ Klaim Boost Suku +5% (24 Jam)": "⚡ 领取 +5% 战队加速（24小时）",
+      "Referral Mining Speed Bonus": "推荐挖矿速度加成",
+      "FAST-TRACK REFERRAL CHALLENGE": "极速推荐挑战赛",
+      "POOL 22 JUTA $PAPUAN": "2200万 $PAPUAN 奖池",
+      "Copy Referral Link": "复制推荐链接",
+      "Share WhatsApp": "分享至 WhatsApp",
+      "Share Telegram": "分享至 Telegram",
+      "Tugas Komunitas & Channel WhatsApp": "社区与 WhatsApp 频道任务",
+      "Gabung Channel WhatsApp Resmi": "加入官方 WhatsApp 频道",
+      "Gabung Channel WA & Klaim +150": "加入官方频道并领取 +150",
+      "HADIAH EVENT TOP 10 MINERS": "前10名矿工活动奖励",
+      "BONUS GANDA 2X": "双倍奖励 2X",
+      "Transfer ke BlackPearl Wallet (Pra-TGE)": "转账至 BlackPearl 钱包（TGE前锁定）",
+      "Kirim ke BlackPearl Wallet (Locked)": "发送至 BlackPearl 钱包（锁定）",
+      "Come back tomorrow!": "明天再来！"
+    },
+        ja: {
+      "Remaining Mining Pool Supply": "マイニングプール残り供給量",
+      "Active Miners": "アクティブマイナー",
+      "Total $PAPUAN Mined": "採掘済み $PAPUAN 合計",
+      "SPEED BOOSTER": "スピードブースター",
+      "Mining +50% selama 2 jam!": "2時間マイニング速度 +50%！",
+      "MYSTERY BOX": "ミステリーボックス",
+      "Hadiah acak s/d 500 $PAPUAN!": "最大 500 $PAPUAN ランダム報酬！",
+      "Copy": "コピー",
+      "📥 Terima": "📥 受取",
+      "📤 Kirim": "📤 送金",
+      "🏦 Withdraw": "🏦 出金",
+      "🔑 Backup": "🔑 バックアップ",
+      "Connect External Wallet (WalletConnect)": "BlackPearl ウォレット接続",
+      "Suku / Clan Mining (Bonus +5%)": "クランマイニング（+5% ボーナス）",
+      "Belum Gabung": "未参加",
+      "Gabung": "参加",
+      "⚡ Klaim Boost Suku +5% (24 Jam)": "⚡ クランブースト +5% 獲得（24時間）",
+      "FAST-TRACK REFERRAL CHALLENGE": "高速紹介チャレンジ",
+      "Copy Referral Link": "紹介リンクをコピー",
+      "Share WhatsApp": "WhatsApp で共有",
+      "Share Telegram": "Telegram で共有",
+      "Come back tomorrow!": "また明日お越しください！"
+    },
+    th: {
+      "Remaining Mining Pool Supply": "ปริมาณพูลการขุดที่เหลืออยู่",
+      "Active Miners": "นักขุดที่ใช้งานอยู่",
+      "Total $PAPUAN Mined": "$PAPUAN ที่ขุดได้ทั้งหมด",
+      "SPEED BOOSTER": "ตัวเร่งความเร็ว",
+      "Mining +50% selama 2 jam!": "ขุดเร็วขึ้น +50% นาน 2 ชั่วโมง!",
+      "MYSTERY BOX": "กล่องสุ่มรางวัล",
+      "Hadiah acak s/d 500 $PAPUAN!": "สุ่มรับรางวัลสูงสุด 500 $PAPUAN!",
+      "Copy": "คัดลอก",
+      "📥 Terima": "📥 รับ",
+      "📤 Kirim": "📤 ส่ง",
+      "🏦 Withdraw": "🏦 ถอนเงิน",
+      "🔑 Backup": "🔑 สำรองข้อมูล",
+      "Suku / Clan Mining (Bonus +5%)": "ขุดแบบแคลน (โบนัส +5%)",
+      "Belum Gabung": "ยังไม่เข้าร่วม",
+      "Gabung": "เข้าร่วม",
+      "Copy Referral Link": "คัดลอกลิงก์แนะนำ",
+      "Share WhatsApp": "แชร์ WhatsApp",
+      "Share Telegram": "แชร์ Telegram",
+      "Come back tomorrow!": "กลับมาใหม่พรุ่งนี้!"
+    },
+    vi: {
+      "Remaining Mining Pool Supply": "Nguồn Cung Pool Khai Thác Còn Lại",
+      "Active Miners": "Thợ Đào Hoạt Động",
+      "Total $PAPUAN Mined": "Tổng $PAPUAN Đã Đào",
+      "SPEED BOOSTER": "TĂNG TỐC ĐÀO",
+      "Mining +50% selama 2 jam!": "Tốc độ đào +50% trong 2 giờ!",
+      "MYSTERY BOX": "HỘP BÍ ẨN",
+      "Hadiah acak s/d 500 $PAPUAN!": "Phần thưởng ngẫu nhiên tới 500 $PAPUAN!",
+      "Copy": "Sao chép",
+      "📥 Terima": "📥 Nhận",
+      "📤 Kirim": "📤 Gửi",
+      "🏦 Withdraw": "🏦 Rút tiền",
+      "🔑 Backup": "🔑 Sao lưu",
+      "Suku / Clan Mining (Bonus +5%)": "Đào Theo Bang Hội (+5% Thưởng)",
+      "Belum Gabung": "Chưa tham gia",
+      "Gabung": "Tham gia",
+      "Copy Referral Link": "Sao chép liên kết giới thiệu",
+      "Share WhatsApp": "Chia sẻ WhatsApp",
+      "Share Telegram": "Chia sẻ Telegram",
+      "Come back tomorrow!": "Hãy quay lại vào ngày mai!"
+    },
+        sg: {
+      "Remaining Mining Pool Supply": "Remaining Mining Pool Supply",
+      "Active Miners": "Active Miners",
+      "Total $PAPUAN Mined": "Total $PAPUAN Mined",
+      "SPEED BOOSTER": "SPEED BOOSTER",
+      "Mining +50% selama 2 jam!": "Mining +50% for 2 hours!",
+      "MYSTERY BOX": "MYSTERY BOX",
+      "Hadiah acak s/d 500 $PAPUAN!": "Random reward up to 500 $PAPUAN!",
+      "📥 Terima": "📥 Receive",
+      "📤 Kirim": "📤 Send",
+      "🏦 Withdraw": "🏦 Withdraw",
+      "🔑 Backup": "🔑 Backup",
+      "Suku / Clan Mining (Bonus +5%)": "Tribe / Clan Mining (+5% Bonus)",
+      "Belum Gabung": "Not Joined",
+      "Gabung": "Join",
+      "Copy Referral Link": "Copy Referral Link",
+      "Come back tomorrow!": "Come back tomorrow!"
+    },
+    tl: {
+      "Remaining Mining Pool Supply": "Natitirang Suplay ng Mining Pool",
+      "Active Miners": "Mga Aktibong Miner",
+      "Total $PAPUAN Mined": "Kabuuang $PAPUAN na Namina",
+      "SPEED BOOSTER": "PAMPABILIS NG MINA",
+      "Mining +50% selama 2 jam!": "+50% bilis ng pagmimina sa loob ng 2 oras!",
+      "MYSTERY BOX": "MAHIWAGANG KAHON",
+      "Hadiah acak s/d 500 $PAPUAN!": "Random na premyo hanggang 500 $PAPUAN!",
+      "Copy": "Kopyahin",
+      "📥 Terima": "📥 Tanggapin",
+      "📤 Kirim": "📤 Ipadala",
+      "🏦 Withdraw": "🏦 I-withdraw",
+      "🔑 Backup": "🔑 I-backup",
+      "Suku / Clan Mining (Bonus +5%)": "Pagmimina ng Angkan (+5% Bonus)",
+      "Belum Gabung": "Hindi pa kasali",
+      "Gabung": "Sumali",
+      "Copy Referral Link": "Kopyahin ang Referral Link",
+      "Share WhatsApp": "Ibahagi sa WhatsApp",
+      "Share Telegram": "Ibahagi sa Telegram",
+      "Come back tomorrow!": "Bumalik ka bukas!"
+    }
+  };
+
+  const HUB_9_LANG = {
+    en: ["☰ Main Menu & Ecosystem", "All Features ›", "Wallet, Mining & Finance", "4 Sponsor Missions & DANA Giveaway", "Ecosystem & Bonus Missions"],
+    id: ["☰ Menu Utama & Ekosistem", "Semua Fitur ›", "Dompet, Mining & Finansial", "4 Misi Sponsor & Giveaway DANA", "Ekosistem & Misi Bonus Lainnya"],
+    fr: ["☰ Menu Principal & Écosystème", "Tout Voir ›", "Portefeuille, Minage & Finance", "4 Missions Sponsors & Cadeau DANA", "Écosystème & Missions Bonus"],
+    zh: ["☰ 主菜单与生态系统", "全部功能 ›", "钱包、挖矿与金融", "4项赞助任务与DANA抽奖", "生态系统与额外奖励任务"],
+    ja: ["☰ メインメニュー＆エコシステム", "全機能を見る ›", "ウォレット・マイニング・金融", "4つのスポンサー任務＆DANA特典", "エコシステム＆ボーナス任務"],
+    th: ["☰ เมนูหลักและระบบนิเวศ", "ดูทั้งหมด ›", "กระเป๋าเงิน การขุด และการเงิน", "4 ภารกิจสปอนเซอร์ & แจก DANA", "ระบบนิเวศและภารกิจโบนัส"],
+    vi: ["☰ Menu Chính & Hệ Sinh Thái", "Tất Cả ›", "Ví, Khai Thác & Tài Chính", "4 Nhiệm Vụ Tài Trợ & Quà DANA", "Hệ Sinh Thái & Nhiệm Vụ Thưởng"],
+    sg: ["☰ Main Menu & Ecosystem", "All Features ›", "Wallet, Mining & Finance", "4 Sponsor Missions & DANA Giveaway", "Ecosystem & Bonus Missions"],
+    tl: ["☰ Pangunahing Menu at Ekosistema", "Lahat ng Tampok ›", "Pitaka, Pagmimina at Pananalapi", "4 Misyon ng Sponsor at DANA Giveaway", "Ekosistema at Bonus na Misyon"]
+  };
+    const U9_REV = {};
+  Object.keys(U9_DICT).forEach(function(langCode) {
+    const pack = U9_DICT[langCode];
+    Object.keys(pack).forEach(function(baseKey) {
+      U9_REV[pack[baseKey].trim()] = baseKey;
+      U9_REV[baseKey.trim()] = baseKey;
+    });
+  });
+
+  function runFullDom9LangTranslation() {
+    const lang = (typeof curLang === "string" && U9_DICT[curLang]) ? curLang : "en";
+    const dict = U9_DICT[lang];
+
+    const hPack = HUB_9_LANG[lang] || HUB_9_LANG.en;
+    const trigBtn = document.querySelector("#cleanMenuTriggerCard button");
+    if (trigBtn && trigBtn.children.length >= 2) {
+      trigBtn.children[0].textContent = hPack[0];
+      trigBtn.children[1].textContent = hPack[1];
+    }
+
+    const secTitles = document.querySelectorAll("#allFeaturesHubModal .hub-sec-title");
+    if (secTitles.length >= 3) {
+      secTitles[0].textContent = hPack[2];
+      secTitles[1].textContent = hPack[3];
+      secTitles[2].textContent = hPack[4];
+    }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const pTag = node.parentElement ? node.parentElement.tagName : "";
+      if (pTag === "SCRIPT" || pTag === "STYLE") continue;
+      const raw = node.nodeValue;
+      const trimmed = raw.trim();
+      if (!trimmed || trimmed.length < 3) continue;
+
+      const canonical = U9_REV[trimmed];
+      if (canonical && dict[canonical] && dict[canonical] !== trimmed) {
+        node.nodeValue = raw.replace(trimmed, dict[canonical]);
+      }
+    }
+
+    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(function(el) {
+      const ph = (el.getAttribute("placeholder") || "").trim();
+      const canonical = U9_REV[ph];
+      if (canonical && dict[canonical] && dict[canonical] !== ph) {
+        el.setAttribute("placeholder", dict[canonical]);
+      }
+    });
+  }
+
+  const origSetLang = window.setLang;
+  window.setLang = function(l) {
+    if (typeof origSetLang === "function") origSetLang(l);
+    setTimeout(runFullDom9LangTranslation, 50);
+  };
+
+  runFullDom9LangTranslation();
+  setInterval(runFullDom9LangTranslation, 1200);
+})();
+</script>
   
 </body>
 </html>
