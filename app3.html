@@ -4531,9 +4531,9 @@ async function loadPeerReviewQueue() {
       return;
     }
     listBox.innerHTML = filtered.map(r => {
-      const cleanAns = String(r.target_text || "").split(" | [META:")[0];
+      const cleanAns = String(r.target_text || "").split(" | [META:").at(0) || "";
       const audMatch = String(r.target_text || "").match(/AudioURL=(https?:\/\/[^\s\]]+)/);
-      const finalAudio = r.audio_url || (audMatch ? audMatch[1] : "");
+      const finalAudio = r.audio_url || (audMatch ? audMatch.at(1) : "");
       return (
         '<div id="prCard_' + r.id + '" style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:11px;color:var(--gold)">' + escHtml(r.target_lang) + '</b><span style="font-size:9.5px;color:var(--gold)">Skor: ' + (r.verify_count || 0) + '</span></div>' +
@@ -4587,7 +4587,9 @@ function startPapuaAiVoiceMic() {
     rec.lang = "id-ID"; rec.interimResults = false;
     if (micBtn) micBtn.textContent = "Dengar...";
     rec.onresult = (ev) => {
-      const tr = ev.results?.[0]?.[0]?.transcript || "";
+      const firstRes = (ev && ev.results) ? ev.results.item(0) : null;
+      const firstAlt = firstRes ? firstRes.item(0) : null;
+      const tr = firstAlt ? (firstAlt.transcript || "") : "";
       if (inp && tr) { inp.value = tr; sendPapuaAiChat(); }
     };
     rec.onend = () => { if (micBtn) micBtn.textContent = "Mic"; };
