@@ -1718,6 +1718,423 @@ header a[href="app.html"] {
   renderFrame();
 })();
 </script>
+		  <!-- === BAGIAN 1/3: DAFTAR KLAIM 100.000 $PAPUAN + BLACKPEARL WALLET (LOGO ASLI TANPA EMOJI) === -->
+<style>
+  .eco-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .eco-app-card {
+    background: rgba(6, 15, 10, 0.92);
+    border: 1px solid rgba(132, 204, 22, 0.35);
+    border-radius: 14px;
+    padding: 15px;
+    text-align: left;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .eco-app-card:hover {
+    transform: translateY(-3px);
+    border-color: #fbbf24;
+  }
+  .eco-app-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .eco-app-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    object-fit: cover;
+    border: 1.5px solid rgba(251, 191, 36, 0.55);
+    background: #040811;
+    flex-shrink: 0;
+  }
+  .eco-app-btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    color: #fde047 !important;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+  }
+  .reg-web-input {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: rgba(3, 8, 5, 0.92);
+    color: #ffffff;
+    font-size: 13px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .reg-web-input:focus {
+    border-color: #38bdf8;
+  }
+</style>
+
+<script>
+(function injectWebFullEcosystemSections() {
+  const tentangSec = document.getElementById("tentang");
+  if (!tentangSec) return;
+  const oldSec1 = document.getElementById("webSignup100kSection");
+  if (oldSec1) oldSec1.remove();
+  const oldSec2 = document.getElementById("allEcosystemAppsSection");
+  if (oldSec2) oldSec2.remove();
+
+  const domBp = "joeking-hub66" + ".github.io";
+  const bpUrl = "https://" + domBp + "/Black-Pearl/www/";
+
+  // 1. Section Daftar Cepat Klaim 100.000 $PAPUAN + Promosi BlackPearl Wallet
+  const regAndBpSec = document.createElement("section");
+  regAndBpSec.id = "webSignup100kSection";
+  regAndBpSec.className = "mx-auto max-w-6xl px-4 py-10";
+  regAndBpSec.innerHTML =
+    '<div class="grid gap-6 md:grid-cols-2 items-stretch">' +
+      '<div class="rounded-2xl border border-amber-400/50 bg-slate-950/90 p-6 text-left flex flex-col justify-between">' +
+        '<div>' +
+          '<span class="sub-heading-bold">Bonus Pendaftaran Baru</span>' +
+          '<div style="display:flex;align-items:center;gap:12px;margin-top:8px;">' +
+            '<img src="image_fa256936.png" alt="PAPUA-CHAIN" style="width:52px;height:52px;border-radius:50%;border:2px solid #fbbf24;object-fit:cover;flex-shrink:0;">' +
+            '<h2 class="font-serif text-xl sm:text-2xl font-bold text-white">Daftar &amp; Klaim <span class="gold-text">100.000 $PAPUAN</span></h2>' +
+          '</div>' +
+          '<p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">' +
+            'Buat akun miner PAPUA-CHAIN langsung dari website dan dapatkan paket sambutan <b>100.000 $PAPUAN</b> untuk memulai sesi Cloud Mining 12 jam.' +
+          '</p>' +
+          '<div class="mt-4">' +
+            '<input id="webRegName" type="text" class="reg-web-input" placeholder="Nama Lengkap Anda">' +
+            '<input id="webRegEmail" type="email" class="reg-web-input" placeholder="Alamat Email Aktif (@gmail.com)">' +
+            '<input id="webRegPass" type="password" class="reg-web-input" placeholder="Buat Password (Min. 6 Karakter)">' +
+            '<input id="webRegRef" type="text" class="reg-web-input" placeholder="Kode Referral (Opsional)">' +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<button type="button" id="btnWebQuickRegister" onclick="submitWebSignup100k()" style="width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#050a12;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 6px 20px rgba(245,158,11,0.35);">' +
+            'Daftar &amp; Klaim 100.000 $PAPUAN Sekarang' +
+          '</button>' +
+          '<div id="webRegStatusMsg" style="margin-top:8px;font-size:12px;font-weight:700;text-align:center;"></div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="rounded-2xl border border-cyan-400/50 bg-slate-950/90 p-6 text-left flex flex-col justify-between">' +
+        '<div>' +
+          '<span class="sub-heading-bold">Official Multi-Chain Wallet</span>' +
+          '<div style="display:flex;align-items:center;gap:12px;margin-top:8px;">' +
+            '<img src="image_fa256936.png" alt="BlackPearl Wallet" style="width:56px;height:56px;border-radius:16px;border:2px solid #fbbf24;object-fit:cover;flex-shrink:0;">' +
+            '<div>' +
+              '<h2 class="font-serif text-xl sm:text-2xl font-bold text-white">BlackPearl Wallet &amp; DEX</h2>' +
+              '<span style="font-size:11px;color:#38bdf8;font-weight:700;">EVM (BSC, ETH, Polygon) + Solana Non-Custodial</span>' +
+            '</div>' +
+          '</div>' +
+          '<p class="mt-3 text-xs sm:text-sm text-slate-300 leading-relaxed">' +
+            'Dompet Web3 resmi ekosistem PAPUA-CHAIN. Sinkronkan <b>12 Kata Pemulihan</b> Anda untuk menyimpan aset, memantau saldo terkunci <b>Pra-TGE</b>, cetak NFT/Token Meme, dan bersiap untuk pembukaan <b>BlackPearl DEX</b>.' +
+          '</p>' +
+          '<ul class="mt-3 space-y-1.5 text-xs text-slate-200">' +
+            '<li>• <b>Sinkronisasi 1 Dompet:</b> 12 kata pemulihan kompatibel penuh dengan PAPUA-CHAIN.</li>' +
+            '<li>• <b>Brankas Pra-TGE:</b> Pantau otomatis saldo $PAPUA terkunci menuju TGE Q3 2027.</li>' +
+            '<li>• <b>Multi-Jaringan:</b> Kirim, terima, dan kelola aset multi-chain dalam satu aplikasi.</li>' +
+          '</ul>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px;">' +
+          '<a href="' + bpUrl + '" target="_blank" rel="noopener noreferrer" style="padding:12px 10px;border-radius:11px;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#030712 !important;font-weight:900;font-size:12px;text-align:center;text-decoration:none;">' +
+            'Buka BlackPearl Wallet' +
+          '</a>' +
+          '<a href="app.html" style="padding:12px 10px;border-radius:11px;border:1px solid #fbbf24;background:rgba(245,158,11,0.12);color:#fde047 !important;font-weight:800;font-size:12px;text-align:center;text-decoration:none;">' +
+            'Hubungkan di App' +
+          '</a>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  tentangSec.insertAdjacentElement("beforebegin", regAndBpSec);
+
+	  // 2. Section Etalase Lengkap Seluruh Fitur Ekosistem PAPUA-CHAIN (Logo Asli)
+  const allAppsSec = document.createElement("section");
+  allAppsSec.id = "allEcosystemAppsSection";
+  allAppsSec.className = "mx-auto max-w-6xl px-4 py-12";
+
+  const ecoItems = [
+    {
+      logo: "logo-papua-oracle.png",
+      badge: "ROYAL TAROT & PRIMBON",
+      title: "PAPUA ORACLE",
+      desc: "Ramalan Zodiak, perhitungan Weton & Neptu Jawa, kecocokan Jodoh, 12 Shio, Tafsir Mimpi lengkap, dan Tanya Sang Oracle (+100 $PAPUAN).",
+      url: "primbon/index.html",
+      btn: "Buka PAPUA ORACLE"
+    },
+    {
+      logo: "logo-papua-loker.jpg",
+      badge: "EXECUTIVE CAREERS",
+      title: "PAPUA LOKER",
+      desc: "Portal informasi lowongan kerja & karier terpercaya untuk masyarakat Papua dan seluruh Indonesia (+150 $PAPUAN).",
+      url: "loker/index.html",
+      btn: "Buka PAPUA LOKER"
+    },
+    {
+      logo: "image_fa256936.png",
+      badge: "DEPIN NEURAL AI",
+      title: "Papua AI Hub & Studio",
+      desc: "Kontribusi dataset teks & rekaman suara bahasa suku Nusantara (+250 $PAPUAN), Neural AI Chat, dan AI Art Studio.",
+      url: "app.html",
+      btn: "Masuk Papua AI Hub"
+    },
+    {
+      logo: "rajaampat-banner.png",
+      badge: "TOURISM & LIVE GPS",
+      title: "Explore Nusantara & GPS",
+      desc: "Deteksi destinasi wisata terdekat radius 200 km via GPS, rute perjalanan langsung, dan kalkulator anggaran liburan Nusantara.",
+      url: "app.html",
+      btn: "Jelajahi Nusantara"
+    },
+    {
+      logo: "emblem_diamond.png",
+      badge: "3D WEB3 ARCADE",
+      title: "Papua 3D Arcade (10 Games)",
+      desc: "Mainkan 10 mini-game 3D interaktif (Cenderawasih 3D, Snake Neon, Mine Runner, Moon Rocket) berhadiah harian $PAPUAN.",
+      url: "app.html",
+      btn: "Mainkan Game 3D"
+    },
+    {
+      logo: "banner_dana.png",
+      badge: "$USDT & DANA REWARDS",
+      title: "Offerwall USDT & Event DANA",
+      desc: "Kumpulkan saldo $USDT dari misi sponsor internasional serta ikuti tantangan mingguan berhadiah saldo DANA Rp 10.000.",
+      url: "app.html",
+      btn: "Klaim Reward"
+    },
+    {
+      logo: "emblem_gold.png",
+      badge: "DEFI YIELD & SWAP",
+      title: "Staking Vault (+5%) & Swap",
+      desc: "Konversi 1.000 $PAPUAN menjadi 1 $PAPUA Token, kunci di brankas Staking (+5% / 7 hari), dan putar roda Lucky Spin.",
+      url: "app.html",
+      btn: "Buka Staking & Swap"
+    },
+    {
+      logo: "emblem_silver.png",
+      badge: "CLAN & SOCIAL",
+      title: "Suku / Clan Mining & Live Chat",
+      desc: "Bentuk Suku bersama hingga 20 anggota untuk membuka boost kecepatan kolektif +5% dan berdiskusi di Live Community Chat.",
+      url: "app.html",
+      btn: "Gabung Komunitas"
+    }
+  ];
+
+  allAppsSec.innerHTML =
+    '<div class="text-center">' +
+      '<span class="sub-heading-bold">All-In-One Super Ecosystem</span>' +
+      '<h2 class="mt-2 font-serif text-3xl font-bold text-white">Seluruh Fitur Aplikasi PAPUA-CHAIN</h2>' +
+      '<p class="mx-auto mt-2 max-w-2xl text-xs sm:text-sm text-slate-300">' +
+        'Semua layanan terintegrasi dalam satu identitas akun dan dompet non-kustodial PAPUA-CHAIN.' +
+      '</p>' +
+    '</div>' +
+    '<div class="eco-hub-grid">' +
+      ecoItems.map(function(it) {
+        return (
+          '<div class="eco-app-card">' +
+            '<div>' +
+              '<div class="eco-app-head">' +
+                '<img src="' + it.logo + '" alt="' + it.title + '" class="eco-app-logo" onerror="this.src=\'image_fa256936.png\'">' +
+                '<div>' +
+                  '<span style="font-size:9.5px;font-weight:800;color:#38bdf8;letter-spacing:0.5px;display:block;">' + it.badge + '</span>' +
+                  '<h3 class="font-serif text-base font-bold text-white" style="line-height:1.25;">' + it.title + '</h3>' +
+                '</div>' +
+              '</div>' +
+              '<p class="text-xs text-slate-300 leading-relaxed">' + it.desc + '</p>' +
+            '</div>' +
+            '<a href="' + it.url + '" class="eco-app-btn">' + it.btn + '</a>' +
+          '</div>'
+        );
+      }).join("") +
+    '</div>';
+
+  regAndBpSec.insertAdjacentElement("afterend", allAppsSec);
+
+	  // 3. Fungsi Pendaftaran Langsung dari Web ke Server PAPUA-CHAIN (Klaim 100.000 $PAPUAN)
+  window.submitWebSignup100k = async function() {
+    const nm = (document.getElementById("webRegName")?.value || "").trim();
+    const em = (document.getElementById("webRegEmail")?.value || "").trim().toLowerCase();
+    const pw = (document.getElementById("webRegPass")?.value || "");
+    const rf = (document.getElementById("webRegRef")?.value || "").trim();
+    const msgEl = document.getElementById("webRegStatusMsg");
+    const btn = document.getElementById("btnWebQuickRegister");
+
+    if (nm.length < 2) {
+      msgEl.style.color = "#f87171";
+      msgEl.innerText = "Masukkan nama lengkap Anda terlebih dahulu!";
+      return;
+    }
+    if (!em.includes("@") || pw.length < 6) {
+      msgEl.style.color = "#f87171";
+      msgEl.innerText = "Masukkan email valid dan password minimal 6 karakter!";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Memproses Pendaftaran & Bonus...";
+    msgEl.style.color = "#38bdf8";
+    msgEl.innerText = "Menghubungkan ke server PAPUA-CHAIN...";
+
+    try {
+      const sbUrl = "https://" + "wpelemllgcajtezmpyax" + ".supabase.co/rest/v1/rpc/";
+      const sbKey = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
+      const rc = "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
+      const devId = "WEB-" + Math.random().toString(36).substring(2, 12).toUpperCase();
+
+      const regRes = await fetch(sbUrl + "rpc_register", {
+        method: "POST",
+        headers: { "apikey": sbKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_email: em,
+          p_password: pw,
+          p_name: nm,
+          p_ref_code: rc,
+          p_inviter: rf,
+          p_device_id: devId
+        })
+      });
+      const regData = await regRes.json();
+      if (!regRes.ok) throw new Error(regData.message || "Email sudah terdaftar atau ditolak.");
+
+      await fetch(sbUrl + "rpc_add_papuan", {
+        method: "POST",
+        headers: { "apikey": sbKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          p_email: em,
+          p_password: pw,
+          p_amount: 100000,
+          p_reason: "Web Registration Welcome Bonus (100,000 $PAPUAN)"
+        })
+      }).catch(function() {});
+
+      localStorage.setItem("p_em", em);
+      localStorage.setItem("p_name", nm);
+      localStorage.setItem("p_rc", rc);
+      localStorage.setItem("p_auto_pw_v1", btoa(unescape(encodeURIComponent(pw))));
+      sessionStorage.setItem("p_sess_k", pw);
+
+      msgEl.style.color = "#34d399";
+      msgEl.innerText = "Pendaftaran Berhasil! 100.000 $PAPUAN masuk ke akun Anda. Mengalihkan ke aplikasi...";
+      setTimeout(function() {
+        window.location.href = "app.html";
+      }, 1500);
+    } catch (err) {
+      msgEl.style.color = "#f87171";
+      msgEl.innerText = err.message || "Gagal mendaftar.";
+      btn.disabled = false;
+      btn.innerText = "Daftar & Klaim 100.000 $PAPUAN Sekarang";
+    }
+  };
+})();
+</script>
+
+		<!-- === TAMBAHAN MENU FOOTER & NAVIGASI ATAS (BLACKPEARL, ORACLE, LOKER) === -->
+<script>
+(function appendFooterAndNavEcoLinks() {
+  const domBp = "joeking-hub66" + ".github.io";
+  const bpUrl = "https://" + domBp + "/Black-Pearl/www/";
+
+  // 1. Tambahkan ke Kolom "Produk Web3" di Footer
+  const footerLists = document.querySelectorAll("footer.corp-footer .corp-link-list");
+  if (footerLists.length >= 2 && !document.getElementById("ftLinkBlackPearl")) {
+    const prodList = footerLists[1];
+    const extraLinks = [
+      { id: "ftLinkSignup100k", href: "#webSignup100kSection", text: "Daftar & Klaim 100.000 $PAPUAN", ext: false },
+      { id: "ftLinkBlackPearl", href: bpUrl, text: "BlackPearl Wallet & DEX", ext: true },
+      { id: "ftLinkPapuaOracle", href: "primbon/index.html", text: "PAPUA ORACLE (Tarot & Primbon)", ext: false },
+      { id: "ftLinkPapuaLoker", href: "loker/index.html", text: "PAPUA LOKER (Lowongan Kerja)", ext: false }
+    ];
+
+    extraLinks.forEach(function(item) {
+      const li = document.createElement("li");
+      li.id = item.id;
+      li.style.cssText = "filter:none !important;background:transparent !important;opacity:1 !important;";
+      const a = document.createElement("a");
+      a.href = item.href;
+      a.textContent = item.text;
+      a.style.cssText = "filter:none !important;color:#cbd5e1 !important;opacity:1 !important;";
+      if (item.ext) {
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+      }
+      li.appendChild(a);
+      prodList.prepend(li);
+    });
+  }
+
+  // 2. Tambahkan Pintasan "Ekosistem" & "BlackPearl" di Navigasi Atas (Desktop)
+  const topNav = document.querySelector("header nav");
+  if (topNav && !document.getElementById("navLinkAllEco")) {
+    const aEco = document.createElement("a");
+    aEco.id = "navLinkAllEco";
+    aEco.href = "#allEcosystemAppsSection";
+    aEco.className = "hover:text-amber-400 transition";
+    aEco.textContent = "Ekosistem";
+    topNav.insertBefore(aEco, topNav.firstChild);
+
+    const aBp = document.createElement("a");
+    aBp.id = "navLinkBlackPearl";
+    aBp.href = bpUrl;
+    aBp.target = "_blank";
+    aBp.rel = "noopener noreferrer";
+    aBp.className = "hover:text-amber-400 transition";
+    aBp.textContent = "BlackPearl Wallet";
+    topNav.appendChild(aBp);
+  }
+})();
+</script>
+	<!-- === PERBESAR LOGO PAPUA-CHAIN DI KOTAK HEADER & KOTAK FOOTER === -->
+<style>
+  /* 1. Kotak Logo Kiri Atas (Header) */
+  header > div > a {
+    overflow: hidden !important;
+    padding: 0 !important;
+    height: 62px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  header > div > a img[src*="papua-footer-logo"] {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    transform: scale(1.75) !important;
+    transform-origin: center center !important;
+  }
+
+  /* 2. Kotak Banner Logo Bawah (Footer - di atas ikon sosmed) */
+  #papuaFooterBranchBanner {
+    overflow: hidden !important;
+    padding: 0 !important;
+    height: 120px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #papuaFooterBranchBanner img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    transform: scale(1.85) !important;
+    transform-origin: center center !important;
+    margin: 0 !important;
+  }
+</style>
 		  
 </body>
 </html>
