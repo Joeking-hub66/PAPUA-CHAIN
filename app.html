@@ -4887,5 +4887,226 @@ async function installPWA() {
   if (btn) btn.style.display = "none";
 }
 </script>
+  <script>
+(function hotfixProfileAndAiHub() {
+  function fixAvatarBtn() {
+    const wrap = document.querySelector(".hdr-avatar-big-wrap");
+    const fileIn = document.getElementById("avaFileIn");
+    const hdrImg = document.getElementById("hdrAvatarImg");
+    if (!wrap || !fileIn) return;
+    wrap.style.position = "relative";
+    wrap.style.zIndex = "9999";
+    wrap.style.pointerEvents = "auto";
+    fileIn.style.zIndex = "10000";
+    wrap.onclick = function(ev) {
+      if (ev.target !== fileIn) {
+        fileIn.value = "";
+        fileIn.click();
+      }
+    };
+    const emKey = (typeof uEmail === "string" && uEmail)
+      ? uEmail.toLowerCase()
+      : (localStorage.getItem("p_em") || "default").toLowerCase();
+    const savedAva = localStorage.getItem("p_avatar_" + emKey);
+    if (savedAva && hdrImg) hdrImg.src = savedAva;
+  }
+  fixAvatarBtn();
+  setTimeout(fixAvatarBtn, 1000);
+
+  const TRIBE_LIST = [
+    "Papua • Bahasa Biak", "Papua • Bahasa Sentani", "Papua • Bahasa Dani / Lani",
+    "Papua • Bahasa Mee (Ekari)", "Papua • Bahasa Asmat", "Papua • Bahasa Marind",
+    "Papua • Melayu Papua", "Maluku • Bahasa Ambon", "NTT • Bahasa Manggarai",
+    "Sulawesi • Bahasa Bugis / Makassar", "Kalimantan • Bahasa Dayak",
+    "Sumatra • Bahasa Batak / Minang", "Jawa • Bahasa Jawa", "Jawa • Bahasa Sunda",
+    "Bali • Bahasa Bali"
+  ];
+  const QUEST_BANK = [
+    { type: "Sapaan & Perkenalan", text: "Selamat pagi, apa kabar keluarga di rumah hari ini?" },
+    { type: "Transaksi Pasar", text: "Berapa harga satu ikat sayur dan ikan segar ini?" },
+    { type: "Arah & Transportasi", text: "Permisi, jalan menuju ke pelabuhan lewat mana?" },
+    { type: "Alam & Lingkungan", text: "Kita wajib menjaga hutan dan laut Papua tetap bersih." },
+    { type: "Budaya & Tradisi", text: "Ceritakan makna alat musik atau makanan khas dari sukumu:" }
+  ];
+  let _qIdx = 0;
+
+  window.openPapuaAiHubPage = function(defaultTab) {
+    let page = document.getElementById("p-papua-ai");
+    if (!page) {
+      page = document.createElement("div");
+      page.id = "p-papua-ai";
+      page.className = "pnl subpage";
+      document.body.appendChild(page);
+    }
+    const qQuota = (typeof getAiChatQuota === "function") ? getAiChatQuota() : 3;
+    const opts = TRIBE_LIST.map(s => '<option value="' + s + '">' + s + '</option>').join("") +
+      '<option value="CUSTOM">➕ Bahasa Daerah Lainnya (Manual)</option>';
+
+    const htmlPart1 =
+      '<div class="sub-hdr" style="justify-content:space-between">' +
+        '<button type="button" class="back-btn" onclick="goHome()">← Back</button>' +
+        '<b style="font-size:14px;color:var(--gold)">✦ PAPUA AI Hub</b>' +
+        '<span id="aiChatQuotaBadge" class="mbadge on">Kuota: ' + qQuota + ' Pesan</span>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px">' +
+        '<button type="button" id="tabAiQuest" onclick="switchPapuaAiTab(\'quest\')" class="btn" style="margin:0;padding:9px 2px;font-size:10.5px">Data Quest</button>' +
+        '<button type="button" id="tabAiVerify" onclick="switchPapuaAiTab(\'verify\')" class="btn btn-sec" style="margin:0;padding:9px 2px;font-size:10.5px">Validasi</button>' +
+        '<button type="button" id="tabAiChat" onclick="switchPapuaAiTab(\'chat\')" class="btn btn-sec" style="margin:0;padding:9px 2px;font-size:10.5px">Neural Chat</button>' +
+        '<button type="button" id="tabAiArt" onclick="switchPapuaAiTab(\'art\')" class="btn btn-sec" style="margin:0;padding:9px 2px;font-size:10.5px">AI Studio</button>' +
+      '</div>';
+        const htmlPart2 =
+      '<div id="boxAiTab_quest" style="text-align:left">' +
+        '<div class="abox" style="margin-top:0">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+            '<span class="mbadge on" id="aiQuestTypeLbl">' + QUEST_BANK[0].type + '</span>' +
+            '<b style="color:var(--gold);font-size:11.5px">+250 $PAPUAN</b>' +
+          '</div>' +
+          '<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px">Kalimat Sumber (Indonesia):</div>' +
+          '<div id="aiQuestPromptBox" style="background:var(--bg-main);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12.5px;font-weight:700;color:var(--text-main);margin-bottom:8px">' + QUEST_BANK[0].text + '</div>' +
+          '<label style="font-size:11px;color:var(--text-muted)">1. Pilih Bahasa Suku / Daerah:</label>' +
+          '<select id="aiQuestLangSel" onchange="document.getElementById(\'customTribeWrap\').style.display=(this.value===\'CUSTOM\'?\'block\':\'none\')" style="margin:4px 0 6px">' + opts + '</select>' +
+          '<div id="customTribeWrap" style="display:none;margin-bottom:6px"><input id="aiCustomTribeIn" type="text" placeholder="Tulis Nama Suku & Daerah"></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">' +
+            '<div><label style="font-size:10px;color:var(--text-muted)">Gender:</label><select id="aiSpeakerGender" style="margin:2px 0;padding:7px;font-size:11px"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>' +
+            '<div><label style="font-size:10px;color:var(--text-muted)">Usia:</label><select id="aiSpeakerAge" style="margin:2px 0;padding:7px;font-size:11px"><option value="18-25">18–25 Thn</option><option value="26-40">26–40 Thn</option><option value="41-60">41–60 Thn</option><option value="60+">60+ Thn</option></select></div>' +
+          '</div>' +
+          '<label style="font-size:11px;color:var(--text-muted)">2. Terjemahan Bahasa Suku:</label>' +
+          '<textarea id="aiQuestAnsIn" rows="2" placeholder="Ketik terjemahan kalimat di atas dalam bahasa suku Anda..."></textarea>' +
+          '<div style="background:var(--bg-main);border:1px dashed var(--border);border-radius:9px;padding:9px;margin:6px 0">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:11px;font-weight:800;color:var(--gold)">3. Rekam Suara (Opsional)</span><span id="aiRecTimerTxt" style="font-size:10.5px;color:var(--gold);font-weight:800">00:00</span></div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' +
+              '<button type="button" id="btnStartRecAi" onclick="if(window.togglePapuaVoiceRecord)togglePapuaVoiceRecord()" class="btn btn-sec" style="margin:0;padding:8px;font-size:11px">🎙️ Mulai Rekam</button>' +
+              '<button type="button" id="btnResetRecAi" onclick="if(window.resetPapuaVoiceRecord)resetPapuaVoiceRecord()" class="btn btn-sec" style="margin:0;padding:8px;font-size:11px;color:var(--red)" disabled>🗑️ Hapus</button>' +
+            '</div>' +
+            '<audio id="aiAudioPreview" controls style="display:none;width:100%;height:32px;margin-top:8px"></audio>' +
+          '</div>' +
+          '<label style="display:flex;align-items:flex-start;gap:7px;font-size:10px;color:var(--text-muted);margin:8px 0;cursor:pointer;line-height:1.4"><input type="checkbox" id="aiConsentChk" style="width:16px;height:16px;margin:1px 0 0;flex-shrink:0"><span>Saya menyatakan ini bahasa suku asli saya dan menyetujui penggunaannya untuk pelatihan AI.</span></label>' +
+          '<div style="display:grid;grid-template-columns:auto 1fr;gap:6px;margin-top:6px">' +
+            '<button type="button" id="btnNextAiQ" class="btn btn-sec" style="margin:0;padding:10px 12px;font-size:11px">↻ Soal</button>' +
+            '<button type="button" id="btnSubmitAiQuestPro" onclick="if(window.submitPapuaAiQuestPro)submitPapuaAiQuestPro()" class="btn" style="margin:0;font-size:11.5px">Kirim &amp; Klaim +250</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    const htmlPart3 =
+      '<div id="boxAiTab_verify" style="display:none;text-align:left">' +
+        '<div class="abox" style="margin-top:0">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:12.5px;color:var(--gold)">🛡️ Peer-Review Bahasa Suku</b><button type="button" onclick="if(window.loadPeerReviewQueue)loadPeerReviewQueue()" class="back-btn" style="font-size:10px">↻ Muat</button></div>' +
+          '<p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px">Periksa terjemahan penutur lain &amp; dapatkan <b style="color:var(--gold)">+10 $PAPUAN</b> per validasi!</p>' +
+          '<div id="peerReviewListBox" style="display:flex;flex-direction:column;gap:8px"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="boxAiTab_chat" style="display:none;text-align:left">' +
+        '<div class="abox" style="margin-top:0">' +
+          '<div id="papuaAiChatLog" style="height:250px;overflow-y:auto;background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px">' +
+            '<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:11.5px;color:var(--text-main)"><b style="color:var(--gold)">✦ Papua Neural AI:</b> Halo bro! Silakan tanya apa saja seputar mining $PAPUAN, budaya Nusantara, atau jadwal TGE Q3 2027.</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:5px">' +
+            '<input id="papuaAiChatIn" type="text" placeholder="Ketik pertanyaan..." style="margin:0;flex:1" onkeydown="if(event.key===\'Enter\'&&window.sendPapuaAiChat)sendPapuaAiChat()">' +
+            '<button type="button" id="btnPapuaAiMic" onclick="if(window.startPapuaAiVoiceMic)startPapuaAiVoiceMic()" class="btn btn-sec" style="width:auto;margin:0;padding:0 10px;font-size:11px">Mic</button>' +
+            '<button type="button" id="btnSendAiChat" onclick="if(window.sendPapuaAiChat)sendPapuaAiChat()" class="btn" style="width:auto;margin:0;padding:0 12px">Kirim</button>' +
+          '</div>' +
+          '<button type="button" id="btnToggleAiVoice" onclick="if(window.togglePapuaAiVoiceMode)togglePapuaAiVoiceMode()" class="btn btn-sec" style="margin-top:6px;padding:7px;font-size:10.5px">Suara AI: ON</button>' +
+          '<button type="button" onclick="if(window.unlockMoreAiChatViaAd)unlockMoreAiChatViaAd()" class="btn btn-sec" style="margin-top:6px;font-size:11px">Nonton Sponsor (+5 Kuota Chat AI Gratis)</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="boxAiTab_art" style="display:none;text-align:left">' +
+        '<div class="abox" style="margin-top:0">' +
+          '<b style="font-size:12.5px;color:var(--gold)">✦ Papua AI Art &amp; NFT Studio</b>' +
+          '<p style="font-size:10.5px;color:var(--text-muted);margin:3px 0 8px">Tulis deskripsi gambar, buka akses lewat 1x tayangan sponsor:</p>' +
+          '<textarea id="aiArtPromptIn" rows="2" placeholder="Tulis deskripsi gambar yang ingin dibuat..."></textarea>' +
+          '<button type="button" id="btnGenAiArt" onclick="if(window.generatePapuaAiArt)generatePapuaAiArt()" class="btn" style="margin-top:4px">Generate Gambar AI (Buka Sponsor)</button>' +
+          '<div id="aiArtResultBox" style="margin-top:10px;text-align:center"></div>' +
+        '</div>' +
+      '</div>';
+
+    page.innerHTML = htmlPart1 + htmlPart2 + htmlPart3;
+    document.getElementById("btnNextAiQ").onclick = function() {
+      _qIdx = (_qIdx + 1) % QUEST_BANK.length;
+      document.getElementById("aiQuestTypeLbl").textContent = QUEST_BANK[_qIdx].type;
+      document.getElementById("aiQuestPromptBox").textContent = QUEST_BANK[_qIdx].text;
+    };
+    document.querySelectorAll(".pnl").forEach(p => p.classList.remove("show"));
+    page.classList.add("show");
+    if (typeof switchPapuaAiTab === "function") switchPapuaAiTab(defaultTab || "quest");
+    history.pushState({ papuaLock: 2, tab: "papua-ai" }, "", window.location.href);
+  };
+
+  const heroCard = document.getElementById("papuaAiHubHeroCard");
+  if (heroCard) {
+    heroCard.onclick = function() { window.openPapuaAiHubPage("quest"); };
+  }
+})();
+</script>
+  <style>
+  /* 1. Kembalikan Background Gambar Asli Halaman Explore Nusantara */
+  #p-explore.pnl.subpage {
+    background-color: #05070A !important;
+    background-image: linear-gradient(180deg, rgba(5,7,10,0.28) 0%, rgba(5,7,10,0.48) 55%, rgba(5,7,10,0.72) 100%), url('rajaampat-banner2.png') !important;
+    background-size: cover !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+  }
+  #p-explore .abox {
+    background: rgba(11, 15, 23, 0.72) !important;
+    backdrop-filter: blur(5px) !important;
+  }
+
+  /* 2. Kembalikan Background Gambar Asli Banner Explore Nusantara di Beranda */
+  #exploreNusantaraHeroBanner {
+    height: 112px !important;
+    background: #05070A url('rajaampat-banner.png') center/cover no-repeat !important;
+    position: relative !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+  }
+  #exploreNusantaraHeroBanner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5,7,10,0.12) 0%, rgba(5,7,10,0.68) 58%, rgba(5,7,10,0.92) 100%);
+    z-index: 0;
+  }
+  #exploreNusantaraHeroBanner > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 3. Kembalikan Background Gambar Asli Kartu Giveaway DANA di Beranda */
+  #weeklyDanaGiveawayCard {
+    height: 112px !important;
+    background: linear-gradient(90deg, rgba(5,7,10,0.90) 0%, rgba(5,7,10,0.65) 55%, rgba(5,7,10,0.20) 100%), url('banner_dana.png') right center/cover no-repeat !important;
+  }
+</style>
+
+<script>
+(function restoreFeatureBackgroundImages() {
+  // Kembalikan Background 4 Slide Partner (Shopee, Lapakgaming, TikTok, DANA)
+  const slideImages = [
+    "banner_shopee.png",
+    "banner_lapakgaming.png",
+    "banner_tiktok.png",
+    "banner_dana.png"
+  ];
+  const track = document.getElementById("affSliderTrack");
+  if (track && track.children.length >= 4) {
+    slideImages.forEach((imgFile, idx) => {
+      const box = track.children[idx]?.firstElementChild;
+      if (!box) return;
+      box.style.height = "155px";
+      box.style.background = "linear-gradient(180deg, rgba(5,7,10,0.20) 0%, rgba(5,7,10,0.75) 100%), url('" + imgFile + "') center/cover no-repeat";
+      box.style.border = "1px solid rgba(0,240,255,0.45)";
+      const btn = document.getElementById("btnAff" + idx);
+      if (btn) {
+        btn.style.boxShadow = "0 4px 14px rgba(0,0,0,0.85)";
+        btn.style.zIndex = "5";
+      }
+    });
+  }
+})();
+</script>
+  
 </body>
 </html>
