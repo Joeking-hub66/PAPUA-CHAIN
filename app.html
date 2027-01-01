@@ -5967,30 +5967,35 @@ async function installPWA() {
   will-change: opacity, filter;
 }
 
-/* 3. Teks & Angka di Tengah Koin: Tanpa Background Hitam + Putih Neon Menyala */
-#radialTickRing #centerSpin,
-#radialTickRing #centerSpin *,
-#radialTickRing .coin-center-hud,
-#radialTickRing .coin-center-hud *,
-#radialTickRing [id*="balance"],
-#radialTickRing [id*="mining"],
-#radialTickRing [id*="rate"],
-#radialTickRing [id*="speed"],
-#radialTickRing [id*="counter"] {
-  background: transparent !important;
+/* 3. Sapu bersih SEMUA kotak hitam & ubah jadi Putih Neon di dalam area koin */
+#radialTickRing *:not(#papuaSacredGeoOverlay):not(#centerSpin):not(.coin-face):not(img):not(canvas):not(svg) {
+  background: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: #ffffff !important;
+  text-shadow:
+    0 0 4px #ffffff,
+    0 0 10px rgba(255, 255, 255, 0.9),
+    0 0 20px rgba(180, 240, 255, 0.75) !important;
+}
+
+/* Pastikan lapisan teks selalu berada di depan koin yang berputar */
+#radialTickRing > div:not(#papuaSacredGeoOverlay) {
+  z-index: 6 !important;
+}
+#radialTickRing *:not(#papuaSacredGeoOverlay)::before,
+#radialTickRing *:not(#papuaSacredGeoOverlay)::after {
+  background: none !important;
   background-color: transparent !important;
   box-shadow: none !important;
   border: none !important;
-  backdrop-filter: none !important;
-  color: #ffffff !important;
-  text-shadow:
-    0 0 6px rgba(255, 255, 255, 0.95),
-    0 0 14px rgba(255, 255, 255, 0.75),
-    0 0 24px rgba(200, 240, 255, 0.55) !important;
-  position: relative;
-  z-index: 6;
-}
-
+  }
+  
 /* Keyframes putar pelan berlawanan arah jarum jam */
 @keyframes papuaSigilCounterClock {
   0% {
