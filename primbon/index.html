@@ -1131,5 +1131,70 @@
   }
 })();
 </script>
-  
+  <!-- === TANYA JAWAB SANG ORACLE (BEBAS, NYAMBUNG, SARAN & PREDIKSI) === -->
+<script>
+(function upgradeSangOracleQuestionEngine() {
+  async function generatePreciseOracleAnswer(questionRaw) {
+    const q = String(questionRaw || "").trim();
+    const low = q.toLowerCase();
+
+    // 1. Cek kecocokan data lokal 12 Zodiak jika ditanyakan spesifik
+    if (typeof ZODIAK_DATA === "object") {
+      const zKey = Object.keys(ZODIAK_DATA).find(z => low.includes(z.toLowerCase()));
+      if (zKey && q.split(/\s+/).length <= 6) {
+        const zd = ZODIAK_DATA[zKey];
+        return (
+          "Untuk <b>" + zKey + "</b> (" + zd.tgl + "), pasangan paling selaras adalah <b>" + zd.jodoh + "</b>. " +
+          "Arah keberuntungan menuju <b>" + zd.arah + "</b>, hari hoki jatuh pada <b>" + zd.hoki + "</b> (hindari keputusan besar di hari " + zd.sial + "), dengan angka hoki <b>" + zd.nomor + "</b>.<br><br>" +
+          "<b>Saran &amp; Prediksi:</b> " + zd.ramalan
+        );
+      }
+    }
+
+    // 2. Jawab bebas, mendalam, nyambung, lengkap dengan analisis, saran, dan prediksi
+    try {
+      const postUrl = "https:" + "//text.pollinations" + ".ai/";
+      const res = await fetch(postUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: "system",
+              content: "Kamu adalah Sang Oracle, penasihat bijak yang menguasai Kitab Primbon Jawa, Zodiak, Shio, psikologi, serta pembacaan peluang masa depan. Jawab setiap pertanyaan pengguna secara lengkap, mendalam, dan benar-benar nyambung dengan konteks pertanyaannya. Selalu sertakan: (1) Jawaban/Analisis langsung atas inti pertanyaan, (2) Saran langkah terbaik yang bisa dilakukan pengguna, dan (3) Prediksi peluang atau arah perkembangan ke depannya. Gunakan bahasa Indonesia yang mengalir, hangat, berwibawa, dan mudah dipahami tanpa tanda bintang."
+            },
+            { role: "user", content: q }
+          ],
+          model: "openai",
+          private: true
+        })
+      });
+      const reply = await res.text();
+      if (res.ok && reply && !reply.includes("Not Found") && !reply.includes("<!DOCTYPE")) {
+        const cleanReply = reply.replace(/[*#_`]/g, "").trim();
+        if (cleanReply.length > 10) return cleanReply.replace(/\n/g, "<br>");
+      }
+    } catch (_) {}
+
+    // 3. Fallback jika jaringan AI sedang offline
+    return "Terkait pertanyaan Anda tentang <i>\"" + q + "\"</i>:<br><br><b>Analisis &amp; Prediksi:</b> Situasi Anda saat ini berada pada fase peralihan yang membuka peluang baru apabila dijalani dengan ketekunan.<br><b>Saran Oracle:</b> Fokuslah pada satu prioritas utama terlebih dahulu, jaga komunikasi baik dengan orang di sekitar Anda, dan ambil keputusan penting saat pikiran dalam keadaan tenang.";
+  }
+
+  window.tanyaSangOracle = async function() {
+    const inp = document.getElementById("oracleQuestionInput");
+    const box = document.getElementById("tanyaResultBox");
+    const q = (inp?.value || "").trim();
+    if (!q) return alert("Tulis pertanyaan Anda terlebih dahulu!");
+    if (!box) return;
+
+    box.classList.remove("hidden");
+    box.innerHTML = '<i style="color:var(--gold)">✦ Sang Oracle sedang membaca arah, saran, dan prediksi untuk Anda...</i>';
+    const answerHtml = await generatePreciseOracleAnswer(q);
+    box.innerHTML = '<b style="color:var(--gold-light);font-family:Georgia,serif">✦ Bisikan Sang Oracle:</b><br>' + answerHtml;
+
+    if (typeof addOracleCoins === "function") addOracleCoins(100);
+  };
+})();
+</script>
+</body>
 </html>
