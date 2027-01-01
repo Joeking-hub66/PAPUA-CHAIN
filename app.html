@@ -5216,25 +5216,165 @@ async function installPWA() {
     border-color: var(--gold);
   }
 </style>
+<!-- === LACI MENU 9 BAHASA (BAGIAN 1/3) === -->
 <script>
-(function initCleanHomeMenuHub() {
-  function injectOneMenuButton() {
+(function initMultiLangCleanMenuHub() {
+  const HUB_I18N = {
+    id: {
+      btnTitle: "☰ Menu Utama & Ekosistem", btnBadge: "Semua Fitur ›", modalTitle: "☰ Semua Menu & Ekosistem",
+      secWallet: "Dompet, Mining & Finansial", secSponsor: "4 Misi Sponsor & Giveaway DANA", secEco: "Ekosistem & Misi Bonus Lainnya",
+      mShopee: "1/4 • Voucher Shopee (Gratis Ongkir)", mLapak: "2/4 • Lapakgaming Top Up Murah", mTiktok: "3/4 • TikTok Business Ads ($6,000)",
+      mSubBonus: "Syarat DANA + Bonus 500 $PAPUAN", mDanaTitle: "4/4 • 💸 Cairkan DANA Rp 10.000 Mingguan", mDanaSub: "Cek status 5 syarat wajib & ajukan pencairan",
+      badgeDone: "Selesai ✓", badgeClaim: "Klaim +500!", badgeRun: "Berjalan...", badgeCheck: "Cek ›",
+      aiTitle: "✦ Papua AI Hub (Data Quest & Studio)", aiSub: "Latih AI bahasa Nusantara & klaim +250 $PAPUAN",
+      expTitle: "🏝️ Explore Nusantara & GPS Wisata", expSub: "Kalkulator biaya travel, rute GPS & klaim 150 $PAPUAN",
+      lokerTitle: "💼 PAPUA LOKER", lokerSub: "Portal lowongan kerja & klaim +150 $PAPUAN",
+      oracleTitle: "🔮 PAPUA ORACLE", oracleSub: "Zodiak, Weton, Shio & klaim +100 $PAPUAN",
+      webTitle: "🌐 Portal Resmi papuachain.my.id", webSub: "Kunjungi website resmi (20d) & klaim +250 $PAPUAN",
+      waTitle: "📢 Channel WhatsApp Resmi", waSub: "Gabung saluran resmi & klaim +150 $PAPUAN",
+      bpTitle: "🖤 BlackPearl Multi-Chain Wallet", bpSub: "Sinkronisasi 12 kata untuk klaim TGE & DEX"
+    },
+    en: {
+      btnTitle: "☰ Main Menu & Ecosystem", btnBadge: "All Features ›", modalTitle: "☰ All Menus & Ecosystem",
+      secWallet: "Wallet, Mining & Finance", secSponsor: "4 Sponsor Missions & DANA Giveaway", secEco: "Ecosystem & Bonus Missions",
+      mShopee: "1/4 • Shopee Vouchers (Free Shipping)", mLapak: "2/4 • Lapakgaming Cheap Top Up", mTiktok: "3/4 • TikTok Business Ads ($6,000)",
+      mSubBonus: "DANA Requirement + 500 $PAPUAN Bonus", mDanaTitle: "4/4 • 💸 Claim Weekly Rp 10,000 DANA", mDanaSub: "Check 5 mandatory requirements & withdraw",
+      badgeDone: "Done ✓", badgeClaim: "Claim +500!", badgeRun: "Running...", badgeCheck: "Check ›",
+      aiTitle: "✦ Papua AI Hub (Data Quest & Studio)", aiSub: "Train Nusantara AI languages & claim +250 $PAPUAN",
+      expTitle: "🏝️ Explore Nusantara & Travel GPS", expSub: "Travel cost calculator, GPS & claim 150 $PAPUAN",
+      lokerTitle: "💼 PAPUA JOBS (LOKER)", lokerSub: "Job portal & claim +150 $PAPUAN",
+      oracleTitle: "🔮 PAPUA ORACLE", oracleSub: "Zodiac, Weton, Shio & claim +100 $PAPUAN",
+      webTitle: "🌐 Official Portal papuachain.my.id", webSub: "Visit official website (20s) & claim +250 $PAPUAN",
+      waTitle: "📢 Official WhatsApp Channel", waSub: "Join official channel & claim +150 $PAPUAN",
+      bpTitle: "🖤 BlackPearl Multi-Chain Wallet", bpSub: "Sync 12 recovery words for TGE & DEX"
+    },
+    zh: {
+      btnTitle: "☰ 主菜单与生态系统", btnBadge: "全部功能 ›", modalTitle: "☰ 全部菜单与生态系统",
+      secWallet: "钱包、挖矿与金融", secSponsor: "4项赞助任务与DANA抽奖", secEco: "生态系统与额外奖励任务",
+      mShopee: "1/4 • Shopee 优惠券（免运费）", mLapak: "2/4 • Lapakgaming 低价充值", mTiktok: "3/4 • TikTok 商业广告 ($6,000)",
+      mSubBonus: "DANA 条件 + 500 $PAPUAN 奖励", mDanaTitle: "4/4 • 💸 领取每周 Rp 10,000 DANA", mDanaSub: "检查5项必备条件并申请提现",
+      badgeDone: "已完成 ✓", badgeClaim: "领取 +500!", badgeRun: "进行中...", badgeCheck: "检查 ›",
+      aiTitle: "✦ Papua AI 中心（数据任务与工作室）", aiSub: "训练努桑塔拉AI语言并领取 +250 $PAPUAN",
+      expTitle: "🏝️ 探索努桑塔拉与旅游GPS", expSub: "旅行费用计算、GPS路线并领取 150 $PAPUAN",
+      lokerTitle: "💼 PAPUA 招聘门户", lokerSub: "求职门户并领取 +150 $PAPUAN",
+      oracleTitle: "🔮 PAPUA 神谕运势", oracleSub: "星座、生肖运势并领取 +100 $PAPUAN",
+      webTitle: "🌐 官方网站 papuachain.my.id", webSub: "访问官网 (20秒) 并领取 +250 $PAPUAN",
+      waTitle: "📢 官方 WhatsApp 频道", waSub: "加入官方频道并领取 +150 $PAPUAN",
+      bpTitle: "🖤 BlackPearl 多链钱包", bpSub: "同步12个助记词以参与 TGE 与 DEX"
+    },
+    ar: {
+      btnTitle: "☰ القائمة الرئيسية والنظام البيئي", btnBadge: "كل الميزات ›", modalTitle: "☰ جميع القوائم والنظام البيئي",
+      secWallet: "المحفظة والتعدين والمالية", secSponsor: "4 مهام رعاة وهدايا DANA", secEco: "النظام البيئي ومهام المكافآت",
+      mShopee: "1/4 • قسائم Shopee (شحن مجاني)", mLapak: "2/4 • شحن ألعاب Lapakgaming رخيص", mTiktok: "3/4 • إعلانات TikTok للأعمال ($6,000)",
+      mSubBonus: "شرط DANA + مكافأة 500 $PAPUAN", mDanaTitle: "4/4 • 💸 سحب DANA الأسبوعي Rp 10,000", mDanaSub: "تحقق من 5 شروط إلزامية واطلب السحب",
+      badgeDone: "مكتمل ✓", badgeClaim: "استلم +500!", badgeRun: "جارٍ...", badgeCheck: "فحص ›",
+      aiTitle: "✦ مركز Papua AI (مهام البيانات)", aiSub: "درّب الذكاء الاصطناعي واستلم +250 $PAPUAN",
+      expTitle: "🏝️ استكشف نوسانتارا ونظام GPS", expSub: "حاسبة السفر والخرائط واستلم 150 $PAPUAN",
+      lokerTitle: "💼 بوابة وظائف PAPUA", lokerSub: "بوابة التوظيف واستلم +150 $PAPUAN",
+      oracleTitle: "🔮 أوراكل PAPUA", oracleSub: "الأبراج والتوقعات واستلم +100 $PAPUAN",
+      webTitle: "🌐 الموقع الرسمي papuachain.my.id", webSub: "زر الموقع الرسمي (20 ثانية) واستلم +250 $PAPUAN",
+      waTitle: "📢 قناة واتساب الرسمية", waSub: "انضم للقناة الرسمية واستلم +150 $PAPUAN",
+      bpTitle: "🖤 محفظة BlackPearl متعددة الشبكات", bpSub: "مزامنة 12 كلمة استرداد لـ TGE و DEX"
+    },
+    hi: {
+      btnTitle: "☰ मुख्य मेनू और इकोसिस्टम", btnBadge: "सभी सुविधाएँ ›", modalTitle: "☰ सभी मेनू और इकोसिस्टम",
+      secWallet: "वॉलेट, माइनिंग और वित्त", secSponsor: "4 प्रायोजक मिशन और DANA गिवअवे", secEco: "इकोसिस्टम और बोनस मिशन",
+      mShopee: "1/4 • Shopee वाउचर (मुफ़्त शिपिंग)", mLapak: "2/4 • Lapakgaming सस्ता टॉप-अप", mTiktok: "3/4 • TikTok बिज़नेस विज्ञापन ($6,000)",
+      mSubBonus: "DANA शर्त + 500 $PAPUAN बोनस", mDanaTitle: "4/4 • 💸 साप्ताहिक Rp 10,000 DANA निकालें", mDanaSub: "5 अनिवार्य शर्तें जांचें और निकासी करें",
+      badgeDone: "पूर्ण ✓", badgeClaim: "+500 क्लेम करें!", badgeRun: "चल रहा है...", badgeCheck: "जांचें ›",
+      aiTitle: "✦ Papua AI हब (डेटा क्वेस्ट)", aiSub: "AI भाषा प्रशिक्षित करें और +250 $PAPUAN पाएं",
+      expTitle: "🏝️ नुसंतारा एक्सप्लोर और ट्रैवल GPS", expSub: "यात्रा खर्च कैलकुलेटर और 150 $PAPUAN पाएं",
+      lokerTitle: "💼 PAPUA जॉब्स पोर्टल", lokerSub: "नौकरी पोर्टल और +150 $PAPUAN पाएं",
+      oracleTitle: "🔮 PAPUA ओरेकल", oracleSub: "राशिफल और +100 $PAPUAN पाएं",
+      webTitle: "🌐 आधिकारिक पोर्टल papuachain.my.id", webSub: "वेबसाइट देखें (20 सेकंड) और +250 $PAPUAN पाएं",
+      waTitle: "📢 आधिकारिक WhatsApp चैनल", waSub: "चैनल से जुड़ें और +150 $PAPUAN पाएं",
+      bpTitle: "🖤 BlackPearl मल्टी-चेन वॉलेट", bpSub: "TGE और DEX के लिए 12 शब्द सिंक करें"
+    },
+        es: {
+      btnTitle: "☰ Menú Principal y Ecosistema", btnBadge: "Ver Todo ›", modalTitle: "☰ Todos los Menús y Ecosistema",
+      secWallet: "Billetera, Minería y Finanzas", secSponsor: "4 Misiones Patrocinadas y Sorteo DANA", secEco: "Ecosistema y Misiones Extra",
+      mShopee: "1/4 • Cupones Shopee (Envío Gratis)", mLapak: "2/4 • Recargas Baratas Lapakgaming", mTiktok: "3/4 • TikTok Business Ads ($6,000)",
+      mSubBonus: "Requisito DANA + Bono 500 $PAPUAN", mDanaTitle: "4/4 • 💸 Retirar DANA Semanal Rp 10,000", mDanaSub: "Verifica los 5 requisitos y solicita retiro",
+      badgeDone: "Listo ✓", badgeClaim: "¡Reclamar +500!", badgeRun: "En curso...", badgeCheck: "Ver ›",
+      aiTitle: "✦ Papua AI Hub (Misión de Datos)", aiSub: "Entrena idiomas AI y gana +250 $PAPUAN",
+      expTitle: "🏝️ Explora Nusantara y GPS Turístico", expSub: "Calculadora de viaje, GPS y gana 150 $PAPUAN",
+      lokerTitle: "💼 EMPLEOS PAPUA (LOKER)", lokerSub: "Portal de empleo y gana +150 $PAPUAN",
+      oracleTitle: "🔮 ORÁCULO PAPUA", oracleSub: "Zodíaco, horóscopo y gana +100 $PAPUAN",
+      webTitle: "🌐 Portal Oficial papuachain.my.id", webSub: "Visita la web oficial (20s) y gana +250 $PAPUAN",
+      waTitle: "📢 Canal Oficial de WhatsApp", waSub: "Únete al canal oficial y gana +150 $PAPUAN",
+      bpTitle: "🖤 Billetera Multi-Cadena BlackPearl", bpSub: "Sincroniza 12 palabras para TGE y DEX"
+    },
+    ru: {
+      btnTitle: "☰ Главное меню и Экосистема", btnBadge: "Все функции ›", modalTitle: "☰ Все разделы и Экосистема",
+      secWallet: "Кошелёк, Майнинг и Финансы", secSponsor: "4 Спонсорских задания и Розыгрыш DANA", secEco: "Экосистема и Бонусные задания",
+      mShopee: "1/4 • Купоны Shopee (Бесплатная доставка)", mLapak: "2/4 • Дешёвое пополнение Lapakgaming", mTiktok: "3/4 • Реклама TikTok Business ($6,000)",
+      mSubBonus: "Условие DANA + Бонус 500 $PAPUAN", mDanaTitle: "4/4 • 💸 Вывод DANA Rp 10,000 еженедельно", mDanaSub: "Проверьте 5 условий и подайте заявку",
+      badgeDone: "Готово ✓", badgeClaim: "Забрать +500!", badgeRun: "Идёт...", badgeCheck: "Проверить ›",
+      aiTitle: "✦ Центр Papua AI (Квесты данных)", aiSub: "Обучайте ИИ языкам и получите +250 $PAPUAN",
+      expTitle: "🏝️ Исследуй Нусантару и GPS-гид", expSub: "Калькулятор поездок, GPS и +150 $PAPUAN",
+      lokerTitle: "💼 ВАКАНСИИ PAPUA (LOKER)", lokerSub: "Портал работы и бонус +150 $PAPUAN",
+      oracleTitle: "🔮 ОРАКУЛ PAPUA", oracleSub: "Зодиак, гороскоп и бонус +100 $PAPUAN",
+      webTitle: "🌐 Официальный сайт papuachain.my.id", webSub: "Посетите сайт (20с) и получите +250 $PAPUAN",
+      waTitle: "📢 Официальный канал WhatsApp", waSub: "Подпишитесь на канал и получите +150 $PAPUAN",
+      bpTitle: "🖤 Мультичейн-кошелёк BlackPearl", bpSub: "Синхронизация 12 слов для TGE и DEX"
+    },
+    ja: {
+      btnTitle: "☰ メインメニュー＆エコシステム", btnBadge: "全機能を見る ›", modalTitle: "☰ すべてのメニュー＆エコシステム",
+      secWallet: "ウォレット・マイニング・金融", secSponsor: "4つのスポンサー任務＆DANA特典", secEco: "エコシステム＆ボーナス任務",
+      mShopee: "1/4 • Shopee クーポン（送料無料）", mLapak: "2/4 • Lapakgaming 格安チャージ", mTiktok: "3/4 • TikTok ビジネス広告 ($6,000)",
+      mSubBonus: "DANA条件 + 500 $PAPUAN ボーナス", mDanaTitle: "4/4 • 💸 毎週 Rp 10,000 DANA 出金申請", mDanaSub: "5つの必須条件を確認して出金申請",
+      badgeDone: "完了 ✓", badgeClaim: "+500 獲得!", badgeRun: "進行中...", badgeCheck: "確認 ›",
+      aiTitle: "✦ Papua AI ハブ（データクエスト）", aiSub: "AI言語学習に貢献して +250 $PAPUAN 獲得",
+      expTitle: "🏝️ ヌサンタラ探索＆観光GPS", expSub: "旅行費用計算・GPSルートで 150 $PAPUAN 獲得",
+      lokerTitle: "💼 PAPUA 求人ポータル", lokerSub: "求人情報チェックで +150 $PAPUAN 獲得",
+      oracleTitle: "🔮 PAPUA オラクル占い", oracleSub: "星座・干支占いで +100 $PAPUAN 獲得",
+      webTitle: "🌐 公式ポータル papuachain.my.id", webSub: "公式サイト閲覧 (20秒) で +250 $PAPUAN 獲得",
+      waTitle: "📢 公式 WhatsApp チャンネル", waSub: "公式チャンネル参加で +150 $PAPUAN 獲得",
+      bpTitle: "🖤 BlackPearl マルチチェーンウォレット", bpSub: "TGE・DEX用に12個の復元フレーズを同期"
+    },
+    ko: {
+      btnTitle: "☰ 메인 메뉴 및 생태계", btnBadge: "전체 기능 ›", modalTitle: "☰ 전체 메뉴 및 생태계",
+      secWallet: "지갑, 채굴 및 금융", secSponsor: "4대 스폰서 미션 및 DANA 이벤트", secEco: "생태계 및 보너스 미션",
+      mShopee: "1/4 • Shopee 바우처 (무료 배송)", mLapak: "2/4 • Lapakgaming 최저가 충전", mTiktok: "3/4 • TikTok 비즈니스 광고 ($6,000)",
+      mSubBonus: "DANA 조건 + 500 $PAPUAN 보너스", mDanaTitle: "4/4 • 💸 주간 Rp 10,000 DANA 출금", mDanaSub: "5가지 필수 조건 확인 및 출금 신청",
+      badgeDone: "완료 ✓", badgeClaim: "+500 받기!", badgeRun: "진행 중...", badgeCheck: "확인 ›",
+      aiTitle: "✦ Papua AI 허브 (데이터 퀘스트)", aiSub: "AI 언어 학습 참여하고 +250 $PAPUAN 받기",
+      expTitle: "🏝️ 누산타라 탐험 및 여행 GPS", expSub: "여행 경비 계산기, GPS 및 150 $PAPUAN 받기",
+      lokerTitle: "💼 PAPUA 채용 포털", lokerSub: "일자리 정보 확인하고 +150 $PAPUAN 받기",
+      oracleTitle: "🔮 PAPUA 오라클 운세", oracleSub: "별자리, 띠 운세 보고 +100 $PAPUAN 받기",
+      webTitle: "🌐 공식 포털 papuachain.my.id", webSub: "공식 웹사이트 방문 (20초) +250 $PAPUAN",
+      waTitle: "📢 공식 WhatsApp 채널", waSub: "공식 채널 구독하고 +150 $PAPUAN 받기",
+      bpTitle: "🖤 BlackPearl 멀티체인 지갑", bpSub: "TGE 및 DEX 이용을 위한 12단어 동기화"
+    }
+  };
+
+  function getHubLangPack() {
+    const lang = (typeof curLang === "string" && HUB_I18N[curLang]) ? curLang : "id";
+    return HUB_I18N[lang];
+  }
+
+  function syncMenuButtonLanguage() {
+    const t = getHubLangPack();
     const statStrip = document.querySelector(".stat-strip");
-    if (!statStrip || document.getElementById("cleanMenuTriggerCard")) return;
-    const triggerCard = document.createElement("div");
-    triggerCard.id = "cleanMenuTriggerCard";
-    triggerCard.className = "card";
+    if (!statStrip) return;
+    let triggerCard = document.getElementById("cleanMenuTriggerCard");
+    if (!triggerCard) {
+      triggerCard = document.createElement("div");
+      triggerCard.id = "cleanMenuTriggerCard";
+      triggerCard.className = "card";
+      statStrip.insertAdjacentElement("afterend", triggerCard);
+    }
     triggerCard.innerHTML =
       '<button type="button" onclick="openAllFeaturesHubModal()" class="btn" style="margin:0;padding:13px 14px;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;">' +
-        '<span>☰ Menu Utama &amp; Ekosistem</span>' +
-        '<span style="background:rgba(3,7,18,0.28);padding:3px 9px;border-radius:99px;font-size:11px;">Semua Fitur ›</span>' +
+        '<span>' + t.btnTitle + '</span>' +
+        '<span style="background:rgba(3,7,18,0.28);padding:3px 9px;border-radius:99px;font-size:11px;">' + t.btnBadge + '</span>' +
       '</button>';
-    statStrip.insertAdjacentElement("afterend", triggerCard);
   }
     window.openAllFeaturesHubModal = function() {
     let mdl = document.getElementById("allFeaturesHubModal");
     if (mdl) mdl.remove();
 
+    const t = getHubLangPack();
     const domPapua = "papuachain" + ".my.id";
     const domBp = "joeking-hub66" + ".github.io";
     const wlQuery = myWl ? ("?wallet=" + encodeURIComponent(myWl)) : "";
@@ -5246,18 +5386,18 @@ async function installPWA() {
     const emKey = (uEmail || "default").toLowerCase();
     const missions = window._AFF_MISSIONS || [];
     const affCardsHtml = [
-      { idx: 0, title: "1/4 • Voucher Shopee (Gratis Ongkir)", sub: "Syarat 1 DANA + Bonus 500 $PAPUAN" },
-      { idx: 1, title: "2/4 • Lapakgaming Top Up Murah", sub: "Syarat 2 DANA + Bonus 500 $PAPUAN" },
-      { idx: 2, title: "3/4 • TikTok Business Ads ($6,000)", sub: "Syarat 3 DANA + Bonus 500 $PAPUAN" }
+      { idx: 0, title: t.mShopee, sub: t.mSubBonus },
+      { idx: 1, title: t.mLapak, sub: t.mSubBonus },
+      { idx: 2, title: t.mTiktok, sub: t.mSubBonus }
     ].map(function(item) {
       const m = missions[item.idx];
       let badgeTxt = "+500 $PAPUAN";
       if (m) {
         const lastClaim = Number(localStorage.getItem(m.key + emKey) || 0);
         const cdLeft = (lastClaim + (window._AFF_CD_MS || 21600000)) - now;
-        if (cdLeft > 0) badgeTxt = "Selesai ✓";
-        else if (m.ready) badgeTxt = "Klaim +500!";
-        else if (m.endTime > now) badgeTxt = "Berjalan...";
+        if (cdLeft > 0) badgeTxt = t.badgeDone;
+        else if (m.ready) badgeTxt = t.badgeClaim;
+        else if (m.endTime > now) badgeTxt = t.badgeRun;
       }
       return (
         '<div class="hub-list-btn" onclick="triggerHubAffMission(' + item.idx + ')">' +
@@ -5270,13 +5410,19 @@ async function installPWA() {
       );
     }).join("");
 
-    const partGridHtml =
+    mdl = document.createElement("div");
+    mdl.id = "allFeaturesHubModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483640;align-items:flex-end;padding:0;";
+    mdl.onclick = function(ev) { if (ev.target === mdl) mdl.remove(); };
+
+    mdl.innerHTML =
       '<div style="width:100%;max-height:88vh;background:var(--bg-card);border-top:2px solid var(--gold);border-radius:22px 22px 0 0;padding:16px 16px 32px;overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,0.92);">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);position:sticky;top:-16px;background:var(--bg-card);z-index:10;padding-top:4px;">' +
-          '<b style="font-size:15px;color:var(--gold);">☰ Semua Menu &amp; Ekosistem</b>' +
+          '<b style="font-size:15px;color:var(--gold);">' + t.modalTitle + '</b>' +
           '<button type="button" onclick="document.getElementById(\'allFeaturesHubModal\').remove()" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>' +
         '</div>' +
-        '<div class="hub-sec-title">Dompet, Mining &amp; Finansial</div>' +
+        '<div class="hub-sec-title">' + t.secWallet + '</div>' +
         '<div class="hub-grid-4">' +
           '<div class="it" onclick="closeHubAndRun(function(){openOfferwallPage()})"><div class="ico">🎁</div><div class="lbl">Offerwall</div></div>' +
           '<div class="it" onclick="closeHubAndRun(function(){sw(\'wallet\',document.querySelectorAll(\'.nav .nit\')[1])})"><div class="ico">👛</div><div class="lbl">Wallet</div></div>' +
@@ -5291,57 +5437,25 @@ async function installPWA() {
           '<div class="it" onclick="closeHubAndRun(function(){openCommunityChatPage()})"><div class="ico">💬</div><div class="lbl">Live Chat</div></div>' +
           '<div class="it" onclick="closeHubAndRun(function(){openTg()})"><div class="ico">👥</div><div class="lbl">Community</div></div>' +
         '</div>' +
-        '<div class="hub-sec-title">4 Misi Sponsor &amp; Giveaway DANA</div>' +
+        '<div class="hub-sec-title">' + t.secSponsor + '</div>' +
         '<div class="hub-card-list">' +
           affCardsHtml +
           '<div class="hub-list-btn" style="border-color:var(--gold);" onclick="closeHubAndRun(function(){openDanaClaimCheckModal()})">' +
-            '<div style="flex:1;min-width:0;">' +
-              '<b style="font-size:12.5px;color:var(--gold);display:block;">4/4 • 💸 Cairkan DANA Rp 10.000 Mingguan</b>' +
-              '<div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Cek status 5 syarat wajib &amp; ajukan pencairan</div>' +
-            '</div>' +
-            '<span style="color:var(--gold);font-weight:900;">Cek ›</span>' +
-          '</div>' +
-        '</div>';
-          const partEcoHtml =
-        '<div class="hub-sec-title">Ekosistem &amp; Misi Bonus Lainnya</div>' +
-        '<div class="hub-card-list">' +
-          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openPapuaAiHubPage(\'quest\')})">' +
-            '<div><b style="font-size:12.5px;color:var(--gold);">✦ Papua AI Hub (Data Quest &amp; Studio)</b><div style="font-size:10px;color:var(--text-muted);">Latih AI bahasa Nusantara &amp; klaim +250 $PAPUAN</div></div>' +
-            '<span style="color:var(--gold);font-weight:900;">›</span>' +
-          '</div>' +
-          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openExplorePage()})">' +
-            '<div><b style="font-size:12.5px;">🏝️ Explore Nusantara &amp; GPS Wisata</b><div style="font-size:10px;color:var(--text-muted);">Kalkulator biaya travel, rute GPS &amp; klaim 150 $PAPUAN</div></div>' +
-            '<span style="color:var(--gold);font-weight:900;">›</span>' +
-          '</div>' +
-          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + lokerUrl + '\',\'PAPUA LOKER\')})">' +
-            '<div><b style="font-size:12.5px;">💼 PAPUA LOKER</b><div style="font-size:10px;color:var(--text-muted);">Portal lowongan kerja &amp; klaim +150 $PAPUAN</div></div>' +
-            '<span style="color:var(--gold);font-weight:900;">›</span>' +
-          '</div>' +
-          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + oracleUrl + '\',\'PAPUA ORACLE\')})">' +
-            '<div><b style="font-size:12.5px;">🔮 PAPUA ORACLE</b><div style="font-size:10px;color:var(--text-muted);">Zodiak, Weton, Shio &amp; klaim +100 $PAPUAN</div></div>' +
-            '<span style="color:var(--gold);font-weight:900;">›</span>' +
-          '</div>' +
-          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){startOfficialWebMission()})">' +
-            '<div><b style="font-size:12.5px;">🌐 Portal Resmi papuachain.my.id</b><div style="font-size:10px;color:var(--text-muted);">Kunjungi website resmi (20d) &amp; klaim +250 $PAPUAN</div></div>' +
-            '<span style="color:var(--gold);font-weight:900;">›</span>' +
-          '</div>' +
-          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){claimTelegramPromoTask(\'wa_hub\')})">' +
-            '<div><b style="font-size:12.5px;">📢 Channel WhatsApp Resmi</b><div style="font-size:10px;color:var(--text-muted);">Gabung saluran resmi &amp; klaim +150 $PAPUAN</div></div>' +
-            '<span style="color:var(--gold);font-weight:900;">›</span>' +
-          '</div>' +
-          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + bpUrl + '\',\'BlackPearl Wallet &amp; DEX\')})">' +
-            '<div><b style="font-size:12.5px;color:var(--gold);">🖤 BlackPearl Multi-Chain Wallet</b><div style="font-size:10px;color:var(--text-muted);">Sinkronisasi 12 kata untuk klaim TGE &amp; DEX</div></div>' +
-            '<span style="color:var(--gold);font-weight:900;">↗</span>' +
+            '<div style="flex:1;min-width:0;"><b style="font-size:12.5px;color:var(--gold);display:block;">' + t.mDanaTitle + '</b><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">' + t.mDanaSub + '</div></div>' +
+            '<span style="color:var(--gold);font-weight:900;">' + t.badgeCheck + '</span>' +
           '</div>' +
         '</div>' +
+        '<div class="hub-sec-title">' + t.secEco + '</div>' +
+        '<div class="hub-card-list">' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openPapuaAiHubPage(\'quest\')})"><div><b style="font-size:12.5px;color:var(--gold);">' + t.aiTitle + '</b><div style="font-size:10px;color:var(--text-muted);">' + t.aiSub + '</div></div><span style="color:var(--gold);font-weight:900;">›</span></div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openExplorePage()})"><div><b style="font-size:12.5px;">' + t.expTitle + '</b><div style="font-size:10px;color:var(--text-muted);">' + t.expSub + '</div></div><span style="color:var(--gold);font-weight:900;">›</span></div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + lokerUrl + '\',\'PAPUA LOKER\')})"><div><b style="font-size:12.5px;">' + t.lokerTitle + '</b><div style="font-size:10px;color:var(--text-muted);">' + t.lokerSub + '</div></div><span style="color:var(--gold);font-weight:900;">›</span></div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + oracleUrl + '\',\'PAPUA ORACLE\')})"><div><b style="font-size:12.5px;">' + t.oracleTitle + '</b><div style="font-size:10px;color:var(--text-muted);">' + t.oracleSub + '</div></div><span style="color:var(--gold);font-weight:900;">›</span></div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){startOfficialWebMission()})"><div><b style="font-size:12.5px;">' + t.webTitle + '</b><div style="font-size:10px;color:var(--text-muted);">' + t.webSub + '</div></div><span style="color:var(--gold);font-weight:900;">›</span></div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){claimTelegramPromoTask(\'wa_hub\')})"><div><b style="font-size:12.5px;">' + t.waTitle + '</b><div style="font-size:10px;color:var(--text-muted);">' + t.waSub + '</div></div><span style="color:var(--gold);font-weight:900;">›</span></div>' +
+          '<div class="hub-list-btn" onclick="closeHubAndRun(function(){openDappBrowser(\'' + bpUrl + '\',\'BlackPearl Wallet & DEX\')})"><div><b style="font-size:12.5px;color:var(--gold);">' + t.bpTitle + '</b><div style="font-size:10px;color:var(--text-muted);">' + t.bpSub + '</div></div><span style="color:var(--gold);font-weight:900;">↗</span></div>' +
+        '</div>' +
       '</div>';
-
-    mdl = document.createElement("div");
-    mdl.id = "allFeaturesHubModal";
-    mdl.className = "mdl";
-    mdl.style.cssText = "display:flex;z-index:2147483640;align-items:flex-end;padding:0;";
-    mdl.onclick = function(ev) { if (ev.target === mdl) mdl.remove(); };
-    mdl.innerHTML = partGridHtml + partEcoHtml;
 
     document.body.appendChild(mdl);
     history.pushState({ papuaLock: 2, hubOpen: true }, "", window.location.href);
@@ -5361,10 +5475,11 @@ async function installPWA() {
     if (typeof fn === "function") fn();
   };
 
-  injectOneMenuButton();
-  setTimeout(injectOneMenuButton, 800);
+  syncMenuButtonLanguage();
+  setInterval(syncMenuButtonLanguage, 1500);
 })();
 </script>
+  
 <!-- === HILANGKAN AVATAR BERANDA & AKTIFKAN GANTI FOTO DI SUB-MENU KOIN === -->
 <style>
   /* Sembunyikan lingkaran avatar di beranda depan */
