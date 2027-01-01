@@ -1437,6 +1437,63 @@ function renderExchangeAffiliateBanner() {
   page.classList.add("show");
   history.pushState({ papuaLock: 2, tab: "roadmap" }, "", window.location.href);
     }
+    function updateVipBadges() {
+  const now = nowSrv();
+  const bdg = document.getElementById("vipStatusBadge");
+  const tmr = document.getElementById("vipActiveTimerTxt");
+  const hdrBdg = document.getElementById("hdrVipCrownBadge");
+  if (vipEnd > now) {
+    const t = String(vipTier || "silver").toLowerCase();
+    const isDia = t === "diamond", isGold = t === "gold";
+    if (bdg) {
+      bdg.innerText = isDia ? "DIAMOND VIP (5x LIFETIME)" : (isGold ? "GOLD VIP (4x)" : "SILVER VIP (2.5x)");
+      bdg.className = "mbadge on";
+    }
+    if (tmr) {
+      const daysLeft = Math.max(1, Math.ceil((vipEnd - now) / 86400000));
+      tmr.innerText = isDia ? "Active • SELAMANYA (Lifetime Free Booster & 2x Check-in)" : ("Active • Remaining: " + daysLeft + " day(s)");
+    }
+    if (hdrBdg) {
+      hdrBdg.style.display = "inline-flex";
+      hdrBdg.innerText = isDia ? "💎 VIP DIAMOND" : (isGold ? "👑 VIP GOLD" : "👑 VIP SILVER");
+      hdrBdg.style.background = "linear-gradient(90deg,#0077B6,#00F0FF)";
+      hdrBdg.style.color = "#030712";
+    }
+  } else {
+    if (bdg) { bdg.innerText = "FREE TIER (1x)"; bdg.className = "mbadge"; }
+    if (tmr) tmr.innerText = "";
+    if (hdrBdg) hdrBdg.style.display = "none";
+  }
+}
+
+function openVipCardPreview(tierKey) {
+  const metaMap = {
+    diamond: { img: "diamond-card.png", title: "💎 DIAMOND MINER PASS (LIFETIME)", sub: "5.0x Mining Speed • Free Booster • 2x Check-in • +25.0000 $PAPUA & +250 $BERRY", tier: "diamond", usdt: 10, bnb: 0.016 },
+    gold: { img: "vip-card.png", title: "🥇 GOLD MINER PASS (30 HARI)", sub: "4.0x Mining Speed • Bonus Instan +5.0000 $PAPUA Unlocked", tier: "gold", usdt: 3, bnb: 0.0048 },
+    silver: { img: "silver-card.png", title: "🥈 SILVER MINER PASS (14 HARI)", sub: "2.5x Mining Speed • Prioritas Antrean KYC & Distribusi TGE", tier: "silver", usdt: 1, bnb: 0.0016 }
+  };
+  const info = metaMap[tierKey] || metaMap.diamond;
+  let mdl = document.getElementById("vipCardZoomPreviewModal");
+  if (mdl) mdl.remove();
+  mdl = document.createElement("div");
+  mdl.id = "vipCardZoomPreviewModal";
+  mdl.className = "mdl";
+  mdl.style.cssText = "display:flex;z-index:2147483647";
+  mdl.onclick = (e1) => { if (e1.target === mdl) mdl.remove(); };
+  mdl.innerHTML =
+    '<div class="mcard" style="position:relative;max-width:390px;padding:14px">' +
+      '<button type="button" onclick="document.getElementById(\'vipCardZoomPreviewModal\').remove()" style="position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;border:none;font-weight:900;font-size:14px;cursor:pointer;z-index:5">✕</button>' +
+      '<div class="vip-3d-stage" style="border:1.5px solid var(--gold);margin-bottom:12px"><img src="' + info.img + '" alt="' + info.title + '" style="width:100%;display:block;object-fit:cover" onerror="this.src=\'image_fa256936.png\'"></div>' +
+      '<div style="font-size:14px;font-weight:900;color:var(--gold)">' + info.title + '</div>' +
+      '<div style="font-size:11px;color:var(--text-muted);margin:4px 0 12px;line-height:1.45">' + info.sub + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button type="button" class="btn" style="margin-top:0;padding:10px;font-size:11.5px" onclick="document.getElementById(\'vipCardZoomPreviewModal\').remove();buyVipOnChain(\'' + info.tier + '\',\'USDT\',' + info.usdt + ')">Bayar ' + info.usdt + ' USDT</button>' +
+        '<button type="button" class="btn btn-sec" style="margin-top:0;padding:10px;font-size:11.5px" onclick="document.getElementById(\'vipCardZoomPreviewModal\').remove();buyVipOnChain(\'' + info.tier + '\',\'BNB\',' + info.bnb + ')">Bayar ' + info.bnb + ' BNB</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(mdl);
+    }
+    
     function openVipModal() {
   let page = document.getElementById("p-vip-booster");
   if (!page) {
