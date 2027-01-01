@@ -5944,8 +5944,7 @@ async function installPWA() {
   #radialTickRing.is-mining {
     animation: papuaOuterRingPulse 3.6s ease-in-out infinite !important;
   }
-
-  /* 2. Lapisan luar Sigil khusus BERPUTAR */
+/* 2. Lapisan luar Sigil khusus BERPUTAR (diperlambat jadi 28 detik) */
 #papuaSacredGeoOverlay {
   position: absolute;
   inset: 20px;
@@ -5953,22 +5952,46 @@ async function installPWA() {
   pointer-events: none;
   z-index: 4;
   background: none !important;
-  animation: papuaSigilCounterClock 14s linear infinite !important;
+  animation: papuaSigilCounterClock 28s linear infinite !important;
   will-change: transform;
 }
 
-/* Lapisan dalam Sigil (::after) khusus GAMBAR & BERKEDIP */
+/* Lapisan dalam Sigil (::after) khusus GAMBAR & BERKEDIP (diperlambat jadi 5 detik) */
 #papuaSacredGeoOverlay::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background: url("sigil-coin.png") center / cover no-repeat;
-  animation: papuaSigilBlinkOnly 2.6s ease-in-out infinite !important;
+  animation: papuaSigilBlinkOnly 5s ease-in-out infinite !important;
   will-change: opacity, filter;
 }
 
-/* Keyframes untuk memutar Sigil berlawanan arah jarum jam */
+/* 3. Teks & Angka di Tengah Koin: Tanpa Background Hitam + Putih Neon Menyala */
+#radialTickRing #centerSpin,
+#radialTickRing #centerSpin *,
+#radialTickRing .coin-center-hud,
+#radialTickRing .coin-center-hud *,
+#radialTickRing [id*="balance"],
+#radialTickRing [id*="mining"],
+#radialTickRing [id*="rate"],
+#radialTickRing [id*="speed"],
+#radialTickRing [id*="counter"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  backdrop-filter: none !important;
+  color: #ffffff !important;
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.95),
+    0 0 14px rgba(255, 255, 255, 0.75),
+    0 0 24px rgba(200, 240, 255, 0.55) !important;
+  position: relative;
+  z-index: 6;
+}
+
+/* Keyframes putar pelan berlawanan arah jarum jam */
 @keyframes papuaSigilCounterClock {
   0% {
     transform: rotate(360deg);
@@ -5988,18 +6011,18 @@ async function installPWA() {
   }
 }
 
-/* Keyframes efek kedip koin Sigil */
+/* Keyframes kedip lembut & lambat */
 @keyframes papuaSigilBlinkOnly {
   0%, 100% {
-    opacity: 0.35;
-    filter: contrast(1.25) brightness(0.95);
+    opacity: 0.45;
+    filter: contrast(1.2) brightness(0.95);
   }
   50% {
     opacity: 1;
-    filter: contrast(1.55) brightness(1.25);
+    filter: contrast(1.45) brightness(1.2);
   }
 }
-</style>
+  </style>
   
 <script>
 (function injectDirectGoldSigil() {
