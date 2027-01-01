@@ -5417,6 +5417,183 @@ async function installPWA() {
   setTimeout(bindAvatarPicker, 1000);
 })();
 </script>
+  <!-- === SOLUSI FOTO PROFIL KHUSUS APK ANDROID WEBVIEW === -->
+<style>
+  .hdr {
+    position: relative !important;
+    z-index: 60 !important;
+  }
+  .hdr-avatar-big-wrap {
+    position: relative !important;
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+  }
+</style>
+
+<script>
+(function setupApkFriendlyAvatarPicker() {
+  const PRESET_AVATARS = [
+    { name: "Black Pearl", img: "image_fa256936.png" },
+    { name: "Diamond VIP", img: "diamond-card.png" },
+    { name: "Gold VIP", img: "vip-card.png" },
+    { name: "Silver VIP", img: "silver-card.png" },
+    { name: "Emblem Diamond", img: "emblem_diamond.png" },
+    { name: "Emblem Gold", img: "emblem_gold.png" },
+    { name: "Emblem Silver", img: "emblem_silver.png" },
+    { name: "Emblem Bronze", img: "emblem_bronze.png" },
+    { name: "Papua Loker", img: "logo-papua-loker.jpg" },
+    { name: "Papua Oracle", img: "logo-papua-oracle.png" },
+    { name: "Raja Ampat 1", img: "rajaampat-banner.png" },
+    { name: "Raja Ampat 2", img: "rajaampat-banner2.png" }
+  ];
+
+  window.saveSelectedAvatarUrl = function(url) {
+    const clean = String(url || "").trim();
+    if (!clean) return;
+    const emKey = (typeof uEmail === "string" && uEmail)
+      ? uEmail.toLowerCase()
+      : (localStorage.getItem("p_em") || "default").toLowerCase();
+    localStorage.setItem("p_avatar_" + emKey, clean);
+
+    const hdrImg = document.getElementById("hdrAvatarImg");
+    if (hdrImg) hdrImg.src = clean;
+    const profImg = document.querySelector("#profMdl .mcard > img");
+    if (profImg) profImg.src = clean;
+
+    const mdl = document.getElementById("apkAvatarModal");
+    if (mdl) mdl.remove();
+    if (typeof showNotif === "function") {
+      showNotif("Foto Profil Diperbarui!", "Avatar profil Anda berhasil dipasang.");
+    }
+  };
+
+  window.openApkAvatarModal = function() {
+    let mdl = document.getElementById("apkAvatarModal");
+    if (mdl) mdl.remove();
+
+    const gridHtml = PRESET_AVATARS.map(function(a) {
+      return (
+        '<div onclick="saveSelectedAvatarUrl(\'' + a.img + '\')" style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;">' +
+          '<img src="' + a.img + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);margin:0 auto 4px;display:block;" onerror="this.src=\'image_fa256936.png\'">' +
+          '<div style="font-size:9.5px;font-weight:700;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + a.name + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    mdl = document.createElement("div");
+    mdl.id = "apkAvatarModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647;";
+    mdl.onclick = function(ev) { if (ev.target === mdl) mdl.remove(); };
+
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:360px;text-align:left;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+          '<b style="font-size:14.5px;color:var(--gold);">📷 Ganti Foto Profil</b>' +
+          '<button type="button" onclick="document.getElementById(\'apkAvatarModal\').remove()" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>' +
+        '</div>' +
+        '<p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px;">Pilih Avatar Ekosistem PAPUA-CHAIN (Instan di APK):</p>' +
+        '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:36vh;overflow-y:auto;margin-bottom:10px;">' +
+          gridHtml +
+        '</div>' +
+        '<div style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:9px;margin-bottom:8px;">' +
+          '<div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:4px;">Atau Tempel Link Foto Pribadi (https://...):</div>' +
+          '<div style="display:flex;gap:6px;">' +
+            '<input id="customAvaUrlInput" type="text" placeholder="https://..." style="margin:0;flex:1;font-size:11px;padding:7px 9px;">' +
+            '<button type="button" onclick="saveSelectedAvatarUrl(document.getElementById(\'customAvaUrlInput\').value)" class="btn" style="width:auto;margin:0;padding:0 12px;font-size:11px;">Pasang</button>' +
+          '</div>' +
+        '</div>' +
+        '<input type="file" id="apkFallbackFileIn" accept="image/*" style="display:none" onchange="if(typeof handleAvatarUpload===\'function\')handleAvatarUpload(this);document.getElementById(\'apkAvatarModal\')?.remove();">' +
+        '<button type="button" onclick="document.getElementById(\'apkFallbackFileIn\').click()" class="btn btn-sec" style="margin-top:0;font-size:11px;">🖼️ Coba Pilih dari Galeri HP</button>' +
+      '</div>';
+
+    document.body.appendChild(mdl);
+  };
+
+  function bindAvatarClickForApk() {
+    const wrap = document.querySelector(".hdr-avatar-big-wrap");
+    if (!wrap) return;
+    const oldIn = wrap.querySelector("input[type='file']");
+    if (oldIn) oldIn.remove();
+    wrap.onclick = function(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openApkAvatarModal();
+    };
+  }
+
+  bindAvatarClickForApk();
+  setTimeout(bindAvatarClickForApk, 800);
+})();
+</script>
+  <!-- === PERBAIKAN CONNECT WALLET LANGSUNG KE BLACKPEARL === -->
+<script>
+(function bindBlackPearlConnectMenu() {
+  window.connectWithWalletConnect = function() {
+    const oldMdl = document.getElementById("extWalletBridgeMdl");
+    if (oldMdl) oldMdl.remove();
+
+    const domBp = "joeking-hub66" + ".github.io";
+    const bpUrl = "https://" + domBp + "/Black-Pearl/www/";
+
+    const mdl = document.createElement("div");
+    mdl.id = "extWalletBridgeMdl";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647";
+    mdl.onclick = function(ev) { if (ev.target === mdl) mdl.remove(); };
+
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:360px;text-align:center">' +
+        '<img src="image_fa256936.png" class="ntf-ico">' +
+        '<h3 style="font-size:15.5px;color:var(--gold);margin-bottom:4px">🖤 BlackPearl Multi-Chain Wallet</h3>' +
+        '<p style="font-size:11px;color:var(--text-muted);line-height:1.45;margin-bottom:12px">' +
+          'Gunakan <b>12 Kata Pemulihan</b> dari dompet PAPUA-CHAIN ini pada menu <b>"Impor 12 / 24 Kata"</b> di <b>BlackPearl Wallet</b> agar alamat &amp; saldo Anda sinkron otomatis.' +
+        '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">' +
+          '<button type="button" id="bpBtnCopySeed" class="btn btn-sec" style="margin:0;padding:10px 6px;font-size:11.5px">1. Salin 12 Kata</button>' +
+          '<button type="button" id="bpBtnOpenApp" class="btn" style="margin:0;padding:10px 6px;font-size:11.5px">2. Buka BlackPearl ↗</button>' +
+        '</div>' +
+        '<div style="background:var(--bg-main);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:10px;text-align:left">' +
+          '<div style="font-size:10.5px;color:var(--gold);font-weight:700;margin-bottom:4px">Sinkronisasi Alamat BSC (0x...) dari BlackPearl:</div>' +
+          '<input id="quickExt0xIn" placeholder="Tempel alamat 0x... BlackPearl Anda" value="' + (myWl || "") + '" style="margin:4px 0;font-size:11.5px">' +
+          '<button type="button" id="wBtnBind0x" class="btn" style="margin-top:4px;padding:8px;font-size:11.5px">Hubungkan Alamat BlackPearl</button>' +
+        '</div>' +
+        '<button type="button" id="wBtnCls" class="btn btn-sec" style="margin-top:0;font-size:11.5px">Tutup</button>' +
+      '</div>';
+
+    document.body.appendChild(mdl);
+
+    document.getElementById("wBtnCls").onclick = function() { mdl.remove(); };
+    document.getElementById("bpBtnCopySeed").onclick = function() {
+      if (typeof copyWeb3Seed === "function") copyWeb3Seed();
+    };
+    document.getElementById("bpBtnOpenApp").onclick = function() {
+      mdl.remove();
+      if (typeof openDappBrowser === "function") {
+        openDappBrowser(bpUrl, "BlackPearl Multi-Chain Wallet");
+      } else {
+        openSponsorExternal(bpUrl);
+      }
+    };
+    document.getElementById("wBtnBind0x").onclick = async function() {
+      const val = (document.getElementById("quickExt0xIn").value || "").trim();
+      if (!val.startsWith("0x") || val.length < 40) {
+        return showNotif("Alamat Tidak Valid", "Masukkan alamat BSC (BEP-20) 42 karakter yang diawali 0x...");
+      }
+      localStorage.setItem("p_ext_wl_" + (uEmail || "default"), val);
+      if (typeof bindWeb3AddressToDB === "function") {
+        await bindWeb3AddressToDB(val);
+      } else {
+        const user = await sbRpc("rpc_update_profile", { p_email: uEmail, p_password: uPassSaved, p_wallet: val });
+        await loadUserData(user);
+      }
+      mdl.remove();
+      showNotif("BlackPearl Terhubung!", "Alamat BSC " + val.slice(0, 6) + "..." + val.slice(-4) + " berhasil disinkronkan!");
+    };
+  };
+})();
+      </script>
   
 </body>
 </html>
