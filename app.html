@@ -5813,6 +5813,163 @@ async function installPWA() {
   setTimeout(initWeb3WalletUI, 500);
 })();
 </script>
+  <!-- === JARUM KOMPAS REAL-TIME PADA KOIN BESAR MINING === -->
+<style>
+  #papuaCompassNeedleLayer {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 4;
+    transition: transform 0.14s ease-out;
+  }
+  /* Jarum Merah Utara (N) di sisi atas lingkaran */
+  .compass-needle-n {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .compass-needle-n span {
+    font-size: 9px;
+    font-weight: 900;
+    color: #FF3B5C;
+    background: #05070A;
+    border: 1px solid #FF3B5C;
+    padding: 0 4px;
+    border-radius: 4px;
+    line-height: 1.2;
+    box-shadow: 0 0 8px rgba(255, 59, 92, 0.85);
+  }
+  .compass-arrow-up {
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 12px solid #FF3B5C;
+    filter: drop-shadow(0 0 6px #FF3B5C);
+    margin-top: 1px;
+  }
+  /* Jarum Biru Neon Selatan (S) di sisi bawah lingkaran */
+  .compass-needle-s {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .compass-arrow-down {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 10px solid #00F0FF;
+    filter: drop-shadow(0 0 6px #00F0FF);
+    margin-bottom: 1px;
+  }
+  .compass-needle-s span {
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #00F0FF;
+    background: #05070A;
+    border: 1px solid #00F0FF;
+    padding: 0 4px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+  #compassHeadingPill {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(5, 7, 10, 0.85);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    color: #7A94B0;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+</style>
+
+<script>
+(function initPapuaRealtimeCompass() {
+  let compassActive = false;
+
+  function getCardinalDir(deg) {
+    const dirs = ["U", "TL", "T", "TG", "S", "BD", "B", "BL"];
+    return dirs[Math.round(deg / 45) % 8];
+  }
+
+  function injectCompassElements() {
+    const ring = document.getElementById("radialTickRing");
+    if (!ring || document.getElementById("papuaCompassNeedleLayer")) return;
+
+    const layer = document.createElement("div");
+    layer.id = "papuaCompassNeedleLayer";
+    layer.innerHTML =
+      '<div class="compass-needle-n"><span>N</span><div class="compass-arrow-up"></div></div>' +
+      '<div class="compass-needle-s"><div class="compass-arrow-down"></div><span>S</span></div>';
+    ring.appendChild(layer);
+
+    const overlay = ring.querySelector(".front-overlay");
+    if (overlay && !document.getElementById("compassHeadingPill")) {
+      const pill = document.createElement("div");
+      pill.id = "compassHeadingPill";
+      pill.innerText = "🧭 0° U (Kompas Aktif)";
+      overlay.appendChild(pill);
+    }
+  }
+
+  function handleCompassOrientation(ev) {
+    let heading = null;
+    if (typeof ev.webkitCompassHeading === "number") {
+      heading = ev.webkitCompassHeading;
+    } else if (typeof ev.alpha === "number") {
+      heading = (360 - ev.alpha) % 360;
+    }
+    if (heading === null || isNaN(heading)) return;
+
+    compassActive = true;
+    const deg = Math.round(heading) % 360;
+    const layer = document.getElementById("papuaCompassNeedleLayer");
+    const pill = document.getElementById("compassHeadingPill");
+
+    if (layer) {
+      layer.style.transform = "rotate(" + (-deg) + "deg)";
+    }
+    if (pill) {
+      pill.style.color = "#00F0FF";
+      pill.innerText = "🧭 " + deg + "° " + getCardinalDir(deg);
+    }
+  }
+
+  function startCompassListeners() {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().then(function(state) {
+        if (state === "granted") {
+          window.addEventListener("deviceorientation", handleCompassOrientation, true);
+        }
+      }).catch(function() {});
+    } else {
+      window.addEventListener("deviceorientationabsolute", handleCompassOrientation, true);
+      window.addEventListener("deviceorientation", handleCompassOrientation, true);
+    }
+  }
+
+  injectCompassElements();
+  startCompassListeners();
+
+  // Pancing ulang izin sensor jika HP butuh interaksi sentuhan pertama
+  document.addEventListener("click", function onceTapCompass() {
+    if (!compassActive) startCompassListeners();
+  }, { once: true });
+})();
+</script>
   
 </body>
 </html>
