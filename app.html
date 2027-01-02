@@ -16002,6 +16002,30 @@ async function installPWA() {
   }, 800);
 })();
     </script>
-  
+  <script>
+(function fixSignInButtonLock() {
+  function unlockAuthScreen() {
+    const authScr = document.getElementById("authScr");
+    if (authScr && authScr.style.display !== "none") {
+      // Hapus modal suku/zoom yang menghalangi layar login
+      ["papuaFiveTribesModal", "rumahAdatZoomLightbox"].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      });
+
+      // Pastikan tombol Sign In & Register bisa diklik
+      authScr.querySelectorAll("button").forEach(function(btn) {
+        btn.disabled = false;
+        btn.style.pointerEvents = "auto";
+        btn.style.position = "relative";
+        btn.style.zIndex = "99999";
+      });
+    }
+  }
+  unlockAuthScreen();
+  setInterval(unlockAuthScreen, 500);
+})();
+</script>
+
 </body>
 </html>
