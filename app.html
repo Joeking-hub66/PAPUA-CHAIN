@@ -6793,6 +6793,732 @@ async function installPWA() {
   window.addEventListener("load", sweepWalletAndVip);
 })();
   </script>
+  <!-- === MODUL PEMILIHAN 5 SUKU PAPUA (9 BAHASA + AUTO POPUP) === -->
+<style>
+  .papua-clan-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .papua-clan-tab {
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+  .papua-clan-tab.active {
+    border-color: #FFD700;
+    background: rgba(255, 215, 0, 0.14);
+    color: #FFD700;
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.25);
+  }
+  .papua-clan-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    background: var(--bg-card);
+    text-align: left;
+  }
+  .papua-clan-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.28;
+    z-index: 0;
+    transition: background-image 0.4s ease;
+  }
+  .papua-clan-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5,7,10,0.45) 0%, rgba(5,7,10,0.92) 70%, #05070A 100%);
+    z-index: 1;
+  }
+  .papua-clan-body {
+    position: relative;
+    z-index: 2;
+    padding: 14px;
+  }
+  .papua-house-frame {
+    width: 145px;
+    height: 145px;
+    margin: 0 auto 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid #FFD700;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+    background: #05070A;
+  }
+  .papua-house-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+
+<script>
+(function initPapuaFiveTribes9Lang() {
+  const TRIBES_9LANG = {
+    id: {
+      modalTitle: "🏛️ Pilih 5 Suku Besar Papua",
+      modalSub: "Pilih klan adatmu untuk membuka bonus +10%",
+      activeLbl: "✓ Suku Aktif Anda:",
+      bonusLbl: "Bonus Eksklusif Suku",
+      savingBtn: "Menyimpan Pilihan Suku...",
+      hubTitle: "🏛️ Pilih 5 Suku Papua (Bonus +10%)",
+      hubSub: "Rumsram, Honai, Kariwari, Jew & Mod Aki Aksa",
+      joinedTitle: "Selamat Bergabung! 🏛️",
+      joinedMsg: "Anda resmi bergabung dengan",
+      clans: {
+        biak: { name: "Suku Biak Numfor", region: "Wilayah Saireri", house: "Rumah Adat Rumsram", desc: "Klan pelaut ulung penjaga lautan utara Papua. Terinspirasi dari Rumsram yang menyerupai perahu terbalik, tangguh menjelajahi jaringan.", bonusTitle: "+10% Kecepatan Mining Harian", bonusNote: "Cocok untuk miner rutin setiap 12 jam.", cta: "Gabung Suku Biak (+10%)" },
+        dani: { name: "Suku Dani & Lani", region: "Lapago & Meepago", house: "Rumah Adat Honai", desc: "Klan penjaga lembah pegunungan tinggi yang menjunjung solidaritas dan kekompakan komunitas.", bonusTitle: "+10% Bonus Referral Komunitas", bonusNote: "Cocok untuk pengguna yang aktif mengundang teman.", cta: "Gabung Suku Dani (+10%)" },
+        tobati: { name: "Suku Tobati-Enggros", region: "Mamta / Tabi", house: "Rumah Adat Kariwari", desc: "Klan cendekia penjaga tradisi pesisir timur Teluk Youtefa, melambangkan strategi dan penguasaan ekosistem.", bonusTitle: "+10% Imbal Hasil Staking Vault", bonusNote: "Cocok untuk pengguna yang mengunci aset $PAPUA.", cta: "Gabung Suku Tobati (+10%)" },
+        asmat: { name: "Suku Asmat", region: "Wilayah Anim Ha", house: "Rumah Adat Jew", desc: "Klan seniman ukir dan ksatria sungai selatan Papua, mengutamakan kelangkaan artefak dan koleksi NFT.", bonusTitle: "Diskon 10% Biaya Minting NFT", bonusNote: "Cocok untuk kolektor kartu NFT PAPUA-CHAIN.", cta: "Gabung Suku Asmat (+10%)" },
+        arfak: { name: "Suku Arfak", region: "Domberai & Bomberai", house: "Mod Aki Aksa", desc: "Klan penjaga gerbang barat dan permata hitam Raja Ampat, melambangkan fondasi kuat dan perburuan reward.", bonusTitle: "+10% Poin Ekstra Misi & Offerwall", bonusNote: "Cocok untuk pemburu reward harian & mini-game.", cta: "Gabung Suku Arfak (+10%)" }
+      }
+    },
+    en: {
+      modalTitle: "🏛️ Choose 5 Great Papua Tribes",
+      modalSub: "Select your traditional clan to unlock +10% bonus",
+      activeLbl: "✓ Your Active Tribe:",
+      bonusLbl: "Exclusive Tribe Bonus",
+      savingBtn: "Saving Tribe Selection...",
+      hubTitle: "🏛️ Choose 5 Papua Tribes (+10% Bonus)",
+      hubSub: "Rumsram, Honai, Kariwari, Jew & Mod Aki Aksa",
+      joinedTitle: "Welcome to the Clan! 🏛️",
+      joinedMsg: "You officially joined",
+      clans: {
+        biak: { name: "Biak Numfor Tribe", region: "Saireri Region", house: "Rumsram House", desc: "Master seafarers guarding Papua's northern seas. Inspired by the boat-shaped Rumsram, resilient in exploring networks.", bonusTitle: "+10% Daily Mining Speed", bonusNote: "Best for regular 12-hour miners.", cta: "Join Biak Tribe (+10%)" },
+        dani: { name: "Dani & Lani Tribe", region: "Lapago & Meepago", house: "Honai House", desc: "Guardians of the high mountain valleys upholding solidarity and strong community unity.", bonusTitle: "+10% Community Referral Bonus", bonusNote: "Best for active friend inviters.", cta: "Join Dani Tribe (+10%)" },
+        tobati: { name: "Tobati-Enggros Tribe", region: "Mamta / Tabi", house: "Kariwari House", desc: "Scholars and guardians of Youtefa Bay traditions, symbolizing strategy and ecosystem mastery.", bonusTitle: "+10% Staking Vault Yield", bonusNote: "Best for locking $PAPUA assets.", cta: "Join Tobati Tribe (+10%)" },
+        asmat: { name: "Asmat Tribe", region: "Anim Ha Region", house: "Jew Longhouse", desc: "Master woodcarvers and river warriors of southern Papua, valuing rare artifacts and NFT collections.", bonusTitle: "10% Discount on NFT Minting", bonusNote: "Best for PAPUA-CHAIN NFT collectors.", cta: "Join Asmat Tribe (+10%)" },
+        arfak: { name: "Arfak Tribe", region: "Domberai & Bomberai", house: "Mod Aki Aksa", desc: "Guardians of the western gate and Raja Ampat's black pearl, symbolizing strong foundations and reward hunting.", bonusTitle: "+10% Extra Mission & Offerwall Points", bonusNote: "Best for daily reward & mini-game hunters.", cta: "Join Arfak Tribe (+10%)" }
+      }
+    }
+  };
+
+
+    TRIBES_9LANG.fr = Object.assign({}, TRIBES_9LANG.en, {
+    modalTitle: "🏛️ Choisir 5 Tribus de Papouasie", modalSub: "Sélectionnez votre clan pour débloquer +10% de bonus",
+    activeLbl: "✓ Votre Tribu Active :", bonusLbl: "Bonus Exclusif du Clan", hubTitle: "🏛️ 5 Tribus de Papouasie (+10%)",
+    joinedTitle: "Bienvenue dans le Clan ! 🏛️", joinedMsg: "Vous avez rejoint"
+  });
+  TRIBES_9LANG.zh = Object.assign({}, TRIBES_9LANG.en, {
+    modalTitle: "🏛️ 选择巴布亚五大部落", modalSub: "选择您的传统部落以解锁 +10% 专属奖励",
+    activeLbl: "✓ 当前所属部落：", bonusLbl: "部落专属奖励", hubTitle: "🏛️ 选择巴布亚五大部落 (+10%)",
+    joinedTitle: "欢迎加入部落！🏛️", joinedMsg: "您已正式加入"
+  });
+  TRIBES_9LANG.ja = Object.assign({}, TRIBES_9LANG.en, {
+    modalTitle: "🏛️ パプア5大部族を選択", modalSub: "部族を選択して +10% ボーナスを解放",
+    activeLbl: "✓ 現在の所属部族：", bonusLbl: "部族限定ボーナス", hubTitle: "🏛️ パプア5大部族を選択 (+10%)",
+    joinedTitle: "部族へようこそ！🏛️", joinedMsg: "正式に加入しました："
+  });
+  TRIBES_9LANG.th = Object.assign({}, TRIBES_9LANG.en, {
+    modalTitle: "🏛️ เลือก 5 ชนเผ่าแห่งปาปัว", modalSub: "เลือกเผ่าของคุณเพื่อรับโบนัสพิเศษ +10%",
+    activeLbl: "✓ เผ่าปัจจุบันของคุณ:", bonusLbl: "โบนัสพิเศษประจำเผ่า", hubTitle: "🏛️ เลือก 5 ชนเผ่าปาปัว (+10%)",
+    joinedTitle: "ยินดีต้อนรับสู่เผ่า! 🏛️", joinedMsg: "คุณได้เข้าร่วม"
+  });
+  TRIBES_9LANG.vi = Object.assign({}, TRIBES_9LANG.en, {
+    modalTitle: "🏛️ Chọn 5 Bộ Tộc Papua", modalSub: "Chọn bộ tộc của bạn để mở khóa thưởng +10%",
+    activeLbl: "✓ Bộ Tộc Hiện Tại:", bonusLbl: "Thưởng Độc Quyền Bộ Tộc", hubTitle: "🏛️ Chọn 5 Bộ Tộc Papua (+10%)",
+    joinedTitle: "Chào Mừng Gia Nhập! 🏛️", joinedMsg: "Bạn đã chính thức gia nhập"
+  });
+  TRIBES_9LANG.sg = Object.assign({}, TRIBES_9LANG.en);
+  TRIBES_9LANG.tl = Object.assign({}, TRIBES_9LANG.en, {
+    modalTitle: "🏛️ Pumili ng 5 Tribu ng Papua", modalSub: "Piliin ang iyong angkan para sa +10% bonus",
+    activeLbl: "✓ Aktibong Tribu:", bonusLbl: "Eksklusibong Bonus ng Tribu", hubTitle: "🏛️ Pumili ng 5 Tribu (+10%)",
+    joinedTitle: "Maligayang Pagdating! 🏛️", joinedMsg: "Opisyal ka nang sumali sa"
+  });
+
+  const CLAN_ASSETS = {
+    biak: { houseImg: "assets/rumsram.png", bgImg: "rajaampat-banner.png" },
+    dani: { houseImg: "assets/honai.png", bgImg: "themes/theme_bromo_sunrise.jpg" },
+    tobati: { houseImg: "assets/kariwari.png", bgImg: "themes/theme_papua_coast.jpg" },
+    asmat: { houseImg: "assets/jew.png", bgImg: "themes/theme_waterfall.jpg" },
+    arfak: { houseImg: "assets/mod-aki-aksa.png", bgImg: "rajaampat-banner2.png" }
+  };
+
+  let activeClanKey = "biak";
+  function getTribePack() {
+    const l = (typeof curLang === "string" && TRIBES_9LANG[curLang]) ? curLang : "en";
+    return TRIBES_9LANG[l];
+  }
+
+  window.openFiveTribesSelectorModal = function(initialKey) {
+    if (initialKey && CLAN_ASSETS[initialKey]) activeClanKey = initialKey;
+    const pack = getTribePack();
+    let mdl = document.getElementById("papuaFiveTribesModal");
+    if (mdl) mdl.remove();
+
+    const emKey = (uEmail || "default").toLowerCase();
+    const savedTribe = localStorage.getItem("p_selected_tribe_" + emKey) || "";
+    const tabsHtml = Object.keys(CLAN_ASSETS).map(function(k) {
+      const cName = pack.clans[k].name.replace(/^Suku\s+|\s+Tribe$/gi, "");
+      return '<button type="button" id="clanTab_' + k + '" onclick="renderFiveTribeCard(\'' + k + '\')" class="papua-clan-tab">' + cName + '</button>';
+    }).join("");
+
+    mdl = document.createElement("div");
+    mdl.id = "papuaFiveTribesModal";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483646;";
+    mdl.onclick = function(ev) { if (ev.target === mdl) mdl.remove(); };
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:390px;text-align:left;padding:16px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+          '<div>' +
+            '<b style="font-size:15px;color:var(--gold);">' + pack.modalTitle + '</b>' +
+            '<div style="font-size:10.5px;color:var(--text-muted);">' + pack.modalSub + '</div>' +
+          '</div>' +
+          '<button type="button" onclick="document.getElementById(\'papuaFiveTribesModal\').remove()" style="background:var(--bg-elevated);color:var(--gold);border:1px solid var(--border);border-radius:50%;width:28px;height:28px;font-weight:900;cursor:pointer;">✕</button>' +
+        '</div>' +
+        (savedTribe ? '<div style="font-size:11px;color:#FFD700;background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.35);padding:6px 10px;border-radius:8px;margin-bottom:8px;">' + pack.activeLbl + ' <b>' + savedTribe + '</b></div>' : '') +
+        '<div class="papua-clan-tabs">' + tabsHtml + '</div>' +
+        '<div class="papua-clan-card">' +
+          '<div id="clanCardBg" class="papua-clan-bg"></div>' +
+          '<div class="papua-clan-overlay"></div>' +
+          '<div class="papua-clan-body">' +
+            '<div class="papua-house-frame"><img id="clanHouseImg" src="" alt="Rumah Adat"></div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+              '<span id="clanRegionBadge" class="mbadge on"></span>' +
+              '<span id="clanHouseBadge" class="mbadge" style="color:#FFD700;border-color:#FFD700;"></span>' +
+            '</div>' +
+            '<h3 id="clanNameTitle" style="font-size:17px;color:#fff;margin-bottom:4px;"></h3>' +
+            '<p id="clanDescText" style="font-size:11px;color:var(--text-muted);line-height:1.45;margin-bottom:10px;"></p>' +
+            '<div style="background:rgba(5,7,10,0.85);border:1px solid #FFD700;border-radius:10px;padding:9px 11px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+              '<div>' +
+                '<div style="font-size:9.5px;color:var(--text-muted);text-transform:uppercase;">' + pack.bonusLbl + '</div>' +
+                '<div id="clanBonusTitle" style="font-size:12.5px;font-weight:900;color:#FFD700;"></div>' +
+                '<div id="clanBonusNote" style="font-size:10px;color:var(--text-muted);"></div>' +
+              '</div>' +
+              '<span style="background:#FFD700;color:#030712;font-weight:900;font-size:12px;padding:4px 8px;border-radius:7px;">+10%</span>' +
+            '</div>' +
+            '<button type="button" id="clanJoinBtn" class="btn" style="margin-top:0;"></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mdl);
+    renderFiveTribeCard(activeClanKey);
+  };
+
+  window.renderFiveTribeCard = function(key) {
+    activeClanKey = key;
+    const pack = getTribePack();
+    const d = pack.clans[key];
+    const asset = CLAN_ASSETS[key];
+    if (!d || !asset) return;
+
+    document.querySelectorAll(".papua-clan-tab").forEach(function(el) { el.classList.remove("active"); });
+    const tab = document.getElementById("clanTab_" + key);
+    if (tab) tab.classList.add("active");
+
+    document.getElementById("clanCardBg").style.backgroundImage = "url('" + asset.bgImg + "')";
+    document.getElementById("clanHouseImg").src = asset.houseImg;
+    document.getElementById("clanRegionBadge").innerText = d.region;
+    document.getElementById("clanHouseBadge").innerText = d.house;
+    document.getElementById("clanNameTitle").innerText = d.name;
+    document.getElementById("clanDescText").innerText = d.desc;
+    document.getElementById("clanBonusTitle").innerText = d.bonusTitle;
+    document.getElementById("clanBonusNote").innerText = d.bonusNote;
+
+    const btn = document.getElementById("clanJoinBtn");
+    btn.innerText = d.cta;
+    btn.onclick = async function() {
+      btn.disabled = true;
+      btn.innerText = pack.savingBtn;
+      const emKey = (uEmail || "default").toLowerCase();
+      localStorage.setItem("p_selected_tribe_" + emKey, d.name);
+      localStorage.setItem("p_tribe_prompted_" + emKey, "1");
+      window._userGuildName = d.name;
+      try {
+        if (uEmail && uPassSaved) {
+          const u = await sbRpc("rpc_guild_action", {
+            p_email: uEmail, p_password: uPassSaved, p_action: "join", p_guild_name: d.name
+          });
+          if (u) await loadUserData(u);
+        }
+      } catch (_) {}
+      document.getElementById("papuaFiveTribesModal")?.remove();
+      showNotif(pack.joinedTitle, pack.joinedMsg + " " + d.name + " (" + d.house + ") • " + d.bonusTitle + "!");
+    };
+  };
+
+  // 1. Pasang tombol di kartu TEAM (#papuaGuildCard) & perbarui bahasa otomatis
+  function syncGuildButtonsLanguage() {
+    const pack = getTribePack();
+    const guildCard = document.getElementById("papuaGuildCard");
+    if (guildCard) {
+      let btn = document.getElementById("btnOpenFiveTribesGallery");
+      if (!btn) {
+        btn = document.createElement("button");
+        btn.id = "btnOpenFiveTribesGallery";
+        btn.type = "button";
+        btn.className = "btn btn-sec";
+        btn.style.cssText = "margin-top:8px;padding:9px;font-size:11.5px;border-color:#FFD700;color:#FFD700;";
+        btn.onclick = function() { openFiveTribesSelectorModal("biak"); };
+        guildCard.appendChild(btn);
+      }
+      btn.innerText = pack.hubTitle;
+    }
+
+    // 2. Sisipkan tombol di dalam Laci Menu Utama (openAllFeaturesHubModal) saat terbuka
+    const hubMdl = document.getElementById("allFeaturesHubModal");
+    if (hubMdl && !document.getElementById("hubFiveTribesBtn")) {
+      const ecoList = hubMdl.querySelectorAll(".hub-card-list")[1];
+      if (ecoList) {
+        const itemBtn = document.createElement("div");
+        itemBtn.id = "hubFiveTribesBtn";
+        itemBtn.className = "hub-list-btn";
+        itemBtn.style.borderColor = "#FFD700";
+        itemBtn.onclick = function() {
+          closeHubAndRun(function() { openFiveTribesSelectorModal("biak"); });
+        };
+        itemBtn.innerHTML =
+          '<div><b style="font-size:12.5px;color:#FFD700;">' + pack.hubTitle + '</b>' +
+          '<div style="font-size:10px;color:var(--text-muted);">' + pack.hubSub + '</div></div>' +
+          '<span style="color:#FFD700;font-weight:900;">›</span>';
+        ecoList.insertAdjacentElement("afterbegin", itemBtn);
+      }
+    }
+  }
+
+  // 3. Auto-Popup 1 kali bagi pengguna yang sudah login tapi belum memilih suku
+  setInterval(function() {
+    syncGuildButtonsLanguage();
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "";
+    if (!emKey || document.getElementById("authScr")?.style.display !== "none") return;
+    const hasTribe = localStorage.getItem("p_selected_tribe_" + emKey) || window._userGuildName;
+    const alreadyPrompted = localStorage.getItem("p_tribe_prompted_" + emKey);
+    if (!hasTribe && !alreadyPrompted && !window._isAdLocked) {
+      localStorage.setItem("p_tribe_prompted_" + emKey, "1");
+      setTimeout(function() { openFiveTribesSelectorModal("biak"); }, 1800);
+    }
+  }, 1500);
+})();
+</script>
+
+  <script>
+(function hookAllFiveTribesBonusUI() {
+  // Helper Cek Suku Aktif User
+  window.getActiveTribeKey = function() {
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const g = String(window._userGuildName || localStorage.getItem("p_selected_tribe_" + emKey) || "").toLowerCase();
+    if (g.includes("biak") || g.includes("rumsram")) return "biak";
+    if (g.includes("dani") || g.includes("lani") || g.includes("honai")) return "dani";
+    if (g.includes("tobati") || g.includes("enggros") || g.includes("kariwari")) return "tobati";
+    if (g.includes("asmat") || g.includes("jew")) return "asmat";
+    if (g.includes("arfak") || g.includes("mod aki")) return "arfak";
+    return "none";
+  };
+
+  // 1. Override Kecepatan Mining (+10% untuk Suku Biak Numfor)
+  const origGetMineRate = window.getCurrentMineRate;
+  window.getCurrentMineRate = function() {
+    const baseRate = (typeof origGetMineRate === "function") ? origGetMineRate() : 0.0125;
+    const clan = getActiveTribeKey();
+    return clan === "biak" ? (baseRate * 1.10) : baseRate;
+  };
+
+  // 2. Helper Harga NFT dengan Diskon 10% (Khusus Suku Asmat)
+  window.getTribeNftPrice = function(originalPrice) {
+    const price = parseFloat(originalPrice) || 0;
+    return getActiveTribeKey() === "asmat" ? parseFloat((price * 0.90).toFixed(4)) : price;
+  };
+
+  // 3. Perbarui Label Info di Halaman Staking & Team Sesuai Suku
+  setInterval(function() {
+    const clan = getActiveTribeKey();
+
+    // Info Staking (+10% Tambahan untuk Suku Tobati-Enggros)
+    const stkTitle = document.getElementById("tStkTitle");
+    if (stkTitle && clan === "tobati" && !stkTitle.dataset.tribePatched) {
+      stkTitle.dataset.tribePatched = "1";
+      stkTitle.innerHTML = '$PAPUA Staking Vault <span style="color:#FFD700;font-size:11px">(+10% Bonus Suku Tobati)</span>';
+    }
+
+    // Info Referral (+10% untuk Suku Dani & Lani)
+    const teamStat = document.getElementById("teamBoostStat");
+    if (teamStat && clan === "dani" && !teamStat.innerText.includes("Dani")) {
+      teamStat.innerText += " • +10% Bonus Suku Dani";
+    }
+  }, 1500);
+})();
+  </script>
+  <script>
+(function hookAllFiveTribesBonusUI() {
+  // Helper Cek Suku Aktif User
+  window.getActiveTribeKey = function() {
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const g = String(window._userGuildName || localStorage.getItem("p_selected_tribe_" + emKey) || "").toLowerCase();
+    if (g.includes("biak") || g.includes("rumsram")) return "biak";
+    if (g.includes("dani") || g.includes("lani") || g.includes("honai")) return "dani";
+    if (g.includes("tobati") || g.includes("enggros") || g.includes("kariwari")) return "tobati";
+    if (g.includes("asmat") || g.includes("jew")) return "asmat";
+    if (g.includes("arfak") || g.includes("mod aki")) return "arfak";
+    return "none";
+  };
+
+  // 1. Override Kecepatan Mining (+10% untuk Suku Biak Numfor)
+  const origGetMineRate = window.getCurrentMineRate;
+  window.getCurrentMineRate = function() {
+    const baseRate = (typeof origGetMineRate === "function") ? origGetMineRate() : 0.0125;
+    const clan = getActiveTribeKey();
+    return clan === "biak" ? (baseRate * 1.10) : baseRate;
+  };
+
+  // 2. Helper Harga NFT dengan Diskon 10% (Khusus Suku Asmat)
+  window.getTribeNftPrice = function(originalPrice) {
+    const price = parseFloat(originalPrice) || 0;
+    return getActiveTribeKey() === "asmat" ? parseFloat((price * 0.90).toFixed(4)) : price;
+  };
+
+  // 3. Perbarui Label Info di Halaman Staking & Team Sesuai Suku
+  setInterval(function() {
+    const clan = getActiveTribeKey();
+
+    // Info Staking (+10% Tambahan untuk Suku Tobati-Enggros)
+    const stkTitle = document.getElementById("tStkTitle");
+    if (stkTitle && clan === "tobati" && !stkTitle.dataset.tribePatched) {
+      stkTitle.dataset.tribePatched = "1";
+      stkTitle.innerHTML = '$PAPUA Staking Vault <span style="color:#FFD700;font-size:11px">(+10% Bonus Suku Tobati)</span>';
+    }
+
+    // Info Referral (+10% untuk Suku Dani & Lani)
+    const teamStat = document.getElementById("teamBoostStat");
+    if (teamStat && clan === "dani" && !teamStat.innerText.includes("Dani")) {
+      teamStat.innerText += " • +10% Bonus Suku Dani";
+    }
+  }, 1500);
+})();
+        </script>
+  
+    <script>
+(function applyDaniTribeReferralUI() {
+  function updateDaniReferralDisplay() {
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const g = String(window._userGuildName || localStorage.getItem("p_selected_tribe_" + emKey) || "").toLowerCase();
+    const isDani = g.includes("dani") || g.includes("lani") || g.includes("honai");
+
+    const boostStatEl = document.getElementById("teamBoostStat");
+    const teamDescEl = document.getElementById("tTeamDesc");
+
+    if (isDani) {
+      const baseSpeedBonus = Math.min(refCnt, 10) * 10;
+      if (boostStatEl) {
+        boostStatEl.innerHTML = "+" + baseSpeedBonus + "% Mining Speed <span style='color:#FFD700'>(+10% Bonus Suku Dani & Lani)</span>";
+      }
+      if (teamDescEl && !teamDescEl.dataset.daniPatched) {
+        teamDescEl.dataset.daniPatched = "1";
+        teamDescEl.innerHTML += "<br><b style='color:#FFD700'>🏛️ Bonus Aktif Suku Dani (Honai): +10% ekstra hadiah poin setiap teman baru bergabung!</b>";
+      }
+    }
+  }
+
+  updateDaniReferralDisplay();
+  setInterval(updateDaniReferralDisplay, 1500);
+})();
+    </script>
+  <script>
+(function applyTobatiTribeStakingUI() {
+  function isTobatiTribeActive() {
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const g = String(window._userGuildName || localStorage.getItem("p_selected_tribe_" + emKey) || "").toLowerCase();
+    return g.includes("tobati") || g.includes("enggros") || g.includes("kariwari");
+  }
+
+  const origUpdStakeUI = window.updStakeUI;
+  window.updStakeUI = function() {
+    if (typeof origUpdStakeUI === "function") origUpdStakeUI();
+    if (!isTobatiTribeActive()) return;
+
+    const titleEl = document.getElementById("tStkTitle");
+    if (titleEl) {
+      titleEl.innerHTML = '$PAPUA Staking Vault <span style="color:#FFD700;font-size:11.5px">(+15% • Suku Tobati)</span>';
+    }
+
+    const stkBtn = document.getElementById("stkBtn");
+    if (stkBtn) {
+      stkBtn.innerText = "Lock & Stake (+5% + 10% Bonus Tobati)";
+    }
+
+    const stEl = document.getElementById("stkStatus");
+    const unstkBtn = document.getElementById("unstkBtn");
+    if (stkAmt > 0 && stEl) {
+      if (nowSrv() >= stkEnd) {
+        stEl.innerHTML = 'Matured! Siap klaim <b style="color:#FFD700">+' + (stkAmt * 1.15).toFixed(4) + ' $PAPUA</b> (Termasuk +10% Tobati)';
+        if (unstkBtn) unstkBtn.innerText = "Claim Principal + 15% Reward";
+      } else {
+        const daysLeft = Math.max(1, Math.ceil((stkEnd - nowSrv()) / 86400000));
+        stEl.innerHTML = 'Locked - Terbuka dalam ' + daysLeft + ' hari (<b style="color:#FFD700">+15% total reward</b>)';
+      }
+    } else if (stEl) {
+      stEl.innerHTML = 'Tersedia: ' + tokBal.toFixed(4) + ' $PAPUA • <b style="color:#FFD700">Bonus Suku Tobati +10% Yield aktif!</b>';
+    }
+  };
+
+  setTimeout(function() {
+    if (typeof window.updStakeUI === "function") window.updStakeUI();
+  }, 1000);
+})();
+  </script>
+  <script>
+(function applyArfakTribeMissionsUI() {
+  function isArfakTribeActive() {
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const g = String(window._userGuildName || localStorage.getItem("p_selected_tribe_" + emKey) || "").toLowerCase();
+    return g.includes("arfak") || g.includes("mod aki");
+  }
+
+  // 1. Perbarui tampilan Offerwall USDT (+10% Bonus Suku Arfak)
+  const origRenderOfferwall = window.renderOfferwallPage;
+  window.renderOfferwallPage = function() {
+    if (typeof origRenderOfferwall === "function") origRenderOfferwall();
+    if (!isArfakTribeActive()) return;
+
+    const pnl = document.getElementById("p-offerwall");
+    if (!pnl || document.getElementById("arfakOfferwallBanner")) return;
+
+    const banner = document.createElement("div");
+    banner.id = "arfakOfferwallBanner";
+    banner.style.cssText = "background:rgba(255,215,0,0.12);border:1px solid #FFD700;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:11px;color:#FFD700;text-align:left;";
+    banner.innerHTML = "🏛️ <b>Bonus Aktif Suku Arfak (Mod Aki Aksa):</b> Seluruh klaim tugas harian, mini-game &amp; Offerwall USDT otomatis mendapat ekstra <b>+10%</b>!";
+    const firstBox = pnl.querySelector(".abox");
+    if (firstBox) firstBox.insertAdjacentElement("beforebegin", banner);
+  };
+
+  // 2. Perbarui label Tugas Nonton Iklan di Profil (+110 $PAPUAN)
+  const origUpdAdTask = window.updAdTaskUI;
+  window.updAdTaskUI = function() {
+    if (typeof origUpdAdTask === "function") origUpdAdTaskUI();
+    if (!isArfakTribeActive()) return;
+
+    const lblEl = document.getElementById("tAdTask");
+    if (lblEl) {
+      lblEl.innerHTML = 'Watch Ad Task <span style="color:#FFD700;font-weight:800">(+110 $PAPUAN • Suku Arfak)</span>';
+    }
+  };
+
+  setTimeout(function() {
+    if (typeof window.updAdTaskUI === "function") window.updAdTaskUI();
+  }, 1200);
+})();
+  </script>
+  <!-- === PAPAN PERINGKAT KOMPETISI 5 SUKU PAPUA (CLAN LEADERBOARD) === -->
+<script>
+(function initFiveTribesLeaderboard() {
+  const CLAN_UI_META = {
+    biak:   { name: "Suku Biak Numfor", house: "Rumsram", img: "assets/rumsram.png", keys: ["biak", "rumsram"] },
+    dani:   { name: "Suku Dani & Lani", house: "Honai", img: "assets/honai.png", keys: ["dani", "lani", "honai"] },
+    tobati: { name: "Suku Tobati-Enggros", house: "Kariwari", img: "assets/kariwari.png", keys: ["tobati", "enggros", "kariwari"] },
+    asmat:  { name: "Suku Asmat", house: "Jew", img: "assets/jew.png", keys: ["asmat", "jew"] },
+    arfak:  { name: "Suku Arfak", house: "Mod Aki Aksa", img: "assets/mod-aki-aksa.png", keys: ["arfak", "mod aki"] }
+  };
+
+  function buildClanLeaderboardCardHtml(rows) {
+    const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣"];
+    const maxPts = Math.max(1, ...rows.map(function(r) { return Number(r.total_points) || 0; }));
+
+    const listHtml = rows.map(function(r, idx) {
+      const meta = CLAN_UI_META[r.clan_key] || { name: r.clan_name, house: "", img: "image_fa256936.png" };
+      const pts = Number(r.total_points) || 0;
+      const members = Number(r.member_count) || 0;
+      const pct = Math.min(100, Math.max(4, Math.round((pts / maxPts) * 100)));
+      const isTop1 = idx === 0 && pts > 0;
+
+      return (
+        '<div style="background:var(--bg-main);border:1px solid ' + (isTop1 ? '#FFD700' : 'var(--border)') + ';border-radius:10px;padding:9px 10px;margin-bottom:7px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">' +
+            '<div style="display:flex;align-items:center;gap:8px;min-width:0;">' +
+              '<span style="font-size:14px;">' + (medals[idx] || "#" + (idx + 1)) + '</span>' +
+              '<img src="' + meta.img + '" alt="' + meta.house + '" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid #FFD700;flex-shrink:0;" onerror="this.src=\'image_fa256936.png\'">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:12px;font-weight:800;color:' + (isTop1 ? '#FFD700' : 'var(--text-main)') + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + meta.name + '</div>' +
+                '<div style="font-size:10px;color:var(--text-muted);">' + meta.house + ' • <b>' + members + '</b> Anggota</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              '<div style="font-size:11.5px;font-weight:900;color:var(--gold);">' + pts.toLocaleString("en-US", { maximumFractionDigits: 0 }) + '</div>' +
+              '<div style="font-size:9px;color:var(--text-muted);">$PAPUAN</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="width:100%;height:4px;background:#101622;border-radius:99px;overflow:hidden;">' +
+            '<div style="width:' + pct + '%;height:100%;background:' + (isTop1 ? 'linear-gradient(90deg,#F59E0B,#FFD700)' : 'linear-gradient(90deg,#0077B6,#00F0FF)') + ';"></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    return (
+      '<div class="abox" style="text-align:left;margin-top:0;margin-bottom:12px;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+          '<b style="font-size:12.5px;color:#FFD700;">🏛️ KLASEMEN 5 SUKU PAPUA (LIVE)</b>' +
+          '<button type="button" onclick="loadFiveTribesLeaderboard()" class="back-btn" style="font-size:9.5px;padding:3px 8px;">↻ Sync</button>' +
+        '</div>' +
+        listHtml +
+      '</div>'
+    );
+  }
+
+  window.loadFiveTribesLeaderboard = async function() {
+    let rows = [];
+    try {
+      const rpcRes = await sbRpc("rpc_get_five_tribes_leaderboard", {});
+      if (Array.isArray(rpcRes) && rpcRes.length > 0) rows = rpcRes;
+    } catch (_) {}
+
+    // Fallback hitung dari tabel miners jika RPC belum dipasang
+    if (rows.length === 0) {
+      try {
+        const miners = await sbFetch("miners?select=guild_name,balance,stake_amt,token_bal,vested_bal,is_admin&or=(is_admin.is.null,is_admin.eq.false)&limit=1000");
+        const agg = {
+          biak:   { clan_key: "biak", clan_name: "Suku Biak Numfor", member_count: 0, total_points: 0 },
+          dani:   { clan_key: "dani", clan_name: "Suku Dani & Lani", member_count: 0, total_points: 0 },
+          tobati: { clan_key: "tobati", clan_name: "Suku Tobati-Enggros", member_count: 0, total_points: 0 },
+          asmat:  { clan_key: "asmat", clan_name: "Suku Asmat", member_count: 0, total_points: 0 },
+          arfak:  { clan_key: "arfak", clan_name: "Suku Arfak", member_count: 0, total_points: 0 }
+        };
+        (Array.isArray(miners) ? miners : []).forEach(function(m) {
+          if (m.is_admin) return;
+          const g = String(m.guild_name || "").toLowerCase();
+          if (!g) return;
+          const score = (parseFloat(m.balance) || 0) + (((parseFloat(m.stake_amt) || 0) + (parseFloat(m.token_bal) || 0) + (parseFloat(m.vested_bal) || 0)) * 1000);
+          Object.keys(CLAN_UI_META).forEach(function(k) {
+            if (CLAN_UI_META[k].keys.some(function(kw) { return g.includes(kw); })) {
+              agg[k].member_count += 1;
+              agg[k].total_points += score;
+            }
+          });
+        });
+        rows = Object.values(agg).sort(function(a, b) { return b.total_points - a.total_points; });
+      } catch (_) {}
+    }
+
+    if (rows.length === 0) return;
+    const cardHtml = buildClanLeaderboardCardHtml(rows);
+
+    // 1. Tampilkan di halaman TOP 10 (#p-rank)
+    const rankPnl = document.getElementById("p-rank");
+    if (rankPnl) {
+      let rankSlot = document.getElementById("fiveTribesRankSlot");
+      if (!rankSlot) {
+        rankSlot = document.createElement("div");
+        rankSlot.id = "fiveTribesRankSlot";
+        const top10Bnr = document.getElementById("top10TieredBanner");
+        if (top10Bnr) top10Bnr.insertAdjacentElement("beforebegin", rankSlot);
+      }
+      rankSlot.innerHTML = cardHtml;
+    }
+
+    // 2. Tampilkan juga di halaman TEAM (#p-team) tepat di bawah kartu Suku
+    const guildCard = document.getElementById("papuaGuildCard");
+    if (guildCard) {
+      let teamSlot = document.getElementById("fiveTribesTeamSlot");
+      if (!teamSlot) {
+        teamSlot = document.createElement("div");
+        teamSlot.id = "fiveTribesTeamSlot";
+        guildCard.insertAdjacentElement("afterend", teamSlot);
+      }
+      teamSlot.innerHTML = cardHtml;
+    }
+  };
+
+  // Sinkronkan dengan perpindahan tab TOP 10 & TEAM
+  const origSw = window.sw;
+  window.sw = function(id, el) {
+    if (typeof origSw === "function") origSw(id, el);
+    if (id === "rank" || id === "team") {
+      loadFiveTribesLeaderboard();
+    }
+  };
+
+  setTimeout(loadFiveTribesLeaderboard, 1800);
+})();
+                                                                                                                                       </script>
+ <!-- === KONTROL ADMIN: DISTRIBUSI HADIAH POOL SUKU JUARA === -->
+<script>
+(function initAdminTribeRewardControl() {
+  function injectAdminTribeBox() {
+    const admPnl = document.getElementById("p-admin");
+    const refBtn = document.getElementById("btnRewardTop3Ref");
+    if (!admPnl || !refBtn || document.getElementById("admTribePoolRewardBox")) return;
+
+    const parentBox = refBtn.closest(".abox");
+    if (!parentBox) return;
+
+    const box = document.createElement("div");
+    box.id = "admTribePoolRewardBox";
+    box.className = "abox";
+    box.style.textAlign = "left";
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">' +
+        '<b style="font-size:12.5px;color:#FFD700;">🏛️ Hadiah Pool Kompetisi 5 Suku</b>' +
+        '<span class="mbadge on">BAGI RATA ANGGOTA</span>' +
+      '</div>' +
+      '<p style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px;">Pilih suku pemenang dan masukkan total hadiah pool $PAPUAN untuk dibagikan merata ke seluruh anggotanya:</p>' +
+      '<select id="admWinClanSel" style="margin:0 0 6px;font-size:11.5px;">' +
+        '<option value="biak">1. Suku Biak Numfor (Rumsram)</option>' +
+        '<option value="dani">2. Suku Dani &amp; Lani (Honai)</option>' +
+        '<option value="tobati">3. Suku Tobati-Enggros (Kariwari)</option>' +
+        '<option value="asmat">4. Suku Asmat (Jew)</option>' +
+        '<option value="arfak">5. Suku Arfak (Mod Aki Aksa)</option>' +
+      '</select>' +
+      '<input id="admClanPoolAmt" type="number" value="500000" placeholder="Total Pool Hadiah (misal: 500000)" style="margin:0 0 8px;font-size:11.5px;">' +
+      '<button type="button" id="btnSendWinningTribePool" onclick="adminDistributeTribePool()" class="btn" style="margin-top:0;">🏆 Bagikan Pool Hadiah Suku Pemenang</button>';
+
+    parentBox.insertAdjacentElement("afterend", box);
+  }
+
+  window.adminDistributeTribePool = async function() {
+    if (!isAdminAccount()) return;
+    const clanKey = document.getElementById("admWinClanSel")?.value || "biak";
+    const clanLabel = document.getElementById("admWinClanSel")?.selectedOptions[0]?.text || clanKey;
+    const poolAmt = parseFloat(document.getElementById("admClanPoolAmt")?.value || "0");
+
+    if (isNaN(poolAmt) || poolAmt <= 0) {
+      return showNotif("Nominal Salah", "Masukkan jumlah total pool hadiah yang valid.");
+    }
+
+    if (!confirm("KONFIRMASI HADIAH SUKU JUARA:\n\nPemenang: " + clanLabel + "\nTotal Pool: " + poolAmt.toLocaleString("id-ID") + " $PAPUAN\n\nHadiah akan dibagi rata ke seluruh anggota suku & otomatis diterbitkan di Pengumuman. Lanjutkan?")) {
+      return;
+    }
+
+    const btn = document.getElementById("btnSendWinningTribePool");
+    if (btn) { btn.disabled = true; btn.innerText = "Membagikan Pool Hadiah..."; }
+
+    try {
+      const res = await sbRpc("rpc_admin_reward_winning_tribe", {
+        p_admin_email: uEmail,
+        p_admin_password: uPassSaved,
+        p_clan_key: clanKey,
+        p_total_pool: poolAmt
+      });
+      await loadAdmin();
+      await loadNetStats();
+      if (typeof loadFiveTribesLeaderboard === "function") await loadFiveTribesLeaderboard();
+      showNotif(
+        "Hadiah Suku Terkirim! 🏆",
+        "Pemenang: " + res.clan_name + "\nJumlah Anggota: " + res.member_count + " Miner\nDiterima per Anggota: +" + Number(res.per_member).toFixed(4) + " $PAPUAN"
+      );
+    } catch (err) {
+      showNotif("Gagal Distribusi", err.message || "Terjadi kesalahan server.");
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerText = "🏆 Bagikan Pool Hadiah Suku Pemenang"; }
+    }
+  };
+
+  injectAdminTribeBox();
+  setInterval(injectAdminTribeBox, 1500);
+})();
+        </script>
   
 </body>
 </html>
