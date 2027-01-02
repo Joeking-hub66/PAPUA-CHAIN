@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PAPUA-CHAIN NETWORK ($PAPUA) — Ekosistem Web3, NFT & Digital Rewards</title>
-  <!-- Deteksi Otomatis APK Android & Referral (Kecuali saat Misi Kunjungi Web) -->
   <script>
     (function() {
       var isWebMission = window.location.search.indexOf('mode=web') !== -1;
@@ -18,46 +17,36 @@
       }
     })();
   </script>
-
-  <!-- Meta SEO & Verifikasi Google -->
   <meta name="description" content="PAPUA-CHAIN ($PAPUA) adalah ekosistem Web3 di jaringan BNB Smart Chain dengan koleksi NFT budaya Papua, VIP Miner Pass, dan program reward komunitas." />
   <meta name="keywords" content="PAPUA-CHAIN, PAPUA Token, NFT Papua, Web3 Indonesia, BSC BEP-20, VIP Miner Pass" />
   <meta name="robots" content="index, follow" />
-  <!-- Ganti atau biarkan kode verifikasi Google kamu di bawah ini -->
   <meta name="google-site-verification" content="ISI_KODE_VERIFIKASI_GOOGLE_KAMU_JIKA_PERLU" />
   <link rel="canonical" href="https://papuachain.my.id" />
-
-  <!-- Open Graph -->
   <meta property="og:title" content="PAPUA-CHAIN — The Black Pearl of Raja Ampat Web3 Ecosystem" />
   <meta property="og:description" content="Ekosistem Web3 terintegrasi: Koleksi NFT Papua, VIP Miner Pass, dan Reward Ekosistem di jaringan BNB Smart Chain." />
   <meta property="og:image" content="https://papuachain.my.id" />
   <meta property="og:url" content="https://papuachain.my.id" />
   <meta property="og:type" content="website" />
-
   <script>
   (function() {
     var l1 = document.createElement('link');
     l1.rel = 'preconnect';
     l1.href = 'https://' + 'fonts.' + 'googleapis.' + 'com';
     document.head.appendChild(l1);
-
     var l2 = document.createElement('link');
     l2.rel = 'preconnect';
     l2.href = 'https://' + 'fonts.' + 'gstatic.' + 'com';
     l2.crossOrigin = 'anonymous';
     document.head.appendChild(l2);
-
     var l3 = document.createElement('link');
     l3.rel = 'stylesheet';
     l3.href = 'https://' + 'fonts.' + 'googleapis.' + 'com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap';
     document.head.appendChild(l3);
-
     var tw = document.createElement('script');
     tw.src = 'https://' + 'cdn.' + 'tailwindcss.' + 'com';
     document.head.appendChild(tw);
   })();
   </script>
-	
   <style>
     * { box-sizing: border-box; }
     body {
@@ -70,26 +59,15 @@
       font-family: 'Cinzel', Georgia, serif;
       letter-spacing: 0.04em;
     }
-/* Background Foto Raja Ampat (Jernih) */
-.hero-raja-ampat {
-  position: relative;
-  background-color: #040811;
-  background-image:
-    linear-gradient(to bottom, rgba(4, 8, 17, 0.25), rgba(4, 8, 17, 0.55)),
-    url('raja-ampat-bg.jpg');
-  background-size: cover;
-  background-position: center top;
-}
-
-.papua-hero-bg {
-  background-color: transparent !important;
-  background-image:
-    linear-gradient(to bottom, rgba(4, 8, 17, 0.2), rgba(4, 8, 17, 0.5)),
-    url('raja-ampat-bg.jpg') !important;
-  background-size: cover !important;
-  background-position: center !important;
-}
-    /* Kunci ukuran logo koin agar proporsional di semua layar */
+    .hero-raja-ampat {
+      position: relative;
+      background-color: #040811;
+      background-image:
+        linear-gradient(to bottom, rgba(4, 8, 17, 0.25), rgba(4, 8, 17, 0.55)),
+        url('raja-ampat-bg.jpg');
+      background-size: cover;
+      background-position: center top;
+    }
     .nav-coin {
       width: 38px !important;
       height: 38px !important;
@@ -106,7 +84,6 @@
       box-shadow: 0 0 35px rgba(245, 158, 11, 0.5), 0 0 65px rgba(6, 182, 212, 0.3);
       animation: floatSlow 4.5s ease-in-out infinite;
     }
-    /* Peta Emas Papua (Gambar Nomor 8) */
     .papua-gold-map {
       max-width: 340px;
       width: 85%;
@@ -128,703 +105,315 @@
       border: 1px solid rgba(51, 65, 85, 0.7);
       backdrop-filter: blur(12px);
     }
-    /* Perbaikan Tata Letak & Tombol Tanpa Bergantung Tailwind CDN */
-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(5, 10, 18, 0.94);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 12px 16px;
-}
-header > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 1140px;
-  margin: 0 auto;
-}
-header nav {
-  display: none;
-}
-@media (min-width: 768px) {
-  header nav {
-    display: flex;
-    gap: 20px;
-  }
-}
-header a {
-  text-decoration: none;
-  color: #f8fafc;
-}
-header a[href="app.html"] {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #050a12 !important;
-  font-weight: 800;
-  font-size: 13px;
-  padding: 8px 18px;
-  border-radius: 999px;
-  display: inline-block;
-}
-
-/* Rapikan Tombol Hero */
-section a {
-  text-decoration: none;
-}
-section a[href="app.html"] {
-  display: inline-block;
-  background: linear-gradient(135deg, #f59e0b, #fbbf24);
-  color: #050a12 !important;
-  font-weight: 800;
-  padding: 14px 26px;
-  border-radius: 12px;
-  margin: 6px 4px;
-  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
-}
-section a[href="#nft"],
-section a[href="#tokenomics"] {
-  display: inline-block;
-  background: rgba(15, 23, 42, 0.85);
-  color: #38bdf8 !important;
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  font-weight: 700;
-  padding: 13px 24px;
-  border-radius: 12px;
-  margin: 6px 4px;
-}
-
-/* Kunci Ukuran Semua Gambar Kartu NFT, Emblem & Banner */
-#nft img {
-  width: 100%;
-  max-width: 240px;
-  height: auto;
-  border-radius: 12px;
-  margin: 0 auto 12px;
-  display: block;
-}
-#vip img,
-#emblem img {
-  width: 96px !important;
-  height: 96px !important;
-  object-fit: contain;
-  margin: 0 auto 10px;
-  display: block;
-}
-#partner img {
-  width: 100%;
-  max-width: 320px;
-  height: 150px;
-  object-fit: cover;
-  border-radius: 10px;
-  margin: 0 auto 10px;
-  display: block;
-}
-
-/* Rapikan Grid Kartu di Layar HP & Desktop */
-#nft > div > div,
-#partner > div > div {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-}
-#nft > div > div > div,
-#partner > div > div > a {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 16px;
-  text-align: center;
-  color: #f8fafc;
-}
-
-/* Rapikan Tombol Footer */
-footer {
-  padding: 40px 16px;
-  text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: #03060c;
-}
-footer a {
-  display: inline-block;
-  text-decoration: none;
-  padding: 9px 18px;
-  border-radius: 999px;
-  margin: 5px;
-  font-size: 12px;
-  font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #e2e8f0;
-}
-footer a[href="app.html"] {
-  background: #f59e0b;
-  color: #050a12 !important;
-  border-color: #f59e0b;
-}
-/* 1. Kunci ukuran logo koin di footer agar kecil rapi */
-footer img {
-  width: 80px !important;
-  height: 80px !important;
-  max-width: 80px !important;
-  max-height: 80px !important;
-  border-radius: 9999px !important;
-  object-fit: cover !important;
-  display: block !important;
-  margin: 0 auto 12px auto !important;
-}
-
-/* 2. Satukan kembali kotak kartu NFT & hilangkan kotak ganda di dalamnya */
-#nft > div > div > div > div {
-  background: transparent !important;
-  border: none !important;
-  padding: 6px 0 !important;
-  box-shadow: none !important;
-}
-#nft img {
-  width: 100% !important;
-  max-width: 220px !important;
-  height: 280px !important;
-  object-fit: cover !important;
-  border-radius: 12px !important;
-  margin: 0 auto 10px auto !important;
-}
-    /* Tata Letak & Kunci Ukuran VIP Pass dan Emblem */
-.vip-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-}
-.vip-card-item {
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  padding: 16px;
-  text-align: center;
-}
-.vip-card-img {
-  width: 100% !important;
-  max-width: 300px !important;
-  height: auto !important;
-  border-radius: 12px !important;
-  margin: 0 auto 12px auto !important;
-  display: block !important;
-}
-.vip-emblem-row {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-.vip-emblem-icon {
-  width: 28px !important;
-  height: 28px !important;
-  object-fit: contain !important;
-  margin: 0 !important;
-  display: inline-block !important;
-}
-.emblem-strip {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-}
-.emblem-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #cbd5e1;
-}
-.emblem-box img {
-  width: 56px !important;
-  height: 56px !important;
-  object-fit: contain !important;
-  margin: 0 auto !important;
-  display: block !important;
+	      header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 10, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 16px;
     }
-    /* Sembunyikan bilah banner Google Translate agar tampilan tetap estetik */
-.goog-te-banner-frame.skiptranslate,
-.goog-te-gadget-icon,
-#goog-gt-tt {
-  display: none !important;
-}
-body {
-  top: 0px !important;
-}
-.lang-select {
-  background: rgba(15, 23, 42, 0.92);
-  color: #f8fafc;
-  border: 1px solid rgba(245, 158, 11, 0.45);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  outline: none;
-}
-    /* 1. RAPIKAN HEADER & KOLOM BAHASA KECIL DI POJOK KANAN ATAS */
-header {
-  padding: 10px 12px !important;
-}
-header > div {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-wrap: nowrap !important;
-  gap: 8px !important;
-}
-header > div > div:first-child {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  flex-shrink: 0 !important;
-}
-header > div > div:first-child span {
-  font-size: 13px !important;
-  white-space: nowrap !important;
-  letter-spacing: 0.04em !important;
-}
-header > div > div:last-child {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  gap: 6px !important;
-  flex-shrink: 0 !important;
-}
-.lang-select {
-  width: auto !important;
-  max-width: 72px !important;
-  padding: 5px 8px !important;
-  font-size: 11px !important;
-  border-radius: 999px !important;
-  background: #0f172a !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(245, 158, 11, 0.5) !important;
-}
-header a[href="app.html"] {
-  padding: 6px 12px !important;
-  font-size: 11px !important;
-  white-space: nowrap !important;
-}
-
-/* 2. PERBESAR KARTU VIP PASS & HILANGKAN EMBLEM */
-.vip-card-img {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  border-radius: 14px !important;
-  margin: 0 auto 14px auto !important;
-  display: block !important;
-}
-.vip-emblem-icon,
-.emblem-strip,
-.emblem-box,
-#vip img[src*="emblem_"] {
-  display: none !important;
-}
-/* 3. PARTNER PROMO GELAP BERSIH (HILANGKAN KOTAK KUNING/ORANYE) */
-#partner a,
-#partner a[href="app.html"] {
-  display: block !important;
-  background: #0b1220 !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 16px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
-  overflow: hidden !important;
-  text-align: left !important;
-}
-#partner img {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  border-radius: 0 !important;
-  margin: 0 !important;
-  display: block !important;
-}
-#partner a > div {
-  padding: 14px 16px !important;
-  background: #0b1220 !important;
-}
-    /* 1. TAMPILKAN GAMBAR KARTU NFT UTUH 100% (TIDAK TERPOTONG) */
-#nft img {
-  width: 100% !important;
-  max-width: 260px !important;
-  height: auto !important;
-  max-height: none !important;
-  object-fit: contain !important;
-  border-radius: 14px !important;
-  margin: 0 auto 12px auto !important;
-  display: block !important;
-}
-
-/* 2. PERBESAR SEMUA KARTU VIP PASS (SILVER, GOLD, DIAMOND) */
-#vip .vip-cards-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) !important;
-  gap: 18px !important;
-}
-#vip .vip-card-item {
-  display: block !important;
-  background: rgba(15, 23, 42, 0.9) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 16px !important;
-  padding: 16px !important;
-  text-align: center !important;
-}
-#vip img.vip-card-img,
-#vip .vip-card-item > img:first-child {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  max-height: none !important;
-  object-fit: contain !important;
-  border-radius: 12px !important;
-  margin: 0 auto 12px auto !important;
-  display: block !important;
-}
-
-/* 3. HAPUS SISA TEKS & KOTAK EMBLEM DI BAWAH VIP PASS */
-#vip .emblem-strip,
-#vip .emblem-box,
-#vip .vip-emblem-icon {
-  display: none !important;
-}
-    /* 1. TAMPILKAN GAMBAR NFT UTUH 100% (TIDAK TERPOTONG KIRI-KANAN) */
-#nft img {
-  width: 100% !important;
-  max-width: 260px !important;
-  height: auto !important;
-  max-height: none !important;
-  object-fit: contain !important;
-  border-radius: 14px !important;
-  margin: 0 auto 12px auto !important;
-  display: block !important;
-}
-
-/* 2. PAKSA MUNCULKAN SEMUA 3 KARTU VIP (SILVER, GOLD, DIAMOND) & PERBESAR */
-#vip .vip-cards-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) !important;
-  gap: 18px !important;
-}
-#vip .vip-card-item {
-  display: block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-  background: rgba(15, 23, 42, 0.9) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 16px !important;
-  padding: 16px !important;
-  text-align: center !important;
-}
-#vip img.vip-card-img,
-#vip .vip-card-item > img:first-child {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  max-height: none !important;
-  object-fit: contain !important;
-  border-radius: 12px !important;
-  margin: 0 auto 12px auto !important;
-  display: block !important;
-}
-
-/* 3. HILANGKAN HANYA EMBLEM KECIL & BARIS 4 EMBLEM DI BAWAH */
-#vip .vip-emblem-icon,
-#vip .emblem-strip,
-#vip .emblem-box {
-  display: none !important;
-  }
-  /* SUBJUDUL TEGAS, BESAR, TEBAL & BERGARIS BAWAH */
-.sub-heading-bold {
-  display: inline-block !important;
-  font-size: 16px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.08em !important;
-  text-transform: uppercase !important;
-  color: #fbbf24 !important;
-  border-bottom: 2px solid #38bdf8 !important;
-  padding-bottom: 5px !important;
-  margin-bottom: 12px !important;
-}
-.spec-label-bold {
-  display: inline-block !important;
-  font-size: 14px !important;
-  font-weight: 800 !important;
-  color: #38bdf8 !important;
-  border-bottom: 1.5px solid rgba(251, 191, 36, 0.7) !important;
-  padding-bottom: 2px !important;
-  margin-bottom: 4px !important;
-}
-.roadmap-card {
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 14px;
-  text-align: left;
-}
-.phase-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(6, 182, 212, 0.16);
-  color: #38bdf8;
-  border: 1px solid rgba(6, 182, 212, 0.4);
-  margin-bottom: 8px;
-}
-    /* FOOTER KORPORAT ALA OKX & LAPAKGAMING */
-.corp-footer {
-  background: #040811 !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-  padding: 44px 18px 36px 18px !important;
-  text-align: left !important;
-  color: #cbd5e1 !important;
-}
-.corp-footer-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-}
-.corp-brand-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.corp-brand-row img {
-  width: 44px !important;
-  height: 44px !important;
-  max-width: 44px !important;
-  max-height: 44px !important;
-  margin: 0 !important;
-  border-radius: 9999px !important;
-}
-.corp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 24px;
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-.corp-col-title {
-  font-size: 13px !important;
-  font-weight: 800 !important;
-  color: #ffffff !important;
-  margin-bottom: 12px !important;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.corp-link-list {
-  list-style: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-.corp-link-list li {
-  margin-bottom: 9px !important;
-}
-.corp-link-list a {
-  display: inline !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-  background: transparent !important;
-  color: #94a3b8 !important;
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-  text-decoration: none !important;
-}
-.corp-link-list a:hover {
-  color: #fbbf24 !important;
-}
-
-/* Deretan Badge Mitra & Jaringan Kecil */
-.partner-badges-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.mini-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 11px;
-  font-weight: 700;
-  color: #e2e8f0;
-}
-
-/* Baris Ikon Sosmed Lengkap (Sejajar Rapi Seperti Footer OKX) */
-.okx-social-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-}
-.okx-social-link {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 34px !important;
-  height: 34px !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border-radius: 8px !important;
-  background: rgba(15, 23, 42, 0.9) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #cbd5e1 !important;
-  transition: all 0.2s ease !important;
-}
-.okx-social-link:hover {
-  color: #fbbf24 !important;
-  border-color: #fbbf24 !important;
-  transform: translateY(-2px);
-}
-.okx-social-link svg {
-  width: 16px !important;
-  height: 16px !important;
-  fill: currentColor !important;
-}
-
-/* Lencana Keamanan & Verifikasi Bawah (Ala Lapakgaming) */
-.trust-seals-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
-}
-.trust-seal-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  font-size: 11px;
-  font-weight: 700;
-  color: #34d399;
-	}
-<style>
-  /* Perbaikan Header Mobile Tanpa Mengganggu Menu Desktop */
-  @media (max-width: 768px) {
     header > div {
-      padding-left: 10px !important;
-      padding-right: 10px !important;
-      gap: 6px !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1140px;
+      margin: 0 auto;
     }
-
-    /* Perkecil logo & paksa tulisan PAPUA-CHAIN jadi 1 baris rapi */
-    header > div > a img {
-      width: 28px !important;
-      height: 28px !important;
+    header nav { display: none; }
+    @media (min-width: 768px) {
+      header nav { display: flex; gap: 20px; }
     }
-
-    header > div > a span {
-      font-size: 12px !important;
-      white-space: nowrap !important;
-      letter-spacing: 0.02em !important;
+    header a { text-decoration: none; color: #f8fafc; }
+    header a[href="app.html"] {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #050a12 !important;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      display: inline-block;
     }
-
-    /* Rapikan jarak container bahasa & tombol Launch App */
-    header > div > div {
-      gap: 6px !important;
-      flex-shrink: 0 !important;
+    section a { text-decoration: none; }
+    section a[href="app.html"] {
+      display: inline-block;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #050a12 !important;
+      font-weight: 800;
+      padding: 14px 26px;
+      border-radius: 12px;
+      margin: 6px 4px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
     }
-
-    /* Perkecil dropdown #customLangSelect agar tidak menabrak logo */
-    #customLangSelect {
-      padding: 4px 20px 4px 8px !important;
-      font-size: 11px !important;
-      min-width: auto !important;
-      width: auto !important;
+    section a[href="#nft"],
+    section a[href="#tokenomics"] {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.85);
+      color: #38bdf8 !important;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      font-weight: 700;
+      padding: 13px 24px;
+      border-radius: 12px;
+      margin: 6px 4px;
     }
-
-    /* Perkecil tombol LAUNCH APP di layar HP */
-    header > div > div a {
-      padding: 6px 10px !important;
-      font-size: 10px !important;
-      white-space: nowrap !important;
+    #nft img {
+      width: 100% !important;
+      max-width: 260px !important;
+      height: auto !important;
+      object-fit: contain !important;
+      border-radius: 14px !important;
+      margin: 0 auto 12px auto !important;
+      display: block !important;
     }
-  }
-</style>
-	<style>
-  #google_translate_element,
-  .goog-te-gadget,
-  .skiptranslate {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
-    overflow: hidden !important;
-  }
-  body {
-    top: 0 !important;
-  }
-	</style>
-	
-	
+    #nft > div > div,
+    #partner > div > div {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    #nft > div > div > div,
+    #partner > div > div > a {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      color: #f8fafc;
+	}
+	      #vip .vip-cards-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) !important;
+      gap: 18px !important;
+    }
+    #vip .vip-card-item {
+      display: block !important;
+      background: rgba(15, 23, 42, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 16px !important;
+      padding: 16px !important;
+      text-align: center !important;
+    }
+    #vip img.vip-card-img,
+    #vip .vip-card-item > img:first-child {
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      object-fit: contain !important;
+      border-radius: 12px !important;
+      margin: 0 auto 12px auto !important;
+      display: block !important;
+    }
+    #vip .vip-emblem-icon,
+    #vip .emblem-strip,
+    #vip .emblem-box { display: none !important; }
+    #partner a,
+    #partner a[href="app.html"] {
+      display: block !important;
+      background: #0b1220 !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      border-radius: 16px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+      overflow: hidden !important;
+      text-align: left !important;
+    }
+    #partner img {
+      width: 100% !important;
+      height: auto !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      display: block !important;
+    }
+    #partner a > div {
+      padding: 14px 16px !important;
+      background: #0b1220 !important;
+    }
+    .sub-heading-bold {
+      display: inline-block !important;
+      font-size: 16px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.08em !important;
+      text-transform: uppercase !important;
+      color: #fbbf24 !important;
+      border-bottom: 2px solid #38bdf8 !important;
+      padding-bottom: 5px !important;
+      margin-bottom: 12px !important;
+    }
+    .spec-label-bold {
+      display: inline-block !important;
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      color: #38bdf8 !important;
+      border-bottom: 1.5px solid rgba(251, 191, 36, 0.7) !important;
+      padding-bottom: 2px !important;
+      margin-bottom: 4px !important;
+    }
+    .roadmap-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .phase-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      margin-bottom: 8px;
+	  }
+	      .corp-footer {
+      background: #040811 !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+      padding: 44px 18px 36px 18px !important;
+      text-align: left !important;
+      color: #cbd5e1 !important;
+    }
+    .corp-footer-inner { max-width: 1120px; margin: 0 auto; }
+    .corp-brand-row { display: flex; align-items: center; gap: 12px; }
+    .corp-brand-row img {
+      width: 44px !important;
+      height: 44px !important;
+      max-width: 44px !important;
+      max-height: 44px !important;
+      margin: 0 !important;
+      border-radius: 9999px !important;
+    }
+    .corp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 24px;
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .corp-col-title {
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      color: #ffffff !important;
+      margin-bottom: 12px !important;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .corp-link-list { list-style: none !important; padding: 0 !important; margin: 0 !important; }
+    .corp-link-list li { margin-bottom: 9px !important; }
+    .corp-link-list a {
+      display: inline !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      color: #94a3b8 !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+      text-decoration: none !important;
+    }
+    .corp-link-list a:hover { color: #fbbf24 !important; }
+    .okx-social-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .okx-social-link {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 34px !important;
+      height: 34px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border-radius: 8px !important;
+      background: rgba(15, 23, 42, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #cbd5e1 !important;
+      transition: all 0.2s ease !important;
+    }
+    .okx-social-link:hover {
+      color: #fbbf24 !important;
+      border-color: #fbbf24 !important;
+      transform: translateY(-2px);
+    }
+    .okx-social-link svg { width: 16px !important; height: 16px !important; fill: currentColor !important; }
+    .trust-seals-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .trust-seal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 11px;
+      font-weight: 700;
+      color: #34d399;
+    }
+    #google_translate_element,
+    .goog-te-gadget,
+    .goog-te-banner-frame.skiptranslate,
+    .skiptranslate {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
+    body { top: 0 !important; }
+  </style>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-slate-950">
-
-  <!-- Navbar Bersih Tanpa Emotikon -->
   <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-[#040811]/90 backdrop-blur-md">
     <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
       <a href="#" class="flex items-center gap-3">
         <img src="image_fa256936.png" alt="Logo PAPUA-CHAIN" class="nav-coin border border-amber-400/70" />
-      <span class="font-display text-base sm:text-lg font-extrabold text-white whitespace-nowrap">PAPUA-CHAIN</span>
+        <span class="font-display text-base sm:text-lg font-extrabold text-white whitespace-nowrap">PAPUA-CHAIN</span>
       </a>
       <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider text-slate-300">
         <a href="#tentang" class="hover:text-amber-400 transition">Visi</a>
         <a href="#nft" class="hover:text-amber-400 transition">Koleksi NFT</a>
         <a href="#vip" class="hover:text-amber-400 transition">VIP Pass</a>
-        <a href="#promo" class="hover:text-amber-400 transition">Partner & Promo</a>
+        <a href="#partner" class="hover:text-amber-400 transition">Partner &amp; Promo</a>
         <a href="#tokenomics" class="hover:text-amber-400 transition">Kontrak</a>
       </nav>
-      <!-- Pemilih 9 Bahasa + Tombol Launch App -->
-   <!-- Pemilih 9 Bahasa (Atas) + Tombol Launch App (Bawah) di Mobile -->
-<div class="flex flex-col md:flex-row items-end md:items-center gap-1.5 md:gap-2.5 shrink-0">
-  <select id="customLangSelect" onchange="changeLanguage(this.value)" class="w-full md:w-auto rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 md:py-1.5 text-[11px] md:text-xs font-semibold text-white text-center">
-    <option value="id">ID</option>
-    <option value="en">EN</option>
-    <option value="zh-CN">ZH</option>
-    <option value="ja">JA</option>
-    <option value="ko">KO</option>
-    <option value="ar">AR</option>
-    <option value="es">ES</option>
-    <option value="fr">FR</option>
-    <option value="ru">RU</option>
-  </select>
-  <a href="app.html" class="rounded-md md:rounded-lg bg-amber-500 px-3 py-1 md:px-4 md:py-2 text-[10px] md:text-xs font-extrabold uppercase tracking-wider text-slate-950 whitespace-nowrap hover:bg-amber-400 transition">
-    Launch App
-  </a>
-</div>
+      <div class="flex flex-col md:flex-row items-end md:items-center gap-1.5 md:gap-2.5 shrink-0">
+        <select id="customLangSelect" onchange="changeLanguage(this.value)" class="w-full md:w-auto rounded-md border border-slate-700 bg-slate-900 px-2 py-0.5 md:py-1.5 text-[11px] md:text-xs font-semibold text-white text-center">
+          <option value="id">ID</option>
+          <option value="en">EN</option>
+          <option value="zh-CN">ZH</option>
+          <option value="ja">JA</option>
+          <option value="ko">KO</option>
+          <option value="ar">AR</option>
+          <option value="es">ES</option>
+          <option value="fr">FR</option>
+          <option value="ru">RU</option>
+        </select>
+        <a href="app.html" class="rounded-md md:rounded-lg bg-amber-500 px-3 py-1 md:px-4 md:py-2 text-[10px] md:text-xs font-extrabold uppercase tracking-wider text-slate-950 whitespace-nowrap hover:bg-amber-400 transition">
+          Launch App
+        </a>
+      </div>
+    </div>
   </header>
-
-<!-- Elemen Mesin Terjemahan Google (Tersembunyi Total) -->
-<div id="google_translate_element" style="display: none !important; position: fixed; left: -9999px;"></div>
-	
-    <!-- Hero Section dengan Background Raja Ampat -->
-  <section class="hero-raja-ampat border-b border-slate-800/80 pt-12 pb-16 md:pt-16 md:pb-24">
+  <div id="google_translate_element" style="display: none !important; position: fixed; left: -9999px;"></div>
+    <section class="hero-raja-ampat border-b border-slate-800/80 pt-12 pb-16 md:pt-16 md:pb-24">
     <div class="mx-auto max-w-5xl px-4 text-center">
-
-      <!-- Logo Koin $PAPUA Proporsional -->
       <div class="mb-5 flex justify-center">
         <div class="relative inline-block">
           <img src="image_fa256936.png" alt="Koin Resmi $PAPUA" class="hero-coin border-2 border-amber-400/90 bg-slate-950" />
@@ -833,16 +422,12 @@ header a[href="app.html"] {
           </span>
         </div>
       </div>
-
-      <!-- Judul Estetik -->
       <h1 class="font-display mx-auto max-w-3xl text-3xl font-black leading-tight sm:text-5xl md:text-6xl text-white">
         The Black Pearl of <span class="gold-text">Indonesia</span>
       </h1>
       <p class="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-slate-200 leading-relaxed">
         Ekosistem Web3 berbasis budaya Nusantara yang mengintegrasikan koleksi aset digital Token $PAPUA, NFT, keanggotaan eksklusif VIP Miner Pass, serta program imbal hasil komunitas secara transparan di jaringan BSC.
       </p>
-
-      <!-- Tombol Utama -->
       <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
         <a href="app.html" class="w-full sm:w-auto rounded-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 px-8 py-3.5 text-sm font-extrabold uppercase tracking-wider text-slate-950 shadow-xl shadow-amber-500/25 hover:brightness-110 transition">
           Masuk ke Aplikasi Mining
@@ -851,8 +436,6 @@ header a[href="app.html"] {
           Jelajahi Halaman
         </a>
       </div>
-
-      <!-- Peta Emas Papua (Gambar Nomor 8) & Metrik Utama -->
       <div class="mt-12 grid items-center gap-8 rounded-2xl glass-card p-6 md:grid-cols-12 text-left">
         <div class="md:col-span-5 text-center">
           <img src="peta-papua-gold.png" alt="Peta Emas Digital Papua" class="papua-gold-map" />
@@ -860,7 +443,10 @@ header a[href="app.html"] {
             Infrastruktur Digital Nusantara
           </p>
         </div>
-          <!-- Tentang Ekosistem & Statistik Utama -->
+      </div>
+    </div>
+  </section>
+
   <section id="tentang" class="mx-auto max-w-6xl px-4 py-14">
     <div class="rounded-2xl border border-slate-800/90 bg-slate-950/85 p-6 sm:p-8 backdrop-blur-md">
       <span class="sub-heading-bold">Tentang Ekosistem</span>
@@ -868,24 +454,19 @@ header a[href="app.html"] {
       <p class="mt-4 text-sm sm:text-base leading-relaxed text-slate-300">
         <strong>PAPUA-CHAIN</strong> menghadirkan representasi digital kekayaan seni, budaya dan alam Papua ke dalam standar aset terverifikasi on-chain. Pengguna dapat berpartisipasi aktif dalam sesi harian untuk mengumpulkan poin <strong>$PAPUAN</strong>, meningkatkan kapasitas melalui <strong>VIP Miner Pass</strong>, serta mengoleksi kartu NFT bernilai tinggi.
       </p>
-
-      <!-- 4 Kotak Spesifikasi Utama dengan Label Besar, Tebal & Bergaris Bawah -->
       <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
           <span class="spec-label-bold">Jaringan Utama :</span>
           <p class="mt-1.5 text-base font-bold text-white">BNB Smart Chain (BEP-20)</p>
         </div>
-
         <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
           <span class="spec-label-bold">Total Suplai Maksimal :</span>
           <p class="mt-1.5 text-base font-bold text-amber-400">1.000.000.000 $PAPUA (Terkunci)</p>
         </div>
-
         <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
           <span class="spec-label-bold">Aset Digital NFT :</span>
           <p class="mt-1.5 text-base font-bold text-purple-400">5 Tingkat Kelangkaan</p>
         </div>
-
         <div class="rounded-xl border border-slate-800 bg-slate-900/75 p-4">
           <span class="spec-label-bold">Model Akses :</span>
           <p class="mt-1.5 text-base font-bold text-emerald-400">Gratis &amp; Non-Custodial</p>
@@ -893,7 +474,7 @@ header a[href="app.html"] {
       </div>
     </div>
   </section>
-				<section id="transparansi" class="border-t border-slate-800/80 bg-slate-950/85 py-16">
+    <section id="transparansi" class="border-t border-slate-800/80 bg-slate-950/85 py-16">
     <div class="mx-auto max-w-6xl px-4">
       <div class="text-center">
         <span class="sub-heading-bold">Whitepaper &amp; Tokenomics Resmi</span>
@@ -902,10 +483,7 @@ header a[href="app.html"] {
           Ekosistem Web3 Community Mining berbasis <strong>BNB Smart Chain (BEP-20)</strong> yang mendistribusikan kepemilikan aset digital secara adil melalui partisipasi komunitas tanpa perangkat mahal.
         </p>
       </div>
-
-      <!-- 3 Pilar Whitepaper: Vision, Ecosystem, Tokenomics -->
       <div class="mt-10 grid gap-6 md:grid-cols-3">
-        <!-- 1. Vision & Alur Ekosistem -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
           <span class="sub-heading-bold">1. Vision &amp; Ecosystem</span>
           <ul class="mt-3 space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-300">
@@ -914,8 +492,7 @@ header a[href="app.html"] {
             <li><span class="spec-label-bold">Utilitas Token :</span> Staking Vault (+5% per 7 hari) &amp; Burn Booster kecepatan 2x.</li>
             <li><span class="spec-label-bold">Verifikasi KYC :</span> Bonus +100 $PAPUA &amp; +50% kecepatan permanen menuju distribusi TGE.</li>
           </ul>
-				</div>
-				<!-- 2. Tokenomics (1 Miliar Suplai) -->
+        </div>
         <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
           <span class="sub-heading-bold">2. Alokasi Tokenomics</span>
           <p class="mt-2 text-xs text-slate-400">Total Suplai Maksimal : <strong class="text-amber-400">1.000.000.000 $PAPUA</strong></p>
@@ -926,14 +503,12 @@ header a[href="app.html"] {
             <li><span class="spec-label-bold">10% Cadangan Burn Strategis :</span> 100.000.000 $PAPUA</li>
             <li><span class="spec-label-bold">Pool Poin Mining :</span> 450.000.000.000 $PAPUAN</li>
           </ul>
-				</div>
-				   <!-- 3. Smart Contract Resmi & Keamanan -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
+        </div>
+        <div id="tokenomics" class="rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
           <span class="sub-heading-bold">3. Kontrak Resmi BSC (BEP-20)</span>
           <p class="mt-2 text-xs leading-relaxed text-slate-300">
             <strong>Papua The Black Pearl ($PAPUA)</strong> diciptakan resmi pada <strong>14 Desember 2026</strong> di jaringan BNB Smart Chain (BEP-20). Tidak berafiliasi dengan token lain di jaringan Solana maupun jaringan lainnya.
           </p>
-
           <div class="mt-4 space-y-3 text-xs">
             <div>
               <span class="spec-label-bold">Kontrak Token $PAPUA :</span>
@@ -944,27 +519,20 @@ header a[href="app.html"] {
               <span class="mt-1 block break-all font-mono text-cyan-300">0x0dd0717F3Ded4fd8F0Bc6d90d160A1af73C37f53</span>
             </div>
           </div>
-
           <div class="mt-5 flex flex-wrap gap-2">
-            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-amber-400/50 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/10">
-              Verifikasi Token di BscScan
-            </a>
-            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-cyan-400/50 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-400/10">
-              Verifikasi NFT di BscScan
-            </a>
+            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-amber-400/50 px-3.5 py-2 text-xs font-bold text-amber-300 hover:bg-amber-400/10">Verifikasi Token di BscScan</a>
+            <a href="https://bscscan.com" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-cyan-400/50 px-3.5 py-2 text-xs font-bold text-cyan-300 hover:bg-cyan-400/10">Verifikasi NFT di BscScan</a>
           </div>
         </div>
-			</div>
-			 <!-- Peta Jalan Ekosistem (Roadmap Des 2026 - Q3 2027) -->
+      </div>
+
       <div id="roadmap" class="mt-16">
         <div class="text-center">
           <span class="sub-heading-bold">Peta Jalan Ekosistem (Des 2026 – Q3 2027)</span>
           <h3 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-white">PAPUA-CHAIN Official Roadmap</h3>
           <p class="mt-2 text-xs sm:text-sm text-slate-300">Tahapan resmi pengembangan jaringan sejak peluncuran kontrak 14 Desember 2026 menuju KYC massal dan TGE pada Q3 2027</p>
         </div>
-
         <div class="mt-8 grid gap-5 md:grid-cols-2">
-          <!-- Phase 1 -->
           <div class="roadmap-card" style="border-color: rgba(16, 185, 129, 0.45);">
             <span class="phase-badge" style="color: #34d399; border-color: rgba(52, 211, 153, 0.4);">Phase 1 • 14 Des 2026 (Selesai)</span>
             <h4 class="font-serif text-lg font-bold text-white">Genesis &amp; Contract Launch</h4>
@@ -972,8 +540,7 @@ header a[href="app.html"] {
               <li>• 14 Desember 2026 : Deploy resmi Smart Contract Papua The Black Pearl ($PAPUA BEP-20) dengan suplai 1 Miliar.</li>
               <li>• Rilis Aplikasi Cloud Mining 12 Jam, Dompet 12 Frasa &amp; Sistem Suku.</li>
             </ul>
-					</div>
-					   <!-- Phase 2 -->
+          </div>
           <div class="roadmap-card" style="border-color: rgba(245, 158, 11, 0.45);">
             <span class="phase-badge" style="color: #fbbf24; border-color: rgba(251, 191, 36, 0.4);">Phase 2 • Des 2026 – Q1 2027</span>
             <h4 class="font-serif text-lg font-bold text-white">Ekosistem &amp; Utilitas</h4>
@@ -982,8 +549,6 @@ header a[href="app.html"] {
               <li>• Kolaborasi Pra-Rilis Airdrop $BERRY ($1PC) hingga 31 Desember 2026.</li>
             </ul>
           </div>
-
-          <!-- Phase 3 -->
           <div class="roadmap-card" style="border-color: rgba(56, 189, 248, 0.45);">
             <span class="phase-badge">Phase 3 • Q2 2027</span>
             <h4 class="font-serif text-lg font-bold text-white">KYC Massal &amp; Pool Audit</h4>
@@ -991,8 +556,7 @@ header a[href="app.html"] {
               <li>• Pembukaan verifikasi KYC massal (+100 $PAPUA &amp; +50% speed permanen).</li>
               <li>• Audit final alokasi 450 Juta $PAPUA Mining Pool &amp; pembersihan akun bot.</li>
             </ul>
-					</div>
-					<!-- Phase 4 -->
+          </div>
           <div class="roadmap-card" style="border-color: rgba(168, 85, 247, 0.45);">
             <span class="phase-badge" style="color: #c084fc; border-color: rgba(192, 132, 252, 0.4);">Phase 4 • Q3 2027 (TGE)</span>
             <h4 class="font-serif text-lg font-bold text-white">Official TGE &amp; DEX Listing</h4>
@@ -1004,58 +568,45 @@ header a[href="app.html"] {
         </div>
       </div>
     </div>
-				</section>
-      <!-- Koleksi Resmi PAPUA-CHAIN NFT (Urutan Tertinggi ke Dasar) -->
-  <section id="nft" class="border-y border-slate-800/80 bg-slate-950/80 py-16">
+	</section>
+	  <section id="nft" class="border-y border-slate-800/80 bg-slate-950/80 py-16">
     <div class="mx-auto max-w-6xl px-4">
       <div class="text-center">
         <span class="sub-heading-bold">Aset Digital Terverifikasi</span>
         <h2 class="mt-2 font-serif text-3xl font-bold text-white">Koleksi Resmi PAPUA-CHAIN NFT</h2>
         <p class="mt-2 text-sm text-slate-300">Diurutkan dari tingkat kelangkaan tertinggi hingga edisi dasar di jaringan BSC</p>
       </div>
-
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        <!-- 1. Genesis Phoenix #006 (Tertinggi) -->
         <div class="rounded-2xl border border-emerald-500/60 bg-slate-900/90 p-5 text-center">
           <img src="nft-genesis-phoenix.jpg" alt="Genesis NFT Phoenix Papua #006" />
           <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Rank 1 • Genesis #006</p>
           <h3 class="mt-1 font-serif text-lg font-bold text-white">Genesis Edition</h3>
           <p class="mt-1 text-xs text-slate-300">Kasta tertinggi edisi perdana terbatas bagi kolektor dan pendukung awal ekosistem.</p>
         </div>
-
-        <!-- 2. Legendary Ksatria #003 -->
         <div class="rounded-2xl border border-amber-500/60 bg-slate-900/90 p-5 text-center">
           <img src="nft-legendary-warrior.jpg" alt="Legendary NFT Ksatria Nusantara #003" />
           <p class="text-xs font-bold uppercase tracking-wider text-amber-400">Rank 2 • Legendary #003</p>
           <h3 class="mt-1 font-serif text-lg font-bold text-white">Ksatria Tombak</h3>
           <p class="mt-1 text-xs text-slate-300">Edisi kolektor super langka dengan utilitas dan hak istimewa ekosistem tinggi.</p>
         </div>
-
-        <!-- 3. Epic Mutiara Hitam #005 -->
         <div class="rounded-2xl border border-purple-500/50 bg-slate-900/90 p-5 text-center">
           <img src="nft-epic-pearl.jpg" alt="Epic NFT Penjaga Mutiara Hitam #005" />
           <p class="text-xs font-bold uppercase tracking-wider text-purple-400">Rank 3 • Epic #005</p>
           <h3 class="mt-1 font-serif text-lg font-bold text-white">Penjaga Mutiara Hitam</h3>
           <p class="mt-1 text-xs text-slate-300">Kekuatan laut dalam dan simbol permata Raja Ampat yang eksklusif.</p>
         </div>
-
-        <!-- 4. Rare Cenderawasih #002 -->
         <div class="rounded-2xl border border-cyan-500/40 bg-slate-900/90 p-5 text-center">
           <img src="nft-rare-bird.jpg" alt="Rare NFT Cenderawasih Cyber #002" />
           <p class="text-xs font-bold uppercase tracking-wider text-cyan-400">Rank 4 • Rare #002</p>
           <h3 class="mt-1 font-serif text-lg font-bold text-white">Cenderawasih Cyber</h3>
           <p class="mt-1 text-xs text-slate-300">Keanggunan burung surga endemik Papua dalam balutan futuristik.</p>
         </div>
-
-        <!-- 5. Common Honai #004 -->
         <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 text-center">
           <img src="nft-common-honai.jpg" alt="Common NFT Honai Cyber #004" />
           <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Rank 5 • Common #004</p>
           <h3 class="mt-1 font-serif text-lg font-bold text-white">Honai Cyber</h3>
           <p class="mt-1 text-xs text-slate-300">Arsitektur rumah adat Papua yang dipadukan dengan teknologi masa depan.</p>
         </div>
-
-        <!-- 6. Common Tifa #001 -->
         <div class="rounded-2xl border border-slate-700/80 bg-slate-900/90 p-5 text-center">
           <img src="nft-common-tifa.jpg" alt="Common NFT Tifa Cyber #001" />
           <p class="text-xs font-bold uppercase tracking-wider text-slate-300">Rank 6 • Common #001</p>
@@ -1066,32 +617,25 @@ header a[href="app.html"] {
     </div>
   </section>
 
-  <!-- VIP Miner Pass (Urutan Tertinggi: Diamond -> VIP Gold -> Silver) -->
   <section id="vip" class="mx-auto max-w-6xl px-4 py-16">
     <div class="text-center">
       <span class="sub-heading-bold">Keanggotaan Eksklusif</span>
       <h2 class="mt-2 font-serif text-3xl font-bold text-white">VIP Miner Pass</h2>
       <p class="mt-2 text-sm text-slate-300">Tingkatkan kapasitas mining harian mulai dari kasta tertinggi hingga keanggotaan awal</p>
     </div>
-
     <div class="vip-cards-grid mt-10">
-      <!-- 1. Diamond Card (Tertinggi) -->
       <div class="vip-card-item" style="border-color: rgba(56, 189, 248, 0.65) !important;">
         <img src="diamond-card.png" alt="Diamond Miner Pass" class="vip-card-img" />
         <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Tier 1 • Diamond Pass (Tertinggi)</span>
         <h3 class="mt-1 font-serif text-lg font-bold text-white">Diamond Miner Pass</h3>
         <p class="mt-1 text-xs text-slate-300">Tingkat tertinggi dengan multiplier maksimal dan akses eksklusif ekosistem.</p>
       </div>
-
-      <!-- 2. VIP Gold Card -->
       <div class="vip-card-item" style="border-color: rgba(251, 191, 36, 0.6) !important;">
         <img src="vip-card.png" alt="VIP Gold Miner Pass" class="vip-card-img" />
         <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Tier 2 • VIP Gold Pass</span>
         <h3 class="mt-1 font-serif text-lg font-bold text-white">VIP Miner Pass</h3>
         <p class="mt-1 text-xs text-slate-300">Peningkatan hasil mining signifikan dan hak istimewa komunitas.</p>
       </div>
-
-      <!-- 3. Silver Card -->
       <div class="vip-card-item">
         <img src="silver-card.png" alt="Silver Miner Pass" class="vip-card-img" />
         <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Tier 3 • Silver Pass</span>
@@ -1100,15 +644,13 @@ header a[href="app.html"] {
       </div>
     </div>
   </section>
-  
-      <!-- Ekosistem & Promo Partner -->
+
   <section id="partner" class="mx-auto max-w-6xl px-4 py-16">
-        <div class="text-center">
+    <div class="text-center">
       <span class="sub-heading-bold">Ekosistem Komunitas</span>
       <h2 class="mt-2 font-serif text-3xl font-bold text-white">Promo &amp; Partner Ekosistem</h2>
       <p class="mt-2 text-sm text-slate-300">Penawaran spesial Shopee, DANA, Lapakgaming, dan TikTok Manager</p>
     </div>
-
     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-amber-400/60">
         <img src="banner_shopee.png" alt="Promo Shopee" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
@@ -1117,7 +659,6 @@ header a[href="app.html"] {
           <p class="mt-1 text-xs text-slate-400">Klaim voucher dan bonus poin harian ekosistem.</p>
         </div>
       </a>
-
       <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-cyan-400/60">
         <img src="banner_dana.png" alt="Promo DANA" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
         <div class="p-4">
@@ -1125,7 +666,6 @@ header a[href="app.html"] {
           <p class="mt-1 text-xs text-slate-400">Program saldo dan transaksi digital praktis.</p>
         </div>
       </a>
-
       <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-purple-400/60">
         <img src="banner_lapakgaming.png" alt="Promo Lapakgaming" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
         <div class="p-4">
@@ -1133,7 +673,6 @@ header a[href="app.html"] {
           <p class="mt-1 text-xs text-slate-400">Top up voucher game resmi untuk komunitas.</p>
         </div>
       </a>
-
       <a href="app.html" class="group overflow-hidden rounded-xl border border-slate-800 bg-slate-900/80 transition hover:border-emerald-400/60">
         <img src="banner_tiktok.png" alt="TikTok Manager" class="h-36 w-full object-cover transition duration-300 group-hover:scale-105" />
         <div class="p-4">
@@ -1143,10 +682,8 @@ header a[href="app.html"] {
       </a>
     </div>
   </section>
-  <!-- Footer Profesional Lengkap -->
-  <footer class="corp-footer">
+    <footer class="corp-footer">
     <div class="corp-footer-inner">
-      <!-- Identitas Utama -->
       <div class="corp-brand-row">
         <img src="image_fa256936.png" alt="PAPUA-CHAIN Logo" />
         <div>
@@ -1154,10 +691,7 @@ header a[href="app.html"] {
           <p class="text-xs text-slate-400">The Black Pearl of Raja Ampat • Papua, Indonesia</p>
         </div>
       </div>
-
-      <!-- Grid Menu Navigasi Rapi (Ala Lapakgaming & OKX) -->
       <div class="corp-grid">
-        <!-- Kolom 1: Ekosistem -->
         <div>
           <p class="corp-col-title">Ekosistem</p>
           <ul class="corp-link-list">
@@ -1168,36 +702,18 @@ header a[href="app.html"] {
             <li><a href="#vip">VIP Miner Pass</a></li>
           </ul>
         </div>
-
-        <!-- Kolom 2: Produk & Aplikasi -->
-<div>
-  <p class="corp-col-title">Produk Web3</p>
-  <ul class="corp-link-list">
-    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
-      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Aplikasi Cloud Mining (Gratis)</a>
-    </li>
-    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
-      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Staking Vault (+5%)</a>
-    </li>
-    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
-      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Koleksi &amp; Marketplace NFT</a>
-    </li>
-    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
-      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">$PAPUA Wallet (BEP-20)</a>
-    </li>
-    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
-      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">Explore Nusantara (In app)</a>
-    </li>
-    <li style="filter: none !important; background: transparent !important; opacity: 1 !important;">
-      <a href="app.html" style="filter: none !important; color: #cbd5e1 !important; opacity: 1 !important;">GPS Lokasi Wisata Terdekat</a>
-    </li>
-    <li>
-      <a href="#partner">Program Affiliasi &amp; Promo</a>
-    </li>
-  </ul>
-</div>
-
-        <!-- Kolom 3: Verifikasi & Kontak -->
+        <div>
+          <p class="corp-col-title">Produk Web3</p>
+          <ul class="corp-link-list">
+            <li><a href="app.html">Aplikasi Cloud Mining (Gratis)</a></li>
+            <li><a href="app.html">Staking Vault (+5%)</a></li>
+            <li><a href="app.html">Koleksi &amp; Marketplace NFT</a></li>
+            <li><a href="app.html">$PAPUA Wallet (BEP-20)</a></li>
+            <li><a href="app.html">Explore Nusantara (In app)</a></li>
+            <li><a href="app.html">GPS Lokasi Wisata Terdekat</a></li>
+            <li><a href="#partner">Program Affiliasi &amp; Promo</a></li>
+          </ul>
+        </div>
         <div>
           <p class="corp-col-title">Kontrak &amp; Dukungan</p>
           <ul class="corp-link-list">
@@ -1208,109 +724,34 @@ header a[href="app.html"] {
             <li><a href="https://t.me" target="_blank" rel="noopener noreferrer">Komunitas Telegram</a></li>
           </ul>
         </div>
-
-        <!-- Kolom 4: Jaringan & Mitra -->
-<div>
-  <p class="corp-col-title">Jaringan &amp; Mitra</p>
-  <div class="flex flex-wrap gap-2.5 mt-3">
-    
-    <!-- BNB Smart Chain -->
-    <span class="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-amber-400 shadow-sm">
-      <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 2L6.5 7.5l2.1 2.1L12 6.2l3.4 3.4 2.1-2.1L12 2zm-5.5 7.9L4.4 12l2.1 2.1 2.1-2.1-2.1-2.1zm11 0L15.4 12l2.1 2.1 2.1-2.1-2.1-2.1zM12 9.9L9.9 12 12 14.1 14.1 12 12 9.9zm0 7.9l-3.4-3.4-2.1 2.1L12 22l5.5-5.5-2.1-2.1-3.4 3.4z"/></svg>
-      BNB Smart Chain
-    </span>
-
-    <!-- BEP-20 Standard -->
-    <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm">
-      <svg class="h-4 w-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-      BEP-20 Standard
-    </span>
-
-    <!-- BscScan Verified -->
-    <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm">
-      <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-      BscScan Verified
-    </span>
-
-    <!-- Shopee Partner -->
-    <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm">
-      <svg class="h-4 w-4 text-orange-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-      Shopee Partner
-    </span>
-
-    <!-- DANA -->
-    <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm">
-      <svg class="h-4 w-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-      DANA
-    </span>
-
-    <!-- Lapakgaming -->
-    <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm">
-      <svg class="h-4 w-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
-      Lapakgaming
-    </span>
-
-    <!-- TikTok Manager -->
-    <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm">
-      <svg class="h-4 w-4 fill-current text-pink-500" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>
-      TikTok Manager
-    </span>
-
-  </div>
-</div>
-</div>
-
-      <!-- Baris Logo Kecil Media Sosial Lengkap (Sejajar Seperti Footer OKX) -->
-      <div class="okx-social-bar">
-        <!-- WhatsApp Channel -->
-        <a href="https://whatsapp.com" target="_blank" rel="noopener noreferrer" title="WhatsApp Channel" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.37-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.27.1 1.69.8 1.98.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>
-        </a>
-
-        <!-- Telegram -->
-        <a href="https://t.me" target="_blank" rel="noopener noreferrer" title="Telegram Resmi" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-        </a>
-
-        <!-- X / Twitter -->
-        <a href="https://x.com" target="_blank" rel="noopener noreferrer" title="X (Twitter)" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        </a>
-
-        <!-- TikTok -->
-        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" title="TikTok" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
-        </a>
-
-        <!-- Instagram -->
-        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" title="Instagram" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-        </a>
-
-        <!-- Facebook -->
-        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
-        </a>
-
-        <!-- YouTube -->
-        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" title="YouTube" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-        </a>
-
-        <!-- GitHub / Smart Contract -->
-        <a href="https://github.com" target="_blank" rel="noopener noreferrer" title="GitHub Repository" class="okx-social-link">
-          <svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-        </a>
+        <div>
+          <p class="corp-col-title">Jaringan &amp; Mitra</p>
+          <div class="flex flex-wrap gap-2.5 mt-3">
+            <span class="inline-flex items-center gap-2 rounded-lg border border-amber-500/30 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-amber-400">BNB Smart Chain</span>
+            <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200">BEP-20 Standard</span>
+            <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200">BscScan Verified</span>
+            <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200">Shopee Partner</span>
+            <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200">DANA</span>
+            <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200">Lapakgaming</span>
+            <span class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs font-semibold text-slate-200">TikTok Manager</span>
+          </div>
+        </div>
       </div>
-
-      <!-- Lencana Keamanan & Verifikasi Bawah (Ala Lapakgaming) -->
+      <div class="okx-social-bar">
+        <a href="https://whatsapp.com" target="_blank" rel="noopener noreferrer" title="WhatsApp Channel" class="okx-social-link">WA</a>
+        <a href="https://t.me" target="_blank" rel="noopener noreferrer" title="Telegram Resmi" class="okx-social-link">TG</a>
+        <a href="https://x.com" target="_blank" rel="noopener noreferrer" title="X (Twitter)" class="okx-social-link">X</a>
+        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" title="TikTok" class="okx-social-link">TT</a>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" title="Instagram" class="okx-social-link">IG</a>
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook" class="okx-social-link">FB</a>
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" title="YouTube" class="okx-social-link">YT</a>
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" title="GitHub Repository" class="okx-social-link">GH</a>
+      </div>
       <div class="trust-seals-row">
         <span class="trust-seal-pill">SECURED • RLS Database Protection</span>
         <span class="trust-seal-pill" style="color:#38bdf8; border-color:rgba(56,189,248,0.3); background:rgba(56,189,248,0.08);">VERIFIED • BSC BEP-20 Contract</span>
         <span class="trust-seal-pill" style="color:#fbbf24; border-color:rgba(251,191,36,0.3); background:rgba(251,191,36,0.08);">NON-CUSTODIAL • Web3 Standard</span>
       </div>
-
-            <!-- Disclaimer & Copyright -->
       <div class="mt-6 text-center">
         <p class="mx-auto max-w-xl text-[11px] leading-relaxed text-slate-500">
           Disclaimer: Informasi pada situs ini disediakan untuk pengenalan ekosistem digital dan komunitas Web3 PAPUA-CHAIN. Selalu lakukan riset mandiri dan terapkan praktik keamanan dompet digital yang baik.
@@ -1320,40 +761,26 @@ header a[href="app.html"] {
         </p>
       </div>
     </div>
-  </footer>
-
-  <!-- Elemen Mesin Terjemahan Google (Tersembunyi) -->
-  <div id="google_translate_element" style="display:none;"></div>
-<!-- === BANNER ASLI ADSTERRA & MONETAG (BEBAS KARTU KOIN) === -->
+	</footer>
+	<!-- === BANNER ASLI ADSTERRA & MONETAG === -->
 <script>
 (function mountPureWebAds() {
   const AD_KEY = "419859bc86f5ce5694ac9b3e5c57cd63";
   const AD_SRC = "https://" + "bauval" + ".org/" + AD_KEY + "/invoke.js";
   const DIRECT_LINKS = [
     "https://" + "uplcm" + ".com/4/12561691",
-    "https://" + "uplcm" + ".com/4/12540508",
-    "https://" + "uplcm" + ".com/4/12545114",
-    "https://" + "uplcm" + ".com/4/12526575",
-    "https://" + "uplcm" + ".com/4/12545112",
-    "https://" + "asiafilm" + ".org/4/8d3258264bb042c1e9de15f58121347b",
-    "https://" + "asiafilm" + ".org/4/31c3dd1043d73d6e8d26e3cde66d54c6",
-    "https://" + "asiafilm" + ".org/4/c216720e21251d8a9052f19bed878616"
+    "https://" + "uplcm" + ".com/4/12540508"
   ];
-
-  // 1. Monetag Vignette & OnClick Tag
   if (window.location.search.indexOf("mode=web") === -1) {
     (function(s) {
       s.dataset.zone = "12561689";
       s.src = "https://" + "n6wxm" + ".com/vignette.min.js";
     })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
-
     (function(s) {
       s.dataset.zone = "12564232";
       s.src = "https://" + "nap5k" + ".com/tag.min.js";
     })([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")));
   }
-
-  // 2. Hubungkan 4 Kartu Partner (Shopee, DANA, Lapakgaming, TikTok Manager)
   const partnerCards = document.querySelectorAll("#partner a");
   const partnerLinks = [
     "https://" + "s.shopee" + ".co.id/qm9Uagmvt",
@@ -1368,8 +795,6 @@ header a[href="app.html"] {
       card.rel = "noopener noreferrer";
     }
   });
-
-  // 3. Render Banner Asli Adsterra 300x250 (Tanpa Kartu Koin)
   const tentangSec = document.getElementById("tentang");
   if (tentangSec && !document.getElementById("webAdSlot300x250")) {
     const slot = document.createElement("div");
@@ -1379,7 +804,6 @@ header a[href="app.html"] {
       '<div style="font-size:9px;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">SPONSORED ADVERTISEMENT</div>' +
       '<div id="webAdInner300" style="width:300px;min-height:250px;margin:0 auto;overflow:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center"></div>';
     tentangSec.insertAdjacentElement("afterend", slot);
-
     const inner = document.getElementById("webAdInner300");
     window.atOptions = { key: AD_KEY, format: "iframe", height: 250, width: 300, params: {} };
     const sc = document.createElement("script");
@@ -1388,39 +812,9 @@ header a[href="app.html"] {
     inner.appendChild(sc);
   }
 })();
-	  </script>
-		  
-  <!-- Skrip Terjemahan 9 Bahasa Otomatis -->
-  <script type="text/javascript">
-    function googleTranslateElementInit() {
-      new google.translate.TranslateElement({
-        pageLanguage: 'id',
-        includedLanguages: 'id,en,zh-CN,ja,ko,ar,es,fr,ru',
-        autoDisplay: false
-      }, 'google_translate_element');
-    }
-
-    function changeLanguage(lang) {
-      var selectField = document.querySelector('select.goog-te-combo');
-      if (selectField) {
-        selectField.value = lang;
-        selectField.dispatchEvent(new Event('change'));
-      }
-      localStorage.setItem('papuachain_lang', lang);
-    }
-
-    window.addEventListener('load', function() {
-      var savedLang = localStorage.getItem('papuachain_lang');
-      if (savedLang && savedLang !== 'id') {
-        var customSelect = document.getElementById('customLangSelect');
-        if (customSelect) customSelect.value = savedLang;
-        setTimeout(function() {
-          changeLanguage(savedLang);
-        }, 1200);
-      }
-    });
-  </script>		  
- <script type="text/javascript">
+</script>
+<!-- === SKRIP TERJEMAHAN 9 BAHASA === -->
+<script type="text/javascript">
   function googleTranslateElementInit() {
     new google.translate.TranslateElement({
       pageLanguage: 'id',
@@ -1428,7 +822,6 @@ header a[href="app.html"] {
       autoDisplay: false
     }, 'google_translate_element');
   }
-
   function changeLanguage(lang) {
     localStorage.setItem('papuachain_lang', lang);
     document.cookie = "googtrans=/id/" + lang + "; path=/";
@@ -1440,7 +833,6 @@ header a[href="app.html"] {
       location.reload();
     }
   }
-
   window.addEventListener('load', function() {
     var savedLang = localStorage.getItem('papuachain_lang');
     if (savedLang && savedLang !== 'id') {
@@ -1455,7 +847,6 @@ header a[href="app.html"] {
       }, 1200);
     }
   });
-
   (function() {
     var gt = document.createElement('script');
     gt.type = 'text/javascript';
@@ -1463,86 +854,9 @@ header a[href="app.html"] {
     document.body.appendChild(gt);
   })();
 </script>
-		  <!-- === BAGIAN 1: STYLE REALISTIS 4D & HEADER LOGO KIRI ATAS === -->
-<style>
-  body {
-    background-color: #030b06 !important;
-    background-image:
-      radial-gradient(circle at 50% 8%, rgba(254, 240, 138, 0.14) 0%, transparent 52%),
-      linear-gradient(180deg, rgba(4, 15, 8, 0.62) 0%, rgba(5, 19, 10, 0.88) 40%, rgba(3, 12, 6, 0.97) 100%),
-      url('papua-nature-hero.png') !important;
-    background-position: center top !important;
-    background-size: cover !important;
-    background-attachment: fixed !important;
-    color: #ecfdf5 !important;
-    overflow-x: hidden;
-  }
-
-  /* Header lebih lega agar logo kiri atas besar & sejajar dengan EN + LAUNCH APP */
-  header {
-    background: linear-gradient(180deg, rgba(6, 20, 11, 0.95), rgba(4, 14, 8, 0.88)) !important;
-    border-bottom: none !important;
-    padding-top: 10px !important;
-    padding-bottom: 14px !important;
-    position: relative !important;
-    z-index: 60 !important;
-  }
-
-  /* Akar Pohon Meliuk-liuk Realistis di Pinggir Kiri & Kanan Sepanjang Halaman */
-  #papua4dRootsLeft, #papua4dRootsRight {
-    position: fixed;
-    top: -5%;
-    bottom: -5%;
-    width: 46px;
-    pointer-events: none;
-    z-index: 55;
-    filter: drop-shadow(5px 8px 8px rgba(0, 0, 0, 0.95));
-    background-repeat: repeat-y;
-    background-size: 46px 320px;
-  }
-  #papua4dRootsLeft { left: -6px; }
-  #papua4dRootsRight { right: -6px; transform: scaleX(-1); }
-
-  /* Akar Melintang di Bawah Header & Tiap Section (Sesuai Sketsa) */
-  .real-branch-divider {
-    position: relative;
-    width: 100%;
-    height: 38px;
-    margin: -10px 0 4px 0;
-    pointer-events: none;
-    z-index: 52;
-    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.95));
-    background-repeat: repeat-x;
-    background-size: 360px 38px;
-  }
-
-  /* Kotak Section Bernuansa Hutan Gelap & Bingkai Akar */
-  section, .corp-footer {
-    position: relative;
-    background: linear-gradient(160deg, rgba(9, 25, 15, 0.88) 0%, rgba(5, 15, 9, 0.95) 100%) !important;
-    border: 1.5px solid rgba(113, 63, 18, 0.75) !important;
-    box-shadow:
-      0 20px 42px rgba(0, 0, 0, 0.88),
-      inset 0 0 0 1px rgba(132, 204, 22, 0.3),
-      inset 0 -10px 24px rgba(0, 0, 0, 0.65) !important;
-    border-radius: 18px !important;
-    margin-top: 22px !important;
-    margin-bottom: 22px !important;
-  }
-
-  h1, h2, h3 {
-    color: #fef9c3 !important;
-    text-shadow: 0 2px 0 #3f1d0b, 0 4px 10px rgba(0, 0, 0, 0.95), 0 0 16px rgba(132, 204, 22, 0.45) !important;
-  }
-</style>
-<!-- === BAGIAN 2: LOGO HEADER BESAR + LOGO FOOTER FULL DI ATAS SOSMED === -->
+<!-- === LOGO HEADER & FOOTER UTUH + AKAR 4D === -->
 <script>
 (function applySketchLayout4DFixed() {
-  // Hapus banner tengah halaman jika masih tersisa
-  const oldMidHero = document.getElementById("papuaNatureHeroBanner");
-  if (oldMidHero) oldMidHero.remove();
-
-  // SVG Akar Kayu Berurat & Daun Tropis Realistis
   const REAL_SIDE_ROOT =
     '<svg xmlns="http://w3.org" width="46" height="320" viewBox="0 0 46 320">' +
       '<defs>' +
@@ -1561,7 +875,6 @@ header a[href="app.html"] {
       '<path d="M16 195 C 32 182, 45 188, 43 202 C 31 207, 20 202, 16 195 Z" fill="url(#leafS)"/>' +
       '<path d="M12 272 C 28 258, 42 264, 40 278 C 28 283, 17 278, 12 272 Z" fill="url(#leafS)"/>' +
     '</svg>';
-
   const REAL_CROSS_BRANCH =
     '<svg xmlns="http://w3.org" width="360" height="38" viewBox="0 0 360 38">' +
       '<path d="M0 10 Q 90 22, 180 9 T 360 12" fill="none" stroke="#5c2d16" stroke-width="6.5" stroke-linecap="round"/>' +
@@ -1572,21 +885,19 @@ header a[href="app.html"] {
       '<path d="M318 11 C 308 23, 314 33, 324 34 C 331 26, 326 17, 318 11 Z" fill="#84cc16"/>' +
     '</svg>';
 
-  // 1. Ganti Logo Kiri Atas Header Jadi Gambar No. 2 (Gelap) BESAR & UTUH (Tidak Terpotong)
   const headerEl = document.querySelector("header");
   if (headerEl) {
     const brandLink = headerEl.querySelector("a");
     if (brandLink) {
       brandLink.className = "";
       brandLink.style.cssText =
-        "display:flex;align-items:center;flex:1;max-width:210px;min-width:155px;" +
-        "overflow:visible;border-radius:10px;background:#060b16;padding:3px 6px;" +
+        "display:flex;align-items:center;justify-content:center;flex:1;max-width:215px;min-width:150px;height:54px;" +
+        "overflow:hidden;border-radius:10px;background:#060b16;padding:4px 8px;" +
         "border:1.5px solid rgba(132,204,22,0.55);box-shadow:0 4px 16px rgba(0,0,0,0.9)";
       brandLink.innerHTML =
         '<img src="papua-footer-logo.png" alt="PAPUA CHAIN NETWORK" ' +
-        'style="width:100%;height:auto;max-height:58px;object-fit:contain;display:block">';
+        'style="width:100%;height:100%;object-fit:contain;display:block">';
     }
-
     if (!document.getElementById("headerBranchDivider")) {
       const hDiv = document.createElement("div");
       hDiv.id = "headerBranchDivider";
@@ -1596,31 +907,20 @@ header a[href="app.html"] {
     }
   }
 
-  // 2. Pasang Akar Kiri & Kanan Meliuk-liuk
-  const oldRL = document.getElementById("papua4dRootsLeft");
-  const oldRR = document.getElementById("papua4dRootsRight");
-  if (oldRL) oldRL.remove();
-  if (oldRR) oldRR.remove();
-
   const rL = document.createElement("div");
   rL.id = "papua4dRootsLeft";
   rL.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(REAL_SIDE_ROOT) + '")';
-
   const rR = document.createElement("div");
   rR.id = "papua4dRootsRight";
   rR.style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(REAL_SIDE_ROOT) + '")';
-
   document.body.appendChild(rL);
   document.body.appendChild(rR);
-
   window.addEventListener("scroll", function() {
     const y = window.scrollY || 0;
     rL.style.backgroundPositionY = -(y * 0.35) + "px";
     rR.style.backgroundPositionY = -(y * 0.45) + "px";
   }, { passive: true });
 
-  // 3. Pasang Akar Berdaun di Atas Setiap Section
-  document.querySelectorAll(".real-4d-canopy").forEach(el => el.remove());
   document.querySelectorAll("section").forEach(sec => {
     if (!sec.previousElementSibling || !sec.previousElementSibling.classList.contains("real-branch-divider")) {
       const div = document.createElement("div");
@@ -1630,31 +930,18 @@ header a[href="app.html"] {
     }
   });
 
-  // 4. Pindahkan Kotak Logo Footer Tepat ke Atas Deretan Ikon Sosmed Kecil (Sesuai Panah Putih)
-  const oldFootBnr = document.getElementById("papuaFooterBranchBanner");
-  if (oldFootBnr) oldFootBnr.remove();
-
   const footerEl = document.querySelector("footer.corp-footer") || document.querySelector("footer");
   if (footerEl) {
-    // Cari wadah yang membungkus tombol-tombol ikon sosmed (instagram, youtube, tiktok, github, dll)
-    const iconLinks = Array.from(footerEl.querySelectorAll("a")).filter(a => {
-      const href = (a.getAttribute("href") || "").toLowerCase();
-      return href.includes("instagram.com") || href.includes("youtube.com") || href.includes("tiktok.com") || href.includes("github.com");
-    });
-
-    // Ambil induk baris/grid ikon sosmed tersebut
-    const sosmedContainer = iconLinks.length > 0 ? iconLinks[0].parentElement : null;
-
+    const sosmedContainer = footerEl.querySelector(".okx-social-bar");
     const footLogoBox = document.createElement("div");
     footLogoBox.id = "papuaFooterBranchBanner";
     footLogoBox.style.cssText =
-      "width:100%;max-width:100%;margin:18px auto 16px auto;padding:6px;" +
+      "width:100%;max-width:100%;margin:18px auto 16px auto;padding:8px 12px;" +
       "border-radius:14px;background:#060b16;border:1.5px solid rgba(132,204,22,0.55);" +
-      "box-shadow:0 12px 28px rgba(0,0,0,0.92);overflow:hidden";
+      "box-shadow:0 12px 28px rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center";
     footLogoBox.innerHTML =
       '<img src="papua-footer-logo.png" alt="PAPUA CHAIN NETWORK" ' +
-      'style="width:100%;height:auto;display:block;border-radius:10px">';
-
+      'style="width:100%;max-width:340px;height:auto;max-height:100px;object-fit:contain;display:block;margin:0 auto">';
     if (sosmedContainer) {
       sosmedContainer.insertAdjacentElement("beforebegin", footLogoBox);
     } else {
@@ -1662,63 +949,7 @@ header a[href="app.html"] {
     }
   }
 })();
-	  </script>
-		  
-		<!-- === BAGIAN 3: PARTIKEL KUNANG-KUNANG & SERBUK CAHAYA 4D === -->
-<script>
-(function startPapua4DFireflies() {
-  if (document.getElementById("papua4dFireflies")) return;
-  const cvs = document.createElement("canvas");
-  cvs.id = "papua4dFireflies";
-  document.body.appendChild(cvs);
-  const ctx = cvs.getContext("2d");
-  let w = cvs.width = window.innerWidth;
-  let h = cvs.height = window.innerHeight;
-
-  window.addEventListener("resize", function() {
-    w = cvs.width = window.innerWidth;
-    h = cvs.height = window.innerHeight;
-  });
-
-  const pts = [];
-  for (let i = 0; i < 26; i++) {
-    pts.push({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1.2 + Math.random() * 2.2,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: -0.2 - Math.random() * 0.45,
-      a: Math.random() * 6.28
-    });
-  }
-
-  function renderFrame() {
-    ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      p.x += p.vx + Math.sin(p.a) * 0.25;
-      p.y += p.vy;
-      p.a += 0.03;
-      if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-      if (p.x < -10) p.x = w + 10;
-      if (p.x > w + 10) p.x = -10;
-
-      const g = 0.45 + Math.sin(p.a) * 0.45;
-      const grd = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.5);
-      grd.addColorStop(0, "rgba(254,240,138," + g + ")");
-      grd.addColorStop(0.5, "rgba(163,230,53," + (g * 0.45) + ")");
-      grd.addColorStop(1, "rgba(163,230,53,0)");
-      ctx.fillStyle = grd;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * 4.5, 0, 6.28);
-      ctx.fill();
-    }
-    requestAnimationFrame(renderFrame);
-  }
-  renderFrame();
-})();
 </script>
-		  <!-- === BAGIAN 1/3: DAFTAR KLAIM 100.000 $PAPUAN + BLACKPEARL WALLET (LOGO ASLI TANPA EMOJI) === -->
 <style>
   .eco-hub-grid {
     display: grid;
@@ -1737,16 +968,8 @@ header a[href="app.html"] {
     flex-direction: column;
     justify-content: space-between;
   }
-  .eco-app-card:hover {
-    transform: translateY(-3px);
-    border-color: #fbbf24;
-  }
-  .eco-app-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
+  .eco-app-card:hover { transform: translateY(-3px); border-color: #fbbf24; }
+  .eco-app-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .eco-app-logo {
     width: 44px;
     height: 44px;
@@ -1780,24 +1003,18 @@ header a[href="app.html"] {
     margin-bottom: 10px;
     outline: none;
   }
-  .reg-web-input:focus {
-    border-color: #38bdf8;
-  }
+  .reg-web-input:focus { border-color: #38bdf8; }
 </style>
 
 <script>
 (function injectWebFullEcosystemSections() {
   const tentangSec = document.getElementById("tentang");
   if (!tentangSec) return;
-  const oldSec1 = document.getElementById("webSignup100kSection");
-  if (oldSec1) oldSec1.remove();
-  const oldSec2 = document.getElementById("allEcosystemAppsSection");
-  if (oldSec2) oldSec2.remove();
 
   const domBp = "joeking-hub66" + ".github.io";
-  const bpUrl = "https://" + domBp + "/Black-Pearl/www/";
+  const bpUrl = ["https://", domBp, "/Black-Pearl/www/"].join("");
+  const bpLogoUrl = ["https://", domBp, "/Black-Pearl/", "logo-blackpearl", ".png"].join("");
 
-  // 1. Section Daftar Cepat Klaim 100.000 $PAPUAN + Promosi BlackPearl Wallet
   const regAndBpSec = document.createElement("section");
   regAndBpSec.id = "webSignup100kSection";
   regAndBpSec.className = "mx-auto max-w-6xl px-4 py-10";
@@ -1827,12 +1044,11 @@ header a[href="app.html"] {
           '<div id="webRegStatusMsg" style="margin-top:8px;font-size:12px;font-weight:700;text-align:center;"></div>' +
         '</div>' +
       '</div>' +
-
       '<div class="rounded-2xl border border-cyan-400/50 bg-slate-950/90 p-6 text-left flex flex-col justify-between">' +
         '<div>' +
           '<span class="sub-heading-bold">Official Multi-Chain Wallet</span>' +
           '<div style="display:flex;align-items:center;gap:12px;margin-top:8px;">' +
-            '<img src="image_fa256936.png" alt="BlackPearl Wallet" style="width:56px;height:56px;border-radius:16px;border:2px solid #fbbf24;object-fit:cover;flex-shrink:0;">' +
+            '<img src="' + bpLogoUrl + '" alt="BlackPearl Wallet" style="width:58px;height:58px;border-radius:14px;border:1.5px solid rgba(56,189,248,0.65);object-fit:cover;flex-shrink:0;box-shadow:0 4px 14px rgba(0,0,0,0.6);">' +
             '<div>' +
               '<h2 class="font-serif text-xl sm:text-2xl font-bold text-white">BlackPearl Wallet &amp; DEX</h2>' +
               '<span style="font-size:11px;color:#38bdf8;font-weight:700;">EVM (BSC, ETH, Polygon) + Solana Non-Custodial</span>' +
@@ -1857,10 +1073,14 @@ header a[href="app.html"] {
         '</div>' +
       '</div>' +
     '</div>';
-
   tentangSec.insertAdjacentElement("beforebegin", regAndBpSec);
+})();
+</script>
+<script>
+(function injectEcoAppsAndSignup() {
+  const regAndBpSec = document.getElementById("webSignup100kSection");
+  if (!regAndBpSec) return;
 
-	  // 2. Section Etalase Lengkap Seluruh Fitur Ekosistem PAPUA-CHAIN (Logo Asli)
   const allAppsSec = document.createElement("section");
   allAppsSec.id = "allEcosystemAppsSection";
   allAppsSec.className = "mx-auto max-w-6xl px-4 py-12";
@@ -1868,6 +1088,7 @@ header a[href="app.html"] {
   const ecoItems = [
     {
       logo: "logo-papua-oracle.png",
+      svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3z"/></svg>',
       badge: "ROYAL TAROT & PRIMBON",
       title: "PAPUA ORACLE",
       desc: "Ramalan Zodiak, perhitungan Weton & Neptu Jawa, kecocokan Jodoh, 12 Shio, Tafsir Mimpi lengkap, dan Tanya Sang Oracle (+100 $PAPUAN).",
@@ -1876,6 +1097,7 @@ header a[href="app.html"] {
     },
     {
       logo: "logo-papua-loker.jpg",
+      svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>',
       badge: "EXECUTIVE CAREERS",
       title: "PAPUA LOKER",
       desc: "Portal informasi lowongan kerja & karier terpercaya untuk masyarakat Papua dan seluruh Indonesia (+150 $PAPUAN).",
@@ -1883,7 +1105,8 @@ header a[href="app.html"] {
       btn: "Buka PAPUA LOKER"
     },
     {
-      logo: "image_fa256936.png",
+      logo: "",
+      svg: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
       badge: "DEPIN NEURAL AI",
       title: "Papua AI Hub & Studio",
       desc: "Kontribusi dataset teks & rekaman suara bahasa suku Nusantara (+250 $PAPUAN), Neural AI Chat, dan AI Art Studio.",
@@ -1892,6 +1115,7 @@ header a[href="app.html"] {
     },
     {
       logo: "rajaampat-banner.png",
+      svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>',
       badge: "TOURISM & LIVE GPS",
       title: "Explore Nusantara & GPS",
       desc: "Deteksi destinasi wisata terdekat radius 200 km via GPS, rute perjalanan langsung, dan kalkulator anggaran liburan Nusantara.",
@@ -1899,7 +1123,8 @@ header a[href="app.html"] {
       btn: "Jelajahi Nusantara"
     },
     {
-      logo: "emblem_diamond.png",
+      logo: "",
+      svg: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>',
       badge: "3D WEB3 ARCADE",
       title: "Papua 3D Arcade (10 Games)",
       desc: "Mainkan 10 mini-game 3D interaktif (Cenderawasih 3D, Snake Neon, Mine Runner, Moon Rocket) berhadiah harian $PAPUAN.",
@@ -1908,6 +1133,7 @@ header a[href="app.html"] {
     },
     {
       logo: "banner_dana.png",
+      svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
       badge: "$USDT & DANA REWARDS",
       title: "Offerwall USDT & Event DANA",
       desc: "Kumpulkan saldo $USDT dari misi sponsor internasional serta ikuti tantangan mingguan berhadiah saldo DANA Rp 10.000.",
@@ -1915,7 +1141,8 @@ header a[href="app.html"] {
       btn: "Klaim Reward"
     },
     {
-      logo: "emblem_gold.png",
+      logo: "",
+      svg: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="4"/><path d="M12 10v4M10 12h4"/></svg>',
       badge: "DEFI YIELD & SWAP",
       title: "Staking Vault (+5%) & Swap",
       desc: "Konversi 1.000 $PAPUAN menjadi 1 $PAPUA Token, kunci di brankas Staking (+5% / 7 hari), dan putar roda Lucky Spin.",
@@ -1923,7 +1150,8 @@ header a[href="app.html"] {
       btn: "Buka Staking & Swap"
     },
     {
-      logo: "emblem_silver.png",
+      logo: "",
+      svg: '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16c.8-1.8 2.1-2.5 3.5-2.5s2.7.7 3.5 2.5"/></svg>',
       badge: "CLAN & SOCIAL",
       title: "Suku / Clan Mining & Live Chat",
       desc: "Bentuk Suku bersama hingga 20 anggota untuk membuka boost kecepatan kolektif +5% dan berdiskusi di Live Community Chat.",
@@ -1942,11 +1170,16 @@ header a[href="app.html"] {
     '</div>' +
     '<div class="eco-hub-grid">' +
       ecoItems.map(function(it) {
+        const iconHtml = it.logo
+          ? '<img src="' + it.logo + '" alt="' + it.title + '" class="eco-app-logo" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+            '<div class="eco-app-logo" style="display:none;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f241c,#060d0a);">' + it.svg + '</div>'
+          : '<div class="eco-app-logo" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0f241c,#060d0a);">' + it.svg + '</div>';
+
         return (
           '<div class="eco-app-card">' +
             '<div>' +
               '<div class="eco-app-head">' +
-                '<img src="' + it.logo + '" alt="' + it.title + '" class="eco-app-logo" onerror="this.src=\'image_fa256936.png\'">' +
+                iconHtml +
                 '<div>' +
                   '<span style="font-size:9.5px;font-weight:800;color:#38bdf8;letter-spacing:0.5px;display:block;">' + it.badge + '</span>' +
                   '<h3 class="font-serif text-base font-bold text-white" style="line-height:1.25;">' + it.title + '</h3>' +
@@ -1959,10 +1192,8 @@ header a[href="app.html"] {
         );
       }).join("") +
     '</div>';
-
   regAndBpSec.insertAdjacentElement("afterend", allAppsSec);
 
-	  // 3. Fungsi Pendaftaran Langsung dari Web ke Server PAPUA-CHAIN (Klaim 100.000 $PAPUAN)
   window.submitWebSignup100k = async function() {
     const nm = (document.getElementById("webRegName")?.value || "").trim();
     const em = (document.getElementById("webRegEmail")?.value || "").trim().toLowerCase();
@@ -1970,66 +1201,37 @@ header a[href="app.html"] {
     const rf = (document.getElementById("webRegRef")?.value || "").trim();
     const msgEl = document.getElementById("webRegStatusMsg");
     const btn = document.getElementById("btnWebQuickRegister");
-
-    if (nm.length < 2) {
-      msgEl.style.color = "#f87171";
-      msgEl.innerText = "Masukkan nama lengkap Anda terlebih dahulu!";
-      return;
-    }
-    if (!em.includes("@") || pw.length < 6) {
-      msgEl.style.color = "#f87171";
-      msgEl.innerText = "Masukkan email valid dan password minimal 6 karakter!";
-      return;
-    }
-
+    if (nm.length < 2) { msgEl.style.color = "#f87171"; msgEl.innerText = "Masukkan nama lengkap Anda terlebih dahulu!"; return; }
+    if (!em.includes("@") || pw.length < 6) { msgEl.style.color = "#f87171"; msgEl.innerText = "Masukkan email valid dan password minimal 6 karakter!"; return; }
     btn.disabled = true;
     btn.innerText = "Memproses Pendaftaran & Bonus...";
     msgEl.style.color = "#38bdf8";
     msgEl.innerText = "Menghubungkan ke server PAPUA-CHAIN...";
-
     try {
       const sbUrl = "https://" + "wpelemllgcajtezmpyax" + ".supabase.co/rest/v1/rpc/";
       const sbKey = "sb_publishable_3FPbp-gvtU2RDmKLjBDEIA_ney-bqKg";
       const rc = "PAPUA-" + Math.random().toString(36).substr(2, 5).toUpperCase();
       const devId = "WEB-" + Math.random().toString(36).substring(2, 12).toUpperCase();
-
       const regRes = await fetch(sbUrl + "rpc_register", {
         method: "POST",
         headers: { "apikey": sbKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          p_email: em,
-          p_password: pw,
-          p_name: nm,
-          p_ref_code: rc,
-          p_inviter: rf,
-          p_device_id: devId
-        })
+        body: JSON.stringify({ p_email: em, p_password: pw, p_name: nm, p_ref_code: rc, p_inviter: rf, p_device_id: devId })
       });
       const regData = await regRes.json();
       if (!regRes.ok) throw new Error(regData.message || "Email sudah terdaftar atau ditolak.");
-
       await fetch(sbUrl + "rpc_add_papuan", {
         method: "POST",
         headers: { "apikey": sbKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          p_email: em,
-          p_password: pw,
-          p_amount: 100000,
-          p_reason: "Web Registration Welcome Bonus (100,000 $PAPUAN)"
-        })
+        body: JSON.stringify({ p_email: em, p_password: pw, p_amount: 100000, p_reason: "Web Registration Welcome Bonus (100,000 $PAPUAN)" })
       }).catch(function() {});
-
       localStorage.setItem("p_em", em);
       localStorage.setItem("p_name", nm);
       localStorage.setItem("p_rc", rc);
       localStorage.setItem("p_auto_pw_v1", btoa(unescape(encodeURIComponent(pw))));
       sessionStorage.setItem("p_sess_k", pw);
-
       msgEl.style.color = "#34d399";
       msgEl.innerText = "Pendaftaran Berhasil! 100.000 $PAPUAN masuk ke akun Anda. Mengalihkan ke aplikasi...";
-      setTimeout(function() {
-        window.location.href = "app.html";
-      }, 1500);
+      setTimeout(function() { window.location.href = "app.html"; }, 1500);
     } catch (err) {
       msgEl.style.color = "#f87171";
       msgEl.innerText = err.message || "Gagal mendaftar.";
@@ -2039,103 +1241,10 @@ header a[href="app.html"] {
   };
 })();
 </script>
-
-		<!-- === TAMBAHAN MENU FOOTER & NAVIGASI ATAS (BLACKPEARL, ORACLE, LOKER) === -->
-<script>
-(function appendFooterAndNavEcoLinks() {
-  const domBp = "joeking-hub66" + ".github.io";
-  const bpUrl = "https://" + domBp + "/Black-Pearl/www/";
-
-  // 1. Tambahkan ke Kolom "Produk Web3" di Footer
-  const footerLists = document.querySelectorAll("footer.corp-footer .corp-link-list");
-  if (footerLists.length >= 2 && !document.getElementById("ftLinkBlackPearl")) {
-    const prodList = footerLists[1];
-    const extraLinks = [
-      { id: "ftLinkSignup100k", href: "#webSignup100kSection", text: "Daftar & Klaim 100.000 $PAPUAN", ext: false },
-      { id: "ftLinkBlackPearl", href: bpUrl, text: "BlackPearl Wallet & DEX", ext: true },
-      { id: "ftLinkPapuaOracle", href: "primbon/index.html", text: "PAPUA ORACLE (Tarot & Primbon)", ext: false },
-      { id: "ftLinkPapuaLoker", href: "loker/index.html", text: "PAPUA LOKER (Lowongan Kerja)", ext: false }
-    ];
-
-    extraLinks.forEach(function(item) {
-      const li = document.createElement("li");
-      li.id = item.id;
-      li.style.cssText = "filter:none !important;background:transparent !important;opacity:1 !important;";
-      const a = document.createElement("a");
-      a.href = item.href;
-      a.textContent = item.text;
-      a.style.cssText = "filter:none !important;color:#cbd5e1 !important;opacity:1 !important;";
-      if (item.ext) {
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-      }
-      li.appendChild(a);
-      prodList.prepend(li);
-    });
-  }
-
-  // 2. Tambahkan Pintasan "Ekosistem" & "BlackPearl" di Navigasi Atas (Desktop)
-  const topNav = document.querySelector("header nav");
-  if (topNav && !document.getElementById("navLinkAllEco")) {
-    const aEco = document.createElement("a");
-    aEco.id = "navLinkAllEco";
-    aEco.href = "#allEcosystemAppsSection";
-    aEco.className = "hover:text-amber-400 transition";
-    aEco.textContent = "Ekosistem";
-    topNav.insertBefore(aEco, topNav.firstChild);
-
-    const aBp = document.createElement("a");
-    aBp.id = "navLinkBlackPearl";
-    aBp.href = bpUrl;
-    aBp.target = "_blank";
-    aBp.rel = "noopener noreferrer";
-    aBp.className = "hover:text-amber-400 transition";
-    aBp.textContent = "BlackPearl Wallet";
-    topNav.appendChild(aBp);
-  }
-})();
-</script>
-	<!-- === PERBAIKAN LOGO PAPUA-CHAIN UTUH 100% (TIDAK TERPOTONG) === -->
-<style>
-  /* 1. Kotak Logo Kiri Atas (Header) */
-  header > div > a {
-    overflow: hidden !important;
-    padding: 4px 8px !important;
-    height: 54px !important;
-    max-width: 215px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-  header > div > a img[src*="papua-footer-logo"] {
-    width: 100% !important;
-    height: 100% !important;
-    max-height: none !important;
-    object-fit: contain !important;
-    transform: none !important;
-  }
-
-  /* 2. Kotak Banner Logo Bawah (Footer - di atas ikon sosmed) */
-  #papuaFooterBranchBanner {
-    overflow: hidden !important;
-    padding: 8px 12px !important;
-    height: auto !important;
-    max-height: 120px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-  }
-  #papuaFooterBranchBanner img {
-    width: 100% !important;
-    max-width: 340px !important;
-    height: auto !important;
-    max-height: 100px !important;
-    object-fit: contain !important;
-    transform: none !important;
-    margin: 0 auto !important;
-  }
-</style>
-		  
 </body>
 </html>
 
+	
+	
+	
+	
