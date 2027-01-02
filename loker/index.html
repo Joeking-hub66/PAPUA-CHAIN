@@ -1588,6 +1588,153 @@
   };
 })();
 </script>
-  
+  <script>
+      // Team, Referral & Top 10
+    ["Berakhir 30 Jan 2027", "Ends 30 Jan 2027"],
+    ["Hari", "Days"],
+    ["Jam lagi", "Hours left"],
+    ["Juara 1", "1st Place"],
+    ["Juara 2", "2nd Place"],
+    ["Juara 3", "3rd Place"],
+    ["Juara 4", "4th Place"],
+    ["Ikuti Channel WhatsApp resmi PAPUA-CHAIN dan klaim bonus", "Follow the official PAPUA-CHAIN WhatsApp Channel and claim bonus"],
+    ["HADIAH EVENT TOP 10 MINERS", "TOP 10 MINERS EVENT REWARDS"],
+    ["Syarat Bonus Tambahan (+): Check-in 30 Hari + 3 Referral", "Extra Bonus Requirement (+): 30-Day Check-in + 3 Referrals"],
+    ["Check-in Anda:", "Your Check-in:"],
+    ["Undang:", "Invited:"],
+    ["Teman", "Friends"],
+    ["Jika belum memenuhi syarat, dapat hadiah awal tanpa (+).", "If requirements are not met, you receive base rewards without (+)."],
+
+    // 3D Arcade
+    ["Tiket Harian:", "Daily Tickets:"],
+    ["Tutup", "Close"],
+    ["Main 3D", "Play 3D"],
+    ["Terbang lewati pilar 3D", "Fly past 3D pillars"],
+    ["Ular 3D pemakan koin neon", "3D snake eating neon coins"],
+    ["Penambang lompati batu 3D", "Miner jumping over 3D rocks"],
+    ["Pesawat roket tembak meteor", "Rocket ship shooting meteors"],
+    ["Tampung koin neon 3D", "Catch 3D neon coins"],
+    ["Susun cakram neon 3D", "Stack 3D neon discs"],
+    ["Pukul goblin 3D di lubang", "Whack 3D goblins in holes"],
+    ["Bola kristal hancurkan orb", "Crystal ball smash orbs"],
+    ["Panah sasaran bulat 3D", "Shoot 3D round archery target"],
+    ["Roket meluncur ke bulan", "Rocket launching to the moon"],
+
+    // Papua Loker & Papua Oracle
+    ["Cari posisi, lokasi, atau perusahaan...", "Search position, location, or company..."],
+    ["Semua Profesi (Harian Lepas s/d Eksekutif)", "All Professions (Daily Casual to Executive)"],
+    ["Seluruh Indonesia (38 Provinsi)", "All Indonesia (38 Provinces)"],
+    ["Terdekat", "Nearest"],
+    ["Menyinkronkan lowongan terbaru dari portal karir...", "Syncing latest jobs from career portal..."],
+    ["Lamar di Sumber Asli", "Apply at Original Source"],
+    ["Misi Kunjungi Sponsor", "Visit Sponsor Mission"],
+    ["Kunjungi halaman sponsor selama 15 detik untuk klaim reward $PAPUAN.", "Visit the sponsor page for 15 seconds to claim $PAPUAN reward."],
+    ["Misi Sponsor Mitra", "Partner Sponsor Mission"],
+    ["Buka Sponsor (20d)", "Open Sponsor (20s)"],
+    ["Klaim ke Akun", "Claim to Account"],
+    ["Buka Ramalan Zodiak", "Open Zodiac Horoscope"],
+    ["Energi Rezeki:", "Fortune Energy:"],
+    ["Angka Hoki:", "Lucky Numbers:"],
+    ["Arah Keberuntungan:", "Lucky Direction:"],
+    ["Warna Hoki:", "Lucky Color:"],
+    ["Hari Hoki:", "Lucky Days:"],
+    ["Pantangan:", "Taboo:"],
+    ["Jodoh Selaras:", "Compatible Signs:"],
+
+    // Navigasi & Profil
+    ["Tema & Wallpaper Beranda (22 Foto / Galeri)", "Home Theme & Wallpaper (22 Photos / Gallery)"],
+    ["Kembali", "Back"]
+  ];
+
+  function getActiveLang() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramLang = urlParams.get("lang");
+    if (paramLang) {
+      localStorage.setItem("papua_lang", paramLang);
+      return paramLang;
+    }
+    const langSelect = document.querySelector('select[id*="lang" i], select[class*="lang" i]');
+    if (langSelect && langSelect.value) {
+      localStorage.setItem("papua_lang", langSelect.value);
+      return langSelect.value;
+    }
+    return localStorage.getItem("papua_lang") || "id";
+  }
+
+  function runFullTranslation() {
+    const lang = getActiveLang();
+    if (lang === "id") return; // Tidak perlu terjemahkan jika bahasa aktif adalah Indonesia
+
+    const mainDict = (window.U9_DICT && window.U9_DICT[lang]) || {};
+
+    // 1. Pindai semua teks kecil & besar di layar
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parentTag = node.parentElement && node.parentElement.tagName;
+      if (parentTag === "SCRIPT" || parentTag === "STYLE") continue;
+
+      const raw = node.nodeValue;
+      if (!raw || !raw.trim()) continue;
+
+      let updated = raw;
+      const trimmed = raw.trim();
+
+      // Cocokkan dengan kamus utama U9_DICT jika tersedia
+      if (mainDict[trimmed]) {
+        updated = raw.replace(trimmed, mainDict[trimmed]);
+      }
+
+      // Cocokkan dengan kamus frasa kecil (untuk non-ID)
+      for (const [idStr, enStr] of EXTRA_PHRASES_EN) {
+        if (updated.includes(idStr)) {
+          const replacement = mainDict[idStr] || enStr;
+          updated = updated.split(idStr).join(replacement);
+        }
+      }
+
+      if (updated !== raw) {
+        node.nodeValue = updated;
+      }
+    }
+
+    // 2. Pindai placeholder input (seperti kolom pencarian di Papua Loker)
+    document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach((el) => {
+      const ph = el.getAttribute("placeholder");
+      if (!ph) return;
+      for (const [idStr, enStr] of EXTRA_PHRASES_EN) {
+        if (ph.includes(idStr)) {
+          el.setAttribute("placeholder", ph.replace(idStr, mainDict[idStr] || enStr));
+        }
+      }
+    });
+
+    // 3. Teruskan parameter bahasa ke semua iframe sub-aplikasi (Oracle / Loker)
+    document.querySelectorAll("iframe").forEach((frame) => {
+      try {
+        if (frame.src && !frame.src.includes("lang=")) {
+          const sep = frame.src.includes("?") ? "&" : "?";
+          frame.src = frame.src + sep + "lang=" + encodeURIComponent(lang);
+        }
+      } catch (e) {}
+    });
+  }
+
+  // Pantau setiap kali user berpindah tab, membuka modal, atau memilih bahasa baru
+  let debounceTimer = null;
+  const observer = new MutationObserver(() => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(runFullTranslation, 150);
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(runFullTranslation, 100);
+    }
+  });
+  window.addEventListener("load", runFullTranslation);
+})();
+</script>
 </body>
 </html>
