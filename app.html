@@ -7519,6 +7519,119 @@ async function installPWA() {
   setInterval(injectAdminTribeBox, 1500);
 })();
         </script>
+  <!-- === TAMPILAN KARTU TOP 10 MINERS (HANYA LOGO PERINGKAT & BANNER top10/) === -->
+<style>
+  .rk-luxury-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    padding: 13px 12px;
+    margin-bottom: 9px;
+    border: 1px solid var(--border);
+    background-color: #06090F;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+  }
+  .rk-luxury-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(5, 7, 10, 0.88) 0%, rgba(5, 7, 10, 0.55) 50%, rgba(5, 7, 10, 0.88) 100%);
+    z-index: 0;
+  }
+  .rk-luxury-card > * {
+    position: relative;
+    z-index: 2;
+  }
+  .rk-luxury-card.rk-1 {
+    border: 1.5px solid #FFD700;
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.35);
+    padding: 16px 12px;
+  }
+  .rk-luxury-card.rk-2 {
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 0 14px rgba(226, 232, 240, 0.25);
+    padding: 15px 12px;
+  }
+  .rk-luxury-card.rk-3 {
+    border: 1.5px solid #F59E0B;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    padding: 14px 12px;
+  }
+</style>
+
+<script>
+(function applyCleanLuxuryTop10Banners() {
+  window.loadRank = async function() {
+    const box = document.getElementById("rankList");
+    if (!box) return;
+    try {
+      const miners = await sbFetch("miners?select=name,balance,stake_amt,token_bal,vested_bal,is_admin&or=(is_admin.is.null,is_admin.eq.false)&limit=100");
+      if (Array.isArray(miners) && miners.length > 0) {
+        const ranked = miners.filter(function(u) { return !u.is_admin; }).map(function(u) {
+          const pt = parseFloat(u.balance) || 0;
+          const stk = (parseFloat(u.stake_amt) || 0) * 1000;
+          const tok = ((parseFloat(u.token_bal) || 0) + (parseFloat(u.vested_bal) || 0)) * 1000;
+          return {
+            name: u.name || "Miner",
+            score: pt + stk + tok
+          };
+        }).sort(function(a, b) { return b.score - a.score; }).slice(0, 10);
+
+        box.innerHTML = ranked.map(function(u, i) {
+          const rk = i + 1;
+          let bgFile = "top10/top-4.png";
+          let tierClass = "rk-4";
+          let rankBadge = '<span style="background:rgba(0,240,255,0.18);border:1px solid #00F0FF;color:#00F0FF;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:900;margin-right:8px;flex-shrink:0;">#' + rk + '</span>';
+          let nameColor = "#E6F7FF";
+
+          if (rk === 1) {
+            bgFile = "top10/top-1.png";
+            tierClass = "rk-1";
+            rankBadge = '<span style="background:linear-gradient(90deg,#F59E0B,#FFD700);color:#030712;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:900;margin-right:8px;flex-shrink:0;">👑 #1</span>';
+            nameColor = "#FFD700";
+          } else if (rk === 2) {
+            bgFile = "top10/top-2.png";
+            tierClass = "rk-2";
+            rankBadge = '<span style="background:linear-gradient(90deg,#94A3B8,#F8FAFC);color:#030712;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:900;margin-right:8px;flex-shrink:0;">🥈 #2</span>';
+            nameColor = "#F8FAFC";
+          } else if (rk === 3) {
+            bgFile = "top10/top-3.png";
+            tierClass = "rk-3";
+            rankBadge = '<span style="background:linear-gradient(90deg,#B45309,#F59E0B);color:#fff;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:900;margin-right:8px;flex-shrink:0;">🥉 #3</span>';
+            nameColor = "#FCD34D";
+          }
+
+          return (
+            '<div class="rk-luxury-card ' + tierClass + '" style="background-image:url(\'' + bgFile + '\');">' +
+              '<div style="display:flex;align-items:center;min-width:0;">' +
+                rankBadge +
+                '<b style="color:' + nameColor + ';font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 4px #000;">' + escHtml(u.name) + '</b>' +
+              '</div>' +
+              '<div style="text-align:right;flex-shrink:0;">' +
+                '<b style="color:var(--gold);font-size:12.5px;text-shadow:0 2px 4px #000;">' + u.score.toFixed(4) + '</b>' +
+                '<div style="font-size:9px;color:#CBD5E1;font-weight:700;">$PAPUAN</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+    } catch (_) {
+      box.innerHTML = '<p style="font-size:11px;color:var(--red)">Failed to load leaderboard.</p>';
+    }
+  };
+
+  if (document.getElementById("p-rank")?.classList.contains("show")) {
+    window.loadRank();
+  }
+})();
+</script>
   
 </body>
 </html>
