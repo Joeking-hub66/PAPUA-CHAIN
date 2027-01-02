@@ -1460,6 +1460,77 @@
     margin: 0 !important;
   }
 </style>
+	<!-- === SEAMLESS HEADER/FOOTER + NEON PUTIH-BIRU PADA SEMUA SECTION === -->
+<style>
+  /* 1. Header & Footer bersih tanpa kotak/garis pembatas agar menyatu dengan background */
+  header,
+  .corp-footer,
+  .corp-grid,
+  .okx-social-bar,
+  #headerBranchDivider {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  /* 2. Logo Header & Footer tumbuh menyatu dari dalam background */
+  header > div > a,
+  #papuaFooterBranchBanner {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  header > div > a img[src*="papua-footer-logo"],
+  #papuaFooterBranchBanner img {
+    mix-blend-mode: lighten !important;
+    -webkit-mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 68%, transparent 100%) !important;
+    mask-image: radial-gradient(ellipse 88% 82% at 50% 50%, #000 68%, transparent 100%) !important;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(132, 204, 22, 0.35)) !important;
+    animation: organicGrow 3.5s ease-out forwards;
+  }
+
+  @keyframes organicGrow {
+    0% {
+      opacity: 0.2;
+      transform: scale(1.12, 1.18) translateY(6px);
+      filter: blur(2px) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.95));
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1.18, 1.24) translateY(0);
+      filter: blur(0) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(132, 204, 22, 0.35));
+    }
+  }
+
+  /* 3. Semua Section (kecuali Hero atas): Garis Bingkai Menyala Putih-Biru Neon */
+  section:not(.hero-raja-ampat) {
+    background: linear-gradient(160deg, rgba(6, 16, 28, 0.88) 0%, rgba(4, 10, 20, 0.95) 100%) !important;
+    border: 1.5px solid rgba(186, 230, 253, 0.85) !important; /* Garis putih kebiruan terang */
+    border-radius: 18px !important;
+    box-shadow:
+      0 0 12px rgba(224, 242, 254, 0.45),     /* Pendar cahaya putih neon */
+      0 0 26px rgba(56, 189, 248, 0.45),      /* Pendar cahaya biru neon */
+      inset 0 0 14px rgba(56, 189, 248, 0.22),/* Cahaya neon masuk ke tepi dalam kotak */
+      0 18px 36px rgba(0, 0, 0, 0.85) !important;
+  }
+
+  /* 4. Kartu-kartu di dalam Section juga diberi garis neon biru-putih halus */
+  section:not(.hero-raja-ampat) .roadmap-card,
+  section:not(.hero-raja-ampat) .vip-card-item,
+  section:not(.hero-raja-ampat) .eco-app-card,
+  section:not(.hero-raja-ampat) #nft > div > div > div,
+  section:not(.hero-raja-ampat) #partner a {
+    border: 1px solid rgba(125, 211, 252, 0.55) !important;
+    box-shadow:
+      0 0 10px rgba(56, 189, 248, 0.22),
+      inset 0 0 8px rgba(224, 242, 254, 0.1) !important;
+  }
+</style>
 	
 </body>
 </html>
