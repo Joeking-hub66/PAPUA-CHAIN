@@ -1385,11 +1385,11 @@
   if (socialIcons[2]) socialIcons[2].href = xUrl;
 })();
 	</script>
-<!-- === FINAL HEADER & LOGO LAYOUT === -->
+<!-- === FINAL HEADER & LOGO LAYOUT (LEBIH TINGGI KE BAWAH) === -->
 <style>
-  /* 1. Rapatkan padding kiri-kanan header agar logo bisa geser ke kiri & tombol ke kanan */
+  /* 1. Rapatkan padding header agar logo lega */
   header {
-    padding: 6px 8px 10px 6px !important;
+    padding: 8px 8px 12px 6px !important;
   }
   header > div {
     justify-content: space-between !important;
@@ -1398,12 +1398,12 @@
     gap: 10px !important;
   }
 
-  /* 2. Kotak Logo PAPUA CHAIN: Geser ke kiri + pertinggi atas-bawah agar penuh */
+  /* 2. Kotak Logo PAPUA CHAIN: Dilebarkan ke bawah (height 76px) agar NETWORK & daunnya utuh */
   header > div > a {
     margin-left: 0 !important;
     margin-right: auto !important;
-    max-width: 255px !important;
-    height: 62px !important;
+    max-width: 260px !important;
+    height: 76px !important;
     padding: 0 !important;
     overflow: hidden !important;
     background: #060b16 !important;
@@ -1413,43 +1413,40 @@
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
-    /* X = 1.20 (pas kiri-kanan), Y = 1.38 (lebih tinggi penuh atas-bawah) */
-    transform: scale(1.20, 1.38) !important;
+    transform: scale(1.18, 1.24) !important;
     transform-origin: center center !important;
   }
 
-  /* 3. Pisahkan Bahasa (EN) ke atas & LAUNCH APP ke bawah di pojok kanan */
+  /* 3. Wadah Tombol Kanan (EN & LAUNCH APP): Ikut tinggi 76px agar sejajar atas-bawah */
   header > div > div:last-child {
     margin-left: auto !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: space-between !important;
     align-items: stretch !important;
-    height: 62px !important;
-    padding: 1px 0 !important;
-    gap: 10px !important;
+    height: 76px !important;
+    padding: 2px 0 !important;
+    gap: 14px !important;
     flex-shrink: 0 !important;
   }
   #customLangSelect {
-    padding: 2px 6px !important;
+    padding: 3px 6px !important;
     font-size: 10px !important;
-    height: 23px !important;
+    height: 25px !important;
     line-height: 1 !important;
     border-radius: 6px !important;
-    margin-top: -1px !important;
   }
   header a[href="app.html"] {
-    padding: 4px 10px !important;
+    padding: 6px 10px !important;
     font-size: 9.5px !important;
     line-height: 1.2 !important;
     border-radius: 6px !important;
     text-align: center !important;
-    margin-bottom: -1px !important;
   }
 
-  /* 4. Banner Logo Footer juga penuh atas-bawah */
+  /* 4. Banner Logo Footer juga dipertinggi agar NETWORK utuh */
   #papuaFooterBranchBanner {
-    height: 112px !important;
+    height: 128px !important;
     padding: 0 !important;
     overflow: hidden !important;
   }
@@ -1459,11 +1456,11 @@
     height: 100% !important;
     max-height: none !important;
     object-fit: cover !important;
-    transform: scale(1.22, 1.36) !important;
+    transform: scale(1.20, 1.25) !important;
     margin: 0 !important;
   }
 </style>
-
+	
 </body>
 </html>
 
