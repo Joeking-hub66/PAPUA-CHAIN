@@ -1358,6 +1358,33 @@
     border: 1px solid rgba(212, 175, 55, 0.35) !important;
   }
 	  </style>
+	<script>
+(function bindOfficialSocialLinks() {
+  const waUrl = "https://whatsapp.com/channel/0029VbEjCyCJ93wS3YgnzL1A";
+  const tgUrl = "https://t.me/PapuaChain_Bot";
+  const xUrl  = "https://x.com";
+
+  // 1. Update link pada kolom teks "Kontrak & Dukungan" di footer
+  document.querySelectorAll('footer a').forEach((a) => {
+    const href = (a.getAttribute('href') || '').toLowerCase();
+    const txt = (a.textContent || '').toLowerCase();
+
+    if (href.includes('whatsapp.com') || txt.includes('whatsapp channel')) {
+      a.href = waUrl;
+    } else if (href.includes('t.me') || txt.includes('telegram')) {
+      a.href = tgUrl;
+    } else if (href.includes('x.com') || href.includes('twitter.com')) {
+      a.href = xUrl;
+    }
+  });
+
+  // 2. Pastikan 3 ikon vektor pertama di baris sosmed (WA, TG, X) memakai URL resmi
+  const socialIcons = document.querySelectorAll('.okx-social-bar .okx-social-link');
+  if (socialIcons[0]) socialIcons[0].href = waUrl;
+  if (socialIcons[1]) socialIcons[1].href = tgUrl;
+  if (socialIcons[2]) socialIcons[2].href = xUrl;
+})();
+	</script>
 	
 </body>
 </html>
