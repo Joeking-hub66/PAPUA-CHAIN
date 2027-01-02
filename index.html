@@ -1385,50 +1385,85 @@
   if (socialIcons[2]) socialIcons[2].href = xUrl;
 })();
 	</script>
-	<!-- === FINAL FIX: LOGO UTUH 100% + TOMBOL BAHASA & LAUNCH APP RAMPING === -->
+<!-- === FINAL HEADER & LOGO LAYOUT === -->
 <style>
-  /* 1. Perkecil dropdown bahasa (EN) & tombol LAUNCH APP biar header lega */
+  /* 1. Rapatkan padding kiri-kanan header agar logo bisa geser ke kiri & tombol ke kanan */
+  header {
+    padding: 6px 8px 10px 6px !important;
+  }
+  header > div {
+    justify-content: space-between !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 10px !important;
+  }
+
+  /* 2. Kotak Logo PAPUA CHAIN: Geser ke kiri + pertinggi atas-bawah agar penuh */
+  header > div > a {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    max-width: 255px !important;
+    height: 62px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: #060b16 !important;
+    border: 1px solid rgba(212, 175, 55, 0.45) !important;
+  }
+  header > div > a img[src*="papua-footer-logo"] {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    /* X = 1.20 (pas kiri-kanan), Y = 1.38 (lebih tinggi penuh atas-bawah) */
+    transform: scale(1.20, 1.38) !important;
+    transform-origin: center center !important;
+  }
+
+  /* 3. Pisahkan Bahasa (EN) ke atas & LAUNCH APP ke bawah di pojok kanan */
   header > div > div:last-child {
-    gap: 4px !important;
+    margin-left: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    align-items: stretch !important;
+    height: 62px !important;
+    padding: 1px 0 !important;
+    gap: 10px !important;
     flex-shrink: 0 !important;
   }
   #customLangSelect {
     padding: 2px 6px !important;
     font-size: 10px !important;
-    height: 22px !important;
+    height: 23px !important;
     line-height: 1 !important;
     border-radius: 6px !important;
+    margin-top: -1px !important;
   }
   header a[href="app.html"] {
-    padding: 4px 9px !important;
+    padding: 4px 10px !important;
     font-size: 9.5px !important;
     line-height: 1.2 !important;
     border-radius: 6px !important;
+    text-align: center !important;
+    margin-bottom: -1px !important;
   }
 
-  /* 2. Atur skala logo header (turunkan dari 1.38 ke 1.18 biar huruf P & N utuh) */
-  header > div > a {
-    max-width: 245px !important;
-    height: 52px !important;
-  }
-  header > div > a img[src*="papua-footer-logo"] {
-    transform: scale(1.18) !important;
-  }
-
-  /* 3. Atur skala banner logo footer (turunkan dari 1.45 ke 1.22 biar utuh 100%) */
+  /* 4. Banner Logo Footer juga penuh atas-bawah */
   #papuaFooterBranchBanner {
-    height: 108px !important;
+    height: 112px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
   }
   #papuaFooterBranchBanner img {
-    transform: scale(1.22) !important;
-  }
-
-  /* 4. Bonus: Cegah kata "DANA" ikut diterjemahkan Google Translate jadi "FUNDS" */
-  .notranslate {
-    translate: no;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    transform: scale(1.22, 1.36) !important;
+    margin: 0 !important;
   }
 </style>
-	
+
 </body>
 </html>
 
