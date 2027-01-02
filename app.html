@@ -5951,18 +5951,24 @@ async function installPWA() {
   pointer-events: none;
   z-index: 4;
   background: none !important;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  perspective: 1000px;
   animation: papuaSigilCounterClock 28s linear infinite !important;
   will-change: transform;
 }
-/* Lapisan dalam Sigil (::after) khusus GAMBAR & BERKEDIP (diperlambat jadi 5 detik) */
+
+/* Lapisan dalam Sigil: Efek kontras statis, animasi HANYA opacity biar enteng */
 #papuaSacredGeoOverlay::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background: url("sigil-coin.png") center / cover no-repeat;
+  filter: contrast(1.3) brightness(1.08);
+  transform: translate3d(0, 0, 0);
   animation: papuaSigilBlinkOnly 5s ease-in-out infinite !important;
-  will-change: opacity, filter;
+  will-change: opacity;
 }
 /* 3. Sapu bersih kotak hitam HANYA pada wadah teks tengah (biar garis pinggir tetap aman) */
 #radialTickRing > div:not(#papuaSacredGeoOverlay):not(#centerSpin):not([class*="tick"]):not([class*="ring"]),
@@ -6001,10 +6007,10 @@ async function installPWA() {
 /* Keyframes putar pelan berlawanan arah jarum jam */
 @keyframes papuaSigilCounterClock {
   0% {
-    transform: rotate(360deg);
+    transform: translate3d(0, 0, 0) rotate3d(0, 0, 1, 360deg);
   }
   100% {
-    transform: rotate(0deg);
+    transform: translate3d(0, 0, 0) rotate3d(0, 0, 1, 0deg);
   }
 }
 /* Keyframes denyut cahaya ring luar */
@@ -6019,12 +6025,10 @@ async function installPWA() {
 /* Keyframes kedip lembut & lambat */
 @keyframes papuaSigilBlinkOnly {
   0%, 100% {
-    opacity: 0.45;
-    filter: contrast(1.2) brightness(0.95);
+    opacity: 0.55;
   }
   50% {
     opacity: 1;
-    filter: contrast(1.45) brightness(1.2);
   }
 }
   </style>
