@@ -7632,6 +7632,374 @@ async function installPWA() {
   }
 })();
 </script>
+  <!-- === PENERAPAN LOGO RUMAH ADAT (rumah/logo-*.png) & FITUR ZOOM GAMBAR === -->
+<style>
+  .papua-house-frame {
+    position: relative;
+    cursor: zoom-in;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .papua-house-frame:active {
+    transform: scale(0.97);
+  }
+  .papua-zoom-hint {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    background: rgba(5, 7, 10, 0.85);
+    color: #FFD700;
+    border: 1px solid #FFD700;
+    border-radius: 99px;
+    padding: 2px 7px;
+    font-size: 9px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+  .clan-lb-thumb {
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+  }
+  .clan-lb-thumb:hover {
+    transform: scale(1.1);
+  }
+</style>
+
+<script>
+(function bindRumahAdatLogosAndZoom() {
+  const RUMAH_ADAT_FILES = {
+    biak:   { img: "rumah/logo-rumsram.png", title: "Rumah Adat Rumsram", sub: "Suku Biak Numfor • Wilayah Saireri" },
+    dani:   { img: "rumah/logo-honai.png", title: "Rumah Adat Honai", sub: "Suku Dani & Lani • Lapago & Meepago" },
+    tobati: { img: "rumah/logo-kariwari.png", title: "Rumah Adat Kariwari", sub: "Suku Tobati-Enggros • Mamta / Tabi" },
+    asmat:  { img: "rumah/logo-jew.png", title: "Rumah Adat Jew (Rumah Bujang)", sub: "Suku Asmat • Wilayah Anim Ha" },
+    arfak:  { img: "rumah/logo-modakiaksa.png", title: "Mod Aki Aksa (Rumah Kaki Seribu)", sub: "Suku Arfak • Domberai & Bomberai" }
+  };
+
+  // 1. Fungsi Pop-up Perbesar Gambar (Zoom Lightbox)
+  window.openRumahAdatZoomModal = function(imgSrc, titleText, subText) {
+    let old = document.getElementById("rumahAdatZoomLightbox");
+    if (old) old.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "rumahAdatZoomLightbox";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647;background:rgba(3,5,10,0.94);padding:16px;";
+    mdl.onclick = function(ev) {
+      if (ev.target === mdl) mdl.remove();
+    };
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:390px;padding:14px;border:1.5px solid #FFD700;position:relative;text-align:center;">' +
+        '<button type="button" onclick="document.getElementById(\'rumahAdatZoomLightbox\').remove()" style="position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;border:none;font-weight:900;font-size:14px;cursor:pointer;z-index:5;">✕</button>' +
+        '<div style="width:100%;border-radius:14px;overflow:hidden;border:1.5px solid var(--border);background:#05070A;margin-bottom:10px;">' +
+          '<img src="' + imgSrc + '" alt="' + escHtml(titleText) + '" style="width:100%;height:auto;max-height:65vh;object-fit:contain;display:block;margin:0 auto;">' +
+        '</div>' +
+        '<div style="font-size:15px;font-weight:900;color:#FFD700;">' + escHtml(titleText) + '</div>' +
+        '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">' + escHtml(subText) + '</div>' +
+        '<button type="button" onclick="document.getElementById(\'rumahAdatZoomLightbox\').remove()" class="btn btn-sec" style="margin-top:12px;padding:9px;font-size:11.5px;">Tutup Pratinjau</button>' +
+      '</div>';
+    document.body.appendChild(mdl);
+  };
+
+  // 2. Hubungkan path gambar baru ke fungsi renderFiveTribeCard & tambahkan tombol klik zoom
+  const origRenderCard = window.renderFiveTribeCard;
+  window.renderFiveTribeCard = function(key) {
+    if (typeof origRenderCard === "function") origRenderCard(key);
+    const meta = RUMAH_ADAT_FILES[key];
+    const imgEl = document.getElementById("clanHouseImg");
+    const frameEl = imgEl ? imgEl.parentElement : null;
+    if (!meta || !imgEl || !frameEl) return;
+
+    imgEl.src = meta.img;
+    imgEl.alt = meta.title;
+
+    if (!frameEl.querySelector(".papua-zoom-hint")) {
+      const hint = document.createElement("span");
+      hint.className = "papua-zoom-hint";
+      hint.innerText = "🔍 Perbesar";
+      frameEl.appendChild(hint);
+    }
+
+    frameEl.onclick = function() {
+      openRumahAdatZoomModal(meta.img, meta.title, meta.sub);
+    };
+  };
+
+  // 3. Perbarui semua gambar lama (assets/*.png) menjadi rumah/logo-*.png & aktifkan klik zoom di Klasemen Suku
+  setInterval(function() {
+    const pathMap = {
+      "rumsram.png": RUMAH_ADAT_FILES.biak,
+      "honai.png": RUMAH_ADAT_FILES.dani,
+      "kariwari.png": RUMAH_ADAT_FILES.tobati,
+      "jew.png": RUMAH_ADAT_FILES.asmat,
+      "mod-aki-aksa.png": RUMAH_ADAT_FILES.arfak,
+      "logo-rumsram.png": RUMAH_ADAT_FILES.biak,
+      "logo-honai.png": RUMAH_ADAT_FILES.dani,
+      "logo-kariwari.png": RUMAH_ADAT_FILES.tobati,
+      "logo-jew.png": RUMAH_ADAT_FILES.asmat,
+      "logo-modakiaksa.png": RUMAH_ADAT_FILES.arfak
+    };
+
+    document.querySelectorAll("img").forEach(function(img) {
+      const srcAttr = img.getAttribute("src") || "";
+      Object.keys(pathMap).forEach(function(fileName) {
+        if (srcAttr.endsWith(fileName)) {
+          const info = pathMap[fileName];
+          if (srcAttr !== info.img) {
+            img.src = info.img;
+          }
+          if (!img.dataset.zoomBound) {
+            img.dataset.zoomBound = "1";
+            img.classList.add("clan-lb-thumb");
+            img.title = "Ketuk untuk memperbesar " + info.title;
+            img.onclick = function(ev) {
+              ev.stopPropagation();
+              openRumahAdatZoomModal(info.img, info.title, info.sub);
+            };
+          }
+        }
+      });
+    });
+  }, 800);
+})();
+</script>
+  <!-- === GALERI MINI 5 RUMAH ADAT DI KARTU SUKU (TEAM) === -->
+<style>
+  .papua-mini-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 10px 0 8px;
+  }
+  .papua-mini-house-item {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 5px 3px;
+    text-align: center;
+    cursor: zoom-in;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+  .papua-mini-house-item:active {
+    transform: scale(0.95);
+    border-color: #FFD700;
+  }
+  .papua-mini-house-item.active-clan {
+    border-color: #FFD700;
+    background: rgba(255, 215, 0, 0.12);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.25);
+  }
+  .papua-mini-house-item img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    object-fit: cover;
+    display: block;
+    margin-bottom: 4px;
+    border: 1px solid rgba(255, 215, 0, 0.35);
+  }
+  .papua-mini-house-name {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+
+<script>
+(function injectMiniFiveHousesGalleryInTeam() {
+  const MINI_HOUSES = [
+    { key: "biak",   shortName: "Rumsram",  tribe: "Suku Biak Numfor",    region: "Wilayah Saireri",     img: "rumah/logo-rumsram.png",     match: ["biak", "rumsram"] },
+    { key: "dani",   shortName: "Honai",    tribe: "Suku Dani & Lani",    region: "Lapago & Meepago",    img: "rumah/logo-honai.png",       match: ["dani", "lani", "honai"] },
+    { key: "tobati", shortName: "Kariwari", tribe: "Suku Tobati-Enggros", region: "Mamta / Tabi",        img: "rumah/logo-kariwari.png",    match: ["tobati", "enggros", "kariwari"] },
+    { key: "asmat",  shortName: "Jew",      tribe: "Suku Asmat",          region: "Wilayah Anim Ha",     img: "rumah/logo-jew.png",         match: ["asmat", "jew"] },
+    { key: "arfak",  shortName: "Mod Aki",  tribe: "Suku Arfak",          region: "Domberai & Bomberai", img: "rumah/logo-modakiaksa.png",  match: ["arfak", "mod aki"] }
+  ];
+
+  function openMiniHouseZoomWithSelect(item) {
+    let old = document.getElementById("rumahAdatZoomLightbox");
+    if (old) old.remove();
+
+    const mdl = document.createElement("div");
+    mdl.id = "rumahAdatZoomLightbox";
+    mdl.className = "mdl";
+    mdl.style.cssText = "display:flex;z-index:2147483647;background:rgba(3,5,10,0.94);padding:16px;";
+    mdl.onclick = function(ev) {
+      if (ev.target === mdl) mdl.remove();
+    };
+    mdl.innerHTML =
+      '<div class="mcard" style="max-width:390px;padding:14px;border:1.5px solid #FFD700;position:relative;text-align:center;">' +
+        '<button type="button" onclick="document.getElementById(\'rumahAdatZoomLightbox\').remove()" style="position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;border:none;font-weight:900;font-size:14px;cursor:pointer;z-index:5;">✕</button>' +
+        '<div style="width:100%;border-radius:14px;overflow:hidden;border:1.5px solid var(--border);background:#05070A;margin-bottom:10px;">' +
+          '<img src="' + item.img + '" alt="' + item.shortName + '" style="width:100%;height:auto;max-height:60vh;object-fit:contain;display:block;margin:0 auto;">' +
+        '</div>' +
+        '<div style="font-size:15px;font-weight:900;color:#FFD700;">Rumah Adat ' + item.shortName + '</div>' +
+        '<div style="font-size:11px;color:var(--text-muted);margin-top:2px;">' + item.tribe + ' • ' + item.region + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">' +
+          '<button type="button" id="btnSelectFromZoomModal" class="btn" style="margin:0;padding:9px;font-size:11px;">Pilih Suku Ini</button>' +
+          '<button type="button" onclick="document.getElementById(\'rumahAdatZoomLightbox\').remove()" class="btn btn-sec" style="margin:0;padding:9px;font-size:11px;">Tutup</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(mdl);
+
+    document.getElementById("btnSelectFromZoomModal").onclick = function() {
+      mdl.remove();
+      if (typeof openFiveTribesSelectorModal === "function") {
+        openFiveTribesSelectorModal(item.key);
+      }
+    };
+  }
+
+  function renderMiniGalleryInTeamCard() {
+    const guildCard = document.getElementById("papuaGuildCard");
+    if (!guildCard) return;
+
+    const emKey = (typeof uEmail === "string" && uEmail) ? uEmail.toLowerCase() : "default";
+    const curTribe = String(window._userGuildName || localStorage.getItem("p_selected_tribe_" + emKey) || "").toLowerCase();
+
+    let wrap = document.getElementById("papuaMiniFiveHousesWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "papuaMiniFiveHousesWrap";
+      const anchorBtn = document.getElementById("btnOpenFiveTribesGallery");
+      if (anchorBtn) {
+        anchorBtn.insertAdjacentElement("beforebegin", wrap);
+      } else {
+        guildCard.appendChild(wrap);
+      }
+    }
+
+    wrap.innerHTML =
+      '<div style="font-size:10px;color:var(--gold);font-weight:800;margin-top:8px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<span>🏛️ Galeri 5 Rumah Adat Papua</span>' +
+        '<span style="font-size:9px;color:var(--text-muted);">Ketuk gambar untuk perbesar</span>' +
+      '</div>' +
+      '<div class="papua-mini-gallery-grid">' +
+        MINI_HOUSES.map(function(h) {
+          const isAct = curTribe && h.match.some(function(m) { return curTribe.includes(m); });
+          return (
+            '<div class="papua-mini-house-item ' + (isAct ? 'active-clan' : '') + '" data-hkey="' + h.key + '">' +
+              '<img src="' + h.img + '" alt="' + h.shortName + '" onerror="this.src=\'image_fa256936.png\'">' +
+              '<div class="papua-mini-house-name">' + h.shortName + '</div>' +
+            '</div>'
+          );
+        }).join("") +
+      '</div>';
+
+    wrap.querySelectorAll(".papua-mini-house-item").forEach(function(el) {
+      el.onclick = function() {
+        const k = el.getAttribute("data-hkey");
+        const found = MINI_HOUSES.find(function(x) { return x.key === k; });
+        if (found) openMiniHouseZoomWithSelect(found);
+      };
+    });
+  }
+
+  renderMiniGalleryInTeamCard();
+  setInterval(renderMiniGalleryInTeamCard, 2000);
+})();
+</script>
+  <!-- === SINKRONISASI TERJEMAHAN 9 BAHASA UNTUK SEMUA FITUR SUKU & GALERI === -->
+<script>
+(function syncAllTribeExtrasTo9Lang() {
+  const EXTRA_9LANG = {
+    id: {
+      galTitle: "🏛️ Galeri 5 Rumah Adat Papua",
+      galHint: "Ketuk gambar untuk perbesar",
+      zoomHint: "🔍 Perbesar",
+      zoomChoose: "Pilih Suku Ini",
+      zoomClose: "Tutup",
+      housePrefix: "Rumah Adat",
+      lbTitle: "🏛️ KLASEMEN 5 SUKU PAPUA (LIVE)",
+      lbMembers: "Anggota",
+      arfakBanner: "🏛️ <b>Bonus Aktif Suku Arfak (Mod Aki Aksa):</b> Seluruh klaim tugas harian, mini-game &amp; Offerwall USDT otomatis mendapat ekstra <b>+10%</b>!",
+      tobatiBtn: "Lock & Stake (+5% + 10% Bonus Tobati)",
+      tobatiNote: "Bonus Suku Tobati +10% Yield aktif!",
+      daniNote: "🏛️ Bonus Aktif Suku Dani (Honai): +10% ekstra hadiah poin setiap teman baru bergabung!"
+    },
+    en: {
+      galTitle: "🏛️ 5 Papua Traditional Houses Gallery",
+      galHint: "Tap image to zoom",
+      zoomHint: "🔍 Zoom",
+      zoomChoose: "Choose This Tribe",
+      zoomClose: "Close",
+      housePrefix: "Traditional House",
+      lbTitle: "🏛️ 5 PAPUA TRIBES LEADERBOARD (LIVE)",
+      lbMembers: "Members",
+      arfakBanner: "🏛️ <b>Arfak Tribe Active Bonus (Mod Aki Aksa):</b> All daily tasks, mini-games &amp; USDT Offerwall claims automatically get <b>+10%</b> extra!",
+      tobatiBtn: "Lock & Stake (+5% + 10% Tobati Bonus)",
+      tobatiNote: "Tobati Tribe +10% Yield Bonus active!",
+      daniNote: "🏛️ Dani Tribe Active Bonus (Honai): +10% extra point rewards for every new friend joined!"
+    }
+  };
+
+  EXTRA_9LANG.fr = Object.assign({}, EXTRA_9LANG.en, {
+    galTitle: "🏛️ Galerie des 5 Maisons de Papouasie", galHint: "Appuyez pour agrandir", zoomHint: "🔍 Agrandir",
+    zoomChoose: "Choisir cette Tribu", zoomClose: "Fermer", lbTitle: "🏛️ CLASSEMENT DES 5 TRIBUS (LIVE)", lbMembers: "Membres"
+  });
+  EXTRA_9LANG.zh = Object.assign({}, EXTRA_9LANG.en, {
+    galTitle: "🏛️ 巴布亚五大传统建筑画廊", galHint: "点击图片放大", zoomHint: "🔍 放大",
+    zoomChoose: "选择此部落", zoomClose: "关闭", lbTitle: "🏛️ 巴布亚五大部落实时排行榜", lbMembers: "名成员"
+  });
+  EXTRA_9LANG.ja = Object.assign({}, EXTRA_9LANG.en, {
+    galTitle: "🏛️ パプア5大伝統家屋ギャラリー", galHint: "タップして拡大", zoomHint: "🔍 拡大",
+    zoomChoose: "この部族を選択", zoomClose: "閉じる", lbTitle: "🏛️ パプア5大部族ランキング (LIVE)", lbMembers: "人"
+  });
+  EXTRA_9LANG.th = Object.assign({}, EXTRA_9LANG.en, {
+    galTitle: "🏛️ แกลเลอรีบ้านโบราณปาปัว 5 หลัง", galHint: "แตะที่รูปเพื่อขยาย", zoomHint: "🔍 ขยาย",
+    zoomChoose: "เลือกเผ่านี้", zoomClose: "ปิด", lbTitle: "🏛️ อันดับการแข่งขัน 5 ชนเผ่าปาปัว (LIVE)", lbMembers: "สมาชิก"
+  });
+  EXTRA_9LANG.vi = Object.assign({}, EXTRA_9LANG.en, {
+    galTitle: "🏛️ Thư Viện 5 Nhà Truyền Thống Papua", galHint: "Chạm để phóng to", zoomHint: "🔍 Phóng to",
+    zoomChoose: "Chọn Bộ Tộc Này", zoomClose: "Đóng", lbTitle: "🏛️ BẢNG XẾP HẠNG 5 BỘ TỘC PAPUA (LIVE)", lbMembers: "Thành viên"
+  });
+  EXTRA_9LANG.sg = Object.assign({}, EXTRA_9LANG.en);
+  EXTRA_9LANG.tl = Object.assign({}, EXTRA_9LANG.en, {
+    galTitle: "🏛️ Galeriya ng 5 Bahay ng Papua", galHint: "Pindutin para palakihin", zoomHint: "🔍 Palakihin",
+    zoomChoose: "Piliin ang Tribung Ito", zoomClose: "Isara", lbTitle: "🏛️ RANGGO NG 5 TRIBU NG PAPUA (LIVE)", lbMembers: "Miyembro"
+  });
+
+  function getPack() {
+    const l = (typeof curLang === "string" && EXTRA_9LANG[curLang]) ? curLang : "en";
+    return EXTRA_9LANG[l];
+  }
+
+  // Otomatis terjemahkan semua elemen tambahan setiap kali bahasa berganti
+  setInterval(function() {
+    const p = getPack();
+
+    // 1. Terjemahkan judul & petunjuk Galeri Mini 5 Rumah Adat
+    const galWrap = document.getElementById("papuaMiniFiveHousesWrap");
+    if (galWrap && galWrap.firstElementChild) {
+      const spans = galWrap.firstElementChild.querySelectorAll("span");
+      if (spans[0]) spans[0].innerText = p.galTitle;
+      if (spans[1]) spans[1].innerText = p.galHint;
+    }
+
+    // 2. Terjemahkan tombol zoom & tombol di modal Lightbox
+    document.querySelectorAll(".papua-zoom-hint").forEach(function(el) {
+      el.innerText = p.zoomHint;
+    });
+    const zoomSelectBtn = document.getElementById("btnSelectFromZoomModal");
+    if (zoomSelectBtn) {
+      zoomSelectBtn.innerText = p.zoomChoose;
+      if (zoomSelectBtn.nextElementSibling) zoomSelectBtn.nextElementSibling.innerText = p.zoomClose;
+    }
+
+    // 3. Terjemahkan header Klasemen 5 Suku
+    document.querySelectorAll("#fiveTribesRankSlot b, #fiveTribesTeamSlot b").forEach(function(bEl) {
+      if (bEl.innerText.includes("KLASEMEN") || bEl.innerText.includes("LEADERBOARD") || bEl.innerText.includes("CLASSEMENT") || bEl.innerText.includes("排行榜") || bEl.innerText.includes("ランキング") || bEl.innerText.includes("อันดับ") || bEl.innerText.includes("BẢNG") || bEl.innerText.includes("RANGGO")) {
+        bEl.innerText = p.lbTitle;
+      }
+    });
+
+    // 4. Terjemahkan banner bonus Suku Arfak di Offerwall
+    const arfakBnr = document.getElementById("arfakOfferwallBanner");
+    if (arfakBnr) arfakBnr.innerHTML = p.arfakBanner;
+  }, 800);
+})();
+    </script>
   
 </body>
 </html>
