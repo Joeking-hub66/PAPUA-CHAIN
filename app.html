@@ -6603,45 +6603,90 @@ async function installPWA() {
   window.addEventListener("load", runFullTranslation);
 })();
 </script>
-  <script>
-(function patchRemainingAppTranslations() {
-  const EXTRA_APP_MAP = [
+<script>
+(function patchInstantAppTranslations() {
+  const EXACT_AND_PARTIAL_MAP = [
+    // 1. Pecahan tag di kartu Speed Booster & Mystery Box (Home)
     ["Mining +50% selama 2 jam!", "Mining +50% for 2 hours!"],
+    ["Mining +50%", "Mining +50%"],
+    ["selama 2 jam!", "for 2 hours!"],
+    ["Hadiah acak s/d", "Random reward up to"],
     ["Hadiah acak s/d 500 $PAPUAN!", "Random reward up to 500 $PAPUAN!"],
-    ["Siapkan Web3 Wallet BSC & klaim Mystery Box pengguna baru.", "Set up BSC Web3 Wallet & claim new user Mystery Box."],
-    ["Tukar aset kripto ke Rupiah & tarik langsung ke bank / E-Wallet.", "Exchange crypto assets to IDR & withdraw directly to bank / E-Wallet."],
     ["Aktif (", "Active ("],
     ["Selesai (", "Completed ("],
-    // Pecahan kalimat di kotak Transfer to BlackPearl Wallet (terpisah oleh tag <b>)
+
+    // 2. Pecahan tag di kotak Transfer to BlackPearl Wallet (Swap)
     ["Pindahkan saldo", "Transfer your"],
-    ["ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status Terkunci (Locked) dan otomatis terbuka saat TGE Resmi!", "balance to the BlackPearl Wallet app now. Balance enters Locked status and automatically unlocks at Official TGE!"]
+    ["ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status", "balance to the BlackPearl Wallet app now. Balance enters"],
+    ["Terkunci (Locked)", "Locked"],
+    ["dan otomatis terbuka saat TGE Resmi!", "status and automatically unlocks at Official TGE!"],
+    ["ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status Terkunci (Locked) dan otomatis terbuka saat TGE Resmi!",
+     "balance to the BlackPearl Wallet app now. Balance enters Locked status and automatically unlocks at Official TGE!"],
+
+    // 3. Pecahan tag di Top 10 Miners
+    ["Syarat Bonus Tambahan (+):", "Extra Bonus Requirement (+):"],
+    ["Check-in 30 Hari + 3 Referral", "30-Day Check-in + 3 Referrals"],
+    ["Syarat Bonus Tambahan (+): Check-in 30 Hari + 3 Referral", "Extra Bonus Requirement (+): 30-Day Check-in + 3 Referrals"],
+
+    // 4. Official Ecosystem (OKX / Indodax / dll)
+    ["Siapkan Web3 Wallet BSC & klaim Mystery Box pengguna baru.", "Set up BSC Web3 Wallet & claim new user Mystery Box."],
+    ["Tukar aset kripto ke Rupiah & tarik langsung ke bank / E-Wallet.", "Exchange crypto assets to IDR & withdraw directly to bank / E-Wallet."]
   ];
 
-  function translateRemainingNodes() {
+  let isTranslating = false;
+
+  function translateTree(rootNode) {
+    if (isTranslating) return;
     const langSelect = document.querySelector('select[id*="lang" i], select[class*="lang" i]');
     const lang = (langSelect && langSelect.value) || localStorage.getItem("papua_lang") || localStorage.getItem("papuachain_lang") || "id";
     if (lang === "id") return;
 
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let node;
-    while ((node = walker.nextNode())) {
-      const tag = node.parentElement && node.parentElement.tagName;
-      if (tag === "SCRIPT" || tag === "STYLE") continue;
-      let val = node.nodeValue;
-      if (!val || !val.trim()) continue;
+    isTranslating = true;
+    try {
+      const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while ((node = walker.nextNode())) {
+        const tag = node.parentElement && node.parentElement.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE") continue;
+        const val = node.nodeValue;
+        if (!val || !val.trim()) continue;
 
-      let updated = val;
-      for (const [idStr, enStr] of EXTRA_APP_MAP) {
-        if (updated.includes(idStr)) {
-          updated = updated.split(idStr).join(enStr);
+        let updated = val;
+        for (const [idStr, enStr] of EXACT_AND_PARTIAL_MAP) {
+          if (updated.includes(idStr)) {
+            updated = updated.split(idStr).join(enStr);
+          }
+        }
+        if (updated !== val) {
+          node.nodeValue = updated;
         }
       }
-      if (updated !== val) node.nodeValue = updated;
+    } finally {
+      isTranslating = false;
     }
   }
 
-  setInterval(translateRemainingNodes, 800);
-  window.addEventListener("load", translateRemainingNodes);
+  // Pantau perubahan DOM secara instan (tanpa jeda timer sehingga tidak berkedip)
+  const instantObserver = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === "characterData" && m.target.parentElement) {
+        translateTree(m.target.parentElement);
+      } else if (m.addedNodes && m.addedNodes.length > 0) {
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType === 1) translateTree(n);
+          else if (n.nodeType === 3 && n.parentElement) translateTree(n.parentElement);
+        });
+      }
+    }
+  });
+
+  instantObserver.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+
+  window.addEventListener("load", () => translateTree(document.body));
 })();
   </script>
   
