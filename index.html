@@ -1531,6 +1531,121 @@
       inset 0 0 8px rgba(224, 242, 254, 0.1) !important;
   }
 </style>
+	<!-- === NEON HIJAU MUDA-TUA BERKEDIP + KUNANG-KUNANG BETERBANGAN === -->
+<style>
+  /* 1. Pastikan wadah logo header & footer siap menampung kunang-kunang */
+  header > div > a,
+  #papuaFooterBranchBanner {
+    position: relative !important;
+    overflow: visible !important;
+  }
+
+  /* 2. Efek Cahaya Campuran Hijau Muda & Hijau Tua Neon Berdenyut pada Logo */
+  header > div > a img[src*="papua-footer-logo"],
+  #papuaFooterBranchBanner img {
+    mix-blend-mode: lighten !important;
+    animation: papuaEmeraldNeonBlink 3.6s ease-in-out infinite !important;
+    will-change: filter, opacity;
+  }
+
+  @keyframes papuaEmeraldNeonBlink {
+    0%, 100% {
+      opacity: 0.88;
+      filter:
+        hue-rotate(28deg)
+        saturate(1.75)
+        brightness(1.02)
+        drop-shadow(0 0 6px rgba(21, 128, 61, 0.95))    /* Hijau tua dalam */
+        drop-shadow(0 0 14px rgba(132, 204, 22, 0.55));  /* Hijau muda redup */
+    }
+    50% {
+      opacity: 1;
+      filter:
+        hue-rotate(38deg)
+        saturate(2.2)
+        brightness(1.28)
+        drop-shadow(0 0 5px #bef264)                     /* Inti hijau muda neon menyala */
+        drop-shadow(0 0 16px rgba(74, 222, 128, 0.9))    /* Pendar hijau terang */
+        drop-shadow(0 0 30px rgba(22, 101, 52, 0.95));   /* Aura hijau tua luas */
+    }
+  }
+
+  /* 3. Partikel Kunang-Kunang (Fireflies) Beterbangan di Sekitar Tulisan */
+  .papua-firefly {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #d9f99d;
+    box-shadow:
+      0 0 6px #bef264,
+      0 0 12px #4ade80,
+      0 0 18px #15803d;
+    pointer-events: none;
+    z-index: 25;
+    animation: fireflyFloat var(--dur, 4s) ease-in-out infinite alternate,
+               fireflyBlink var(--blink, 1.8s) ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  @keyframes fireflyFloat {
+    0% {
+      transform: translate3d(0, 0, 0) scale(0.8);
+    }
+    50% {
+      transform: translate3d(var(--tx1, 12px), var(--ty1, -10px), 0) scale(1.2);
+    }
+    100% {
+      transform: translate3d(var(--tx2, -10px), var(--ty2, -18px), 0) scale(0.9);
+    }
+  }
+
+  @keyframes fireflyBlink {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 1; }
+  }
+</style>
+
+<script>
+(function spawnPapuaFireflies() {
+  function addFirefliesTo(container, count) {
+    if (!container || container.dataset.firefliesMounted) return;
+    container.dataset.firefliesMounted = "1";
+
+    for (let i = 0; i < count; i++) {
+      const f = document.createElement("span");
+      f.className = "papua-firefly";
+      const left = 5 + Math.random() * 90;
+      const top = 10 + Math.random() * 80;
+      const size = (2.5 + Math.random() * 2.5).toFixed(1) + "px";
+
+      f.style.left = left + "%";
+      f.style.top = top + "%";
+      f.style.width = size;
+      f.style.height = size;
+      f.style.setProperty("--dur", (3 + Math.random() * 3).toFixed(2) + "s");
+      f.style.setProperty("--blink", (1.2 + Math.random() * 1.8).toFixed(2) + "s");
+      f.style.setProperty("--tx1", ((Math.random() - 0.5) * 32).toFixed(0) + "px");
+      f.style.setProperty("--ty1", ((Math.random() - 0.5) * 24).toFixed(0) + "px");
+      f.style.setProperty("--tx2", ((Math.random() - 0.5) * 36).toFixed(0) + "px");
+      f.style.setProperty("--ty2", ((Math.random() - 0.5) * 28).toFixed(0) + "px");
+      f.style.animationDelay = (Math.random() * 2).toFixed(2) + "s";
+
+      container.appendChild(f);
+    }
+  }
+
+  function initAllFireflies() {
+    const headerLogoBox = document.querySelector("header > div > a");
+    const footerLogoBox = document.getElementById("papuaFooterBranchBanner");
+    addFirefliesTo(headerLogoBox, 10); // 10 kunang-kunang di logo atas
+    addFirefliesTo(footerLogoBox, 16); // 16 kunang-kunang di logo bawah
+  }
+
+  window.addEventListener("load", initAllFireflies);
+  setTimeout(initAllFireflies, 600);
+})();
+</script>
 	
 </body>
 </html>
