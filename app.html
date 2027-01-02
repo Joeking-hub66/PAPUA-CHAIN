@@ -6719,6 +6719,75 @@ async function installPWA() {
   window.addEventListener("load", () => translateTree(document.body));
 })();
 </script>
+  <script>
+(function patchWalletVipAndPrompt() {
+  const WALLET_VIP_DICT = [
+    // 1. Diamond VIP Pass (Gambar 2)
+    ["DIAMOND VIP PASS (SELAMANYA)", "DIAMOND VIP PASS (LIFETIME)"],
+    ["5.0x Mining Speed permanen selamanya.", "5.0x permanent Mining Speed forever."],
+    ["FREE Speed Booster (+50%) tanpa iklan.", "FREE Speed Booster (+50%) with no ads."],
+    ["2x Daily Check-in (+200 $PAPUAN/hari).", "2x Daily Check-in (+200 $PAPUAN/day)."],
+    ["Bonus instan +25.0000 $PAPUA & +250 $BERRY!", "Instant bonus +25.0000 $PAPUA & +250 $BERRY!"],
+    ["Bayar 10 USDT", "Pay 10 USDT"],
+    ["Bayar 0.016 BNB", "Pay 0.016 BNB"],
+
+    // 2. Menu Wallet: Send & Withdraw (Gambar 3 & 4)
+    ["Kirim Aset On-Chain (BSC BEP-20)", "Send On-Chain Assets (BSC BEP-20)"],
+    ["Alamat Tujuan BSC (0x...)", "Destination BSC Address (0x...)"],
+    ["Jumlah Kirim", "Amount to Send"],
+    ["Kirim On-Chain Sekarang", "Send On-Chain Now"],
+    ["Withdraw Saldo ke Web3 Wallet", "Withdraw Balance to Web3 Wallet"],
+    ["Tarik Unlocked", "Withdraw Unlocked"],
+    ["atau USDT Offerwall ke Web3 Wallet:", "or Offerwall USDT to Web3 Wallet:"],
+
+    // 3. Kotak Prompt Transfer BlackPearl Wallet (Gambar 5)
+    ["Masukkan jumlah $PAPUA yang ingin ditransfer ke BlackPearl Wallet (Min 1.0000, Max",
+     "Enter the amount of $PAPUA to transfer to BlackPearl Wallet (Min 1.0000, Max"]
+  ];
+
+  function getLang() {
+    const sel = document.querySelector('select[id*="lang" i], select[class*="lang" i]');
+    return (sel && sel.value) || localStorage.getItem("papua_lang") || localStorage.getItem("papuachain_lang") || "id";
+  }
+
+  function translateText(str) {
+    if (!str || getLang() === "id") return str;
+    let out = str;
+    for (const [idStr, enStr] of WALLET_VIP_DICT) {
+      if (out.includes(idStr)) out = out.split(idStr).join(enStr);
+    }
+    return out;
+  }
+
+  // Pencegat kotak dialog window.prompt() bawaan browser (Gambar 5)
+  const origPrompt = window.prompt;
+  window.prompt = function(message, defaultValue) {
+    return origPrompt.call(window, translateText(message), defaultValue);
+  };
+
+  // Terjemahkan teks & placeholder kolom input di Wallet
+  function sweepWalletAndVip() {
+    if (getLang() === "id") return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const tag = node.parentElement && node.parentElement.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE") continue;
+      const updated = translateText(node.nodeValue);
+      if (updated !== node.nodeValue) node.nodeValue = updated;
+    }
+    document.querySelectorAll("input[placeholder]").forEach((inp) => {
+      const ph = inp.getAttribute("placeholder");
+      const updatedPh = translateText(ph);
+      if (updatedPh !== ph) inp.setAttribute("placeholder", updatedPh);
+    });
+  }
+
+  const obs = new MutationObserver(sweepWalletAndVip);
+  obs.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("load", sweepWalletAndVip);
+})();
+  </script>
   
 </body>
 </html>
