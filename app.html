@@ -6603,6 +6603,47 @@ async function installPWA() {
   window.addEventListener("load", runFullTranslation);
 })();
 </script>
+  <script>
+(function patchRemainingAppTranslations() {
+  const EXTRA_APP_MAP = [
+    ["Mining +50% selama 2 jam!", "Mining +50% for 2 hours!"],
+    ["Hadiah acak s/d 500 $PAPUAN!", "Random reward up to 500 $PAPUAN!"],
+    ["Siapkan Web3 Wallet BSC & klaim Mystery Box pengguna baru.", "Set up BSC Web3 Wallet & claim new user Mystery Box."],
+    ["Tukar aset kripto ke Rupiah & tarik langsung ke bank / E-Wallet.", "Exchange crypto assets to IDR & withdraw directly to bank / E-Wallet."],
+    ["Aktif (", "Active ("],
+    ["Selesai (", "Completed ("],
+    // Pecahan kalimat di kotak Transfer to BlackPearl Wallet (terpisah oleh tag <b>)
+    ["Pindahkan saldo", "Transfer your"],
+    ["ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status Terkunci (Locked) dan otomatis terbuka saat TGE Resmi!", "balance to the BlackPearl Wallet app now. Balance enters Locked status and automatically unlocks at Official TGE!"]
+  ];
+
+  function translateRemainingNodes() {
+    const langSelect = document.querySelector('select[id*="lang" i], select[class*="lang" i]');
+    const lang = (langSelect && langSelect.value) || localStorage.getItem("papua_lang") || localStorage.getItem("papuachain_lang") || "id";
+    if (lang === "id") return;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while ((node = walker.nextNode())) {
+      const tag = node.parentElement && node.parentElement.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE") continue;
+      let val = node.nodeValue;
+      if (!val || !val.trim()) continue;
+
+      let updated = val;
+      for (const [idStr, enStr] of EXTRA_APP_MAP) {
+        if (updated.includes(idStr)) {
+          updated = updated.split(idStr).join(enStr);
+        }
+      }
+      if (updated !== val) node.nodeValue = updated;
+    }
+  }
+
+  setInterval(translateRemainingNodes, 800);
+  window.addEventListener("load", translateRemainingNodes);
+})();
+  </script>
   
 </body>
 </html>
