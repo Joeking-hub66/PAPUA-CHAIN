@@ -6606,7 +6606,7 @@ async function installPWA() {
 <script>
 (function patchInstantAppTranslations() {
   const EXACT_AND_PARTIAL_MAP = [
-    // 1. Pecahan tag di kartu Speed Booster & Mystery Box (Home)
+    // 1. Kartu Speed Booster & Mystery Box (Home)
     ["Mining +50% selama 2 jam!", "Mining +50% for 2 hours!"],
     ["Mining +50%", "Mining +50%"],
     ["selama 2 jam!", "for 2 hours!"],
@@ -6615,7 +6615,7 @@ async function installPWA() {
     ["Aktif (", "Active ("],
     ["Selesai (", "Completed ("],
 
-    // 2. Pecahan tag di kotak Transfer to BlackPearl Wallet (Swap)
+    // 2. Kotak Transfer to BlackPearl Wallet (Swap)
     ["Pindahkan saldo", "Transfer your"],
     ["ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status", "balance to the BlackPearl Wallet app now. Balance enters"],
     ["Terkunci (Locked)", "Locked"],
@@ -6623,14 +6623,45 @@ async function installPWA() {
     ["ke aplikasi BlackPearl Wallet sekarang. Saldo masuk dalam status Terkunci (Locked) dan otomatis terbuka saat TGE Resmi!",
      "balance to the BlackPearl Wallet app now. Balance enters Locked status and automatically unlocks at Official TGE!"],
 
-    // 3. Pecahan tag di Top 10 Miners
+    // 3. Top 10 Miners
     ["Syarat Bonus Tambahan (+):", "Extra Bonus Requirement (+):"],
     ["Check-in 30 Hari + 3 Referral", "30-Day Check-in + 3 Referrals"],
     ["Syarat Bonus Tambahan (+): Check-in 30 Hari + 3 Referral", "Extra Bonus Requirement (+): 30-Day Check-in + 3 Referrals"],
 
     // 4. Official Ecosystem (OKX / Indodax / dll)
     ["Siapkan Web3 Wallet BSC & klaim Mystery Box pengguna baru.", "Set up BSC Web3 Wallet & claim new user Mystery Box."],
-    ["Tukar aset kripto ke Rupiah & tarik langsung ke bank / E-Wallet.", "Exchange crypto assets to IDR & withdraw directly to bank / E-Wallet."]
+    ["Tukar aset kripto ke Rupiah & tarik langsung ke bank / E-Wallet.", "Exchange crypto assets to IDR & withdraw directly to bank / E-Wallet."],
+
+    // 5. Semua Pop-Up / Modal Notifikasi (Klaim, WA, Check-in, Swap, Booster, VIP, Referral)
+    ["Sudah Bergabung ✓", "Already Joined ✓"],
+    ["Sudah Bergabung", "Already Joined"],
+    ["Membuka Channel WhatsApp...", "Opening WhatsApp Channel..."],
+    ["sudah diklaim.", "has been claimed."],
+    ["berhasil diklaim!", "successfully claimed!"],
+    ["Berhasil Diklaim!", "Successfully Claimed!"],
+    ["Berhasil!", "Success!"],
+    ["Gagal!", "Failed!"],
+    ["Peringatan", "Warning"],
+    ["Perhatian", "Attention"],
+    ["Saldo Tidak Cukup", "Insufficient Balance"],
+    ["Saldo $PAPUAN tidak mencukupi", "Insufficient $PAPUAN balance"],
+    ["Minimal swap adalah", "Minimum swap is"],
+    ["Sesi Mining Dimulai!", "Mining Session Started!"],
+    ["Sesi mining sedang berjalan.", "Mining session is already running."],
+    ["Check-in Harian Berhasil!", "Daily Check-in Successful!"],
+    ["Anda sudah check-in hari ini.", "You have already checked in today."],
+    ["Speed Booster Aktif!", "Speed Booster Activated!"],
+    ["Batas harian Mystery Box tercapai.", "Daily Mystery Box limit reached."],
+    ["Kode referral berhasil disalin!", "Referral code copied!"],
+    ["Link referral berhasil disalin!", "Referral link copied!"],
+    ["Alamat wallet berhasil disimpan!", "Wallet address saved!"],
+    ["Menghubungkan ke server...", "Connecting to server..."],
+    ["Memproses transaksi...", "Processing transaction..."],
+    ["Silakan lengkapi data terlebih dahulu.", "Please complete the required fields first."],
+    ["Tutup", "Close"],
+    ["Batal", "Cancel"],
+    ["Lanjutkan", "Continue"],
+    ["Konfirmasi", "Confirm"]
   ];
 
   let isTranslating = false;
@@ -6666,7 +6697,6 @@ async function installPWA() {
     }
   }
 
-  // Pantau perubahan DOM secara instan (tanpa jeda timer sehingga tidak berkedip)
   const instantObserver = new MutationObserver((mutations) => {
     for (const m of mutations) {
       if (m.type === "characterData" && m.target.parentElement) {
@@ -6688,7 +6718,7 @@ async function installPWA() {
 
   window.addEventListener("load", () => translateTree(document.body));
 })();
-  </script>
+</script>
   
 </body>
 </html>
